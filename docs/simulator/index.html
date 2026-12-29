@@ -35,6 +35,7 @@ main{padding-bottom:64px}
 @keyframes grow{from{transform:scaleY(0)}}
 }
 .ticks{display:flex;font-size:14px;color:var(--muted)}
+.axis{font-size:14px;color:var(--muted);text-align:center}
 .ticks span{flex:1;text-align:center}
 .ticks b{color:var(--navy);background:var(--sunset);border-radius:4px;padding:0 5px}
 .stats{font-size:16px;line-height:1.45}
@@ -56,7 +57,7 @@ main{padding-bottom:64px}
 <main class="in">
 <div class="title">
 <h1>Race strategy simulator</h1>
-<p class="lead">Pick a race and a driver to compare pit plans. Each chart shows where the driver finished in 1,000 simulated races, using only what was known before the real one.</p>
+<p class="lead">Pick a race and a driver to compare pit plans. Each chart shows where the driver finished in 1,000 simulated races, using only what was known before the real one. Races the car did not finish count as last, which is the small group on the right.</p>
 <form onsubmit="return false">
 <label for="race">Race<select id="race"></select></label>
 <label for="driver">Driver, in grid order<select id="driver"></select></label>
@@ -70,7 +71,7 @@ main{padding-bottom:64px}
 <section class="panel">
 <h2>How far to trust it</h2>
 <p>Across these 18 races, the predicted order was 1.9 places out on average. So was the starting grid, so the simulator does not predict the order any better than qualifying does. It got the usual number of stops right in 12 races.</p>
-<p>Average finishes within about 0.3 of each other are too close to call. The simulator leaves out weather, red flags, virtual safety cars and late drops in tyre grip. Two attempts to improve it are described in the method. Neither predicted the order better.</p>
+<p>Average finishes within about 0.3 of each other are too close to call. The simulator leaves out weather, red flags, virtual safety cars and late drops in tyre grip. Two attempts to improve it did not predict the order any better.</p>
 <p><a href="../projects/strategy-simulator/">Read the method, backtest and limits</a></p>
 </section>
 </main>
@@ -81,11 +82,13 @@ const $=id=>document.getElementById(id);
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 const title=t=>t[0]+t.slice(1).toLowerCase();
 let data;
+const NAMES={ALB:'Alexander Albon',ALO:'Fernando Alonso',ANT:'Kimi Antonelli',BEA:'Oliver Bearman',BOR:'Gabriel Bortoleto',BOT:'Valtteri Bottas',CAM:'Rafael Camara',COL:'Franco Colapinto',DOO:'Jack Doohan',GAS:'Pierre Gasly',HAD:'Isack Hadjar',HAM:'Lewis Hamilton',HIR:'Ryo Hirakawa',HUL:'Nico Hulkenberg',LAW:'Liam Lawson',LEC:'Charles Leclerc',LIN:'Arvid Lindblad',NOR:'Lando Norris',OCO:'Esteban Ocon',PER:'Sergio Perez',PIA:'Oscar Piastri',RUS:'George Russell',SAI:'Carlos Sainz',STR:'Lance Stroll',TSU:'Yuki Tsunoda',VER:'Max Verstappen'};
+const full=d=>NAMES[d.name]||d.name;
 const option=(value,text)=>{const o=make('option','',text);o.value=value;return o};
 const race=()=>data.races[$('race').value];
 
 function setDrivers(){
-  $('driver').replaceChildren(...race().drivers.map((d,i)=>option(i,`${i+1}. ${d.name}`)));
+  $('driver').replaceChildren(...race().drivers.map((d,i)=>option(i,`${i+1}. ${full(d)}`)));
 }
 function draw(){
   const r=race(),d=r.drivers[$('driver').value],real=r.result[d.name];
@@ -95,10 +98,10 @@ function draw(){
   }).sort((a,b)=>a.mean-b.mean);
   const top=Math.max(...rows.flatMap(x=>x.c)),stops=rows[0].p.stops.length;
   const close=rows.filter(x=>x.mean-rows[0].mean<0.3).length;
-  $('summary').textContent=close>1?`${close} plans are too close to call for ${d.name}`
-    :`Best plan for ${d.name}: ${stops} stop${stops>1?'s':''}, finishing ${rows[0].mean.toFixed(1)} on average`;
-  $('actual').textContent=real?`In the real race, ${d.name} was number ${real} of the cars that finished. That place is marked in orange.`
-    :`${d.name} did not finish the real race.`;
+  $('summary').textContent=close>1?`${close} plans are too close to call for ${full(d)}`
+    :`Best plan for ${full(d)}: ${stops} stop${stops>1?'s':''}, finishing ${rows[0].mean.toFixed(1)} on average`;
+  $('actual').textContent=real?`In the real race, ${full(d)} was number ${real} of the cars that finished. That place is marked in orange.`
+    :`${full(d)} did not finish the real race.`;
   $('plans').replaceChildren(...rows.map(x=>{
     const row=make('div','plan'),left=make('div'),mid=make('div'),stats=make('div','stats');
     left.append(make('div','name',`${x.p.tyres.map(title).join(', ')}: stop on lap${x.p.stops.length>1?'s':''} ${x.p.stops.join(', ').replace(/, (\d+)$/,' and $1')}`));
@@ -119,7 +122,7 @@ function draw(){
       else if([1,5,10,15,20].includes(k+1)&&Math.abs(k+1-(real||99))>1)tick.textContent=k+1;
       ticks.append(tick);
     });
-    mid.append(bars,ticks);
+    mid.append(bars,ticks,make('div','axis','Finishing place'));
     stats.append(make('strong','',x.mean.toFixed(1)),`average finish`,make('br'),`${Math.round(x.podium*100)}% podium`,make('br'),`${Math.round(x.points*100)}% top ten`);
     row.append(left,mid,stats);return row;
   }));

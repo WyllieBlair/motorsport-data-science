@@ -1,10 +1,14 @@
 # Pit stop and undercut analysis
 
-**Question:** when does an undercut work, and what is it worth?
+**Question:** when does stopping before a rival (an undercut) work, and what is it worth?
 
 **Answer:** stopping one lap before a rival gains about 1.0 second, and every further lap the rival waits adds about 1.3 seconds. So an undercut usually needs a gap of about a second, or a rival who is slow to answer.
 
 ![Seconds gained by stopping first, against the laps the rival waited](../../docs/assets/undercut-gain.png)
+
+## Why it matters
+
+Passing on track is hard, so teams try to pass in the pits. A car on fresh tyres can gain enough while its rival stays out to be in front once both have stopped.
 
 ## What it is worth
 

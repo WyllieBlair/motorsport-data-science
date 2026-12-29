@@ -14,8 +14,8 @@ A failing sensor can end a race or hide a real fault. Too many false alarms are 
 
 1. **Use one sensor to check another.** In a given gear, road speed is a fixed multiple of engine speed. The multiples are learned from each car's opening laps, and a gear is only trusted once it has 200 good samples.
 2. **Watch for five signs:**
-   - Simple limits: an impossible jump in speed, or a reading that stays frozen.
-   - Engine check: a gap between speed and engine over a few seconds, a small lasting bias, or many scattered bad samples.
+    - Simple limits: an impossible jump in speed, or a reading that stays frozen.
+    - Engine check: a gap between speed and engine over a few seconds, a small lasting bias, or many scattered bad samples.
 3. **Allow for quirks in the data.** The gear is reported slightly late and the match breaks down under braking, so the check waits two samples and skips braking.
 4. **Set the alarm levels** on 61 car races from eight 2024 rounds, allowing each method the same number of false alarms: one per ten car races.
 

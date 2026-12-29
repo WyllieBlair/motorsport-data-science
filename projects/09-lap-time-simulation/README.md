@@ -1,10 +1,14 @@
 # Lap time simulation
 
-**Question:** how do grip, drag, downforce, mass and power change lap time by circuit?
+**Question:** how do grip, drag, downforce, weight and power change lap time at each circuit?
 
 **Answer:** grip matters most everywhere, but the best wing depends on the circuit. At the Hungaroring, 10% more downforce is worth having even if it adds up to 41% more drag. At Monza, Silverstone and Spa-Francorchamps it is worth only 10% to 11%.
 
 ![Extra drag worth accepting for 10% more downforce at 12 circuits](../../docs/assets/lap-time-simulation.png)
+
+## Why it matters
+
+Teams choose how much wing to run at each circuit. More wing gives grip in corners and costs speed on the straights, so the right choice depends on the track.
 
 ## Results
 

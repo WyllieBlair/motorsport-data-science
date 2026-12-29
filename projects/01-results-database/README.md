@@ -10,6 +10,29 @@
 
 A single race result is easy to look up. Questions that span seasons need clean, connected tables, and scoring rules that changed over the years. The other projects can use the same database.
 
+## Questions answered
+
+Each query is in [`queries`](queries), with its full answer in [`results`](results).
+
+**Which titles would have changed if every score counted?** Two. Graham Hill outscored John Surtees by 41 to 40 in 1964, and Alain Prost outscored Ayrton Senna by 105 to 94 in 1988. This assumes everyone would have raced the same way under different rules.
+
+**How often does the car starting first win, and how many starters are classified as finishers?**
+
+| Decade | Wins from first on the grid | Starters classified |
+|---|---|---|
+| 1950s | 42% | 52% |
+| 1960s | 37% | 55% |
+| 1970s | 37% | 54% |
+| 1980s | 28% | 47% |
+| 1990s | 43% | 53% |
+| 2000s | 50% | 70% |
+| 2010s | 51% | 82% |
+| 2020s | 56% | 87% |
+
+**Who most often reaches the top ten from outside it on the grid?** Since 2010, with at least 50 such starts: Sergio Pérez (46%), Sebastian Vettel (45%) and Carlos Sainz (40%). This partly reflects quick cars starting out of place.
+
+**Where does the starting order matter most?** Since 2010, finishers moved fewest places at Suzuka and Yas Marina (2.7 on average) and most at Sepang (4.0).
+
 ## Method
 
 1. **Download** races, results, sprints, qualifying and standings from the [Jolpica F1 API](https://github.com/jolpica/jolpica-f1), staying within its rate limits and keeping a local copy.
@@ -35,29 +58,6 @@ Every mismatch, explained:
 | 2020 | Racing Point | 195 | 210 | Docked 15 points. |
 
 One rule was found through these checks. Three drivers scored with two shared cars in a single race, and the source's totals only match if the better score alone counts. For Farina and Trintignant in 1955, [Wikipedia](https://en.wikipedia.org/wiki/1955_Formula_One_season) counts both scores instead, so sources disagree there.
-
-## Questions answered
-
-Each query is in [`queries`](queries), with its full answer in [`results`](results).
-
-**Which titles would have changed if every score counted?** Two. Graham Hill outscored John Surtees by 41 to 40 in 1964, and Alain Prost outscored Ayrton Senna by 105 to 94 in 1988. This assumes everyone would have raced the same way under different rules.
-
-**How often does the car starting first win, and how many starters are classified as finishers?**
-
-| Decade | Wins from first on the grid | Starters classified |
-|---|---|---|
-| 1950s | 42% | 52% |
-| 1960s | 37% | 55% |
-| 1970s | 37% | 54% |
-| 1980s | 28% | 47% |
-| 1990s | 43% | 53% |
-| 2000s | 50% | 70% |
-| 2010s | 51% | 82% |
-| 2020s | 56% | 87% |
-
-**Who most often reaches the top ten from outside it on the grid?** Since 2010, with at least 50 such starts: Sergio Pérez (46%), Sebastian Vettel (45%) and Carlos Sainz (40%). This partly reflects quick cars starting out of place.
-
-**Where does the starting order matter most?** Since 2010, finishers moved fewest places at Suzuka and Yas Marina (2.7 on average) and most at Sepang (4.0).
 
 ## Limits
 

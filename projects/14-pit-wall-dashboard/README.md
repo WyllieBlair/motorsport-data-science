@@ -6,7 +6,11 @@
 
 ![The dashboard on lap 18 of the 2025 Japanese Grand Prix](../../docs/assets/pit-wall.png)
 
-The live version is in [`docs/pit-wall`](../../docs/pit-wall/index.html).
+[Try the live version](../../docs/pit-wall/index.html).
+
+## Why it matters
+
+A strategist has seconds to decide whether to stop. The question is rarely how long a stop takes, but which cars it will put the driver behind.
 
 ## What it shows
 

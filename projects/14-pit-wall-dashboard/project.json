@@ -1,11 +1,12 @@
 {
   "title": "Pit wall dashboard",
-  "level": "Advanced",
+  "order": 1,
   "skill": "Data engineering",
   "question": "What would a strategist need to see, lap by lap, in a replayed race?",
   "status": "First results",
-  "finding": "Replay any 2025 or 2026 Grand Prix and see where each car would come out if it stopped. On 912 real stops the forecast was about one place out on average.",
+  "finding": "Replay any 2025 or 2026 Grand Prix and see where each car would come out if it made a pit stop. On 912 real stops the forecast was about one place out on average, against 2.3 for assuming the usual drop.",
   "image": "assets/pit-wall.png",
   "alt": "The dashboard on lap 18 of the 2025 Japanese Grand Prix, forecasting that Norris would drop from second to ninth.",
-  "demo": "pit-wall/"
+  "demo": "pit-wall/",
+  "terms": ["Pit wall", "Undercut", "Out lap", "Green flag", "Safety car", "Virtual safety car", "80% range"]
 }

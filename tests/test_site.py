@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_site import DOCS, build, load_projects, site_link  # noqa: E402
+from build_site import DOCS, FEATURED, build, load_glossary, load_projects, site_link  # noqa: E402
 
 
 def test_every_project_folder_gets_a_page(tmp_path):
@@ -67,3 +67,29 @@ def test_homepage_draws_the_whole_lap(tmp_path):
     lap = json.loads(re.search(r'id="lap-data">(.+?)</script>', html)[1])
     assert len(lap["ground"]) == len(lap["top"]) == len(lap["speed"]) == len(lap["gear"])
     assert html.count('class="edge"') == len(lap["speed"]) - 1
+
+
+def test_homepage_shows_every_project_once_in_order(tmp_path):
+    build(tmp_path)
+    html = (tmp_path / "index.html").read_text(encoding="utf-8")
+    projects = load_projects()
+    assert len({p["order"] for p in projects}) == len(projects)
+    assert html.count('class="feature"') == FEATURED
+    shown = re.findall(r"<h3>(?:<a [^>]*>)?([^<]+)", html)
+    assert shown == [p["title"] for p in projects]
+
+
+def test_newcomers_get_every_term_explained(tmp_path):
+    build(tmp_path)
+    used = set()
+    for project in load_projects():
+        html = (tmp_path / "projects" / project["slug"] / "index.html").read_text(encoding="utf-8")
+        assert project["terms"]
+        assert all(f"<dt>{term}</dt>" in html for term in project["terms"])
+        used.update(project["terms"])
+    assert used == set(load_glossary())
+
+
+def test_nested_lists_are_not_run_together(tmp_path):
+    for page in build(tmp_path):
+        assert not re.search(r"<li>(?:(?!</li>|<ul>).)*\n\s*- ", page.read_text(encoding="utf-8"), re.S), page

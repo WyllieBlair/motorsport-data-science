@@ -8,6 +8,10 @@
 
 This is where the fastest line gains most on the smoothest at the Hungaroring. It swings back across the track between the two corners, so it can take the second one in a wider arc. The gain is large because downforce grows with speed: a slightly gentler bend allows more speed, which brings more grip, which allows more speed again.
 
+## Why it matters
+
+The path through a corner decides how fast a car can go. Racing drivers learn it by feel, and this project works it out from the shape of the track.
+
 ## Results
 
 ![Seconds a lap slower than the fastest line, at 12 circuits](../../docs/assets/racing-line-losses.png)

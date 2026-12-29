@@ -1,12 +1,16 @@
 # Race strategy simulator
 
-**Question:** which pit strategy gives a driver the best range of finishing positions?
+**Question:** which pit stop plan gives a driver the best range of finishing positions?
 
 **Answer:** in 18 races from 2025 and 2026, the simulator chose the usual number of stops in 12, but predicted the finishing order no better than the starting grid. Two additions meant to improve it, a late drop in tyre grip and overtaking measured at each circuit, did not make its predicted order more accurate.
 
 ![Three pit plans compared for one driver](../../docs/assets/strategy-simulator.png)
 
-The interactive version is in [`docs/simulator`](../../docs/simulator/index.html).
+[Try the interactive version](../../docs/simulator/index.html).
+
+## Why it matters
+
+A team must choose when to stop and which tyres to use without knowing how the race will unfold. Simulating many races shows the likely range of results for each plan, not just one guess.
 
 ## Method
 

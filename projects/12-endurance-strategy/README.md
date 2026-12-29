@@ -1,6 +1,6 @@
 # Endurance strategy under uncertainty
 
-**Question:** how should an IMSA or WEC team plan fuel, tyres and driver stints around cautions?
+**Question:** how should a team in a 24-hour race plan fuel, tyres and drivers around safety car periods?
 
 **Answer:** in simulated 24-hour races, by stopping under caution whenever at least 30% of the fuel has been used. That one rule saved about 4 minutes over ignoring cautions, and came within 6 seconds of the best possible policy. These are results from a model with some assumed inputs, not yet checked against real races.
 
@@ -10,37 +10,9 @@
 
 A stop costs less under caution, because the field is driving slowly behind the safety car. But nobody knows when the next caution will come. Stopping too early wastes a stop, and waiting too long wastes the caution.
 
-## Method
-
-The model is a top-class (GTP) car at the Rolex 24 at Daytona.
-
-1. **Draw cautions at random**, at the rate and average length seen in the 2022, 2023 and 2024 races. The pits are closed for the first lap of each one.
-2. **Find the best policy.** Before every lap, the car can stay out, take fuel, or take fuel and tyres. Dynamic programming works backwards from the finish to find the choice with the lowest expected time loss for every mix of laps left, fuel, tyre age, new tyre sets and track status.
-3. **Compare it with simple rules** over the same 1,000 simulated races. Each rule stops when the tank is empty, or under caution once a set share of the fuel is used.
-4. **Check the drivers.** Fixed rotas are laid over the best policy's stops, to see how often one breaks the limit of four hours' driving in any six.
-
-The tests check the policy against trying every possible plan in a short race, and its expected loss against simulated races.
-
-## Inputs
-
-| Input | Value | Source |
-|---|---|---|
-| Race length | 778 laps, the average for winners | Results: [2022](https://www.racing-reference.info/race-results/2022_Rolex_24_at_Daytona/TU), [2023](https://www.racing-reference.info/race-results/2023_Rolex_24_at_Daytona/TU), [2024](https://www.racing-reference.info/race-results/2024_Rolex_24_at_Daytona/TU) |
-| Cautions | 47 over the three races, averaging 6.3 laps | Same pages |
-| Full tank | 31 laps: 50 minutes, assuming 97 seconds a lap | [RACER](https://racer.com/2024/01/27/tire-limits-force-rethinks-on-rolex-24-strategy) |
-| Full refuel | 40 seconds | [RACER](https://racer.com/2023/01/27/virtual-energy-will-determine-gtp-pit-stop-time) |
-| Tyre sets | 20 for the race, of 21 with qualifying | [RACER](https://racer.com/2024/01/27/tire-limits-force-rethinks-on-rolex-24-strategy) |
-| Driving limit | 4 hours in any 6 | [Grande Prêmio](https://grandepremio.com/en/endurance/max-verstappen-can-drive-for-13-hours-at-daytona-the-rule-that-matters-most-limits-him-to-four/) |
-| Fuel used under caution | Half as much per lap | Assumed |
-| Time lost by a caution stop | 15 seconds | Assumed |
-| Time lost in the pit lane | 30 seconds | Assumed |
-| Tyre change, while refuelling | 20 seconds | Assumed |
-| Tyre wear | 0.04 seconds per lap | Assumed |
-| Stopping while the pits are closed | 30 seconds extra | Assumed |
-
 ## Results
 
-Average over 1,000 simulated races:
+Average over 1,000 simulated races, for a top-class car at the Rolex 24 at Daytona. Each plan is explained under Method:
 
 | Plan | Seconds saved | Stops | Stops under caution |
 |---|---|---|---|
@@ -74,6 +46,34 @@ The time lost by a caution stop matters most, and it is also the input with the 
 | 5 | 4.7 hours | Almost certain |
 
 Four stints fit the limit on paper, but laps under caution use less fuel and take longer, which stretches the stints. A rota of four needs a plan for swapping early.
+
+## Method
+
+The model is a top-class (GTP) car at the Rolex 24 at Daytona.
+
+1. **Draw cautions at random**, at the rate and average length seen in the 2022, 2023 and 2024 races. The pits are closed for the first lap of each one.
+2. **Find the best policy.** Before every lap, the car can stay out, take fuel, or take fuel and tyres. Dynamic programming works backwards from the finish to find the choice with the lowest expected time loss for every mix of laps left, fuel, tyre age, new tyre sets and track status.
+3. **Compare it with simple rules** over the same 1,000 simulated races. Each rule stops when the tank is empty, or under caution once a set share of the fuel is used.
+4. **Check the drivers.** Fixed rotas are laid over the best policy's stops, to see how often one breaks the limit of four hours' driving in any six.
+
+The tests check the policy against trying every possible plan in a short race, and its expected loss against simulated races.
+
+## Inputs
+
+| Input | Value | Source |
+|---|---|---|
+| Race length | 778 laps, the average for winners | Results: [2022](https://www.racing-reference.info/race-results/2022_Rolex_24_at_Daytona/TU), [2023](https://www.racing-reference.info/race-results/2023_Rolex_24_at_Daytona/TU), [2024](https://www.racing-reference.info/race-results/2024_Rolex_24_at_Daytona/TU) |
+| Cautions | 47 over the three races, averaging 6.3 laps | Same pages |
+| Full tank | 31 laps: 50 minutes, assuming 97 seconds a lap | [RACER](https://racer.com/2024/01/27/tire-limits-force-rethinks-on-rolex-24-strategy) |
+| Full refuel | 40 seconds | [RACER](https://racer.com/2023/01/27/virtual-energy-will-determine-gtp-pit-stop-time) |
+| Tyre sets | 20 for the race, of 21 with qualifying | [RACER](https://racer.com/2024/01/27/tire-limits-force-rethinks-on-rolex-24-strategy) |
+| Driving limit | 4 hours in any 6 | [Grande Prêmio](https://grandepremio.com/en/endurance/max-verstappen-can-drive-for-13-hours-at-daytona-the-rule-that-matters-most-limits-him-to-four/) |
+| Fuel used under caution | Half as much per lap | Assumed |
+| Time lost by a caution stop | 15 seconds | Assumed |
+| Time lost in the pit lane | 30 seconds | Assumed |
+| Tyre change, while refuelling | 20 seconds | Assumed |
+| Tyre wear | 0.04 seconds per lap | Assumed |
+| Stopping while the pits are closed | 30 seconds extra | Assumed |
 
 ## Limits
 

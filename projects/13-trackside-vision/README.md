@@ -6,6 +6,10 @@
 
 ![Distance to the car ahead from the camera and from GPS, over three passes](../../docs/assets/trackside-vision.png)
 
+## Why it matters
+
+Teams have GPS for their own cars, but video is everywhere. If gaps could be measured from pictures, any footage would become data.
+
 ## The footage
 
 The video is from the [RACECAR dataset](https://github.com/linklab-uva/RACECAR_DATA), recorded by driverless Indy cars at Las Vegas Motor Speedway in January 2022. It is free to use for non-commercial work with credit. One recording has both a front camera and GPS for both cars, so every camera measurement can be checked.

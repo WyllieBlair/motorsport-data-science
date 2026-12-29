@@ -6,6 +6,10 @@
 
 ![The winner's pace against the quickest other driver in 19 races of 2024](../../docs/assets/race-pace.png)
 
+## Why it matters
+
+Winning can come from strategy, a good start or a rival's bad luck. Teams want to know how fast each car really was, because that says more about the next race.
+
 ## Results
 
 The quickest driver of each race, on three measures of pace. Bold marks the winner.

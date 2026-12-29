@@ -1,10 +1,11 @@
 {
   "title": "Driver versus car performance",
-  "level": "Intermediate",
+  "order": 2,
   "skill": "Performance",
   "question": "How much of a result is the driver, and how much is the car?",
   "status": "First results",
-  "finding": "Since 2006, about 60% of the differences in race finishing place come from the car, 9% from the driver, and the rest from neither. Since 2022 the driver's part has been about 19%, as the cars have become closer.",
+  "finding": "Mostly the car. Since 2006 it accounts for about 60% of the differences in finishing place and the driver for 9%, with the rest from neither, such as strategy and luck. Since 2022 the driver's part has been about 19%, as the cars have become closer.",
   "image": "assets/driver-vs-car.png",
-  "alt": "Estimated qualifying pace of the 2026 drivers in equal cars, with 95% ranges. Max Verstappen is quickest at 0.34% of lap time better than the group average, and most neighbouring drivers' ranges overlap."
+  "alt": "Estimated qualifying pace of the 2026 drivers in equal cars, with 95% ranges. Max Verstappen is quickest at 0.34% of lap time better than the group average, and most neighbouring drivers' ranges overlap.",
+  "terms": ["Qualifying", "Classified", "80% range"]
 }

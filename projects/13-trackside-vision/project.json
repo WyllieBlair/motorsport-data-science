@@ -1,10 +1,11 @@
 {
   "title": "Trackside computer vision",
-  "level": "Advanced",
+  "order": 12,
   "skill": "Performance",
   "question": "Can gaps and racing lines be measured from video?",
   "status": "First results",
   "finding": "From one onboard camera, the distance to the car ahead was typically within 7% of GPS. That is close enough for gaps, but not yet for racing lines.",
   "image": "assets/trackside-vision.png",
-  "alt": "Distance to the car ahead over three passes. The camera's measurements follow the GPS line, with a few gaps."
+  "alt": "Distance to the car ahead over three passes. The camera's measurements follow the GPS line, with a few gaps.",
+  "terms": ["Trackside", "GPS", "Typical error"]
 }
