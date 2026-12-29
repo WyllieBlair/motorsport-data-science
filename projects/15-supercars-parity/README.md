@@ -2,13 +2,46 @@
 
 **Question:** is Ford against Holden and Chevrolet a fair fight in Supercars?
 
-**Answer:** close to it, as far as race results can show. From 2003 to 2026 the average Ford finished 1.6 places ahead of the average Holden or Chevrolet, but better teams and drivers explain that. The car alone was worth 0.8 places to Holden and Chevrolet, give or take 1.2, so there is no clear advantage either way. An edge of two or three places in a single season could still go unseen.
+**Answer:** nearly, but the number of cars matters. From 2003 to 2026 the average Ford finished 1.6 places ahead of the average Holden or Chevrolet. Allowing for teams and drivers, that lead disappears: the make alone was worth 0.8 places to Holden and Chevrolet, give or take 1.2. In most seasons there were also far more Holdens and Chevrolets than Fords. At equal numbers, the model gives Holden and Chevrolet an edge of about two places.
 
 ![Ford's advantage over Holden and Chevrolet in each season](../../docs/assets/supercars-parity.png)
 
 ## Why it matters
 
 Supercars is Australia's top touring car series. Its rules aim for parity: no make of car should be quicker than another, so that teams and drivers decide the races. Fans, teams and makers argue about it every year, and officials change the cars when they think one has an advantage. Counting wins cannot settle the argument, because the best teams and drivers are not shared evenly between the makes.
+
+## How many of each were on the grid
+
+![Cars of each make starting each race, by season](../../docs/assets/supercars-grid.png)
+
+From 2009 to 2025 there were always more Holdens or Chevrolets than Fords, and in 2017 almost three times as many. That distorts two common ways of judging the makes:
+
+- **Counting wins** favours the make with more cars. If every car were equally likely to win, Ford would have won 249 of the 676 races counted here. It won 287. Holden and Chevrolet would have won 373, and won 374. The other 15 went to other makes.
+- **Averaging every car** favours the make with fewer, if its smaller teams have gone and only its strongest are left.
+
+The table shows cars per race. Holden and Chevrolet are both General Motors (GM) makes and share a column, because one replaced the other in 2023. "By numbers" is the wins each would have if every car on the grid were equally likely to win:
+
+| Seasons | Fords | GM cars | Ford wins (by numbers) | GM wins (by numbers) |
+|---|---|---|---|---|
+| 2003 to 2008 | 14.9 | 16.0 | 83 (84) | 91 (90) |
+| 2009 to 2012 | 10.8 | 17.6 | 44 (39) | 57 (62) |
+| 2013 to 2017 | 5.8 | 13.3 | 40 (32) | 95 (74) |
+| 2018 to 2022 | 7.9 | 15.5 | 63 (45) | 78 (88) |
+| 2023 to 2025 | 10.4 | 14.1 | 28 (33) | 51 (46) |
+| 2026 | 11.1 | 8.3 | 29 (16) | 2 (12) |
+| 2003 to 2026 | 10.1 | 14.9 | 287 (249) | 374 (373) |
+
+**Do the numbers change the result?** Yes, they move it towards Holden and Chevrolet. Ford's advantage in finishing places, over all seasons:
+
+| Comparison | Ford's advantage | 95% range |
+|---|---|---|
+| Every car, as they finished | +1.6 | |
+| Best six of each make, as they finished | -0.9 | |
+| Best three of each make, as they finished | -0.3 | |
+| Make alone, from the full model | -0.8 | -2.0 to +0.4 |
+| Make alone, at equal numbers of cars | -2.0 | -3.5 to -0.6 |
+
+The last line comes from a pattern across the 24 seasons: the fewer Fords there were for each Holden or Chevrolet, the better Ford did. It was found after the main result, and other things changed over the same years, so treat it as a hint and not as proof. Every season's counts are in [`cars-on-the-grid.csv`](results/cars-on-the-grid.csv).
 
 ## Results
 
@@ -20,6 +53,20 @@ Ford's advantage in finishing places. A minus sign means Holden, or Chevrolet fr
 | 2013 to 2022 | +2.5 | +0.2 | -1.5 to +1.8 |
 | 2023 to 2026 | +1.7 | -1.7 | -3.7 to +0.4 |
 | 2003 to 2026 | +1.6 | -0.8 | -2.0 to +0.4 |
+
+## Did the Mustang changes work?
+
+Officials changed the Mustang during 2019 and 2023. Comparing each driver with themselves, before and after, shows how far Fords gained on their rivals:
+
+| Change | Ford's gain | 95% range |
+|---|---|---|
+| April 2019: smaller wing and undertray | -0.4 places | cannot be judged |
+| July 2023: new rear wing position and bigger spoiler | +2.7 places | -1.0 to +6.3 |
+
+- **2019:** no sign that the cut slowed the Mustang, but only two teams ran Fords, which is too few to judge.
+- **2023:** Fords moved the way officials intended, but luck could explain it. The comparison starts at Townsville, where the changes were due to be raced first. Any other change made that season is mixed in.
+
+## The seasons that stand out
 
 **Three seasons stand out**, and officials changed the Mustang during two of them:
 
@@ -43,12 +90,14 @@ Every season is in [`seasons.csv`](results/seasons.csv).
 2. **Score each finish** by its place in the field, so that every race counts on the same scale, and average the scores over each round.
 3. **Fit one model** to all seasons. Each score is a season average plus the make, the team, the team's season, the driver, the driver's form that season and noise. Drivers and teams that changed make are what separate the car from the people. Triple Eight, Walkinshaw and Brad Jones Racing have each raced for both sides.
 4. **Convert to places.** The gap is what it would mean for a car in the middle of the field.
+5. **Allow for numbers.** A line fitted through the 24 seasons' gaps, against the number of Fords for each Holden or Chevrolet, gives the gap at equal numbers.
 
 Nissan, Mercedes-Benz, Volvo and Toyota are in the model as makes of their own, but raced for too few teams to judge.
 
 ## How it was tested
 
 - **Simulated championships** with known answers. With equal makes, the stated ranges hold. With a real advantage, the model finds it. When the best team happens to run Fords, the model is misled less than a plain average.
+- **Simulated championships with unequal numbers.** When the weakest Ford teams leave, a plain average wrongly puts Ford ahead. The model does not, so the pattern with numbers is not something the model creates by itself.
 - **Race winners** in the results table match the separate list of winners on each season's page.
 - **Leaving out one team at a time** in the three seasons that stand out. In 2019 the advantage nearly vanishes without Dick Johnson Racing. In 2006 and 2023 it shrinks without some teams, but keeps its direction. The figures are in [`without-one-team.csv`](results/without-one-team.csv).
 
@@ -59,14 +108,14 @@ Nissan, Mercedes-Benz, Volvo and Toyota are in the model as makes of their own, 
 - **Only finishers count.** Retirements are left out, so a make's reliability is not measured.
 - **Shared-car races are left out**, including the Bathurst 1000, because one place then belongs to two drivers.
 - **A make's best team blends with the make.** If one team builds a better car than others of the same make, part of that can be credited to the make.
-- **Changes within a season are averaged**, so a fix in July is mixed with the races before it.
+- **Why the numbers matter is not known.** Teams choose their make, and a season's rules, budgets and numbers all changed together.
 - **Teams are followed through changes of name and owner**, such as Holden Racing Team to Walkinshaw, which is a judgement.
 - **Wikipedia is written by volunteers.** A few places are given to two cars in the same race, and are used as they stand.
 - Seasons before 2003 are left out, because their pages list points instead of places.
 
 ## Next steps
 
-Separate the changes made within a season, such as those to the Mustang in 2019 and 2023. The same data is used for [the Bathurst 1000 starting place](../16-bathurst-grid) and [driver ratings](../17-supercars-driver-ratings).
+Compare lap times instead of finishing places, which would show much smaller gaps. That is not possible yet: Supercars' [website terms](https://www.supercars.com/supercars-digital-properties-terms-of-use-and-conditions) allow copying for personal use only, and no openly licensed timing was found. It would need Supercars' permission.
 
 ## Reproduce it
 
