@@ -1,7 +1,13 @@
 {
   "title": "Qualifying telemetry comparison",
   "order": 4,
-  "skill": "Performance",
+  "stage": "Qualifying",
+  "row": {
+    "answer": "Mostly at low speed, between teammates in the same car.",
+    "figure": "67%",
+    "measure": "of the gap comes below 220 km/h",
+    "basis": "21 dry qualifying sessions in 2024"
+  },
   "question": "Where on the lap does one driver gain time on another?",
   "status": "First results",
   "finding": "Low speed is what separates teammates: 67% of the gap between them in qualifying comes below 220 km/h, where only 45% of the lap time is spent.",

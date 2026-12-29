@@ -1,7 +1,13 @@
 {
   "title": "Driving style analysis",
   "order": 18,
-  "skill": "Performance",
+  "stage": "Setting up the car",
+  "row": {
+    "answer": "Slowing too much for Tamburello cost the most. ABS was not to blame.",
+    "figure": "0.40 s",
+    "measure": "lost at Tamburello, on average",
+    "basis": "Five of my simulator laps of Imola"
+  },
   "question": "Which driving habits cost lap time, and in which corners?",
   "status": "First results",
   "finding": "Five of my simulator laps of Imola, with every lost tenth traced to a cause. Slowing too much for Tamburello cost the most, even against a lap from the same session. ABS was not to blame.",

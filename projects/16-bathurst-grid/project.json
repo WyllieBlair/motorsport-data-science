@@ -1,7 +1,13 @@
 {
   "title": "Bathurst 1000 starting place",
   "order": 16,
-  "skill": "Strategy",
+  "stage": "Qualifying",
+  "row": {
+    "answer": "It mostly reflects speed. Once qualifying time is known, the starting place adds little.",
+    "figure": "23 of 28",
+    "measure": "winners started in the first ten",
+    "basis": "Every race since 1999"
+  },
   "question": "How much does the starting place matter in the Bathurst 1000?",
   "status": "First results",
   "finding": "It mostly reflects speed. The first ten on the grid have won 23 of 28 races since 1999, but once qualifying time is known, the starting place adds little. Four of the last 13 were won from 15th or lower.",

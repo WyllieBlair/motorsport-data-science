@@ -1,7 +1,13 @@
 {
   "title": "Race pace report",
   "order": 8,
-  "skill": "Performance",
+  "stage": "After the flag",
+  "row": {
+    "answer": "The winner, in about six races out of ten. Most races were too close to call.",
+    "figure": "44 of 74",
+    "measure": "races won by the car with the best pace",
+    "basis": "Dry races, 2023 to 2026"
+  },
   "question": "Who was really quickest once pit laps, safety cars and outliers are removed?",
   "status": "First results",
   "finding": "The winner is often not the quickest. In 74 dry races from 2023 to 2026, the winner had the best underlying pace in 44, and most races were too close to call.",

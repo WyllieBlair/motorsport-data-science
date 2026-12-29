@@ -1,7 +1,13 @@
 {
   "title": "Sensor anomaly detection",
   "order": 6,
-  "skill": "Performance",
+  "stage": "Setting up the car",
+  "row": {
+    "answer": "Checking the speed sensor against the engine caught nearly every 5% error, for one false alarm per car in about five races.",
+    "figure": "18 s",
+    "measure": "typical time to catch a 5% error",
+    "basis": "A season it had never seen"
+  },
   "question": "How quickly can a failing sensor be caught without false alarms?",
   "status": "First results",
   "finding": "Checking a car's speed sensor against its engine caught nearly every 5% error, typically in 18 seconds, in a season it had never seen. Simple limits missed almost all of them. The cost was one false alarm per car in about every five races.",
