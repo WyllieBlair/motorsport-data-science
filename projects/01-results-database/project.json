@@ -1,7 +1,13 @@
 {
   "title": "Motorsport results database",
   "order": 7,
-  "skill": "Data engineering",
+  "stage": "After the flag",
+  "row": {
+    "answer": "Yes, for results. It also shows that two titles went to a driver who had scored fewer points than a rival.",
+    "figure": "1,563 of 1,566",
+    "measure": "drivers' season points match the official table",
+    "basis": "Every season since 1950"
+  },
   "question": "Can one tested SQL database answer questions across every F1 season?",
   "status": "First results",
   "finding": "Every F1 season since 1950 in one checked database, with 640,000 lap times. It shows that two titles, in 1964 and 1988, went to a driver who had scored fewer points than a rival, because only the best results counted.",

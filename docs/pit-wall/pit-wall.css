@@ -1,7 +1,7 @@
 main{padding-bottom:64px}
 form{display:flex;flex-wrap:wrap;gap:16px;margin-top:24px}
 label{display:grid;gap:6px;font-weight:600;font-size:16px;flex:1 1 200px;max-width:300px}
-select{font:600 17px Montserrat,system-ui,sans-serif;height:50px;padding:0 12px;border:2px solid var(--sunset);border-radius:12px;background:var(--navy);color:var(--white);width:100%}
+select{font:600 17px Montserrat,system-ui,sans-serif;height:50px;padding:0 12px;border:2px solid var(--rule);border-radius:var(--radius);background:var(--navy);color:var(--white);width:100%}
 .panel{margin:0 0 28px}
 p.panel{max-width:none}
 .panel h2{margin:0 0 12px}
@@ -9,10 +9,10 @@ p.panel{max-width:none}
 .lapbar input{flex:1 1 260px;height:32px;accent-color:var(--teal)}
 .lapbar .button{margin:0;min-width:104px;font:700 17px Montserrat,system-ui,sans-serif;cursor:pointer}
 .lapbar .button:hover{background:var(--navy);border-color:var(--navy);color:var(--white)}
-.step{width:44px;height:44px;border:2px solid var(--teal);border-radius:12px;background:none;color:var(--navy);font:700 20px Montserrat,system-ui,sans-serif;cursor:pointer}
+.step{width:44px;height:44px;border:2px solid var(--teal);border-radius:var(--radius);background:none;color:var(--navy);font:700 20px Montserrat,system-ui,sans-serif;cursor:pointer}
 .step:hover{background:#dcebf0}
 #lapname{min-width:108px;font-variant-numeric:tabular-nums}
-.status{padding:3px 12px;border-radius:99px;font-size:14px;font-weight:700;border:2px solid var(--teal)}
+.status{padding:3px 12px;border-radius:var(--radius);font-size:14px;font-weight:700;border:2px solid var(--teal)}
 .status.SC,.status.VSC{background:var(--sunset);border-color:var(--sunset)}
 .status.RED{background:var(--navy);border-color:var(--navy);color:var(--white)}
 #answer{min-height:2.3em;margin:0}

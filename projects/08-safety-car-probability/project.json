@@ -1,7 +1,13 @@
 {
   "title": "Safety car probability model",
   "order": 14,
-  "skill": "Race strategy",
+  "stage": "The race",
+  "row": {
+    "answer": "The first lap is the risky one. Each later lap is about 0.9%, and circuits differ less than their reputations.",
+    "figure": "16%",
+    "measure": "chance of a full safety car on lap 1",
+    "basis": "352 races since 2010"
+  },
   "question": "How likely is a safety car on any given lap at each circuit?",
   "status": "First results",
   "finding": "The first lap is the risky one. It brought out a full safety car in about 16% of races since 2010, against 0.9% for each later lap. Circuits differ less than their reputations: from about 42% of races to 65%.",

@@ -1,19 +1,5 @@
 {
 const still=matchMedia('(prefers-reduced-motion:reduce)');
-const filters=document.querySelector('.filters');
-if(filters){
-  filters.hidden=false;
-  const buttons=[...filters.querySelectorAll('button')],cards=[...document.querySelectorAll('.feature,.card')];
-  filters.addEventListener('click',e=>{
-    const chosen=e.target.closest('button');
-    if(!chosen)return;
-    const show=()=>{
-      buttons.forEach(b=>b.setAttribute('aria-pressed',b===chosen));
-      cards.forEach(c=>{c.hidden=chosen.dataset.filter!==''&&c.dataset.skill!==chosen.dataset.filter});
-    };
-    if(document.startViewTransition&&!still.matches)document.startViewTransition(show);else show();
-  });
-}
 const menu=document.querySelector('.menu');
 if(menu){
   document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});

@@ -1,7 +1,13 @@
 {
   "title": "Tyre degradation model",
   "order": 5,
-  "skill": "Race strategy",
+  "stage": "The race",
+  "row": {
+    "answer": "About 0.05 to 0.06 seconds. The circuit matters far more than the type of tyre.",
+    "figure": "0.05 s",
+    "measure": "or a little more, lost with every lap of age",
+    "basis": "74 dry races, 2023 to 2026"
+  },
   "question": "How much time does each tyre compound lose per lap, once fuel burn is separated out?",
   "status": "First results",
   "finding": "Tyres get about 0.05 to 0.06 seconds slower with every lap they age, on average over 74 dry races. The circuit matters far more than the type of tyre.",

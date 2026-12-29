@@ -1,12 +1,13 @@
 import json
 import re
 import sys
+from html import unescape
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_site import DOCS, FEATURED, about, build, load_glossary, load_projects, site_link  # noqa: E402
+from build_site import DOCS, STAGES, about, build, load_glossary, load_projects, site_link  # noqa: E402
 
 
 def test_every_project_folder_gets_a_page(tmp_path):
@@ -69,14 +70,21 @@ def test_homepage_draws_the_whole_lap(tmp_path):
     assert html.count('class="edge"') == len(lap["speed"]) - 1
 
 
-def test_homepage_shows_every_project_once_in_order(tmp_path):
+def test_homepage_asks_every_question_once_in_order(tmp_path):
     build(tmp_path)
     html = (tmp_path / "index.html").read_text(encoding="utf-8")
     projects = load_projects()
     assert len({p["order"] for p in projects}) == len(projects)
-    assert html.count('class="feature"') == FEATURED
-    shown = re.findall(r"<h3>(?:<a [^>]*>)?([^<]+)", html)
-    assert shown == [p["title"] for p in projects]
+    shown = [unescape(q) for q in re.findall(r"<h3><a [^>]*>([^<]+)", html)]
+    assert shown == [p["question"] for stage in STAGES for p in projects if p["stage"] == stage]
+
+
+def test_key_numbers_match_the_project_page():
+    """A result that changes in the README must change on the homepage too."""
+    for project in load_projects():
+        text = (project["folder"] / "README.md").read_text(encoding="utf-8")
+        for number in re.findall(r"\d[\d,.]*", project.get("row", {}).get("figure", "")):
+            assert re.search(rf"(?<![\d.,]){re.escape(number)}(?![\d]|[.,]\d)", text), f"{project['title']}: {number}"
 
 
 def test_newcomers_get_every_term_explained(tmp_path):

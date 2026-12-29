@@ -18,7 +18,7 @@
 <style>
 form{display:flex;flex-wrap:wrap;gap:16px;margin-top:24px}
 label{display:grid;gap:6px;font-weight:600;font-size:16px;flex:0 1 280px}
-select{font:600 17px Montserrat,system-ui,sans-serif;height:50px;padding:0 12px;border:2px solid var(--sunset);border-radius:12px;background:var(--navy);color:var(--white);width:100%}
+select{font:600 17px Montserrat,system-ui,sans-serif;height:50px;padding:0 12px;border:2px solid var(--rule);border-radius:var(--radius);background:var(--navy);color:var(--white);width:100%}
 .panel+.panel{margin-top:28px}
 .panel h2{margin-top:0}
 main{padding-bottom:64px}
@@ -45,6 +45,7 @@ main{padding-bottom:64px}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header class="bar"><div class="in">
 <a class="brand" href="../">Wyllie Blair <span>Motorsport data science</span></a>
 <nav aria-label="Main">
@@ -54,7 +55,7 @@ main{padding-bottom:64px}
 <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
 </nav>
 </div></header>
-<main class="in">
+<main class="in" id="main">
 <div class="title">
 <h1>Race strategy simulator</h1>
 <p class="lead">Pick a race and a driver to compare pit plans. Each chart shows where the driver finished in 1,000 simulated races, using only what was known before the real one. Races the car did not finish count as last, which is the small group on the right.</p>

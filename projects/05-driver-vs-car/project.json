@@ -1,7 +1,13 @@
 {
   "title": "Driver versus car performance",
   "order": 2,
-  "skill": "Performance",
+  "stage": "After the flag",
+  "row": {
+    "answer": "Mostly the car. The driver accounts for about 6% of the differences in race pace.",
+    "figure": "84%",
+    "measure": "of the differences in race pace come from the car",
+    "basis": "Every season since 2006"
+  },
   "question": "How much of a result is the driver, and how much is the car?",
   "status": "First results",
   "finding": "Mostly the car. Since 2006 it accounts for about 84% of the differences in race pace and the driver for 6%. Finishing places are less predictable: 60% car, 9% driver and the rest from neither, such as strategy and luck. The driver's part has probably grown since 2022, as the cars became closer.",

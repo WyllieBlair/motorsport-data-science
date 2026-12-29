@@ -21,8 +21,13 @@ SITE_URL = "https://wyllieblair.github.io/motorsport-data-science/"
 STATUSES = ["First results", "In progress", "Planned"]
 HERO_WIDTH = 1200
 SPEED_COLOURS = [(15, 90, 108), (95, 167, 181), (239, 220, 174), (242, 166, 26)]  # slow to fast
-REQUIRED = {"title", "order", "skill", "question", "status"}
-FEATURED = 3  # projects with a large panel on the homepage
+REQUIRED = {"title", "order", "stage", "question", "status"}
+STAGES = {  # the homepage and menu follow a race weekend
+    "Setting up the car": "What makes a lap fast, and what a driver or a sensor is getting wrong.",
+    "Qualifying": "Where drivers find time, and how much the grid matters.",
+    "The race": "When to stop, and what could change the plan.",
+    "After the flag": "What the results say about the cars and the drivers.",
+}
 
 
 def fill(template: str, **values: str) -> str:
@@ -45,8 +50,10 @@ def load_projects() -> list[dict]:
             raise ValueError(f"{name} is missing {', '.join(sorted(missing))}")
         if project["status"] not in STATUSES:
             raise ValueError(f"{name}: status must be one of {', '.join(STATUSES)}")
-        if project["status"] == "First results" and "finding" not in project:
-            raise ValueError(f"{name} has results, so it needs a finding")
+        if project["stage"] not in STAGES:
+            raise ValueError(f"{name}: stage must be one of {', '.join(STAGES)}")
+        if project["status"] == "First results" and not {"finding", "row"} <= project.keys():
+            raise ValueError(f"{name} has results, so it needs a finding and a row")
         if "image" in project and "alt" not in project:
             raise ValueError(f"{name}: the image needs alt text")
         if unknown := set(project.get("terms", [])) - glossary.keys():
@@ -113,36 +120,35 @@ def terms(project: dict) -> str:
     return f'<details class="terms"><summary>Key terms explained</summary><dl>{entries}</dl></details>'
 
 
-def feature(project: dict) -> str:
-    url = f"projects/{project['slug']}/"
-    first, image = url, ""
-    actions = f'<a class="button" href="{url}">Read the project</a>'
-    if "demo" in project:
-        first = escape(project["demo"])
-        actions = (f'<a class="button" href="{first}">Try it</a>\n'
-                   f'<a class="button quiet" href="{url}">Read the project</a>')
-    if "image" in project:
-        image = (f'<a class="shot" href="{first}" tabindex="-1">'
-                 f'<img src="{escape(project["image"])}" alt="{escape(project["alt"])}"></a>')
-    return f"""<article class="feature" data-skill="{escape(project["skill"])}"><div>{pill(project)}
-<h3>{escape(project["title"])}</h3>
-<p>{escape(project.get("finding", project["question"]))}</p>
-<p class="actions">{actions}</p>
-</div>{image}</article>"""
+def lead(project: dict) -> str:
+    """The band under the top of the homepage: one real answer from an interactive project."""
+    return f"""<section class="call"><div class="in">
+<div><h2>{escape(project["lead"]["title"])}</h2>
+<p>{escape(project["lead"]["text"])}</p>
+<a class="button" href="{escape(project["demo"])}">Replay a race</a></div>
+<img src="{escape(project["image"])}" alt="{escape(project["alt"])}" loading="lazy">
+</div></section>"""
 
 
-def card(project: dict) -> str:
-    image = ""
-    if "image" in project:
-        image = (f'<span class="thumb"><img src="{escape(project["image"])}" '
-                 f'alt="{escape(project["alt"])}" loading="lazy"></span>')
-    return (
-        f'<li class="card" data-skill="{escape(project["skill"])}" '
-        f'style="view-transition-name:card-{project["slug"]}">{image}<div>{pill(project)}'
-        f'<h3><a href="projects/{project["slug"]}/">{escape(project["title"])}</a></h3>'
-        f'<p>{escape(project.get("finding", project["question"]))}</p>'
-        f'<small>{escape(project["skill"])}</small></div></li>'
-    )
+def row(project: dict) -> str:
+    """One project on the homepage: its question, answer, key number and what that was tested on."""
+    result = project.get("row", {})
+    answer = f'<p>{escape(result["answer"])}</p>' if result else ""
+    demo = f'<a class="try" href="{escape(project["demo"])}">Try it yourself</a>' if "demo" in project else ""
+    evidence = (f'<p class="figure"><b>{escape(result["figure"])}</b> {escape(result["measure"])}</p>'
+                f'<p class="basis">{escape(result["basis"])}</p>') if result else pill(project)
+    return (f'<li><div><h3><a href="projects/{project["slug"]}/">{escape(project["question"])}</a></h3>'
+            f'{answer}{demo}</div>{evidence}</li>')
+
+
+def stages(projects: list[dict]) -> str:
+    groups = []
+    for stage, intro in STAGES.items():
+        rows = "\n".join(row(p) for p in projects if p["stage"] == stage)
+        if rows:
+            groups.append(f'<section class="stage"><header><h2>{stage}</h2><p>{intro}</p></header>\n'
+                          f'<ol>{rows}</ol></section>')
+    return "\n".join(groups)
 
 
 def wall_colour(speed: float, side_on: float) -> str:
@@ -191,20 +197,15 @@ def hero_lap() -> dict[str, str]:
     }
 
 
-def speed_trace() -> str:
-    """The same lap's speed as a flat line, for the top of project pages."""
-    speed = json.loads((TEMPLATES / "hero-lap.json").read_text(encoding="utf-8"))["speed"]
-    return " ".join(f"{i * 1200 / (len(speed) - 1):.1f},{116 - v * 0.33:.1f}" for i, v in enumerate(speed))
-
-
 def menu(projects: list[dict], root: str) -> str:
     groups = []
-    for skill in sorted({p["skill"] for p in projects}):
+    for stage in STAGES:
         links = "".join(
             f'<li><a href="{root}projects/{p["slug"]}/">{escape(p["title"])}</a></li>'
-            for p in projects if p["skill"] == skill
+            for p in projects if p["stage"] == stage
         )
-        groups.append(f"<div><strong>{escape(skill)}</strong><ul>{links}</ul></div>")
+        if links:
+            groups.append(f"<div><strong>{stage}</strong><ul>{links}</ul></div>")
     return "\n".join(groups)
 
 
@@ -236,17 +237,11 @@ def about(folder: Path = TEMPLATES) -> str:
 
 
 def home_page(projects: list[dict]) -> str:
-    skills = sorted({p["skill"] for p in projects})
-    filters = ['<button type="button" data-filter="" aria-pressed="true">All</button>'] + [
-        f'<button type="button" data-filter="{escape(s)}" aria-pressed="false">{escape(s)}</button>'
-        for s in skills
-    ]
     section = about()
     content = fill(
         "home.html", about=section, name='<a href="#about">Wyllie Blair</a>' if section else "Wyllie Blair",
-        count=str(len(projects)), filters="\n".join(filters),
-        features="\n".join(map(feature, projects[:FEATURED])),
-        cards="\n".join(map(card, projects[FEATURED:])), **hero_lap(),
+        count=str(len(projects)), lead="\n".join(lead(p) for p in projects if "lead" in p),
+        stages=stages(projects), **hero_lap(),
     )
     return page(
         projects, "./", "", "Wyllie Blair | Motorsport data science",
@@ -271,14 +266,14 @@ def project_page(projects: list[dict], index: int) -> str:
             pager.append(f'<a class="{label.lower()}" href="../{other["slug"]}/">'
                          f'<small>{label}</small>{escape(other["title"])}</a>')
     content = fill(
-        "project.html", root=root, trace=speed_trace(), name=escape(project["title"]),
-        question=escape(project["question"]), body=body, actions=actions, pager="\n".join(pager), slug=project["slug"],
-        tags=f'{pill(project)} {escape(project["skill"])}',
+        "project.html", root=root, name=escape(project["title"]),
+        question=escape(project["question"]), body=body, actions=actions, pager="\n".join(pager),
+        tags=f'{pill(project)} {project["stage"]}',
         contents="\n".join(f'<li><a href="#{s["id"]}">{s["name"]}</a></li>' for s in sections),
     )
     return page(
         projects, root, f"projects/{project['slug']}/", f"{project['title']} | Wyllie Blair",
-        project["question"], content, project.get("image", "assets/share.jpg"),
+        project.get("finding", project["question"]), content, project.get("image", "assets/share.jpg"),
     )
 
 

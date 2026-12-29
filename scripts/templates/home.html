@@ -1,10 +1,7 @@
-<section class="hero">
-<div class="in intro">
-<h1>Data science for motorsport</h1>
-<div>
-<p class="lead">I'm {{name}}. I use real race data to answer questions a team would ask: when to stop, how fast tyres fade, and how much is down to the driver.</p>
-<p class="actions"><a class="button" href="#projects">Browse all {{count}} projects</a> <a class="button quiet" href="pit-wall/">Replay a race</a></p>
-</div>
+<section class="hero in">
+<div class="intro">
+<h1>{{count}} motorsport questions, answered with data</h1>
+<p class="lead">I'm {{name}}. I use data to work out when to stop, how fast tyres fade and how much is down to the driver. Each answer says how it was tested and where it falls short.</p>
 </div>
 <figure class="lap" id="lap">
 <svg viewBox="{{lap_view}}" role="img" aria-label="{{lap_name}}, drawn as a wall around the circuit that is taller where the car is faster">
@@ -14,8 +11,8 @@
 </g>
 <g class="car" hidden><polyline class="trail"/><line class="post"/><circle class="glow" r="15"/><circle class="dot" r="6"/></g>
 </svg>
-<figcaption class="in">
-<p><strong>{{lap_name}}</strong><br>The faster the car, the taller the wall. Drawn from <a href="https://openf1.org">OpenF1</a> timing data.</p>
+<figcaption>
+<p>{{lap_name}}. The faster the car, the taller the wall. Drawn from <a href="https://openf1.org">OpenF1</a> timing data.</p>
 <div class="readout">
 <p><b id="lap-speed" hidden></b><span hidden>km/h</span></p>
 <p><b id="lap-gear" hidden></b><span hidden>gear</span></p>
@@ -26,17 +23,8 @@
 <script type="application/json" id="lap-data">{{lap_data}}</script>
 </figure>
 </section>
-<section id="projects"><div class="in">
-<h2>All {{count}} projects</h2>
-<p class="lead">The strongest come first. New to racing or to data science? Every project page explains its terms.</p>
-<div class="filters" role="group" aria-label="Filter projects by topic" hidden>
-{{filters}}
+{{lead}}
+<div class="in" id="projects">
+{{stages}}
 </div>
-<div class="features">
-{{features}}
-</div>
-<ul class="cards">
-{{cards}}
-</ul>
-</div></section>
 {{about}}

@@ -1,7 +1,13 @@
 {
   "title": "Endurance strategy under uncertainty",
   "order": 10,
-  "skill": "Race strategy",
+  "stage": "The race",
+  "row": {
+    "answer": "Stop under caution once at least 30% of the fuel is used. That comes close to the best possible policy.",
+    "figure": "4 min",
+    "measure": "saved over 24 hours",
+    "basis": "Simulated races only"
+  },
   "question": "How should a team in a 24-hour race plan fuel, tyres and drivers around safety car periods?",
   "status": "First results",
   "finding": "When the safety car slows a 24-hour race, should you stop for fuel? In simulated races, stopping whenever at least 30% of the fuel was used saved about 4 minutes, nearly as much as the best possible policy.",
