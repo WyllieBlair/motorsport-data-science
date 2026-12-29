@@ -31,6 +31,8 @@ pytest -q
 
 Each project's README explains how to reproduce its results. Data is downloaded on first use and kept in `data/`. Code shared between projects is in `src/racelab/`.
 
+OpenF1's data is licensed CC BY-NC-SA 4.0, for non-commercial use. The track widths and lines in the lap time and racing line projects come from the TUM racetrack database.
+
 ## Update the portfolio site
 
 Each project's page is made from its own folder, so projects can be worked on separately:
