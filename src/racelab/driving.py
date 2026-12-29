@@ -26,7 +26,7 @@ LIFT = 0.10  # a throttle dip this deep counts as a lift
 TURNED = 0.2  # share of the corner's peak steering that counts as turning
 NEAR = 100  # metres either side of the slowest point in which corrections are counted
 CORRECTION = np.radians(4)  # a steering wheel reversal this big counts as a correction
-SLOW_LAP = 1.03  # laps this far off the best are not a fair sample of the driver
+SLOW_LAP = 1.02  # laps this far off the best usually hold a mistake or cold tyres
 FEWEST = 5  # laps needed before spread means anything
 DRAWS = 2000
 
@@ -68,8 +68,8 @@ def sample_rate(table: pd.DataFrame) -> float:
     return RATE if abs(rate / RATE - 1) < 0.03 else rate
 
 
-def load(path: Path, seconds: float | None = None) -> Lap | None:
-    """One lap file, or None if it is not a full lap without a pit visit."""
+def read(path: Path) -> pd.DataFrame | None:
+    """The samples of one lap file, or None if it is not a full lap without a pit visit."""
     table = pd.read_csv(path)
     if missing := set(NEEDED) - set(table):
         raise ValueError(f"{Path(path).name} has no column for {', '.join(sorted(missing))}")
@@ -88,6 +88,15 @@ def load(path: Path, seconds: float | None = None) -> Lap | None:
     place = table.get("PositionType", pd.Series(0, index=table.index))
     if place.isin([PIT_LANE, PIT_STOP]).any():
         return None
+    return table.assign(LapDistPct=share)
+
+
+def load(path: Path, seconds: float | None = None) -> Lap | None:
+    """One lap file, or None if it is not a full lap without a pit visit."""
+    table = read(path)
+    if table is None:
+        return None
+    share, place = table["LapDistPct"].to_numpy(), table.get("PositionType", pd.Series(0, index=table.index))
     pedals = {}
     for name in ("Brake", "Throttle"):
         pedal = table[name].to_numpy(float)
