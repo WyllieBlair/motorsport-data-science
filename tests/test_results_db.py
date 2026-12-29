@@ -2,12 +2,13 @@
 
 import json
 import sqlite3
+import zipfile
 from pathlib import Path
 
 import pytest
 
 from racelab import jolpica
-from racelab.results_db import create, load, seconds
+from racelab.results_db import classified, create, load, load_laps, seconds
 
 QUERIES = Path(__file__).parents[1] / "projects" / "01-results-database" / "queries"
 
@@ -59,6 +60,45 @@ def test_every_score_counts_without_a_rule(db):
     db.execute("DELETE FROM scoring_rules")
     total, counted = points(db, "prost")
     assert total == counted
+
+
+def test_only_the_best_car_counted_for_constructors_until_1978(db):
+    counted = "SELECT total_points, counted_points FROM constructor_points"
+    assert db.execute(counted).fetchall() == [(15 * 15 + 9, 15 * 15 + 9)]
+    db.execute("UPDATE races SET year = 1965")
+    db.execute("UPDATE scoring_rules SET year = 1965, counted = 6")
+    assert db.execute(counted).fetchall() == [(16 * 9, 6 * 9)]
+    db.execute("UPDATE races SET year = 1961")  # 8 points for a win, against 9 for drivers
+    db.execute("UPDATE scoring_rules SET year = 1961")
+    assert db.execute(counted).fetchall() == [(16 * 8, 6 * 8)]
+
+
+def test_disqualified_cars_are_not_classified():
+    assert classified({"positionText": "3", "status": "+1 Lap"})
+    assert not classified({"positionText": "19", "status": "Disqualified"})
+    assert not classified({"positionText": "R", "status": "Engine"})
+
+
+def test_loads_laps_and_pit_stops_from_the_dump(db, tmp_path, monkeypatch):
+    tables = {
+        "session": "id,round_id,type\n1,1,R\n2,1,Q1",
+        "sessionentry": "id,session_id,round_entry_id\n1,1,1\n2,2,1",
+        "roundentry": "id,team_driver_id\n1,1",
+        "teamdriver": "id,driver_id\n1,1",
+        "driver": "id,reference\n1,senna",
+        "round": "id,number,season_id\n1,3,1",
+        "season": "id,year\n1,1988",
+        # The second lap is from qualifying, and the third has no lap number.
+        "lap": "id,session_entry_id,number,position,time\n1,1,1,2,00:01:30.5\n2,2,1,,00:01:20\n3,1,,,00:01:25",
+        "pitstop": "session_entry_id,lap_id,number,duration\n1,1,1,00:00:24.036",
+    }
+    with zipfile.ZipFile(tmp_path / "dump.zip", "w") as archive:
+        for name, text in tables.items():
+            archive.writestr(f"formula_one_{name}.csv", text)
+    monkeypatch.setattr(jolpica, "CACHE", tmp_path)
+    load_laps(db)
+    assert db.execute("SELECT * FROM lap_times").fetchall() == [(3, "senna", 1, 2, 90.5)]
+    assert db.execute("SELECT * FROM pit_stops").fetchall() == [(3, "senna", 1, 1, 24.036)]
 
 
 def test_results_need_a_known_driver(db):

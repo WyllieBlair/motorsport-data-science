@@ -1,31 +1,46 @@
-Allowed,Fault,Method,Faults,Within10,Within60,Within120,MedianSeconds
-0.1,Stuck,Simple limits,140,0.0,1.0,1.0,11.91
-0.1,Stuck,Engine check,140,0.807,1.0,1.0,5.47
-0.1,Stuck,Both together,140,0.807,1.0,1.0,5.55
-0.1,Dropout,Simple limits,140,0.836,1.0,1.0,0.27
-0.1,Dropout,Engine check,140,0.979,1.0,1.0,1.61
-0.1,Dropout,Both together,140,1.0,1.0,1.0,0.27
-0.1,Reads 5% low,Simple limits,140,0.0,0.007,0.007,inf
-0.1,Reads 5% low,Engine check,140,0.107,0.979,0.986,18.509
-0.1,Reads 5% low,Both together,140,0.079,0.971,0.986,19.171
-0.1,Slow drift,Simple limits,140,0.0,0.0,0.007,inf
-0.1,Slow drift,Engine check,140,0.0,0.993,1.0,30.09
-0.1,Slow drift,Both together,140,0.0,0.993,1.0,30.09
-0.1,Spikes,Simple limits,140,0.143,0.607,0.843,44.451
-0.1,Spikes,Engine check,140,0.007,0.121,0.314,inf
-0.1,Spikes,Both together,140,0.036,0.393,0.65,77.23
-0.5,Stuck,Simple limits,140,0.9,1.0,1.0,8.709
-0.5,Stuck,Engine check,140,0.871,1.0,1.0,4.83
-0.5,Stuck,Both together,140,0.971,1.0,1.0,5.071
-0.5,Dropout,Simple limits,140,0.986,1.0,1.0,0.27
-0.5,Dropout,Engine check,140,0.979,1.0,1.0,1.61
-0.5,Dropout,Both together,140,1.0,1.0,1.0,0.27
-0.5,Reads 5% low,Simple limits,140,0.0,0.007,0.007,inf
-0.5,Reads 5% low,Engine check,140,0.136,0.986,0.986,16.35
-0.5,Reads 5% low,Both together,140,0.114,0.986,0.986,16.951
-0.5,Slow drift,Simple limits,140,0.007,0.014,0.036,inf
-0.5,Slow drift,Engine check,140,0.0,0.993,1.0,27.79
-0.5,Slow drift,Both together,140,0.0,0.993,1.0,28.309
-0.5,Spikes,Simple limits,140,0.243,0.893,0.979,21.391
-0.5,Spikes,Engine check,140,0.014,0.414,0.657,74.211
-0.5,Spikes,Both together,140,0.164,0.771,0.95,35.071
+Version,Fault,Method,Faults,Within10,Within60,Within120,MedianSeconds
+Eight rounds,Stuck,Simple limits,230,0.0,1.0,1.0,11.95
+Eight rounds,Stuck,Engine check,230,0.87,1.0,1.0,4.731
+Eight rounds,Stuck,Both together,230,0.87,1.0,1.0,4.829
+One set of levels,Stuck,Simple limits,230,0.0,1.0,1.0,11.311
+One set of levels,Stuck,Engine check,230,0.857,1.0,1.0,5.23
+One set of levels,Stuck,Both together,230,0.817,1.0,1.0,5.471
+Separate levels,Stuck,Simple limits,230,0.883,1.0,1.0,3.189
+Separate levels,Stuck,Engine check,230,0.848,1.0,1.0,5.19
+Separate levels,Stuck,Both together,230,0.961,1.0,1.0,3.31
+Eight rounds,Dropout,Simple limits,230,0.939,1.0,1.0,0.23
+Eight rounds,Dropout,Engine check,230,0.97,1.0,1.0,1.43
+Eight rounds,Dropout,Both together,230,1.0,1.0,1.0,0.23
+One set of levels,Dropout,Simple limits,230,0.891,1.0,1.0,0.23
+One set of levels,Dropout,Engine check,230,0.97,1.0,1.0,1.43
+One set of levels,Dropout,Both together,230,0.996,1.0,1.0,0.27
+Separate levels,Dropout,Simple limits,230,0.991,1.0,1.0,0.23
+Separate levels,Dropout,Engine check,230,0.97,1.0,1.0,1.43
+Separate levels,Dropout,Both together,230,1.0,1.0,1.0,0.23
+Eight rounds,Reads 5% low,Simple limits,230,0.0,0.004,0.009,inf
+Eight rounds,Reads 5% low,Engine check,230,0.2,0.983,0.996,15.95
+Eight rounds,Reads 5% low,Both together,230,0.187,0.983,0.996,16.069
+One set of levels,Reads 5% low,Simple limits,230,0.0,0.004,0.013,inf
+One set of levels,Reads 5% low,Engine check,230,0.143,0.983,0.996,16.97
+One set of levels,Reads 5% low,Both together,230,0.122,0.978,0.996,17.67
+Separate levels,Reads 5% low,Simple limits,230,0.0,0.0,0.0,inf
+Separate levels,Reads 5% low,Engine check,230,0.104,0.983,0.996,17.171
+Separate levels,Reads 5% low,Both together,230,0.091,0.978,0.996,17.789
+Eight rounds,Slow drift,Simple limits,230,0.004,0.004,0.009,inf
+Eight rounds,Slow drift,Engine check,230,0.004,1.0,1.0,29.291
+Eight rounds,Slow drift,Both together,230,0.009,1.0,1.0,29.45
+One set of levels,Slow drift,Simple limits,230,0.004,0.004,0.004,inf
+One set of levels,Slow drift,Engine check,230,0.0,1.0,1.0,29.691
+One set of levels,Slow drift,Both together,230,0.0,0.996,1.0,31.571
+Separate levels,Slow drift,Simple limits,230,0.0,0.0,0.0,inf
+Separate levels,Slow drift,Engine check,230,0.0,0.996,1.0,30.271
+Separate levels,Slow drift,Both together,230,0.0,0.996,1.0,30.931
+Eight rounds,Spikes,Simple limits,230,0.143,0.613,0.852,45.27
+Eight rounds,Spikes,Engine check,230,0.017,0.126,0.252,inf
+Eight rounds,Spikes,Both together,230,0.1,0.396,0.617,87.09
+One set of levels,Spikes,Simple limits,230,0.083,0.33,0.535,112.451
+One set of levels,Spikes,Engine check,230,0.017,0.061,0.109,inf
+One set of levels,Spikes,Both together,230,0.065,0.191,0.326,inf
+Separate levels,Spikes,Simple limits,230,0.235,0.783,0.926,31.19
+Separate levels,Spikes,Engine check,230,0.017,0.043,0.061,inf
+Separate levels,Spikes,Both together,230,0.161,0.613,0.83,45.871

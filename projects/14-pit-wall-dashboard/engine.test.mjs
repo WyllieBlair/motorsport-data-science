@@ -2,13 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildRace, pitLoss, recentPace, rejoin, snapshot, stopLosses, trackPeriods, undercutChance }
+import { buildRace, lapTraffic, pitLoss, recentPace, rejoin, snapshot, stopLosses, trackPeriods, undercutChance }
   from '../../docs/pit-wall/engine.js';
 
 const START = Date.UTC(2025, 0, 1), at = s => new Date(START + s * 1000).toISOString();
-const MODEL = { pit_loss: { Here: 25 }, pit_loss_any: 22, sc_share: 0.5, vsc_share: 0.6, sc_rate: 0.01,
+const MODEL = { pit_loss: { Here: 25 }, pit_loss_any: 22, sc_rate: 0.01,
+  caution: { SC: { share: 0.5, weights: [99, 0, 0, 0], spread: 0.01 } },
   stints: { MEDIUM: 20 }, stop_weights: [-99, 0, 0, 0], loss_spread: 0.01,
-  undercut: { weights: [0, -1, 1] } };
+  undercut: { weights_before: [1, -1] } };
 
 // Six cars 4 s apart, all lapping in 90 s. AAA leads. Stops cost 20 s.
 function raw({ laps = 20, stops = {}, messages = [], ends = {}, outLap = 15 } = {}) {
@@ -86,6 +87,7 @@ test('safety cars are read from race control', () => {
 test('undercut chances fall with the gap and stop at the model range', () => {
   assert.equal(undercutChance(1, MODEL), 0.5);
   assert.ok(undercutChance(0.2, MODEL) > undercutChance(2.5, MODEL));
+  assert.ok(undercutChance(1, MODEL, 5) < 0.01); // a penalty to serve
   assert.equal(undercutChance(5, MODEL), null);
   assert.equal(undercutChance(NaN, MODEL), null);
 });
@@ -99,4 +101,27 @@ test('rivals who may stop too, and an uncertain stop, change the place and widen
   assert.deepEqual(place(half), [2, 3, 4]);
   const unsure = guess({ loss_spread: 5 });
   assert.ok(unsure.best < 5 && unsure.worst > 5);
+});
+
+test('a penalty counts from when it is announced until the next stop', () => {
+  const race = buildRace(raw({ stops: { BBB: 10 }, messages: [
+    { date: at(90 * 5 + 1), message: 'FIA STEWARDS: 5 SECOND TIME PENALTY FOR CAR 1 (BBB) - TRACK LIMITS' },
+    { date: at(90 * 12), message: 'FIA STEWARDS: PENALTY SERVED - 5 SECOND TIME PENALTY FOR CAR 1 (BBB) - TRACK LIMITS' }] }));
+  const penalty = lap => snapshot(race, lap).rows.find(r => r.name === 'BBB').penalty;
+  assert.deepEqual([5, 6, 9, 10, 15].map(penalty), [0, 5, 5, 0, 0]);
+});
+
+test('lapped cars get a forecast, and can be in the way', () => {
+  const data = raw({ stops: { FFF: 5 }, outLap: 75 }); // FFF loses 80 s, so it runs 100 s behind
+  const race = buildRace(data), view = snapshot(race, 12), last = view.rows.at(-1);
+  assert.deepEqual([last.name, last.down, last.behind], ['FFF', 1, 100]);
+  assert.equal(rejoin(view, 'FFF', 20, MODEL).position, 6);
+  assert.deepEqual(lapTraffic(view, 'AAA', 12, race.usual), { name: 'FFF', by: 2 });
+  assert.equal(lapTraffic(view, 'AAA', 20, race.usual), null);
+});
+
+test('under a safety car the stop is cheaper and rivals stop too', () => {
+  const view = snapshot(buildRace(raw()), 9);
+  assert.equal(rejoin(view, 'AAA', 18, MODEL).position, 5);
+  assert.equal(rejoin(view, 'AAA', 18, MODEL, 'SC').position, 1);
 });

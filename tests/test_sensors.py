@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from racelab.sensors import (FAULTS, add_fault, alarm_level, alarms, calibrate, checks, delays,
-                             false_alarms, gear_ratios, monitored)
+from racelab.sensors import (FAULTS, add_fault, alarm_level, alarms, calibrate, checks, combined, delays,
+                             false_alarms, gear_ratios, monitored, unusual)
 
 RATIOS = {3: 0.014, 4: 0.017, 5: 0.020, 6: 0.023, 7: 0.026, 8: 0.029}
 
@@ -80,3 +80,17 @@ def test_rarely_used_gears_are_not_trusted():
     slow = car[(car["Gear"] != 3) | (car.index < 200)].reset_index(drop=True)
     assert 3 in counts and 3 in gear_ratios(slow, needed=1).index
     assert 3 not in gear_ratios(slow, needed=100).index
+
+
+def test_slow_running_and_low_gears_are_unusual():
+    car = drive(0)
+    slow = car.assign(Speed=car["Speed"].where(car.index < 3000, car["Speed"] * 0.5))
+    odd = unusual(slow, usual_speed=float(car["Speed"].median()))
+    assert odd[3300:].all()
+    high_gears = car["Gear"].rolling(10).min() > 3
+    assert not odd[500:3000][high_gears[500:3000]].any()
+
+
+def test_each_kind_of_running_uses_its_own_level():
+    signs, odd = pd.DataFrame({"Jump": [10.0, 10.0]}), pd.Series([False, True])
+    assert combined(signs, ({"Jump": 5}, {"Jump": 20}), odd).tolist() == [2, 0.5]

@@ -4,6 +4,7 @@ Races are named by OpenF1's circuit_short_name. Data starts in 2023.
 """
 
 import json
+import re
 import time
 from pathlib import Path
 from urllib.error import HTTPError
@@ -179,3 +180,28 @@ def track_temperature(year: int, circuit: str) -> float:
     weather = get("weather", session_key=session_key(year, circuit, "Race"))
     laps, time = race_laps(year, circuit), seconds(weather["date"])
     return float(weather.loc[time.between(laps["Time"].min(), laps["Time"].max()), "track_temperature"].mean())
+
+
+def penalties_served(year: int, circuit: str) -> pd.Series:
+    """Seconds of time penalty served at each stop, by driver and lap.
+
+    A time penalty is served at the driver's next stop after it is announced.
+    Penalties with no later stop are added to the race time, so they are left out.
+    """
+    key = session_key(year, circuit, "Race")
+    names = get("drivers", session_key=key).set_index("driver_number")["name_acronym"]
+    messages, stops = get("race_control", session_key=key), get("pit", session_key=key)
+    served: dict[tuple[str, int], int] = {}
+    if stops.empty:
+        return pd.Series(served, dtype=float)
+    for message in messages.sort_values("date").itertuples():
+        text = str(message.message).upper()
+        found = re.search(r"(\d+) SECOND TIME PENALTY FOR CAR (\d+)", text)
+        if not found or "PENALTY SERVED" in text:
+            continue
+        length, car = map(int, found.groups())
+        later = stops.loc[(stops["driver_number"] == car) & (stops["lap_number"] >= message.lap_number), "lap_number"]
+        if len(later) and car in names.index:
+            stop = (names[car], int(later.min()))
+            served[stop] = served.get(stop, 0) + length
+    return pd.Series(served, dtype=float)

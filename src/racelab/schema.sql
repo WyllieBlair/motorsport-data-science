@@ -57,6 +57,25 @@ CREATE TABLE qualifying (
     PRIMARY KEY (race_id, driver_id)
 );
 
+-- Race laps since 1996, and pit stops since 2011.
+CREATE TABLE lap_times (
+    race_id   INTEGER NOT NULL REFERENCES races,
+    driver_id TEXT NOT NULL REFERENCES drivers,
+    lap       INTEGER NOT NULL CHECK (lap > 0),
+    position  INTEGER,
+    seconds   REAL NOT NULL CHECK (seconds > 0),
+    PRIMARY KEY (race_id, driver_id, lap)
+) WITHOUT ROWID;
+
+CREATE TABLE pit_stops (
+    race_id   INTEGER NOT NULL REFERENCES races,
+    driver_id TEXT NOT NULL REFERENCES drivers,
+    stop      INTEGER NOT NULL,
+    lap       INTEGER NOT NULL,
+    seconds   REAL NOT NULL,  -- time in the pit lane, which includes any red flag wait
+    PRIMARY KEY (race_id, driver_id, stop)
+) WITHOUT ROWID;
+
 -- The official final tables, kept to check the results against.
 CREATE TABLE driver_standings (
     year      INTEGER NOT NULL,
@@ -110,3 +129,35 @@ SELECT year, driver_id,
        SUM(CASE WHEN counted IS NULL OR nth <= counted THEN points ELSE 0 END) AS counted_points
 FROM ranked
 GROUP BY year, driver_id;
+
+-- Championship points by constructor. Until 1978 only a team's best car in each
+-- race counted, towards the same number of scores as for drivers.
+CREATE VIEW constructor_points AS
+WITH scored AS (
+    SELECT r.year, r.round, r.name, x.constructor_id,
+           -- Until 1961 constructors had their own scale and no point for fastest lap.
+           CASE WHEN r.year > 1961 OR x.points = 0 THEN x.points
+                ELSE CASE x.position WHEN 1 THEN 8 WHEN 2 THEN 6 WHEN 3 THEN 4 WHEN 4 THEN 3
+                                     WHEN 5 THEN 2 WHEN 6 THEN r.year >= 1960 ELSE 0 END
+           END AS points
+    FROM results x JOIN races r USING (race_id)
+), by_race AS (
+    SELECT year, round, constructor_id,
+           CASE WHEN year < 1979 THEN MAX(points) ELSE SUM(points) END AS points
+    FROM scored
+    WHERE year >= 1958 AND name <> 'Indianapolis 500'
+    GROUP BY year, round, constructor_id
+), ranked AS (
+    SELECT b.*, s.counted,
+           ROW_NUMBER() OVER (
+               PARTITION BY b.year, b.constructor_id, s.first_round ORDER BY b.points DESC
+           ) AS nth
+    FROM by_race b
+    LEFT JOIN scoring_rules s ON s.year = b.year AND b.year < 1979
+                             AND b.round BETWEEN s.first_round AND s.last_round
+)
+SELECT year, constructor_id,
+       SUM(points) AS total_points,
+       SUM(CASE WHEN counted IS NULL OR nth <= counted THEN points ELSE 0 END) AS counted_points
+FROM ranked
+GROUP BY year, constructor_id;

@@ -49,6 +49,18 @@ I then fixed the method and ran the simulator on dry 2025 and 2026 races at circ
 
 The interactive page uses the bold version for all 40 races.
 
+## Do practice long runs help?
+
+No. In Friday and Saturday practice, teams run some longer stints at close to race pace. I compared drivers on the same session, tyre and tyre age, then mixed that with qualifying and form. The best mix on earlier seasons gave practice no weight at all, in every season tested. Average error in race pace, as a share of a lap:
+
+| Season | Races | Qualifying and form | Practice only |
+|---|---|---|---|
+| 2024 | 19 | 0.26% | 0.65% |
+| 2025 | 19 | 0.28% | 0.58% |
+| 2026 | 17 | 0.38% | 0.94% |
+
+The likely reason is fuel. Teams do not say how much they carry in practice, and it changes lap time by more than most gaps between drivers.
+
 ## What did not help
 
 These were tested on the ten usual circuits, with pace from qualifying only. They were designed on 2023 and 2024, then fixed before any 2025 result was downloaded.
@@ -91,9 +103,10 @@ Install the repo as described in the [main README](../../README.md), then from t
 ```bash
 python run.py
 python check_overtaking.py
+python check_practice.py
 ```
 
-The first run downloads the data, and the whole backtest takes about 15 minutes. Use `--target 2025` for one season, and `--circuits other` for the 22 new races and the five from 2024 at those circuits. To see the interactive page locally, run this from the main folder and open `http://localhost:8000/simulator/`:
+The first run downloads the data, and the whole backtest takes about 15 minutes. The practice check downloads every practice session, which takes about 20 minutes more. Use `--target 2025` for one season, and `--circuits other` for the 22 new races and the five from 2024 at those circuits. To see the interactive page locally, run this from the main folder and open `http://localhost:8000/simulator/`:
 
 ```bash
 python -m http.server -d docs

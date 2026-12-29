@@ -14,14 +14,16 @@ Passing on track is hard, so teams try to pass in the pits. A car on fresh tyres
 
 The chance that the car behind comes out ahead, from 2023 and 2024 races:
 
-| Gap before the stop | Rival answers 1 lap later | 2 laps later | 3 laps later |
-|---|---|---|---|
-| 0.5 s | 74% | 82% | 88% |
-| 1.0 s | 61% | 71% | 80% |
-| 2.0 s | 31% | 42% | 54% |
-| 3.0 s | 12% | 18% | 26% |
+| Gap before the stop | Before the rival answers | If it answers 1 lap later | 2 laps later | 3 laps later |
+|---|---|---|---|---|
+| 0.5 s | 85% | 75% | 84% | 90% |
+| 1.0 s | 75% | 62% | 73% | 83% |
+| 2.0 s | 46% | 32% | 45% | 58% |
+| 3.0 s | 19% | 12% | 19% | 29% |
 
-These chances come from real attempts, so they include slow stops by either car.
+The first column is what a team can know when it decides. It assumes only that the rival stops within five laps. Just over half of rivals answered on the next lap.
+
+These chances come from real attempts, so they include slow stops by either car. A time penalty is served at the next stop, so add it to the gap: of ten undercuts with a penalty to serve, one worked.
 
 Staying out longer did not pay on average. When the car ahead stopped first, it also gained time on the car behind, by 1.1 seconds if the answer came a lap later.
 
@@ -35,29 +37,35 @@ The model was fitted on 2023 and 2024, then tested on 220 exchanges from 2025 an
 | One average for every exchange | 2.82 | 2.50 | 2.68 |
 | One average per circuit | 3.07 | 2.59 | 2.87 |
 
-The model beat the circuit average by 0.5 seconds (95% interval 0.1 to 1.0). For whether an undercut worked, its Brier score, where lower is better, was 0.200. Always giving the past success rate scored 0.248.
+The model beat the circuit average by 0.5 seconds (95% interval 0.1 to 1.0). For whether an undercut worked, its Brier score, where lower is better, was 0.179 once the rival's answer was known, and 0.201 before it. Always giving the past success rate scored 0.248.
 
 ![How often undercuts worked, against the model's chance, by gap](../../docs/assets/undercut-success.png)
 
-An earlier version worked out the chance from the average gain and its scatter. It gave gaps over two seconds 37%, when 24% worked. The same fault showed in 2023 and 2024, so the chance is now fitted to undercut attempts directly. That lowered the Brier score on the later seasons from 0.210 to 0.200, but those seasons had been seen by then, so it is not a fully independent test.
+An earlier version worked out the chance from the average gain and its scatter. It gave gaps over two seconds 37%, when 24% worked. The same fault showed in 2023 and 2024, so the chance is now fitted to undercut attempts directly. Counting penalties then lowered the Brier score from 0.201 to 0.179. Both changes also helped on 2023 and 2024 races left out of the fit, but the later seasons had been seen by then, so this is not a fully independent test.
 
 ## Method
 
 1. **Find exchanges:** two cars within 3.5 seconds, where one stops and the other answers one to five laps later. Both must be on dry tyres, with green flags throughout.
 2. **Measure the gain:** compare the gap on the lap before the first stop with the gap after the second car's out lap.
 3. **Take out the stops:** subtract the difference in pit lane time, so a slow stop does not look like a failed undercut.
-4. **Fit the gain:** a straight line in the laps the rival waited, using a method that limits the pull of odd races.
-5. **Fit the chance:** a logistic regression on the gap and the wait, from undercut attempts only.
+4. **Find penalties:** race control announces each time penalty, and the driver serves it at the next stop. On 2023 to 2026 races, stops with a five-second penalty took about six seconds longer than usual.
+5. **Fit the gain:** a straight line in the laps the rival waited, using a method that limits the pull of odd races.
+6. **Fit the chance:** a logistic regression on the gap and the wait, from undercut attempts without a penalty. A second one uses the gap alone, for before the rival answers.
 
-Tyre age, tyre compound, traffic at the pit exit and the circuit were all tried on 2023 and 2024 races. None made the predictions better on races left out, so the model does without them.
+The rival's tyre age did not sharpen the chance before the answer either. Tyre age, tyre compound, traffic at the pit exit and the circuit were all tried on 2023 and 2024 races. None made the predictions better on races left out, so the model does without them.
 
 ## Limits
 
 - **Not a fair sample:** teams choose when to stop. Tyre age probably does matter, but teams with worn tyres do not wait around to be measured.
-- **The wait is known only afterwards:** the chances say "if they answer in one lap", which the team stopping first cannot be sure of.
 - **Large scatter:** one exchange is typically 1.6 seconds away from the prediction. Traffic, mistakes and tyre warm-up are all in there.
-- **Pit lane time covers penalties too:** a five-second penalty served at a stop counts as a slow stop.
+- **Some rivals never answer:** the chances leave out rivals that stay out for more than five laps, because later events decide those.
 - **Left out:** six early 2023 races with no pit lane times, and stops where a car lost over ten seconds on track, which suggests damage or a puncture.
+
+## Next steps
+
+- **Done:** penalties are now told apart from slow stops, and there is a chance for before the rival answers.
+- **Not possible with this data:** a fair test of tyre age. Teams would have to stop at random, and nobody races like that.
+- **Still open:** the six early 2023 races. OpenF1 has no pit lane times for them.
 
 ## Reproduce it
 

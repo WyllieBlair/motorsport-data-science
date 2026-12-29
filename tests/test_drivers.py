@@ -6,7 +6,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from racelab.drivers import against_group, car_share, fit, qualifying_gaps, race_places, teammate_gaps, validate
+from racelab.drivers import (against_group, car_share, fit, qualifying_gaps, race_pace, race_places, share_ranges,
+                             teammate_gaps, validate)
 from racelab.results_db import SCHEMA
 
 TRUE = {"Car": 0.8, "Weekend": 0.3, "Driver": 0.3, "Form": 0.1, "Noise": 0.2}
@@ -88,3 +89,44 @@ def test_race_places_need_both_teammates_classified():
     db.executemany("INSERT INTO results VALUES (NULL, 1, 'race', ?, ?, '1', 1, ?, ?, 0, 50, 'Finished')",
                    [("a", "one", 1, 1), ("b", "one", 3, 1), ("c", "two", 2, 1), ("d", "two", 4, 0)])
     assert race_places(db, 2020, 2020).set_index("Driver")["Gap"].to_dict() == {"a": 1.0, "b": 3.0}
+
+
+def test_stated_range_covers_the_true_share(simulated):
+    low, high = share_ranges(fit(simulated[0], doubt=True), car_share)
+    assert low < car_share(TRUE) < high
+    assert high - low < 0.3
+
+
+def test_follows_a_driver_who_improves():
+    rng = np.random.default_rng(1)
+    rows, race = [], 0
+    for year in range(10):
+        for _ in range(15):
+            race += 1
+            for team in range(8):
+                car = 0.1 * team
+                for seat in range(2):
+                    # The first driver gains 0.1% on everyone else each season.
+                    level = -0.1 * year if (team, seat) == (0, 0) else 0
+                    rows.append({"Race": race, "Year": year, "Team": f"t{team}", "Driver": f"d{team}{seat}",
+                                 "Name": "", "Gap": 2 + car + level + rng.normal(0, 0.1)})
+    found = fit(pd.DataFrame(rows), steps=True)
+    assert found.spread["Step"] > 0.01
+    assert found.compare("d00", "d01")[0] == pytest.approx(-0.9, abs=0.15)
+    assert found.loss < fit(pd.DataFrame(rows)).loss - 10
+
+
+def test_race_pace_ignores_stops_and_safety_cars():
+    db = sqlite3.connect(":memory:")
+    db.executescript(SCHEMA.read_text(encoding="utf-8"))
+    db.execute("INSERT INTO races VALUES (1, 2020, 1, 'Race', '2020-01-01', 'x')")
+    base = {"a": 99.0, "b": 100.0, "c": 100.0, "d": 100.0, "e": 101.0, "f": 101.0}
+    db.executemany("INSERT INTO drivers VALUES (?, ?, NULL)", [(d, d) for d in base])
+    db.executemany("INSERT INTO results VALUES (NULL, 1, 'race', ?, ?, '1', 1, 1, 1, 0, 40, 'Finished')",
+                   [(d, "one" if d in "ab" else "two" if d in "cd" else "three") for d in base])
+    for driver, pace in base.items():
+        for lap in range(1, 11 if driver == "f" else 41):  # f retires early, so e has no teammate
+            seconds = pace * (1.5 if 20 <= lap <= 25 else 1) + (22 if lap == 15 and driver == "a" else 0)
+            db.execute("INSERT INTO lap_times VALUES (1, ?, ?, NULL, ?)", (driver, lap, seconds))
+    gaps = race_pace(db, 2020, 2020).set_index("Driver")["Gap"]
+    assert gaps.to_dict() == pytest.approx({"a": -1, "b": 0, "c": 0, "d": 0})

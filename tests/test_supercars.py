@@ -59,3 +59,17 @@ def test_names_and_rounds():
     assert operator("Briggs Motorsport 8\nTriple Eight Race Engineering 5") == "Triple Eight Race Engineering"
     assert operator("Team 18") == "Team 18"
     assert rounds_of("1-3, 11", 14) == {1, 2, 3, 11} and rounds_of("All", 2) == {1, 2}
+
+
+def test_retired_cars_are_included_on_request(monkeypatch):
+    monkeypatch.setattr(supercars, "season_page", lambda year: page())
+    with_retired = season(2020, retired=True)
+    retired = with_retired[with_retired["Place"].isna()]
+    assert retired["Driver"].tolist() == ["Driver T"] and retired["Make"].tolist() == ["Ford"]
+
+
+def test_qualifying_uses_each_cars_own_session():
+    head = "<tr><th>Pos</th><th>No</th><th>Name</th><th>Part 2</th><th>Part 1</th></tr>"
+    rows = "<tr><td>1</td><td>6</td><td>A</td><td>2:07.5</td><td></td></tr><tr><td>2</td><td>05</td><td>B</td><td></td><td>2:09.0</td></tr>"
+    times = supercars.bathurst_qualifying(f'<table class="wikitable">{head}{rows}</table>')
+    assert times == {"6": 127.5, "05": 129.0}
