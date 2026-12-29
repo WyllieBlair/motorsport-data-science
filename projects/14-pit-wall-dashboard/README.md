@@ -46,7 +46,7 @@ The browser and the test run the same code, in [`docs/pit-wall/engine.js`](../..
 
 - **Only one car stops:** the forecast holds everyone else on track. When rivals stopped on the same lap, the real place was 1.3 better on average. Otherwise it was 0.2 better.
 - **Lapped cars are ignored** as traffic, and cars a lap down get no forecast.
-- **The safety car chance is one average** for every circuit and lap.
+- **The safety car chance is one average** for every circuit and lap. The [safety car project](../08-safety-car-probability) found that a circuit's own record predicts worse, but also that lap 1 is far riskier than the rest.
 - **It replays past races.** It needs OpenF1 to be up, and OpenF1 closes free access while an F1 session is running.
 - **Not tested on people:** the plan was to time users answering strategy questions with this screen and with a timing page. That has not been done.
 

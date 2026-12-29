@@ -488,7 +488,6 @@ Year,Circuit,Lap,First,Rival,Undercut,Wait,GapBefore,GapAfter,Gain,StopGain,Tyre
 2026,Lusail,15.0,LEC,HAM,False,1.0,-1.168,9.068,-10.236,-9.793,-0.443,False,False,HARD,15.0
 2026,Lusail,30.0,LEC,HAD,True,1.0,1.219,-1.867,3.086,2.685,0.401,True,True,HARD,19.0
 2026,Lusail,34.0,RUS,ANT,False,1.0,-0.474,8.577,-9.051,-7.95,-1.101,False,True,HARD,23.0
-2026,Lusail,8.0,STR,BOT,True,1.0,1.089,8.927,-7.838,-8.062,0.224,False,False,MEDIUM,8.0
 2026,Yas Marina Circuit,31.0,ANT,VER,False,3.0,-1.561,-6.822,5.261,0.618,4.643,False,False,SOFT,17.0
 2026,Yas Marina Circuit,15.0,BOR,HUL,False,5.0,-0.637,-4.626,3.989,-0.589,4.578,False,False,MEDIUM,15.0
 2026,Yas Marina Circuit,15.0,HAD,RUS,False,4.0,-0.936,-3.509,2.573,-0.997,3.57,False,True,MEDIUM,18.0

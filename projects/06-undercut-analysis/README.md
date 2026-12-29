@@ -23,13 +23,13 @@ Staying out longer did not pay on average. When the car ahead stopped first, it 
 
 ## Does it hold up?
 
-The model was fitted on 2023 and 2024, then tested on 221 exchanges from 2025 and 2026.
+The model was fitted on 2023 and 2024, then tested on 220 exchanges from 2025 and 2026.
 
 | Average error in the seconds gained | 2025 | 2026 | Both |
 |---|---|---|---|
-| This model | 2.58 | 1.99 | 2.33 |
+| This model | 2.58 | 2.01 | 2.33 |
 | One average for every exchange | 2.82 | 2.50 | 2.68 |
-| One average per circuit | 3.07 | 2.57 | 2.85 |
+| One average per circuit | 3.07 | 2.59 | 2.87 |
 
 The model beat the circuit average by 0.5 seconds (95% interval 0.1 to 1.0). For whether an undercut worked, its Brier score, where lower is better, was 0.210. Always giving the past success rate scored 0.248.
 

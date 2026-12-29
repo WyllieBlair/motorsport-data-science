@@ -65,9 +65,11 @@ def test_caution_periods_close_on_the_matching_clear():
         (100, None, None, None, "SAFETY CAR DEPLOYED"),
         (200, None, None, None, "SAFETY CAR IN THIS LAP"),
         (260, "CLEAR", "Track", None, "TRACK CLEAR"),
+        (300, None, None, None, "VSC DEPLOYED"),
+        (340, "GREEN", "Track", None, "GREEN LIGHT"),
     ]
     messages = pd.DataFrame(rows, columns=["date", "flag", "scope", "sector", "message"])
     messages["date"] = [(base + pd.Timedelta(seconds=s)).isoformat() for s in messages["date"]]
     start = base.timestamp()
     periods = [(a - start, b - start) for a, b in caution_periods(messages)]
-    assert periods == [(0, 20), (100, 260)]
+    assert periods == [(0, 20), (100, 260), (300, 340)]
