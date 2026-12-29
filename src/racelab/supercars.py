@@ -17,6 +17,7 @@ FIRST, LAST = 2003, 2026  # earlier seasons list points, not places
 RETRIES = 6
 CIRCUIT = re.compile(r"[A-Z]{2,5}\d?")  # how a round is labelled, such as BAT or SMP2
 MAKERS = {"Manufacturer", "Make"}
+STARTED = ["Ret", "NC", "DSQ", "EX"]  # started, but not classified
 SHARED = 5  # this many pairs of drivers on the same place means they shared cars, as at Bathurst
 SAME_DRIVER = {"Cameron Waters": "Cam Waters", "Anton De Pasquale": "Anton de Pasquale", "Matthew Payne": "Matt Payne",
                "William Brown": "Will Brown", "Steve Ellery": "Steven Ellery",
@@ -140,7 +141,7 @@ def rounds_of(text: str, total: int) -> set[int]:
 
 
 def results(page: str) -> pd.DataFrame:
-    """One row per driver and race: Round, Race, Driver, No and Place (missing if not classified)."""
+    """One row per driver and race: Round, Race, Driver, No, Status and Place (missing if not classified)."""
     table = next(t for t in tables(page) if len(t) > 20 and t[0][0].startswith("Pos") and {"Driver", "No."} <= set(t[0]))
     header = next(r for r in table if r[1] == "Driver" and sum(bool(CIRCUIT.fullmatch(c)) for c in r) > 10)
     columns = [i for i, c in enumerate(header) if CIRCUIT.fullmatch(c)]
@@ -153,7 +154,8 @@ def results(page: str) -> pd.DataFrame:
             place = re.match(r"\d+", row[i])
             if row[i]:
                 rows.append({"Round": codes.index(header[i]) + 1, "Circuit": header[i], "Race": race,
-                             "Driver": driver_name(row[1]), "No": row[2], "Place": int(place[0]) if place else None})
+                             "Driver": driver_name(row[1]), "No": row[2], "Place": int(place[0]) if place else None,
+                             "Status": row[i]})
     return pd.DataFrame(rows)
 
 
@@ -176,16 +178,20 @@ def entries(page: str) -> pd.DataFrame:
     return pd.DataFrame(rows).drop_duplicates()
 
 
-def season(year: int) -> pd.DataFrame:
+def season(year: int, retired: bool = False) -> pd.DataFrame:
     """Every classified car in a season's one-driver races, with its make and team.
+
+    With retired, cars that started but were not classified are included, with no Place.
 
     Races where drivers shared cars are left out, because a place then belongs to two drivers.
     So are the short races for co-drivers alone that set the grid for some of those events.
     """
     page = season_page(year)
-    placed = results(page).dropna(subset="Place")
-    shared = placed.groupby("Race")["Place"].transform(lambda p: p.duplicated().sum()) >= SHARED
-    placed, cars = placed[~shared], entries(page)
+    placed = results(page)
+    pairs = placed.dropna(subset="Place").groupby("Race")["Place"].agg(lambda p: p.duplicated().sum())
+    placed = placed[placed["Race"].isin(pairs.index[pairs < SHARED])]
+    placed = placed[placed["Place"].notna() | (retired & placed["Status"].isin(STARTED))]
+    cars = entries(page)
     total = int(placed["Round"].max())
     cars["Rounds"] = [rounds_of(r, total) for r in cars["Rounds"]]
     rows = []
@@ -196,14 +202,35 @@ def season(year: int) -> pd.DataFrame:
         options = {(m.Make, operator(m.Team)) for m in mine.itertuples()}
         make, team = options.pop() if len(options) == 1 else (None, None)
         rows.append({"Year": year, "Round": car.Round, "Circuit": car.Circuit, "Race": car.Race,
-                     "Driver": car.Driver, "Team": team, "Make": make, "Place": int(car.Place)})
+                     "Driver": car.Driver, "Team": team, "Make": make, "Place": car.Place})
     found = pd.DataFrame(rows)
     guests = found["Team"].isna().groupby(found["Race"]).transform("sum") >= SHARED
     return found[~guests].reset_index(drop=True)
 
 
+def lap_seconds(text: str) -> float:
+    time = re.match(r"(\d+):(\d+\.\d+)", text)
+    return 60 * int(time[1]) + float(time[2]) if time else float("nan")
+
+
+def bathurst_qualifying(page: str) -> dict[str, float]:
+    """Each car's qualifying time in seconds, by number, from the session that every car took part in."""
+    found = [t for t in tables(page) if t[0][0].startswith("Pos") and "Laps" not in t[0]
+             and any(re.search(r"[Tt]ime|Part|Leg", c) for c in t[0])]
+    table = max(found, key=len)
+    header = table[0]
+    at = [i for i, c in enumerate(header) if re.search(r"[Tt]ime|Part|Leg", c)]
+    times = {}
+    for row in table[1:]:
+        laps = [lap_seconds(row[i]) for i in at if i < len(row)]
+        times[row[1] if len(row) > 1 else ""] = next((t for t in laps if t == t), float("nan"))
+    return times
+
+
 def bathurst(year: int) -> pd.DataFrame:
-    """Every car that started a Bathurst 1000: Grid, Place (missing if not classified), Laps, Drivers and Team.
+    """Every car that started a Bathurst 1000: No, Grid, Qualifying, Place, Laps, Drivers and Team.
+
+    Place is missing if the car was not classified, and Qualifying (in seconds) if it set no time.
 
     Cars sent to the back or the pit lane have no grid place, so they share the one behind the last car.
     """
@@ -220,9 +247,10 @@ def bathurst(year: int) -> pd.DataFrame:
         start = re.match(r"\d+", row[grid_at])
         place, done = re.match(r"\d+", row[pos]), re.match(r"\d+", row[laps])
         rows.append({"Year": year, "Place": int(place[0]) if place else None, "Grid": int(start[0]) if start else None,
-                     "Laps": int(done[0]) if done else 0, "Status": row[pos], "Drivers": " / ".join(row[drivers].split("\n")),
+                     "Laps": int(done[0]) if done else 0, "No": row[pos + 1], "Status": row[pos], "Drivers": " / ".join(row[drivers].split("\n")),
                      "Team": operator(row[team].split("\n")[0])})
     cars = pd.DataFrame(rows)
+    cars["Qualifying"] = cars["No"].map(bathurst_qualifying(page))
     cars["SentBack"] = cars["Grid"].isna()
     cars["Grid"] = cars["Grid"].fillna(cars["Grid"].max() + 1)
     return cars

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from racelab.startplace import bootstrap, fit_power, leave_one_out, podium_loss, win_chance
+from racelab.startplace import add_gap, bootstrap, fit_both, fit_power, leave_one_out, podium_loss, win_chance
 
 
 def simulate(power: float, count: int, seed: int = 2) -> list[pd.DataFrame]:
@@ -38,3 +38,19 @@ def test_the_grid_helps_only_when_it_matters():
     useful, useless = leave_one_out(simulate(1.0, 20)), leave_one_out(simulate(0.0, 20))
     assert useful["Model"].mean() < useful["Equal"].mean() - 0.3
     assert useless["Model"].mean() == pytest.approx(useless["Equal"].mean(), abs=0.12)
+
+
+def test_speed_is_told_apart_from_the_starting_place():
+    rng, races = np.random.default_rng(3), []
+    for year in range(60):
+        gap = rng.uniform(0, 3, 26)
+        grid = (gap + rng.normal(0, 0.5, 26)).argsort().argsort() + 1
+        order = (1.5 * gap - rng.gumbel(size=26)).argsort()  # only speed decides the race
+        races.append(pd.DataFrame({"Year": year, "Grid": grid, "Gap": gap, "Place": order.argsort() + 1}))
+    (power, pace), _ = fit_both(races, 1, rng)
+    assert power == pytest.approx(0, abs=0.3) and pace == pytest.approx(1.5, abs=0.4)
+
+
+def test_a_missing_or_slow_time_counts_as_the_slowest():
+    race = add_gap(pd.DataFrame({"Qualifying": [100.0, 101.0, 150.0, np.nan]}))
+    assert race["Gap"].tolist() == pytest.approx([0, 1, 3, 3])
