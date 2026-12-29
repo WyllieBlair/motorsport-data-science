@@ -27,7 +27,7 @@ The same corner is then compared across laps to show three things:
 
 ## Method
 
-1. **Choose fair laps.** Only full laps on track, within 3% of the best, in one car at one circuit. At least five are needed. Fetched laps all come from the latest session, so conditions are similar.
+1. **Choose fair laps.** Only full laps within 3% of the best, in one car at one circuit. At least five are needed. If the car leaves the track, that corner is left out but the rest of the lap is kept. Fetched laps all come from the latest session, so conditions are similar.
 2. **Check the clock.** The lap files have no clock column, so time comes from the sampling rate. That rate is checked against the distance between GPS positions.
 3. **Find the corners** from dips in the typical speed, and split the lap between them.
 4. **Place each event between samples**, so the braking point is not rounded to the nearest one.

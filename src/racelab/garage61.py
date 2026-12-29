@@ -18,6 +18,7 @@ from urllib.request import Request, urlopen
 API = "https://garage61.net/api/v1"
 CACHE = Path(__file__).parents[2] / "data" / "garage61"
 TRIES = 4
+PARTIAL = ("incomplete", "missing", "discontinuity", "pitlane", "pitIn", "pitOut")  # flags on unusable laps
 LONGEST_WAIT = 120  # seconds: beyond this, stop rather than hang
 
 
@@ -53,16 +54,18 @@ def find(kind: str, name: str) -> list[int]:
 
 
 def fetch(track: str, car: str, limit: int = 30) -> dict[Path, float]:
-    """Download the driver's clean laps from their latest session, with each lap's time in seconds.
+    """Download the driver's full laps from their latest session, with each lap's time in seconds.
 
-    One session only, so the laps share a track state and weather.
+    One session only, so the laps share a track state and weather. Laps
+    marked not clean are kept, because `driving` leaves out slow
+    laps, and any corner where the car left the circuit.
     """
     found = json.loads(request(
         "laps", tracks=",".join(map(str, find("tracks", track))), cars=",".join(map(str, find("cars", car))),
-        drivers="me", group="none", lapTypes=1))["items"]
-    laps = [lap for lap in found if lap["clean"] and lap["canViewTelemetry"]]
+        drivers="me", group="none", lapTypes=1, unclean="true"))["items"]
+    laps = [lap for lap in found if lap["canViewTelemetry"] and not any(lap.get(flag) for flag in PARTIAL)]
     if not laps:
-        raise ValueError(f"No clean laps with telemetry for {car} at {track}")
+        raise ValueError(f"No full laps with telemetry for {car} at {track}")
     latest = max(laps, key=lambda lap: lap["startTime"])
     where = [lap for lap in laps if all(lap[k] == latest[k] for k in ("event", "session", "track", "car"))]
     paths = {}

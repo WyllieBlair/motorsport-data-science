@@ -14,7 +14,7 @@ from scipy.signal import find_peaks
 
 NEEDED = ["Speed", "LapDistPct", "Brake", "Throttle", "SteeringWheelAngle"]
 RATE = 60  # samples a second in iRacing's own telemetry
-ON_TRACK = 3  # Garage 61's PositionType
+PIT_LANE, PIT_STOP, OFF_TRACK = 1, 2, 4  # Garage 61's PositionType
 EARTH = 6_371_000
 STEP = 2.0  # metres between points when laps are laid over each other
 DIP = 4.0  # m/s a car must slow by for a corner to count
@@ -51,6 +51,7 @@ class Lap:
     throttle: np.ndarray  # 0 to 1
     steering: np.ndarray  # radians
     seconds: float
+    off_track: np.ndarray  # true where the car was off the circuit
 
 
 def sample_rate(table: pd.DataFrame) -> float:
@@ -66,7 +67,7 @@ def sample_rate(table: pd.DataFrame) -> float:
 
 
 def load(path: Path, seconds: float | None = None) -> Lap | None:
-    """One lap file, or None if it is not a full lap on track."""
+    """One lap file, or None if it is not a full lap without a pit visit."""
     table = pd.read_csv(path)
     if missing := set(NEEDED) - set(table):
         raise ValueError(f"{Path(path).name} has no column for {', '.join(sorted(missing))}")
@@ -76,7 +77,8 @@ def load(path: Path, seconds: float | None = None) -> Lap | None:
         share = share / 100
     if len(share) < 100 or share.min() > 0.01 or share.max() < 0.99 or np.abs(np.diff(share)).max() > 0.02:
         return None
-    if "PositionType" in table and (table["PositionType"] != ON_TRACK).any():
+    place = table.get("PositionType", pd.Series(0, index=table.index))
+    if place.isin([PIT_LANE, PIT_STOP]).any():
         return None
     pedals = {}
     for name in ("Brake", "Throttle"):
@@ -86,14 +88,15 @@ def load(path: Path, seconds: float | None = None) -> Lap | None:
     speed = table["Speed"].to_numpy(float)
     length = speed.sum() / rate / (share[-1] - share[0])
     return Lap(np.arange(len(table)) / rate, np.maximum.accumulate(share) * length, speed, pedals["Brake"],
-               pedals["Throttle"], table["SteeringWheelAngle"].to_numpy(float), seconds or len(table) / rate)
+               pedals["Throttle"], table["SteeringWheelAngle"].to_numpy(float), seconds or len(table) / rate,
+               (place == OFF_TRACK).to_numpy())
 
 
 def load_all(paths: dict[Path, float | None]) -> list[Lap]:
     """Full laps at a representative pace, on one shared distance scale."""
     laps = [lap for path, seconds in paths.items() if (lap := load(path, seconds))]
     if not laps:
-        raise ValueError("None of the files holds a full lap on track")
+        raise ValueError("None of the files holds a full lap")
     best = min(lap.seconds for lap in laps)
     laps = [lap for lap in laps if lap.seconds <= SLOW_LAP * best]
     if len(laps) < FEWEST:
@@ -163,12 +166,15 @@ def measure(lap: Lap, corner) -> dict[str, float]:
     """One driver's inputs through one corner on one lap.
 
     Distances are from the corner's usual slowest point, so laps can be compared.
+    A corner where the car left the circuit is left empty: it is not a fair time.
     """
     inside = slice(*np.searchsorted(lap.distance, [corner.Start, corner.End]))
     t, d, v = lap.time[inside], lap.distance[inside], lap.speed[inside]
     brake, throttle, steering = lap.brake[inside], lap.throttle[inside], lap.steering[inside]
     low = int(v.argmin())
-    out = dict.fromkeys(MEASURES, np.nan)
+    out = dict.fromkeys(["Time", *MEASURES], np.nan)
+    if lap.off_track[inside].any():
+        return out
     out["Time"] = float(np.diff(np.interp([corner.Start, corner.End], lap.distance, lap.time))[0])
     out["MinSpeed"] = 3.6 * v[low]
     out["Coasting"] = float(((brake < PRESSED) & (throttle < PRESSED)).sum() * (t[1] - t[0]))
@@ -215,7 +221,7 @@ def measure_all(laps: list[Lap], places: pd.DataFrame) -> pd.DataFrame:
 def summary(table: pd.DataFrame) -> pd.DataFrame:
     """Per corner: the typical value and lap-to-lap spread of each measure, and time within reach."""
     by = table.groupby("Corner")
-    out = pd.DataFrame({"Time": by["Time"].median(), "WithinReach": by["Time"].median() - by["Time"].min(),
+    out = pd.DataFrame({"Laps": by["Time"].count(), "Time": by["Time"].median(), "WithinReach": by["Time"].median() - by["Time"].min(),
                         "TimeSpread": by["Time"].std()})
     for name in MEASURES:
         # Counts are averaged, since the median of 0, 0, 1 hides the correction.

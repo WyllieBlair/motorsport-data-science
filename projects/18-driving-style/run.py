@@ -158,7 +158,7 @@ def main() -> None:
     corners.round(3).to_csv(results / "corners.csv", index=False)
     habits.round(4).to_csv(results / "habits.csv", index=False)
     plot_overview(laps, places, table, corners, title, assets / "driving-style.png", bool(args.made_up))
-    worst = int(corners["WithinReach"].to_numpy().argmax())
+    worst = int(corners["WithinReach"].idxmax())
     corner = places.iloc[worst]
     plot_corner(laps, corner, table.loc[table["Corner"] == corner["Corner"], "BrakePoint"].max(),
                 f"{title}: corner {int(corner['Corner'])}, where most time is lost",

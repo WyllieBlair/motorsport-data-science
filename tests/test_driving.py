@@ -120,16 +120,28 @@ def test_percent_units_read_the_same(tmp_path):
 
 def test_unusable_files_are_left_out(tmp_path):
     table = lap_file(BEST)
-    table.assign(PositionType=np.where(table.index == 900, 4, 3)).to_csv(tmp_path / "off.csv", index=False)
+    table.assign(PositionType=np.where(table.index == 900, 1, 3)).to_csv(tmp_path / "pit.csv", index=False)
     table.iloc[:2000].to_csv(tmp_path / "part.csv", index=False)
-    assert load(tmp_path / "off.csv") is None
+    assert load(tmp_path / "pit.csv") is None
     assert load(tmp_path / "part.csv") is None
     table.drop(columns="Brake").to_csv(tmp_path / "missing.csv", index=False)
     with pytest.raises(ValueError, match="Brake"):
         load(tmp_path / "missing.csv")
 
 
-def test_only_the_drivers_own_clean_laps_from_one_session_are_fetched(tmp_path, monkeypatch):
+def test_running_wide_loses_only_that_corner(tmp_path):
+    paths = {tmp_path / f"{i}.csv": None for i in range(5)}
+    for i, path in enumerate(paths):
+        table = lap_file(BEST)
+        wide = (i == 0) & table["LapDistPct"].between(0.45, 0.46)
+        table.assign(PositionType=np.where(wide, 4, 3)).to_csv(path, index=False)
+    laps = load_all(paths)
+    table = measure_all(laps, corners(laps))
+    assert list(table.groupby("Corner")["Time"].count()) == [5, 4, 5]
+    assert list(summary(table)["Laps"]) == [5, 4, 5]
+
+
+def test_only_the_drivers_own_full_laps_from_one_session_are_fetched(tmp_path, monkeypatch):
     def lap(name, session, start, **changes):
         return {"id": name, "event": "e", "session": session, "track": 1, "car": 2, "startTime": start,
                 "lapTime": 90.0, "clean": True, "canViewTelemetry": True} | changes
@@ -139,7 +151,8 @@ def test_only_the_drivers_own_clean_laps_from_one_session_are_fetched(tmp_path, 
         "tracks": {"items": [{"id": 1, "name": "Mount Panorama", "platform": "iracing"}]},
         "cars": {"items": [{"id": 2, "name": "Supercar", "platform": "iracing"}]},
         "laps": {"items": [lap("old", 1, "2026-01-01"), lap("a", 2, "2026-02-01"),
-                           lap("b", 2, "2026-02-02"), lap("dirty", 2, "2026-02-03", clean=False)]},
+                           lap("b", 2, "2026-02-02"), lap("slip", 2, "2026-02-03", clean=False),
+                           lap("part", 2, "2026-02-04", incomplete=True)]},
     }
 
     def reply(path, **params):
@@ -149,7 +162,7 @@ def test_only_the_drivers_own_clean_laps_from_one_session_are_fetched(tmp_path, 
     monkeypatch.setattr(garage61, "request", reply)
     monkeypatch.setattr(garage61, "CACHE", tmp_path)
     monkeypatch.setattr(garage61.time, "sleep", lambda s: None)
-    assert [p.stem for p in garage61.fetch("panorama", "supercar")] == ["a", "b"]
+    assert [p.stem for p in garage61.fetch("panorama", "supercar")] == ["a", "b", "slip"]
     assert dict(asked)["laps"]["drivers"] == "me"
 
 
