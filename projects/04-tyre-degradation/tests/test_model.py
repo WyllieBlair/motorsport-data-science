@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+from fetch_data import caution_periods
 from model import clean_laps, degradation, fit, validate
 
 TRUE = {"SOFT": 0.12, "MEDIUM": 0.07, "HARD": 0.03}
@@ -33,9 +34,7 @@ def race():
                 rows.append({
                     "Driver": f"D{d:02}", "LapNumber": lap, "Stint": stint + 1,
                     "Compound": order[stint], "TyreLife": age, "LapTime": time, "Time": clock,
-                    "PitInTime": clock if pit_in else np.nan,
-                    "PitOutTime": clock if pit_out else np.nan,
-                    "TrackStatus": "4" if lap in (25, 26) else "1", "IsAccurate": True,
+                    "PitIn": pit_in, "PitOut": pit_out, "Green": lap not in (25, 26),
                 })
     return pd.DataFrame(rows)
 
@@ -43,7 +42,7 @@ def race():
 def test_cleaning_removes_unrepresentative_laps(race):
     clean = clean_laps(race)
     assert clean["LapNumber"].min() > 1
-    assert clean["PitInTime"].isna().all() and clean["PitOutTime"].isna().all()
+    assert not clean["PitIn"].any() and not clean["PitOut"].any()
     assert not clean["LapNumber"].isin([25, 26]).any()
 
 
@@ -59,3 +58,20 @@ def test_model_separates_tyre_wear_from_fuel(race):
 def test_model_beats_baselines_on_unseen_drivers(race):
     mae = validate(clean_laps(race)).drop(columns=["StintId", "LapNumber"]).abs().mean()
     assert mae["Model"] < mae["Shared trend"] < mae["No change"]
+
+
+def test_caution_periods_close_on_the_matching_clear():
+    base = pd.Timestamp("2024-01-01T12:00:00Z")
+    rows = [
+        (0, "YELLOW", "Sector", 4, "YELLOW IN TRACK SECTOR 4"),
+        (10, "CLEAR", "Sector", 7, "CLEAR IN TRACK SECTOR 7"),
+        (20, "CLEAR", "Sector", 4, "CLEAR IN TRACK SECTOR 4"),
+        (100, None, None, None, "SAFETY CAR DEPLOYED"),
+        (200, None, None, None, "SAFETY CAR IN THIS LAP"),
+        (260, "CLEAR", "Track", None, "TRACK CLEAR"),
+    ]
+    messages = pd.DataFrame(rows, columns=["date", "flag", "scope", "sector", "message"])
+    messages["date"] = [(base + pd.Timedelta(seconds=s)).isoformat() for s in messages["date"]]
+    start = base.timestamp()
+    periods = [(a - start, b - start) for a, b in caution_periods(messages)]
+    assert periods == [(0, 20), (100, 260)]

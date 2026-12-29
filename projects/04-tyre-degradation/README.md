@@ -2,7 +2,31 @@
 
 **Question:** how much time does each compound lose per lap, once fuel burn is separated out?
 
-**Status:** in progress. The method is written and tested on simulated races. Results on real races are next.
+**Answer:** about 0.08 to 0.13 seconds per lap in three 2024 races. Sakhir was hardest on tyres.
+
+![Seconds lost per lap of tyre age, by race and compound](../../docs/assets/tyre-degradation.png)
+
+## Results
+
+Seconds lost per lap of tyre age, with 95% intervals:
+
+| Race | Soft | Medium | Hard |
+|---|---|---|---|
+| 2024 Sakhir | 0.134 (0.111 to 0.157) | not used | 0.111 (0.103 to 0.119) |
+| 2024 Catalunya | 0.094 (0.074 to 0.115) | 0.085 (0.074 to 0.096) | 0.075 (0.062 to 0.089) |
+| 2024 Hungaroring | too few stints | 0.075 (0.056 to 0.095) | 0.078 (0.067 to 0.089) |
+
+Softer tyres wore faster at Sakhir and Catalunya, but the intervals overlap, so the order of the compounds is not certain from single races.
+
+Average error when predicting the later laps of stints by unseen drivers, in seconds:
+
+| Race | Model | One shared trend | No change |
+|---|---|---|---|
+| 2024 Sakhir | 0.337 | 0.342 | 0.462 |
+| 2024 Catalunya | 0.537 | 0.544 | 0.597 |
+| 2024 Hungaroring | 0.597 | 0.631 | 0.656 |
+
+Allowing for wear clearly helps. Splitting it by compound, fuel and traffic predicts only slightly better than one shared trend. The value of the full model is in explaining the pace loss, not in forecasting it. The next step is to pool more races.
 
 ## Why it is hard
 
@@ -22,6 +46,7 @@ The tests simulate races with known wear rates and check that the model recovers
 - Drivers manage their pace, so this measures the wear seen in lap times, not the tyre's physical limit.
 - Wear is treated as linear, so a sudden drop in grip late in a stint is missed.
 - Teams stop when tyres fade, so the worst laps are often never seen.
+- The validation gives the model each later lap's real traffic, which a strategist would not know in advance.
 - Traffic is judged only from the gap at the finish line, and misses lapped cars.
 
 ## Reproduce it

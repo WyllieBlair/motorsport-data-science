@@ -5,7 +5,7 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 <!-- projects:start -->
 | Project | Question | Status |
 |---|---|---|
-| [Tyre degradation model](projects/04-tyre-degradation) | How much time does each tyre compound lose per lap, once fuel burn is separated out? | In progress |
+| [Tyre degradation model](projects/04-tyre-degradation) | How much time does each tyre compound lose per lap, once fuel burn is separated out? | First results |
 | Race strategy simulator | Which pit strategy gives the best range of finishing positions across thousands of simulated races? | Planned |
 | Endurance strategy under uncertainty | How should an IMSA or WEC team plan fuel, tyres and driver stints around cautions? | Planned |
 | Motorsport results database | Can one tested SQL database answer questions across every F1 season? | Planned |
@@ -43,4 +43,4 @@ python scripts/build_site.py
 
 ## Credits
 
-Timing data comes through [FastF1](https://github.com/theOehrly/Fast-F1). The circuit outline on the site is drawn from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). This is an independent student project, not associated with Formula 1 or any team.
+Timing data comes through [OpenF1](https://openf1.org). The circuit outline on the site is drawn from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). This is an independent student project, not associated with Formula 1 or any team.

@@ -32,10 +32,9 @@ def clean_laps(laps: pd.DataFrame) -> pd.DataFrame:
         (laps["LapNumber"] > 1)
         & laps["LapTime"].notna()
         & laps["TyreLife"].notna()
-        & laps["PitInTime"].isna()
-        & laps["PitOutTime"].isna()
-        & (laps["TrackStatus"].astype(str) == "1")
-        & laps["IsAccurate"].astype(bool)
+        & ~laps["PitIn"]
+        & ~laps["PitOut"]
+        & laps["Green"]
         & laps["Compound"].isin(DRY)
     )
     laps = laps[keep]
