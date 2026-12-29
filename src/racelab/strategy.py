@@ -4,7 +4,7 @@ Every simulated race runs the whole field lap by lap. Fuel burn affects all cars
 alike, so it does not change the order and is left out.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import combinations, pairwise, product
 
 import numpy as np
@@ -41,6 +41,9 @@ class RaceModel:
     pass_advantage: float  # pace advantage giving a 50% chance of passing each lap
     safety_car_rate: float  # chance per lap
     retirement_rate: float  # chance per car per lap
+    pass_spread: float = PASS_SPREAD
+    drop_rate: float = 0.0  # extra seconds lost per lap once a tyre is past its onset age
+    drop_onset: dict[str, float] = field(default_factory=dict)  # compounds left out never drop
 
 
 def clean_air_time(model: RaceModel, strategy: Strategy) -> float:
@@ -50,6 +53,8 @@ def clean_air_time(model: RaceModel, strategy: Strategy) -> float:
     for compound, start, end in zip(strategy.compounds, bounds, bounds[1:]):
         n = end - start
         total += n * model.offset[compound] + model.wear[compound] * n * (n + 1) / 2
+        late = max(n - model.drop_onset.get(compound, np.inf), 0)
+        total += model.drop_rate * late * (late + 1) / 2
     return total
 
 
@@ -85,19 +90,21 @@ def candidates(model: RaceModel, per_stop_count: int = 3) -> list[Strategy]:
 
 def simulate(
     model: RaceModel, rivals: list[Strategy], runs: int, seed: int = 0,
-    focus: tuple[str, Strategy] | None = None,
+    focus: tuple[str, Strategy] | None = None, passes: list | None = None,
 ) -> np.ndarray:
     """Finishing positions, shaped (runs, drivers).
 
     Each car draws a plan from `rivals`, with stop laps moved a little. `focus`
     fixes one driver's plan instead. The same seed gives the same luck whatever
-    the focus plan, so differences between plans are not just noise.
+    the focus plan, so differences between plans are not just noise. The average
+    number of green-flag passes on each lap is added to `passes` if it is given.
     """
     rng = np.random.default_rng(seed)
     n = len(model.drivers)
     names = list(model.offset)
     offset = np.array([model.offset[c] for c in names])
     wear = np.array([model.wear[c] for c in names])
+    onset = np.array([model.drop_onset.get(c, np.inf) for c in names])
 
     # Plans as arrays: tyres[plan, stint] and stops[plan, stint].
     plans = rivals + ([focus[1]] if focus else [])
@@ -134,6 +141,7 @@ def simulate(
 
         tyre = tyres[grid[0], grid[1], stint]
         speed = pace + offset[tyre] + wear[tyre] * age
+        speed += model.drop_rate * np.maximum(age - onset[tyre], 0)
         due = stops[grid[0], grid[1], stint]
         window = np.where(safety == SAFETY_CAR_LAPS, SAFETY_CAR_WINDOW, 0)[:, None]
         pits = (due <= lap + window) & (due < never) & (lap < model.laps)
@@ -152,13 +160,18 @@ def simulate(
             car = order[:, place]
             time, own = clock[row, car], speed[row, car]
             racing = running[row, car] & ~pits[row, car]
-            chance = 1 / (1 + np.exp(-(ahead_speed - own - model.pass_advantage) / PASS_SPREAD))
+            chance = 1 / (1 + np.exp(-(ahead_speed - own - model.pass_advantage) / model.pass_spread))
             stuck = racing & (time < ahead_time + FOLLOW) & (slow | (luck[row, car] > chance))
             time = np.where(stuck, ahead_time + FOLLOW, time)
             clock[row, car] = time
             behind = racing & (time > ahead_time)
             ahead_time = np.where(behind, time, ahead_time)
             ahead_speed = np.where(behind, own, ahead_speed)
+
+        if passes is not None and lap > 1:
+            clear = np.take_along_axis(running & ~pits, order, axis=1) & ~slow[:, None]
+            behind_now = np.diff(np.take_along_axis(clock, order, axis=1), axis=1) < 0
+            passes.append((behind_now & clear[:, 1:] & clear[:, :-1]).sum() / runs)
 
         if slow.any():  # the field closes up behind the safety car
             order = np.argsort(np.where(running, clock, np.inf), axis=1)

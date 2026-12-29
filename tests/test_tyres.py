@@ -5,7 +5,10 @@ import pandas as pd
 import pytest
 
 from racelab.openf1 import caution_periods
-from racelab.tyres import clean_laps, degradation, fit, validate
+from racelab.tyres import (
+    DROP_LAPS, clean_laps, degradation, drop_rate, fit, fit_races, late_drop, pool, stint_table,
+    typical_life, validate,
+)
 
 TRUE = {"SOFT": 0.12, "MEDIUM": 0.07, "HARD": 0.03}
 FUEL = -0.05
@@ -73,3 +76,41 @@ def test_caution_periods_close_on_the_matching_clear():
     start = base.timestamp()
     periods = [(a - start, b - start) for a, b in caution_periods(messages)]
     assert periods == [(0, 20), (100, 260), (300, 340)]
+
+
+def test_a_race_that_cannot_separate_wear_from_fuel_does_no_harm(race):
+    # Everyone stops on the same lap for the same tyre, as after an early safety car.
+    flat = race[race["Stint"] == 1].assign(Race="B", Compound="HARD")
+    laps = pd.concat([clean_laps(race.assign(Race="A")), clean_laps(flat)], ignore_index=True)
+    params = fit_races(laps).params
+    for compound, true in TRUE.items():
+        assert params[f"C(Compound)[{compound}]:TyreLife"] == pytest.approx(true, abs=0.01)
+
+
+def test_typical_life_counts_unfinished_stints_as_survivors():
+    ages = pd.Series([10, 20, 30, 40])
+    assert typical_life(ages, pd.Series([True] * 4)) == 20
+    # The tyre taken off at 10 might have lasted, so the median moves later.
+    assert typical_life(ages, pd.Series([False, True, True, True])) == 30
+    assert typical_life(ages, pd.Series([False] * 4)) == np.inf
+
+
+def test_late_drop_is_measured_before_a_stop(race):
+    race = race.assign(Race="A")
+    assert drop_rate(late_drop(clean_laps(race), stint_table(race))) < 0.02
+    into = DROP_LAPS + 1 - (race.groupby(["Driver", "Stint"])["LapNumber"].transform("max") - race["LapNumber"])
+    dropping = race.assign(LapTime=race["LapTime"] + 0.1 * into.clip(lower=0) * (race["Stint"] < 3))
+    assert drop_rate(late_drop(clean_laps(dropping), stint_table(dropping))) == pytest.approx(0.1, abs=0.02)
+
+
+def test_pooling_recovers_the_mean_and_the_real_spread():
+    rng = np.random.default_rng(0)
+    errors = rng.uniform(0.005, 0.02, 400)
+    result = pool(rng.normal(0.08, 0.03, 400) + rng.normal(0, errors), errors)
+    assert result["Mean"] == pytest.approx(0.08, abs=0.005)
+    assert result["Between"] == pytest.approx(0.03, abs=0.004)
+    assert result["Low"] < 0.08 < result["High"]
+
+
+def test_pooling_favours_precise_races_when_races_agree():
+    assert pool([0.05, 0.10], [0.01, 0.10])["Mean"] == pytest.approx(0.0505, abs=0.0005)
