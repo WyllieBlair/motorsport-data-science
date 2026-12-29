@@ -1,0 +1,11 @@
+{
+  "title": "Bathurst 1000 starting place",
+  "order": 16,
+  "skill": "Strategy",
+  "question": "How much does the starting place matter in the Bathurst 1000?",
+  "status": "First results",
+  "finding": "A lot, but it does not settle the race. Since 1999 pole has won 6 of 28 times, and the first ten places on the grid have won 23. Even so, four races in the last 13 were won from 15th or lower, including one from 25th.",
+  "image": "assets/bathurst-grid.png",
+  "alt": "Starting place of the first three finishers in each Bathurst 1000 from 1999 to 2026. Most winners started in the first ten. The exceptions include Mostert from 25th in 2014, Lowndes from 15th in 2015, Davison from 17th in 2016 and Payne from 18th in 2025.",
+  "terms": ["Grid", "Pole", "Podium", "Log loss", "95% interval"]
+}
