@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pit wall dashboard | Wyllie Blair</title>
+<meta name="description" content="Replay any 2025 or 2026 Grand Prix lap by lap and see where each car would come out if it stopped.">
+<meta property="og:title" content="Pit wall dashboard | Wyllie Blair">
+<meta property="og:description" content="Replay any 2025 or 2026 Grand Prix lap by lap and see where each car would come out if it stopped.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/pit-wall/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/pit-wall.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..900&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="pit-wall.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="../">Wyllie Blair <span>Motorsport data science</span></a>
+<nav aria-label="Main">
+<a href="../#projects">All projects</a>
+<a href="../simulator/">Simulator</a>
+<a href="./" aria-current="page">Pit wall</a>
+<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
+</nav>
+</div></header>
+<main class="in" id="main">
+<div class="title">
+<h1>Pit wall dashboard</h1>
+<p class="lead">Replay a Grand Prix lap by lap. Pick a driver to see what a stop on the next lap would do, using only what was known at that moment.</p>
+<form id="pick">
+<label for="year">Season<select id="year"></select></label>
+<label for="race">Race<select id="race"></select></label>
+<label for="driver">Driver<select id="driver"></select></label>
+</form>
+</div>
+<p id="message" class="panel" role="status">Loading the race from OpenF1…</p>
+<div id="wall" hidden>
+<section class="panel" aria-label="Race position">
+<div class="lapbar">
+<button type="button" id="play" class="button">Play</button>
+<button type="button" id="back" class="step" aria-label="Previous lap">−</button>
+<input type="range" id="lap" min="1" value="1" aria-label="Lap">
+<button type="button" id="next" class="step" aria-label="Next lap">+</button>
+<strong id="lapname"></strong><span id="status" class="status"></span>
+</div>
+<h2 id="answer" aria-live="polite"></h2>
+<svg id="strip" role="img" aria-labelledby="stripname"><title id="stripname">Gaps to the leader</title></svg>
+<p class="key"><i class="now"></i>Now <i class="then"></i>After a stop on the next lap <i class="other"></i>Other cars on the lead lap</p>
+</section>
+<div class="split">
+<section class="panel" id="calls" aria-label="Strategy for the chosen driver"></section>
+<section class="panel" aria-label="Running order">
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>Pos</th><th>Driver</th><th>Gap</th><th>Interval</th><th>Tyre</th><th>Age</th><th>Stops</th><th>Last lap</th></tr></thead>
+<tbody id="order"></tbody>
+</table></div>
+</section>
+</div>
+</div>
+<section class="panel">
+<h2>How far to trust it</h2>
+<p id="trust"></p>
+<p>It allows for rivals stopping on the same lap, but not on later ones. It does not know about weather, damage, penalties or team orders.</p>
+<p><a href="../projects/pit-wall-dashboard/">Read the method, test and limits</a></p>
+</section>
+</main>
+<footer><div class="in">
+<p>Your browser loads the timing data straight from <a href="https://openf1.org">OpenF1</a>. This is an independent student project, not associated with Formula 1 or any team.</p>
+</div></footer>
+<script type="module" src="pit-wall.js"></script>
+</body>
+</html>
