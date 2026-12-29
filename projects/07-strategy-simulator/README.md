@@ -2,7 +2,7 @@
 
 **Question:** which pit stop plan gives a driver the best range of finishing positions?
 
-**Answer:** in 18 races from 2025 and 2026, the simulator chose the usual number of stops in 12, but predicted the finishing order no better than the starting grid. Two additions meant to improve it, a late drop in tyre grip and overtaking measured at each circuit, did not make its predicted order more accurate.
+**Answer:** the simulator chose the usual number of stops in 27 of 40 races from 2025 and 2026. Adding each driver's recent race pace made its predicted finishing order better, by 0.22 places per car on 22 races it had never been run on. It now predicts the order slightly better than the starting grid does.
 
 ![Three pit plans compared for one driver](../../docs/assets/strategy-simulator.png)
 
@@ -14,67 +14,75 @@ A team must choose when to stop and which tyres to use without knowing how the r
 
 ## Method
 
-1. **Learn from past races.** Tyre wear comes from the [tyre degradation model](../04-tyre-degradation), fitted to every earlier race at the same circuit since 2023. Pit loss and lap-to-lap variation come from those races too. Safety car and retirement rates are pooled over all ten circuits.
-2. **Add qualifying.** The grid is the starting order. Qualifying gaps set each driver's race pace, scaled by how the two were related in past races, with the leftover spread kept as uncertainty.
+1. **Learn from past races.** Tyre wear comes from the [tyre degradation model](../04-tyre-degradation), fitted to earlier races at the same circuit since 2023. Pit loss and lap-to-lap variation come from those races too. Safety car and retirement rates are pooled over the circuits tested together.
+2. **Estimate race pace.** The grid is the starting order. Each driver's race pace combines this weekend's qualifying gap with their average race pace in earlier races of the same season. Race pace is measured as in the [race pace report](../02-race-pace), after removing the effects of tyres, fuel and traffic. The weights come from earlier seasons only.
 3. **Simulate.** The whole field runs lap by lap, 1,000 times per plan. A car that catches another must pass it or follow, and the chance depends on how much quicker it is. Under a safety car the field closes up, stops cost less and cars due to stop soon come in.
 4. **Compare plans.** Candidates are the quickest one, two and three-stop plans in clean air. Each is run with the same random seed, so luck affects them alike.
 
-## What was tried
+## Does recent form help?
 
-The first version learned from the previous year only. It treated tyre wear as steady and used one overtaking difficulty for every circuit. Three changes were added one at a time:
+Qualifying is one lap on low fuel, so it is a rough guide to race pace. Before building this into the simulator, I tested it on pace alone. Average error in predicting each driver's race pace, as a share of a lap:
 
-- **All past seasons:** learn from every season since 2023. This fixes races such as Jeddah 2024, where nearly everyone stopped on the same lap and wear could not be separated from fuel burn.
-- **Late drop:** in the last five laps before a stop, tyres lose about 0.03 seconds a lap more than their steady trend. The drop starts six laps before the typical stopping age for that tyre and circuit. This probably understates it, because teams stop before the worst of it.
-- **Measured overtaking:** how much quicker a car must be for an even chance of passing within a lap. It comes from the laps in 2023 and 2024 when a car had the pace to catch the one ahead. The Hungaroring was hardest at 1.8 seconds, and Catalunya easiest at 1.2.
-
-## Backtest
-
-The two additions were designed on 2023 and 2024 races, then fixed before any 2025 result was downloaded. Average places out, among the cars that finished:
-
-| Version | 2024 (seen, 10 races) | 2025 (unseen, 10 races) | 2026 (unseen, 8 races) |
+| Settings from | Tested on | Qualifying only | With recent form |
 |---|---|---|---|
-| First version | 2.19 | 2.09 | 1.81 |
-| + all past seasons | same | **2.03** | **1.79** |
-| + late drop | 2.25 | 2.06 | 1.78 |
+| 2023 | 2024 | 0.41% | 0.26% |
+| 2024 | 2023 | 0.40% | 0.28% |
+
+After a few races, form carries most of the weight, up to 80%.
+
+I then fixed the method and ran the simulator on dry 2025 and 2026 races at circuits it had never been run on. Average places out, among the cars that finished:
+
+| Version | 22 new races | 18 races at the usual circuits | Usual number of stops, all 40 |
+|---|---|---|---|
+| Qualifying only | 2.47 | 1.92 | 27 |
+| **With recent form** | **2.25** | **1.76** | **27** |
+| Form and measured overtaking | 2.21 | 1.79 | 29 |
+| Starting grid | 2.41 | 1.95 | |
+| Same stops as the last race there | | | 21 |
+
+- **Against qualifying only:** recent form was better in 17 of the 22 new races and worse in 4. The average gain was 0.22 places (95% interval 0.10 to 0.34).
+- **Against the starting grid:** better in 12 of the 22 and worse in 5. The gain was 0.16 places, but the interval (-0.03 to 0.35) includes no gain. Over all 40 races it was 0.17 (0.04 to 0.31).
+- **Stops:** the choice of plan did not change, because form changes who is quick, not how tyres wear.
+- **Ranges:** the 80% ranges held the real result 92% of the time, so the simulator is less certain than it should be.
+
+**How fair is this test?** The 22 new races are the fair part. One of them, Monte Carlo 2026, was added after the first run, because I had wrongly thought its two-stop rule still applied. It made recent form look slightly worse. The 18 at the usual circuits had been used to test earlier versions, so treat them as a check. No unseen races are left now, so any further change needs races from 2027 for a fair test.
+
+The interactive page uses the bold version for all 40 races.
+
+## What did not help
+
+These were tested on the ten usual circuits, with pace from qualifying only. They were designed on 2023 and 2024, then fixed before any 2025 result was downloaded.
+
+| Version | 2024 (seen, 10 races) | 2025 (10 races) | 2026 (8 races) |
+|---|---|---|---|
+| First version, learning from the previous year | 2.19 | 2.09 | 1.81 |
+| + all past seasons | same | 2.03 | 1.79 |
+| + late drop in tyre grip | 2.25 | 2.06 | 1.78 |
 | + measured overtaking | 2.26 | 2.29 | 1.85 |
 | Starting grid | 2.39 | 1.95 | 1.95 |
 
-Races with the usual number of stops:
+- **All past seasons:** kept, because it fixes races such as Jeddah 2024, where nearly everyone stopped on the same lap and wear could not be separated from fuel burn.
+- **Late drop:** tyres lose about 0.03 seconds a lap more than their trend in the last five laps before a stop. Adding this made no clear difference. The [tyre project](../04-tyre-degradation) later found much the same slowing in stints that ran to the flag, so it may not be what makes teams stop.
+- **Measured overtaking:** how much quicker a car must be for an even chance of passing, at each circuit. The Hungaroring was hardest at 1.8 seconds, and Catalunya easiest at 1.2. It made the order worse by 0.16 places over the 18 unseen races (95% interval 0.06 to 0.27).
 
-| Version | 2024 | 2025 | 2026 | Unseen total |
-|---|---|---|---|---|
-| First version | 7 of 10 | 7 of 10 | 4 of 8 | 11 of 18 |
-| + all past seasons | same | **8 of 10** | **4 of 8** | **12 of 18** |
-| + late drop | 7 of 10 | 7 of 10 | 5 of 8 | 12 of 18 |
-| + measured overtaking | 7 of 10 | 7 of 10 | 6 of 8 | 13 of 18 |
-| Same as the previous year | 6 of 10 | 6 of 10 | 4 of 8 | 10 of 18 |
-
-- **Late drop:** made no clear difference to the order or the stops.
-- **Measured overtaking:** made the order worse, by 0.16 places across the 18 unseen races (95% interval 0.06 to 0.27). Its one extra correct stop count is too small a gain to rely on.
-- **All past seasons:** slightly better than the first version, but the gain of 0.04 places could be chance.
-- **Ranges:** the 80% ranges held the real result 92% of the time, so the simulator is less certain than it should be.
-
-The interactive page uses the bold version. It was chosen after seeing 2025, so 2026 is its only fair test.
-
-## Why better overtaking did not help
-
-The measured values make the amount of overtaking more realistic. In 2025 there were 34 on-track passes per race on average. The simulator gave 42 with measured overtaking and 14 with one value.
-
-The likely reason the order still got worse is that race pace, estimated from qualifying, is uncertain. When passing is easier, errors in pace turn into wrong positions. When it is harder, cars stay near their grid places, which are a good guide. This explanation came after seeing the results and has not been tested.
+**Was poor pace to blame for the overtaking result?** Partly, it seems. Measured overtaking gives a more realistic 42 passes a race, against 34 in reality and 14 with one value for every circuit. With qualifying-only pace, easier passing turned pace errors into wrong positions. With recent form, the harm is gone: the two versions are level over 40 races. It still adds nothing clear, so it stays off.
 
 ## Limits
 
-- **No gain on the grid:** the predicted order is level with the starting order over the unseen races.
+- **Small gain on the grid:** the starting order is still nearly as good a guide.
+- **Early races:** form starts from nothing each season, so the first race relies on qualifying alone.
 - **New cars in 2026:** the rules changed, so tyre wear learned from 2023 to 2025 may not carry over.
-- **Missing races:** OpenF1 has no 2026 timing for Sakhir or Jeddah.
+- **Races left out:** wet races, circuits with no earlier race to learn from, and Monte Carlo and Lusail in 2025, where special tyre rules set the stops. OpenF1 has no 2026 timing for Sakhir or Jeddah.
 - **Assumed, not measured:** a safety car lasts four laps and halves the cost of a stop.
 - **Left out:** weather, red flags, virtual safety cars, team orders and penalties.
 - **Year to year:** the tyre compounds brought to a circuit can change between seasons.
-- **Changed since the first report:** tyre changes under a red flag no longer count as stops. That makes Suzuka 2024 a correct call, so the first version now scores seven in 2024, not six.
+- **What counts as a stop:** tyre changes under a red flag do not. Nor do the extra stints OpenF1 lists when a race ends behind the safety car.
 
 ## Next steps
 
-Better race pace matters most: practice long runs and results from earlier in the season could replace qualifying alone. Measured overtaking is worth testing again once pace improves.
+- Narrow the ranges, which are wider than they need to be.
+- Use a separate safety car chance for lap 1, from the [safety car project](../08-safety-car-probability).
+- Test any change on 2027 races, since every earlier one has been used.
 
 ## Reproduce it
 
@@ -85,10 +93,10 @@ python run.py
 python check_overtaking.py
 ```
 
-The first run downloads the data, and the whole backtest takes about 15 minutes. Use `--target 2025` to run one season. To see the interactive page locally, run this from the main folder and open `http://localhost:8000/simulator/`:
+The first run downloads the data, and the whole backtest takes about 15 minutes. Use `--target 2025` for one season, and `--circuits other` for the 22 new races and the five from 2024 at those circuits. To see the interactive page locally, run this from the main folder and open `http://localhost:8000/simulator/`:
 
 ```bash
 python -m http.server -d docs
 ```
 
-The simulator is in [`src/racelab/strategy.py`](../../src/racelab/strategy.py), overtaking in [`src/racelab/overtaking.py`](../../src/racelab/overtaking.py), and [`prerace.py`](prerace.py) builds the inputs. Full tables are in [`results`](results).
+The simulator is in [`src/racelab/strategy.py`](../../src/racelab/strategy.py), overtaking in [`src/racelab/overtaking.py`](../../src/racelab/overtaking.py), recent form in [`src/racelab/form.py`](../../src/racelab/form.py), and [`prerace.py`](prerace.py) builds the inputs. Full tables are in [`results`](results).

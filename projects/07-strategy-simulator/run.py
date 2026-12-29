@@ -27,11 +27,11 @@ SITE_YEARS = [2025, 2026]
 CIRCUITS = ["Sakhir", "Jeddah", "Suzuka", "Catalunya", "Spielberg", "Hungaroring",
             "Monza", "Austin", "Mexico City", "Yas Marina Circuit"]
 # Tyre rules that force the stops, so there is no strategy to predict.
-FORCED = {(2025, "Lusail"), (2025, "Monte Carlo"), (2026, "Monte Carlo")}
+FORCED = {(2025, "Lusail"), (2025, "Monte Carlo")}
 NO_DATA = {2026: {"Sakhir", "Jeddah"}}  # races OpenF1 lists but has no timing for
 PASS_OPTIONS = [0.2, 0.5, 0.8, 1.1, 1.4, 1.7]  # tried by the old version
 RUNS = 1000
-SITE_VERSION = "All past seasons"  # chosen after the 2025 test, before the 2026 one
+SITE_VERSION = "Recent form"  # chosen after its test on the other circuits
 RIVAL_MARGIN = 10  # rivals use any plan within this many seconds of the quickest
 
 HERE = Path(__file__).parent
@@ -87,14 +87,18 @@ def study(job):
 def actual_stops(year: int, circuit: str) -> int:
     """Most common number of stops among the top ten finishers.
 
-    Tyres changed while the race was stopped by a red flag do not count.
+    Tyres changed while the race was stopped by a red flag do not count, nor do
+    stints that only continue the one before, which OpenF1 adds when a race
+    finishes behind the safety car.
     """
     laps = openf1.race_laps(year, circuit)
     messages = openf1.get("race_control", session_key=openf1.session_key(year, circuit, "Race"))
     red = messages.loc[messages["flag"] == "RED", "lap_number"]
     top = openf1.race_result(year, circuit).nsmallest(10, "Position")["Driver"]
-    ends = laps[laps["Driver"].isin(top)].groupby(["Driver", "Stint"])["LapNumber"].max().reset_index()
-    ends = ends[ends["Stint"] < ends.groupby("Driver")["Stint"].transform("max")]
+    laps = laps[laps["Driver"].isin(top)].sort_values(["Driver", "LapNumber"])
+    after = laps.groupby("Driver")[["Stint", "Compound", "TyreLife"]].shift(-1)
+    same_tyre = (after["Compound"] == laps["Compound"]) & (after["TyreLife"] == laps["TyreLife"] + 1)
+    ends = laps[after["Stint"].notna() & (after["Stint"] != laps["Stint"]) & ~same_tyre]
     ends = ends[[not any(abs(end - lap) <= 1 for lap in red) for end in ends["LapNumber"]]]
     return int(ends.groupby("Driver").size().reindex(top, fill_value=0).mode()[0])
 
@@ -199,15 +203,16 @@ def backtest(target: int, group: str) -> None:
     print("\nRaces with the right number of stops:",
           {c: int((stops[c] == stops["Actual"]).sum()) for c in stops.columns[1:]})
 
-    if group == "main" and target in SITE_YEARS:
+    if target in SITE_YEARS:
         site = [{"race": race, "laps": model.laps,
                  "plans": [{"tyres": p.compounds, "stops": p.stops} for p in plans],
                  "drivers": [{"name": d, "counts": c} for d, c in counts.items()],
                  "result": dict(zip(table["Driver"], table["Actual"].tolist()))}
                 for race, model, (table, plans, counts, _) in zip(races, models[SITE_VERSION], studies[SITE_VERSION])]
         saved = json.loads(SITE_DATA.read_text())["races"] if SITE_DATA.exists() else []
-        site += [r for r in saved if int(r["race"][:4]) in SITE_YEARS and not r["race"].startswith(str(target))]
-        site.sort(key=lambda r: -int(r["race"][:4]))  # newest season first
+        site += [r for r in saved if r["race"] not in races]
+        rounds = {f"{y} {c}": (-y, i) for y in SITE_YEARS for i, c in enumerate(calendar(y))}
+        site = sorted((r for r in site if r["race"] in rounds), key=lambda r: rounds[r["race"]])
         SITE_DATA.write_text(json.dumps({"runs": RUNS, "races": site}, separators=(",", ":")))
 
 

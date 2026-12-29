@@ -172,3 +172,10 @@ def pit_lane_times(year: int, circuit: str) -> pd.Series:
         return pd.Series(dtype=float)
     pits["Driver"] = pits["driver_number"].map(names)
     return pits.drop_duplicates(["Driver", "lap_number"]).set_index(["Driver", "lap_number"])["lane_duration"]
+
+
+def track_temperature(year: int, circuit: str) -> float:
+    """Average track temperature during the race, in degrees Celsius."""
+    weather = get("weather", session_key=session_key(year, circuit, "Race"))
+    laps, time = race_laps(year, circuit), seconds(weather["date"])
+    return float(weather.loc[time.between(laps["Time"].min(), laps["Time"].max()), "track_temperature"].mean())
