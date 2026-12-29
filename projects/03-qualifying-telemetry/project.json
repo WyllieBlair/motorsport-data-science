@@ -1,10 +1,11 @@
 {
   "title": "Qualifying telemetry comparison",
-  "level": "Beginner",
+  "order": 4,
   "skill": "Performance",
   "question": "Where on the lap does one driver gain time on another?",
   "status": "First results",
-  "finding": "Teammates are separated at low speed: 67% of the qualifying gap comes below 220 km/h, where only 45% of the lap is spent.",
+  "finding": "Low speed is what separates teammates: 67% of the gap between them in qualifying comes below 220 km/h, where only 45% of the lap time is spent.",
   "image": "assets/qualifying-telemetry.png",
-  "alt": "Speed traces, running gap and circuit map for the front two at Monza in 2024. Norris beat Piastri by 0.109 seconds, but Piastri was ahead for much of the lap and Norris took the lead in the last two corners."
+  "alt": "Speed traces, running gap and circuit map for the front two at Monza in 2024. Norris beat Piastri by 0.109 seconds, but Piastri was ahead for much of the lap and Norris took the lead in the last two corners.",
+  "terms": ["Qualifying", "Pole", "Telemetry", "95% interval"]
 }

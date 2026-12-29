@@ -21,7 +21,8 @@ SITE_URL = "https://wyllieblair.github.io/motorsport-data-science/"
 STATUSES = ["First results", "In progress", "Planned"]
 HERO_WIDTH = 1200
 SPEED_COLOURS = [(15, 90, 108), (95, 167, 181), (239, 220, 174), (242, 166, 26)]  # slow to fast
-REQUIRED = {"title", "level", "skill", "question", "status"}
+REQUIRED = {"title", "order", "skill", "question", "status"}
+FEATURED = 3  # projects with a large panel on the homepage
 
 
 def fill(template: str, **values: str) -> str:
@@ -29,8 +30,13 @@ def fill(template: str, **values: str) -> str:
     return re.sub(r"\{\{(\w+)\}\}", lambda match: values[match[1]], text)
 
 
+def load_glossary() -> dict[str, str]:
+    return json.loads((TEMPLATES / "glossary.json").read_text(encoding="utf-8"))
+
+
 def load_projects() -> list[dict]:
-    """All projects: results first, led by those with a demo, then by number."""
+    """All projects: results first, then in the order the project cards give."""
+    glossary = load_glossary()
     projects = []
     for path in sorted((ROOT / "projects").glob("*/project.json")):
         project = json.loads(path.read_text(encoding="utf-8"))
@@ -43,10 +49,12 @@ def load_projects() -> list[dict]:
             raise ValueError(f"{name} has results, so it needs a finding")
         if "image" in project and "alt" not in project:
             raise ValueError(f"{name}: the image needs alt text")
+        if unknown := set(project.get("terms", [])) - glossary.keys():
+            raise ValueError(f"{name}: add {', '.join(sorted(unknown))} to glossary.json")
         project["folder"] = path.parent
         project["slug"] = path.parent.name.split("-", 1)[1]
         projects.append(project)
-    return sorted(projects, key=lambda p: (STATUSES.index(p["status"]), "demo" not in p, p["folder"]))
+    return sorted(projects, key=lambda p: (STATUSES.index(p["status"]), p["order"], p["folder"]))
 
 
 def site_link(target: str, folder: Path) -> str:
@@ -78,27 +86,48 @@ def render_readme(folder: Path) -> tuple[str, list[dict]]:
         r'(<(?:a|img)\b[^>]*?\b(?:href|src)=")([^"]+)"',
         lambda match: f'{match[1]}{site_link(match[2], folder)}"', html,
     )
+    html = re.sub(r'<img [^>]*?src="([^"]+)"[^>]*>', r'<a class="zoom" href="\1">\g<0></a>', html)  # opens full size
     html = html.replace("<table>", '<div class="scroll" tabindex="0"><table>')
     html = html.replace("</table>", "</table></div>")
+    html = re.sub(  # long cells wrap, short ones such as "0.04 to 0.08" stay whole
+        r"<td>(.*?)</td>",
+        lambda cell: f'<td class="long">{cell[1]}</td>' if len(re.sub("<.+?>", "", cell[1])) > 34 else cell[0], html,
+    )
     return html, converter.toc_tokens
 
 
 def pill(project: dict) -> str:
-    kind = project["status"].lower().replace(" ", "-")
-    return f'<span class="pill {kind}">{escape(project["status"])}</span>'
+    """A label for a project that can be tried, or that has no results yet."""
+    label = "Interactive" if "demo" in project else project["status"]
+    if label == "First results":
+        return ""
+    return f'<span class="pill {label.lower().replace(" ", "-")}">{label}</span>'
+
+
+def terms(project: dict) -> str:
+    """The words a newcomer may not know, folded away under the answer."""
+    if not project.get("terms"):
+        return ""
+    glossary = load_glossary()
+    entries = "".join(f"<div><dt>{escape(t)}</dt><dd>{escape(glossary[t])}</dd></div>" for t in project["terms"])
+    return f'<details class="terms"><summary>Key terms explained</summary><dl>{entries}</dl></details>'
 
 
 def feature(project: dict) -> str:
-    image = ""
     url = f"projects/{project['slug']}/"
+    first, image = url, ""
+    actions = f'<a class="button" href="{url}">Read the project</a>'
+    if "demo" in project:
+        first = escape(project["demo"])
+        actions = (f'<a class="button" href="{first}">Try it</a>\n'
+                   f'<a class="button quiet" href="{url}">Read the project</a>')
     if "image" in project:
-        image = (f'<a class="shot" href="{escape(project["demo"])}" tabindex="-1">'
+        image = (f'<a class="shot" href="{first}" tabindex="-1">'
                  f'<img src="{escape(project["image"])}" alt="{escape(project["alt"])}"></a>')
-    return f"""<article class="feature"><div>
+    return f"""<article class="feature" data-skill="{escape(project["skill"])}"><div>{pill(project)}
 <h3>{escape(project["title"])}</h3>
 <p>{escape(project.get("finding", project["question"]))}</p>
-<p class="actions"><a class="button" href="{escape(project["demo"])}">Try it</a>
-<a class="button quiet" href="{url}">Read the project</a></p>
+<p class="actions">{actions}</p>
 </div>{image}</article>"""
 
 
@@ -112,7 +141,7 @@ def card(project: dict) -> str:
         f'style="view-transition-name:card-{project["slug"]}">{image}<div>{pill(project)}'
         f'<h3><a href="projects/{project["slug"]}/">{escape(project["title"])}</a></h3>'
         f'<p>{escape(project.get("finding", project["question"]))}</p>'
-        f'<small>{escape(project["skill"])}, {escape(project["level"].lower())}</small></div></li>'
+        f'<small>{escape(project["skill"])}</small></div></li>'
     )
 
 
@@ -170,13 +199,12 @@ def speed_trace() -> str:
 
 def menu(projects: list[dict], root: str) -> str:
     groups = []
-    for status in STATUSES:
+    for skill in sorted({p["skill"] for p in projects}):
         links = "".join(
             f'<li><a href="{root}projects/{p["slug"]}/">{escape(p["title"])}</a></li>'
-            for p in projects if p["status"] == status
+            for p in projects if p["skill"] == skill
         )
-        if links:
-            groups.append(f"<div><strong>{status}</strong><ul>{links}</ul></div>")
+        groups.append(f"<div><strong>{escape(skill)}</strong><ul>{links}</ul></div>")
     return "\n".join(groups)
 
 
@@ -187,12 +215,24 @@ def asset_version() -> str:
 
 
 def page(projects: list[dict], root: str, path: str, title: str, description: str,
-         content: str, image: str = "assets/strategy-simulator.png") -> str:
+         content: str, image: str = "assets/share.jpg") -> str:
     return fill(
         "base.html", root=root, menu=menu(projects, root), content=content, repo=REPO,
         title=escape(title), description=escape(description),
         version=asset_version(), url=SITE_URL + path, image=SITE_URL + image,
     )
+
+
+def about(folder: Path = TEMPLATES) -> str:
+    """The About me section, with a LinkedIn button once about.json has a link."""
+    details = json.loads((folder / "about.json").read_text(encoding="utf-8"))
+    if not details["text"]:
+        return ""
+    link = details["linkedin"]
+    if link and not re.match(r"https://([a-z]+\.)?linkedin\.com/in/[^/]+/?$", link):
+        raise ValueError("about.json: linkedin must be a full profile address, https://www.linkedin.com/in/...")
+    return fill("about.html", linkedin=fill("linkedin.html", link=escape(link)) if link else "",
+                text="\n".join(f'<p class="lead">{escape(p)}</p>' for p in details["text"]))
 
 
 def home_page(projects: list[dict]) -> str:
@@ -201,26 +241,29 @@ def home_page(projects: list[dict]) -> str:
         f'<button type="button" data-filter="{escape(s)}" aria-pressed="false">{escape(s)}</button>'
         for s in skills
     ]
+    section = about()
     content = fill(
-        "home.html", count=str(len(projects)), filters="\n".join(filters),
-        features="\n".join(feature(p) for p in projects if "demo" in p),
-        cards="\n".join(map(card, projects)), **hero_lap(),
+        "home.html", about=section, name='<a href="#about">Wyllie Blair</a>' if section else "Wyllie Blair",
+        count=str(len(projects)), filters="\n".join(filters),
+        features="\n".join(map(feature, projects[:FEATURED])),
+        cards="\n".join(map(card, projects[FEATURED:])), **hero_lap(),
     )
     return page(
         projects, "./", "", "Wyllie Blair | Motorsport data science",
-        "Motorsport data science portfolio by Wyllie Blair: race strategy, car performance "
-        "and data engineering projects with open code.", content,
+        "Real race data, clear answers: when to pit, how fast tyres fade, and how much is down "
+        "to the driver. A motorsport data science portfolio by Wyllie Blair.", content,
     )
 
 
 def project_page(projects: list[dict], index: int) -> str:
     project, root = projects[index], "../../"
     body, sections = render_readme(project["folder"])
+    body = body.replace("</p>", "</p>\n" + terms(project), 1)  # after the answer
     actions = ""
     if "demo" in project:
         actions = f'<a class="button" href="{root}{escape(project["demo"])}">Try it</a> '
     folder = project["folder"].relative_to(ROOT).as_posix()
-    actions += f'<a class="button quiet" href="{REPO}/tree/main/{folder}">View the files on GitHub</a>'
+    actions += f'<a class="button quiet" href="{REPO}/tree/main/{folder}">See the code on GitHub</a>'
     pager = []
     for label, i in (("Previous", index - 1), ("Next", index + 1)):
         if 0 <= i < len(projects):
@@ -230,12 +273,12 @@ def project_page(projects: list[dict], index: int) -> str:
     content = fill(
         "project.html", root=root, trace=speed_trace(), name=escape(project["title"]),
         question=escape(project["question"]), body=body, actions=actions, pager="\n".join(pager), slug=project["slug"],
-        tags=f'{pill(project)} {escape(project["skill"])}, {escape(project["level"].lower())}',
+        tags=f'{pill(project)} {escape(project["skill"])}',
         contents="\n".join(f'<li><a href="#{s["id"]}">{s["name"]}</a></li>' for s in sections),
     )
     return page(
         projects, root, f"projects/{project['slug']}/", f"{project['title']} | Wyllie Blair",
-        project["question"], content, project.get("image", "assets/strategy-simulator.png"),
+        project["question"], content, project.get("image", "assets/share.jpg"),
     )
 
 

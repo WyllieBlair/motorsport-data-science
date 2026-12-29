@@ -1,10 +1,11 @@
 {
   "title": "Safety car probability model",
-  "level": "Intermediate",
+  "order": 14,
   "skill": "Race strategy",
   "question": "How likely is a safety car on any given lap at each circuit?",
   "status": "First results",
-  "finding": "Lap 1 brought out a full safety car in about 13% of races, against 0.9% for each later lap. Four seasons are not enough to say which circuits are riskier.",
+  "finding": "The first lap is the risky one. It brought out a full safety car in about 13% of races, against 0.9% for each later lap. Four seasons are not enough to say which circuits are riskier.",
   "image": "assets/safety-car-probability.png",
-  "alt": "Chance of a full safety car at each circuit. The share of races seen runs from 0% to 100%, but the model's estimates all fall between 39% and 56%, with overlapping ranges."
+  "alt": "Chance of a full safety car at each circuit. The share of races seen runs from 0% to 100%, but the model's estimates all fall between 39% and 56%, with overlapping ranges.",
+  "terms": ["Safety car", "Virtual safety car", "Race control", "Log loss"]
 }

@@ -1,10 +1,11 @@
 {
   "title": "Racing line optimisation",
-  "level": "Advanced",
+  "order": 11,
   "skill": "Vehicle modelling",
   "question": "How do the shortest, smoothest and fastest lines differ?",
   "status": "First results",
-  "finding": "In a simple car model, the smoothest line is 3.0 seconds a lap slower than the fastest, and the shortest is 13.7 seconds slower.",
+  "finding": "The shortest way round is not the quickest. In a simple car model it is 13.7 seconds a lap slower than the fastest line, and the smoothest line is 3.0 seconds slower.",
   "image": "assets/racing-line.png",
-  "alt": "The shortest, smoothest and fastest lines through two corners at the Hungaroring. The fastest swings back across the track between them and takes the second corner at about 175 km/h, against 136 for the smoothest and 120 for the shortest."
+  "alt": "The shortest, smoothest and fastest lines through two corners at the Hungaroring. The fastest swings back across the track between them and takes the second corner at about 175 km/h, against 136 for the smoothest and 120 for the shortest.",
+  "terms": ["Racing line", "Curvature", "Downforce", "Pole"]
 }

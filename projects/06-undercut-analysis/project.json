@@ -1,10 +1,11 @@
 {
   "title": "Pit stop and undercut analysis",
-  "level": "Intermediate",
+  "order": 3,
   "skill": "Race strategy",
-  "question": "When does an undercut work, and what is it worth?",
+  "question": "When does stopping before a rival (an undercut) work, and what is it worth?",
   "status": "First results",
-  "finding": "Stopping one lap before a rival is worth about a second, and each extra lap they wait adds about 1.3 seconds. That held up on 2025 and 2026 races the model had not seen.",
+  "finding": "An undercut is stopping for fresh tyres before a rival does. Going one lap earlier is worth about a second, and each extra lap the rival waits adds about 1.3. That held up on 2025 and 2026 races the model had not seen.",
   "image": "assets/undercut-gain.png",
-  "alt": "Seconds gained by stopping first, rising from 1.0 when the rival waits one lap to 6.2 when they wait five."
+  "alt": "Seconds gained by stopping first, rising from 1.0 when the rival waits one lap to 6.2 when they wait five.",
+  "terms": ["Undercut", "Out lap", "Green flag", "95% interval", "Brier score", "Logistic regression"]
 }

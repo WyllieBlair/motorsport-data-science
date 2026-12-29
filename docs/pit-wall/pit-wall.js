@@ -18,6 +18,8 @@ const wait = ms => new Promise(done => setTimeout(done, ms));
 const title = t => t ? t[0] + t.slice(1).toLowerCase() : 'Unknown';
 const secs = (s, digits = 1) => `${s.toFixed(digits)} s`;
 const percent = p => p < 0.05 ? 'Under 5%' : p > 0.95 ? 'Over 95%' : `${Math.round(p * 20) * 5}%`;
+const place = n => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+const fullName = car => (car?.full ?? car?.name ?? '').replace(/\p{Lu}{2,}/gu, w => w[0] + w.slice(1).toLowerCase());
 const lapTime = t => Number.isFinite(t) ? `${Math.floor(t / 60)}:${(t % 60).toFixed(3).padStart(6, '0')}` : '–';
 
 const sessions = {}, cache = {};
@@ -73,7 +75,7 @@ function drawCalls(view, me, loss, after) {
   if (after) {
     const beside = (car, side) => car && (car.by < 0.05 ? `level with ${car.name}` : `${secs(car.by)} ${side} ${car.name}`);
     const places = [beside(after.ahead, 'behind'), beside(after.behind, 'ahead of')].filter(Boolean).join(', ');
-    calls.push(call('Comes out of the pits', `P${after.position}`, `${view.status !== 'GREEN' ? 'A rough guess: many cars stop at once under a safety car. ' : after.best === after.worst ? '' : `Likely P${after.best} to P${after.worst}, as others may stop too. `}As they stand: ${places}.`));
+    calls.push(call('Comes out of the pits', place(after.position), `${view.status !== 'GREEN' ? 'A rough guess: many cars stop at once under a safety car. ' : after.best === after.worst ? '' : `Likely ${place(after.best)} to ${place(after.worst)}, as others may stop too. `}As they stand: ${places}.`));
   }
   if (view.lap < race.total) calls.push(call('Cost of a stop', secs(loss.value), own
     ? 'Measured from stops already made in this race.' : 'From earlier races, until this one has three stops.'));
@@ -168,11 +170,12 @@ function draw() {
   const past = pitLoss(race, 0, circuit, model, view.status), value = pitLoss(race, lap, circuit, model, view.status);
   const loss = { value, own: value !== past };
   const after = me && lap < race.total && view.status !== 'RED' ? rejoin(view, chosen, value, model) : null;
-  $('answer').textContent = !me ? `${chosen} is out of the race.`
-    : lap === race.total ? `${chosen} finishes on the road in P${me.position}.`
-      : view.status === 'RED' ? `The race is stopped. ${chosen} is P${me.position}.`
-        : !after ? `${chosen} is P${me.position}, a lap or more down.`
-          : `${chosen} is P${me.position}. A stop on the next lap would drop them to P${after.position}.`.replace('drop them to', after.position === me.position ? 'keep them in' : 'drop them to');
+  const who = fullName(race.cars.find(c => c.name === chosen)) || chosen;
+  $('answer').textContent = !me ? `${who} is out of the race.`
+    : lap === race.total ? `${who} finishes ${place(me.position)} on the road.`
+      : view.status === 'RED' ? `The race is stopped. ${who} is ${place(me.position)}.`
+        : !after ? `${who} is ${place(me.position)}, a lap or more down.`
+          : `${who} is ${place(me.position)}. A pit stop on the next lap would ${after.position === me.position ? 'keep them' : 'drop them to'} ${place(after.position)}.`;
   drawOrder(view, me);
   drawStrip(view, me, after);
   if (me) drawCalls(view, me, loss, after);
@@ -219,7 +222,7 @@ async function openRace(key, driver, lap) {
   $('lap').max = race.total;
   $('lap').value = lap || Math.round(race.total / 4);
   const first = snapshot(race, +$('lap').value).rows;
-  $('driver').replaceChildren(...race.cars.map(c => c.name).sort().map(n => option(n, n)));
+  $('driver').replaceChildren(...race.cars.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => option(c.name, `${fullName(c)} (${c.name})`)));
   chosen = race.cars.some(c => c.name === driver) ? driver : first[0].name;
   $('message').hidden = true;
   $('wall').hidden = false;

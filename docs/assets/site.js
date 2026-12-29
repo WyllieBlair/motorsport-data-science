@@ -3,7 +3,7 @@ const still=matchMedia('(prefers-reduced-motion:reduce)');
 const filters=document.querySelector('.filters');
 if(filters){
   filters.hidden=false;
-  const buttons=[...filters.querySelectorAll('button')],cards=[...document.querySelectorAll('.card')];
+  const buttons=[...filters.querySelectorAll('button')],cards=[...document.querySelectorAll('.feature,.card')];
   filters.addEventListener('click',e=>{
     const chosen=e.target.closest('button');
     if(!chosen)return;

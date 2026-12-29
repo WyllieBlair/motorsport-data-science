@@ -8,6 +8,10 @@
 
 At Monza, 0.109 seconds separated the front two. Norris did not lead all the way: Piastri was ahead for much of the lap, and Norris won pole in the last two corners.
 
+## Why it matters
+
+Teammates drive the same type of car, so where one gains on the other says something about driving. It also shows a driver where the time is.
+
 ## Results
 
 ![Share of the gap between teammates and of lap time in four speed bands](../../docs/assets/qualifying-telemetry-season.png)
