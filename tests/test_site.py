@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_site import DOCS, FEATURED, build, load_glossary, load_projects, site_link  # noqa: E402
+from build_site import DOCS, FEATURED, about, build, load_glossary, load_projects, site_link  # noqa: E402
 
 
 def test_every_project_folder_gets_a_page(tmp_path):
@@ -93,3 +93,14 @@ def test_newcomers_get_every_term_explained(tmp_path):
 def test_nested_lists_are_not_run_together(tmp_path):
     for page in build(tmp_path):
         assert not re.search(r"<li>(?:(?!</li>|<ul>).)*\n\s*- ", page.read_text(encoding="utf-8"), re.S), page
+
+
+def test_about_section_needs_words_and_a_linkedin_link(tmp_path):
+    def section(**details):
+        (tmp_path / "about.json").write_text(json.dumps(details), encoding="utf-8")
+        return about(tmp_path)
+
+    link = "https://www.linkedin.com/in/example"
+    assert section(text=[], linkedin=link) == section(text=["Hello"], linkedin="") == ""
+    html = section(text=["Cars & data"], linkedin=link)
+    assert "Cars &amp; data" in html and f'href="{link}"' in html

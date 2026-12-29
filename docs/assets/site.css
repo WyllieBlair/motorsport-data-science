@@ -68,6 +68,9 @@ small,figcaption{font-size:14px}
 .readout button:hover{background:var(--white);border-color:var(--white);color:var(--navy)}
 section#projects{padding:48px 0 64px}
 section h2+.lead{margin:-8px 0 28px}
+section#about{padding:0 0 64px}
+.linkedin{display:inline-flex;align-items:center;gap:10px}
+.linkedin svg{width:24px;height:24px}
 .features{display:grid;gap:28px;margin-bottom:28px}
 .features:not(:has(.feature:not([hidden]))){display:none}
 .feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);background:var(--teal);border-radius:var(--radius);overflow:hidden}

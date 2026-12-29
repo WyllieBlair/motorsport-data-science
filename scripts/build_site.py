@@ -223,14 +223,27 @@ def page(projects: list[dict], root: str, path: str, title: str, description: st
     )
 
 
+def about(folder: Path = TEMPLATES) -> str:
+    """The About me section, or nothing until about.json has both words and a link."""
+    details = json.loads((folder / "about.json").read_text(encoding="utf-8"))
+    if not details["text"] or not details["linkedin"]:
+        return ""
+    if not re.match(r"https://([a-z]+\.)?linkedin\.com/in/[^/]+/?$", details["linkedin"]):
+        raise ValueError("about.json: linkedin must be a full profile address, https://www.linkedin.com/in/...")
+    return fill("about.html", linkedin=escape(details["linkedin"]),
+                text="\n".join(f'<p class="lead">{escape(p)}</p>' for p in details["text"]))
+
+
 def home_page(projects: list[dict]) -> str:
     skills = sorted({p["skill"] for p in projects})
     filters = ['<button type="button" data-filter="" aria-pressed="true">All</button>'] + [
         f'<button type="button" data-filter="{escape(s)}" aria-pressed="false">{escape(s)}</button>'
         for s in skills
     ]
+    section = about()
     content = fill(
-        "home.html", count=str(len(projects)), filters="\n".join(filters),
+        "home.html", about=section, name='<a href="#about">Wyllie Blair</a>' if section else "Wyllie Blair",
+        count=str(len(projects)), filters="\n".join(filters),
         features="\n".join(map(feature, projects[:FEATURED])),
         cards="\n".join(map(card, projects[FEATURED:])), **hero_lap(),
     )
