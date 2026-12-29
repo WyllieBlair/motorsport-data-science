@@ -43,7 +43,7 @@ def test_readme_links_become_site_links():
     folder = ROOT / "projects" / "07-strategy-simulator"
     assert site_link("../04-tyre-degradation", folder) == "../tyre-degradation/"
     assert site_link("../../docs/simulator/index.html", folder) == "../../simulator/"
-    assert site_link("results/backtest.csv", folder).startswith("https://github.com/")
+    assert site_link("results/order-2025.csv", folder).startswith("https://github.com/")
 
 
 def test_main_readme_lists_every_project():
