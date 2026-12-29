@@ -12,9 +12,9 @@ Seconds lost per lap of tyre age, pooled over races:
 
 | Compound | Average | 95% interval | Spread between races | Races |
 |---|---|---|---|---|
-| Soft | 0.062 | 0.044 to 0.080 | 0.038 | 32 |
+| Soft | 0.062 | 0.044 to 0.080 | 0.039 | 32 |
 | Medium | 0.061 | 0.052 to 0.070 | 0.028 | 72 |
-| Hard | 0.051 | 0.044 to 0.059 | 0.025 | 62 |
+| Hard | 0.052 | 0.044 to 0.059 | 0.025 | 62 |
 
 The spread is the standard deviation of the true wear rate from race to race. It is about half the average, so one race says little about the next.
 
@@ -22,9 +22,9 @@ The spread is the standard deviation of the true wear rate from race to race. It
 
 | Comparison | Extra wear per lap | 95% interval | Races |
 |---|---|---|---|
-| Medium minus hard | 0.013 | 0.007 to 0.019 | 60 |
-| Soft minus medium | 0.002 | -0.007 to 0.012 | 30 |
-| Soft minus hard | 0.007 | -0.005 to 0.019 | 20 |
+| Medium minus hard | 0.013 | 0.007 to 0.020 | 60 |
+| Soft minus medium | 0.002 | -0.007 to 0.011 | 30 |
+| Soft minus hard | 0.007 | -0.006 to 0.019 | 20 |
 
 Mediums wore faster than hards. For softs the data cannot say, perhaps because teams choose softs mainly where wear is low and look after them.
 
@@ -32,9 +32,9 @@ Mediums wore faster than hards. For softs the data cannot say, perhaps because t
 
 | Method | Error (seconds) |
 |---|---|
-| Model | 0.522 |
-| One shared trend | 0.545 |
-| No change | 0.676 |
+| Model | 0.521 |
+| One shared trend | 0.544 |
+| No change | 0.675 |
 
 The model beat the shared trend in 54 races, by 0.023 seconds on average (95% interval 0.013 to 0.034). With only three races this was too close to call. The gain is real but small.
 
