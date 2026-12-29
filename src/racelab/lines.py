@@ -4,7 +4,8 @@ A line is described by how far it sits to the left of the centre line at each
 point, in metres. Every line keeps half a car's width inside the track edges.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from functools import partial
 
 import numpy as np
 from scipy.sparse import csc_array, diags_array, eye_array, vstack
@@ -19,6 +20,7 @@ SMOOTH = 8.0  # metres, averaging width of the curvature, as in the lap time sim
 STEER = 100.0  # seconds, the penalty on turns too quick for the car to follow
 SMOOTH_CENTRE = 6.0  # metres, averaging width of the drawn centre line
 SMOOTH_WIDTH = 15.0  # metres, averaging width of the track widths, which were read from photographs
+EASED = [1e3, 8.0, 3.0]  # rad/s2, looser limits on changes of direction to solve first
 NUDGE = 0.001  # metres, for measuring how lap time changes with the line
 
 
@@ -177,6 +179,26 @@ def improve(track: Track, offset: np.ndarray, measure, steer: float,
     return offset, np.array(history)
 
 
+def splice(offsets: list[np.ndarray], score) -> np.ndarray:
+    """Join the best stretches of several lines into one, blending over the joins."""
+    n = len(offsets[0])
+    best = min(offsets, key=lambda o: score(o[:, None])[0])
+    lowest = score(best[:, None])[0]
+    windows = []
+    for length in (800, 400, 200):
+        reach = length / STEP
+        for middle in np.arange(0, n, reach / 2):
+            away = np.abs((np.arange(n) - middle + n / 2) % n - n / 2)
+            windows.append(np.clip(2 - 2 * away / reach, 0, 1))  # level in the middle half, then down to nothing
+    windows = np.column_stack(windows)
+    while True:
+        tried = np.hstack([best[:, None] + windows * (o - best)[:, None] for o in offsets if o is not best])
+        scores = score(tried)
+        if scores.min() > lowest - 1e-4:
+            return best
+        best, lowest = tried[:, scores.argmin()], scores.min()
+
+
 def smoothest(track: Track, passes: int = 8) -> np.ndarray:
     """Least total squared curvature."""
     offset = np.zeros(len(track.centre))
@@ -194,14 +216,31 @@ def smoothest(track: Track, passes: int = 8) -> np.ndarray:
 
 
 def fastest(track: Track, car: Car, density: float, starts: list[np.ndarray],
-            rounds: int = 80) -> tuple[np.ndarray, np.ndarray]:
-    """Least lap time in the car model, starting from the best mix of the given lines.
+            rounds: int = 80) -> tuple[np.ndarray, list[float]]:
+    """Least lap time in the car model. Returns the line and the lap time each search reached alone.
 
     The score adds a penalty on weaving, which the car model alone would not notice.
+    A tight limit on changes of direction leaves many poor lines that no small move
+    improves. So the limit is tightened step by step, and the best stretches of
+    every search are joined and searched once more.
     """
-    def measure(offsets: np.ndarray) -> np.ndarray:
+    def measure(offsets: np.ndarray, car: Car = car) -> np.ndarray:
         return times(track, offsets, car, density)
 
-    mixes = np.column_stack([a + m * (b - a) for a in starts for b in starts for m in np.linspace(0, 1, 11)])
-    start = mixes[:, (measure(mixes) + STEER * weave(track, mixes)).argmin()]
-    return improve(track, start, measure, STEER, rounds)
+    def score(offsets: np.ndarray) -> np.ndarray:
+        return measure(offsets) + STEER * weave(track, offsets)
+
+    stages = [replace(car, agility=a) for a in EASED if a > car.agility] + [car]
+    found = []
+    for offset in starts:
+        for stage in stages:
+            offset = improve(track, offset, partial(measure, car=stage), STEER, rounds)[0]
+        found.append(offset)
+    joined = splice(found, score) if len(found) > 1 else found[0]
+    return improve(track, joined, measure, STEER, rounds)[0], [float(t) for t in measure(np.column_stack(found))]
+
+
+def blend(track: Track, car: Car, density: float, a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """The best of ten even mixes of two lines, a good place to start a search."""
+    mixes = np.column_stack([a + m * (b - a) for m in np.linspace(0, 1, 11)])
+    return mixes[:, (times(track, mixes, car, density) + STEER * weave(track, mixes)).argmin()]

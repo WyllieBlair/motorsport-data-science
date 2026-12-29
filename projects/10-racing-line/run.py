@@ -1,12 +1,14 @@
 """Find the shortest, smoothest and fastest lines, and see which one real cars follow.
 
-Uses the car fitted by the lap time simulation (projects/09-lap-time-simulation).
-Writes tables to results/ and the figures to docs/assets/.
+Starts from the car fitted by the lap time simulation (projects/09-lap-time-simulation)
+and adds a limit on how quickly it changes direction. Writes tables to results/, the
+figures to docs/assets/ and the interactive map's data to docs/racing-line/circuits/.
 
 Usage: python run.py [--example Hungaroring]
 """
 
 import argparse
+import json
 import os
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
@@ -26,11 +28,14 @@ from racelab import carfit, lines, tracks
 from racelab.laptime import Car
 
 NAMES = ["Centre", "Shortest", "Smoothest", "Fastest"]
+FITTED = [*carfit.FITTED, "agility"]
+START_AGILITY = 2.5  # rad/s2, where the fit starts
 WINDOW = 130  # metres of track drawn either side of the middle of the corner
 
 HERE = Path(__file__).parent
 CAR = HERE.parent / "09-lap-time-simulation" / "results"
 ASSETS = HERE.parents[1] / "docs" / "assets"
+MAP = HERE.parents[1] / "docs" / "racing-line" / "circuits"
 NAVY, TEAL, WHITE, ACCENT, GRID = "#001F27", "#025F73", "#F8F8FF", "#F2A61A", "#DCE4EA"
 COLOURS = {"Shortest": "#7A8B99", "Smoothest": ACCENT, "Fastest": TEAL}
 
@@ -45,15 +50,15 @@ def solve(circuit: carfit.Circuit, car: Car) -> tuple[dict, dict[str, np.ndarray
     """The offset of each line from the centre line, and one row of results."""
     track, density = marked(circuit), circuit.density
     centre, short, smooth = np.zeros(len(track.centre)), lines.shortest(track), lines.smoothest(track)
-    # The search stops at the nearest good line, so start it in three places.
-    found = [lines.fastest(track, car, density, start)[0] for start in ([short, smooth], [centre], [short])]
-    tried = [float(lines.times(track, f[:, None], car, density)[0]) for f in found]
-    offsets = dict(zip(NAMES, [centre, short, smooth, found[int(np.argmin(tried))]]))
+    # A search stops at the nearest good line, so start in three places.
+    fast, tried = lines.fastest(track, car, density, [lines.blend(track, car, density, short, smooth), centre, short])
+    offsets = dict(zip(NAMES, [centre, short, smooth, fast]))
     row = {"Circuit": circuit.name, "SearchSpread": max(tried) - min(tried)}
     for name, offset in offsets.items():
         row[f"Time {name}"] = float(lines.times(track, offset[:, None], car, density)[0])
         row[f"Length {name}"] = float(lines.geometry(track, offset[:, None])[0].sum())
         row[f"Weave {name}"] = float(lines.weave(track, offset[:, None])[0])
+    row["JoiningGained"] = min(tried) - row["Time Fastest"]
     published = tracks.resample(tracks.read("racelines", circuit.name), lines.STEP)
     row["FromPublished"] = float(np.median(distance(track.points(offsets["Smoothest"]), published)))
     row["FastestFromSmoothest"] = float(np.abs(offsets["Fastest"] - offsets["Smoothest"]).mean())
@@ -78,11 +83,30 @@ def against_real(name: str, circuits: list[carfit.Circuit], offsets: list[dict])
               for c, o in zip(circuits, offsets)]
     rows = []
     for i, c in enumerate(placed):
-        speed = c.simulate(carfit.fit(placed[:i] + placed[i + 1:]))
+        speed = c.simulate(carfit.fit(placed[:i] + placed[i + 1:], Car(agility=START_AGILITY), FITTED))
         rows.append((3.6 * np.sqrt(((c.compare(speed) - c.speed) ** 2).mean()),
                      100 * abs(carfit.lap_time(speed, c.step) / c.pole - 1)))
     speed_error, time_error = np.mean(rows, axis=0)
     return {"Line": name, "SpeedError": speed_error, "LapTimeErrorPercent": time_error}
+
+
+def write_map(circuit: carfit.Circuit, offsets: dict, car: Car) -> dict:
+    """One file per circuit for the interactive map, and its line in the list of circuits."""
+    track = marked(circuit)
+    slug = circuit.name.lower().replace(" ", "-")
+    found = {}
+    for name in COLOURS:
+        step = lines.geometry(track, offsets[name][:, None])[0][:, 0]
+        speed = lines.speed(track, offsets[name], car, circuit.density)
+        passed = np.cumsum(2 * step / (speed + np.roll(speed, -1)))
+        found[name] = {"offset": offsets[name].round(2).tolist(), "speed": (3.6 * speed).round(1).tolist(),
+                       "time": [0.0, *passed.round(3).tolist()]}
+    MAP.mkdir(parents=True, exist_ok=True)
+    data = {"name": circuit.name, "step": lines.STEP, "centre": (track.centre - track.centre.mean(axis=0)).round(2).tolist(),
+            "low": (track.low - lines.HALF_CAR).round(2).tolist(), "high": (track.high + lines.HALF_CAR).round(2).tolist(),
+            "lines": found}
+    (MAP / f"{slug}.json").write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
+    return {"slug": slug, "name": circuit.name}
 
 
 def style(ax, axis: str) -> None:
@@ -160,6 +184,7 @@ def main() -> None:
     names = list(used["Circuit"])
     with ProcessPoolExecutor() as pool:
         circuits = list(pool.map(carfit.load, names, used["Year"]))
+        car = carfit.fit(circuits, replace(car, agility=START_AGILITY), FITTED)
         solved = list(pool.map(solve, circuits, [car] * len(names)))
         table, offsets = pd.DataFrame([row for row, _ in solved]), [o for _, o in solved]
         real = pd.DataFrame(pool.map(partial(against_real, circuits=circuits, offsets=offsets), NAMES))
@@ -168,11 +193,16 @@ def main() -> None:
     results.mkdir(exist_ok=True)
     table.round(4).to_csv(results / "lines.csv", index=False)
     real.round(3).to_csv(results / "real.csv", index=False)
+    pd.Series({n: getattr(car, n) for n in [*FITTED, "mass"]}).round(4).to_csv(
+        results / "car.csv", header=["Value"], index_label="Property")
+    listed = [write_map(c, o, car) for c, o in zip(circuits, offsets)]
+    (MAP / "index.json").write_text(json.dumps(sorted(listed, key=lambda c: c["name"])) + "\n", encoding="utf-8")
     ASSETS.mkdir(parents=True, exist_ok=True)
     i = names.index(args.example)
     plot_corner(circuits[i], offsets[i], car, ASSETS / "racing-line.png")
     plot_losses(table, ASSETS / "racing-line-losses.png")
 
+    print(car)
     print(table.round(3).T.to_string())
     print(real.round(2).to_string(index=False))
     for name in NAMES[:3]:

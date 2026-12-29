@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Racing line map | Wyllie Blair</title>
+<meta name="description" content="Follow the shortest, smoothest and fastest lines round 12 Grand Prix circuits, and see where each one loses time.">
+<meta property="og:title" content="Racing line map | Wyllie Blair">
+<meta property="og:description" content="Follow the shortest, smoothest and fastest lines round 12 Grand Prix circuits, and see where each one loses time.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/racing-line/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/racing-line.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="racing-line.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="../">Wyllie Blair <span>Motorsport data science</span></a>
+<nav aria-label="Main">
+<a href="../#projects">All projects</a>
+<a href="../simulator/">Simulator</a>
+<a href="../pit-wall/">Pit wall</a>
+<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
+</nav>
+</div></header>
+<main class="in" id="main">
+<div class="title">
+<h1>Racing line map</h1>
+<p class="lead">Three ways round the same track: the shortest, the smoothest and the fastest. Move along the lap to see how they differ, or press Play to race them from any point.</p>
+<label for="circuit">Circuit<select id="circuit"></select></label>
+</div>
+<p id="message" class="panel" role="status">Loading the circuit…</p>
+<div id="map" hidden>
+<section class="panel" aria-label="Map">
+<div class="lapbar">
+<button type="button" id="play" class="button">Play</button>
+<input type="range" id="place" min="0" value="0" aria-label="Place on the lap">
+<strong id="where"></strong>
+<label class="tick"><input type="checkbox" id="slow"> Slow motion</label>
+</div>
+<div class="views">
+<div class="close">
+<svg id="close" role="img" aria-labelledby="closename"><title id="closename">The track and the lines close up</title></svg>
+<div class="zoom"><button type="button" id="in" class="step" aria-label="Zoom in">+</button><button type="button" id="out" class="step" aria-label="Zoom out">−</button></div>
+<div class="scale"><i></i><span></span></div>
+</div>
+<div class="side">
+<svg id="whole" role="img" aria-labelledby="wholename"><title id="wholename">The whole circuit. Select a place to go there.</title></svg>
+<table>
+<thead><tr><th>Line</th><th>Speed</th><th id="behind">Behind</th></tr></thead>
+<tbody id="lines"></tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="panel" aria-label="Speed round the lap">
+<h2>Speed round the lap</h2>
+<svg id="speed" role="img" aria-labelledby="speedname"><title id="speedname">Speed of each line against distance. Select a place to go there.</title></svg>
+<h2>Where the smoothest line loses most</h2>
+<p>The fastest line gains most over these stretches of 300 metres. Pick one to go there.</p>
+<div id="jumps" class="jumps"></div>
+</section>
+</div>
+<section class="panel">
+<h2>How far to trust it</h2>
+<p>These lines are the best for a simple car model, not recordings of real cars. The model ignores kerbs, hills, bumps and tyre wear, and small moves have large effects in fast corners, so the gaps are probably larger than in real life.</p>
+<p><a href="../projects/racing-line/">Read the method, tests and limits</a></p>
+</section>
+</main>
+<footer><div class="in">
+<p>Track shapes are from the <a href="https://github.com/TUMFTM/racetrack-database">TUM racetrack database</a> (LGPL-3.0). This is an independent student project, not associated with Formula 1 or any team.</p>
+</div></footer>
+<script type="module" src="racing-line.js"></script>
+</body>
+</html>

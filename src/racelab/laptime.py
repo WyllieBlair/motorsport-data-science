@@ -25,6 +25,7 @@ class Car:
     traction: float = 0.6  # share of the grip that the driven wheels can use to accelerate
     braking: float = 0.9  # share of the grip that is used to brake
     open_drag: float = 1.0  # share of the drag left when the rear wing flap (DRS) is open
+    agility: float = 1e3  # rad/s2, how quickly the car can start or stop turning
 
     def scaled(self, **factors: float) -> "Car":
         return replace(self, **{name: getattr(self, name) * f for name, f in factors.items()})
@@ -43,6 +44,17 @@ def corner_speed(car: Car, curvature: np.ndarray, density: float) -> np.ndarray:
     return np.minimum(np.sqrt(square), TOP_SPEED)
 
 
+def turning_speed(car: Car, step: np.ndarray, curvature: np.ndarray) -> np.ndarray:
+    """Highest speed at which the car can keep up with how quickly the line bends.
+
+    At speed v on curvature k the car turns at v * k, so it must gain turning
+    speed at v^2 times the change of curvature per metre.
+    """
+    change = np.abs(np.roll(curvature, -1, axis=0) - np.roll(curvature, 1, axis=0))
+    change = change / (step + np.roll(step, 1, axis=0))
+    return np.sqrt(car.agility / np.maximum(change, car.agility / TOP_SPEED**2))
+
+
 def drive(car: Car, step: np.ndarray, curvature: np.ndarray, density: float,
           flap: np.ndarray | None = None) -> np.ndarray:
     """Speed at each point of a closed line, in m/s.
@@ -55,9 +67,10 @@ def drive(car: Car, step: np.ndarray, curvature: np.ndarray, density: float,
                                 *(np.shape(getattr(car, f.name)) for f in fields(car)))
     flat = curvature.reshape(len(curvature), *([1] * len(shape))) if curvature.ndim == 1 else curvature
     steps = step.reshape(len(step), *([1] * len(shape))) if step.ndim == 1 else step
-    flat = np.broadcast_to(np.abs(flat), (len(step), *shape))
+    signed = np.broadcast_to(flat, (len(step), *shape))
+    flat = np.abs(signed)
     steps = np.broadcast_to(steps, (len(step), *shape))
-    limit = np.array(np.broadcast_to(corner_speed(car, flat, density), (len(step), *shape)))
+    limit = np.minimum(corner_speed(car, flat, density), turning_speed(car, steps, signed))
     lift, resist = 0.5 * density * car.downforce / car.mass, 0.5 * density * car.drag / car.mass
     drags = (resist, resist * car.open_drag)
     flap = np.zeros(len(step), dtype=int) if flap is None else np.asarray(flap, dtype=int)
