@@ -21,11 +21,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from racelab import driving, garage61
+from racelab import breakdown, driving, garage61
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
 NAVY, TEAL, WHITE, ACCENT, GRID = "#001F27", "#025F73", "#F8F8FF", "#F2A61A", "#DCE4EA"
+DETAIL = {"YawRate", "Lat", "Lon", "ABSActive"}  # columns needed to say why time was lost
+SHORT = {"CarriedIn": "Speed\ncarried in", "BrakingPoint": "Lift and\nbrake point", "Pressure": "Brake\npressure",
+         "Response": "Car's\nresponse", "Release": "Brake\nrelease", "Rolling": "Coasting", "Throttle": "Throttle",
+         "Distance": "Longer\nline", "Lost": "Total"}
 AROUND = 60  # metres shown either side of a corner's braking and exit
 
 
@@ -100,12 +104,13 @@ def plot_overview(laps, places: pd.DataFrame, table: pd.DataFrame, corners: pd.D
     finish(fig, path, made_up)
 
 
-def plot_corner(laps, reference, corner, brake_point: float, title: str, path: Path, made_up: bool) -> None:
+def plot_corner(laps, reference, traces, corner, brake_point: float, title: str, path: Path, made_up: bool) -> None:
     """Every lap's inputs through one corner, with the reference or quickest lap picked out."""
     brake_point = 0 if np.isnan(brake_point) else brake_point
     low = max(corner.Slowest - brake_point - AROUND, 0)
     high = min(corner.Slowest + 2 * AROUND + 40, corner.End)
-    fig, axes = plt.subplots(4, 1, figsize=(10, 8), sharex=True, layout="constrained", facecolor=WHITE)
+    count = 6 if traces else 4
+    fig, axes = plt.subplots(count, 1, figsize=(10, 2 * count), sharex=True, layout="constrained", facecolor=WHITE)
     panels = (("speed", 3.6, "Speed, km/h"), ("brake", 100, "Brake, %"), ("throttle", 100, "Throttle, %"),
               ("steering", np.degrees(1), "Steering wheel, degrees"))
     best = reference or min(laps, key=lambda lap: lap.seconds)
@@ -117,9 +122,26 @@ def plot_corner(laps, reference, corner, brake_point: float, title: str, path: P
         ax.plot(best.distance - corner.Slowest, scale * getattr(best, channel), color=ACCENT, lw=2.4)
         ax.axvline(0, color=NAVY, lw=0.8, ls=":")
         ax.set_title(label, loc="left", color=NAVY, fontsize=11)
-        inside = [scale * getattr(lap, channel)[(lap.distance >= low) & (lap.distance <= high)] for lap in [best, *others]]
+        inside = [
+            scale * getattr(lap, channel)[(lap.distance >= low) & (lap.distance <= high)] for lap in [best, *others]
+        ]
         bottom, top = min(map(np.min, inside)), max(map(np.max, inside))
         ax.set_ylim(bottom - 0.06 * (top - bottom), top + 0.06 * (top - bottom))
+    if traces:
+        others, faster = traces
+        start = int(corner.Start / breakdown.GRID)
+        inside = slice(max(int(low / breakdown.GRID), start), int(high / breakdown.GRID))
+        for ax, label in ((axes[4], "Time lost since the corner began, seconds"),
+                          (axes[5], "Metres to the left (+) or right (−) of the best lap's line")):
+            style(ax)
+            ax.axhline(0, color=ACCENT, lw=2.4)
+            ax.axvline(0, color=NAVY, lw=0.8, ls=":")
+            ax.set_title(label, loc="left", color=NAVY, fontsize=11)
+        for lap in others:
+            behind = (lap.t - lap.t[start]) - (faster.t - faster.t[start])
+            axes[4].plot(lap.s[inside] - corner.Slowest, behind[inside], color=TEAL, lw=1, alpha=0.6)
+            axes[5].plot(lap.s[inside] - corner.Slowest, breakdown.offset(lap, faster)[inside], color=TEAL, lw=1,
+                         alpha=0.6)
     axes[-1].set_xlim(low - corner.Slowest, high - corner.Slowest)
     axes[-1].set_xlabel("Metres from the slowest point of the corner", color=NAVY)
     axes[0].plot([], [], color=ACCENT, lw=2.4, label="Best lap" if reference else "Quickest lap")
@@ -128,6 +150,72 @@ def plot_corner(laps, reference, corner, brake_point: float, title: str, path: P
                labelcolor=NAVY)
     fig.suptitle(title, color=NAVY, fontweight="bold", x=0.01, ha="left")
     finish(fig, path, made_up)
+
+
+def plot_causes(causes: pd.DataFrame, names: list[str], title: str, path: Path, made_up: bool) -> None:
+    """Average seconds lost to each cause in each corner. Every row adds up to its total."""
+    shown = causes[list(SHORT)].to_numpy()
+    fig, ax = plt.subplots(figsize=(10, 5.6), layout="constrained", facecolor=WHITE)
+    colours = matplotlib.colors.LinearSegmentedColormap.from_list("loss", [TEAL, "#E6EAEC", ACCENT])
+    limit = np.abs(shown).max()
+    ax.pcolormesh(np.arange(len(SHORT) + 1), np.arange(len(names) + 1), shown, cmap=colours, vmin=-limit, vmax=limit,
+                  edgecolor=WHITE, lw=3)
+    for (row, column), value in np.ndenumerate(shown):
+        text = "0" if abs(value) < 0.005 else f"{value:+.2f}".replace("-", "−")
+        ax.text(column + 0.5, row + 0.5, text, ha="center", va="center", fontsize=10,
+                color=WHITE if value < -0.6 * limit else NAVY,
+                fontweight="bold" if column == len(SHORT) - 1 else "normal")
+    ax.axvline(len(SHORT) - 1, color=NAVY, lw=1.5)
+    ax.set_xticks(np.arange(len(SHORT)) + 0.5, SHORT.values())
+    ax.set_yticks(np.arange(len(names)) + 0.5, [f"{n}  {name}" for n, name in enumerate(names, 1)])
+    ax.xaxis.tick_top()
+    ax.invert_yaxis()
+    ax.tick_params(length=0, colors=NAVY)
+    ax.spines[:].set_visible(False)
+    ax.set_xlabel("Average seconds against the lap compared with. Orange lost time and teal gained it.\n"
+                  "Read the braking columns together: arriving slower also means less braking is needed.", color=NAVY)
+    fig.suptitle(title, color=NAVY, fontweight="bold", x=0.01, ha="left")
+    finish(fig, path, made_up)
+
+
+def explain(files: dict, reference: Path, laps, places: pd.DataFrame, results: Path) -> tuple:
+    """Why each corner was slower than on the reference lap. None if the files lack the detail."""
+    length = laps[0].distance[-1]
+    kept = {round(lap.seconds, 3) for lap in laps}
+    traces = []
+    for path, seconds in [*files.items(), (reference, lap_time(reference))]:
+        table = driving.read(path)
+        if table is None or not DETAIL <= set(table):
+            continue
+        seconds = seconds or len(table) / driving.sample_rate(table)
+        if path == reference or round(seconds, 3) in kept:
+            traces.append(breakdown.trace(table, seconds, length))
+            best = traces[-1] if path == reference else None
+    if not traces or best is None or len(traces) < 2:
+        return None, None, None
+    others, model = [t for t in traces if t is not best], breakdown.brake_model(traces)
+    corners = list(places.itertuples())
+    # The reference may come from another session, so the quickest lap studied is also used as one: same conditions.
+    quickest = min(others, key=lambda lap: lap.t[-1])
+    causes, same = (
+        pd.DataFrame([{"Corner": c.Corner, **breakdown.ledger(lap, target, c, model)}
+                      for lap in others if lap is not target for c in corners]).groupby("Corner").mean().reset_index()
+        for target in (best, quickest)
+    )
+    causes.round(3).to_csv(results / "causes.csv", index=False)
+    same.round(3).to_csv(results / "causes-same-session.csv", index=False)
+    middle = pd.DataFrame([{"Corner": c.Corner, "Best": lap is best, **breakdown.middle(lap, best, c)}
+                           for lap in traces for c in corners])
+    middle = middle.groupby(["Corner", "Best"]).mean().unstack()
+    middle.columns = [name + ("Best" if is_best else "") for name, is_best in middle.columns]
+    middle.round(2).to_csv(results / "line-and-grip.csv")
+    breakdown.abs_effect(traces).round(2).to_csv(results / "abs-and-pressure.csv", index=False)
+    used = pd.DataFrame([{"Lap": "Best" if lap is best else "Studied", **breakdown.abs_use(lap)} for lap in traces])
+    used = used.groupby("Lap").mean()
+    used.round(2).to_csv(results / "abs-use.csv")
+    print(causes[["Corner", "Lost", *breakdown.CAUSES]].round(2).to_string(index=False),
+          middle.round(2).to_string(), used.round(2).to_string(), sep="\n")
+    return causes, same, (others, best)
 
 
 def lap_time(path: Path) -> float | None:
@@ -182,19 +270,25 @@ def main() -> None:
     names = [n.strip() for n in args.names.split(",")] if args.names else [f"Corner {n}" for n in corners["Corner"]]
     if len(names) != len(corners):
         parser.error(f"found {len(corners)} corners, but --names lists {len(names)}")
-    reference = gaps = None
+    reference = gaps = causes = traces = None
     if args.reference:
         reference = driving.load(args.reference, lap_time(args.reference))
         if reference is None:
             parser.error("the reference file is not a full lap")
         gaps = driving.against(reference, laps, places, table)
         gaps.round(3).to_csv(results / "against-best.csv", index=False)
+        causes, same, traces = explain(files, args.reference, laps, places, results)
+        if causes is not None:
+            plot_causes(causes, names, f"{title}: what the time was lost to", assets / "driving-style-causes.png",
+                        bool(args.made_up))
+            plot_causes(same, names, f"{title}: against the quickest lap of the same session",
+                        assets / "driving-style-same-session.png", bool(args.made_up))
     corners.round(3).to_csv(results / "corners.csv", index=False)
     habits.round(4).to_csv(results / "habits.csv", index=False)
     plot_overview(laps, places, table, corners, gaps, names, title, assets / "driving-style.png", bool(args.made_up))
     worst = int((corners["WithinReach"] if gaps is None else gaps["Lost"]).idxmax())
     corner = places.iloc[worst]
-    plot_corner(laps, reference, corner, table.loc[table["Corner"] == corner["Corner"], "BrakePoint"].max(),
+    plot_corner(laps, reference, traces, corner, table.loc[table["Corner"] == corner["Corner"], "BrakePoint"].max(),
                 f"{title}: {names[worst]}, where most time is lost",
                 assets / "driving-style-corner.png", bool(args.made_up))
 
