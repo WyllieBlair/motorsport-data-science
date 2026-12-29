@@ -1,0 +1,31 @@
+Allowed,Fault,Method,Faults,Within10,Within60,Within120,MedianSeconds
+0.1,Stuck,Simple limits,155,0.0,1.0,1.0,12.07
+0.1,Stuck,Engine check,155,0.948,1.0,1.0,4.71
+0.1,Stuck,Both together,155,0.948,1.0,1.0,4.71
+0.1,Dropout,Simple limits,155,0.968,1.0,1.0,0.23
+0.1,Dropout,Engine check,155,1.0,1.0,1.0,1.391
+0.1,Dropout,Both together,155,1.0,1.0,1.0,0.23
+0.1,Reads 5% low,Simple limits,155,0.0,0.0,0.0,inf
+0.1,Reads 5% low,Engine check,155,0.11,1.0,1.0,15.43
+0.1,Reads 5% low,Both together,155,0.11,1.0,1.0,15.51
+0.1,Slow drift,Simple limits,155,0.0,0.0,0.0,inf
+0.1,Slow drift,Engine check,155,0.0,1.0,1.0,28.029
+0.1,Slow drift,Both together,155,0.0,1.0,1.0,28.029
+0.1,Spikes,Simple limits,155,0.148,0.613,0.865,44.31
+0.1,Spikes,Engine check,155,0.006,0.097,0.206,inf
+0.1,Spikes,Both together,155,0.097,0.394,0.677,85.11
+0.5,Stuck,Simple limits,155,0.929,1.0,1.0,8.711
+0.5,Stuck,Engine check,155,0.981,1.0,1.0,3.27
+0.5,Stuck,Both together,155,0.981,1.0,1.0,3.31
+0.5,Dropout,Simple limits,155,1.0,1.0,1.0,0.23
+0.5,Dropout,Engine check,155,1.0,1.0,1.0,1.39
+0.5,Dropout,Both together,155,1.0,1.0,1.0,0.23
+0.5,Reads 5% low,Simple limits,155,0.0,0.0,0.006,inf
+0.5,Reads 5% low,Engine check,155,0.329,1.0,1.0,13.19
+0.5,Reads 5% low,Both together,155,0.329,1.0,1.0,13.35
+0.5,Slow drift,Simple limits,155,0.0,0.006,0.006,inf
+0.5,Slow drift,Engine check,155,0.0,1.0,1.0,27.111
+0.5,Slow drift,Both together,155,0.0,1.0,1.0,27.99
+0.5,Spikes,Simple limits,155,0.265,0.826,0.948,23.909
+0.5,Spikes,Engine check,155,0.103,0.974,1.0,20.749
+0.5,Spikes,Both together,155,0.148,0.974,1.0,20.47
