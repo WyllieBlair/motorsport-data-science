@@ -20,6 +20,7 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Trackside computer vision](projects/13-trackside-vision) | Can gaps and racing lines be measured from video? |
 | [Lap time simulation](projects/09-lap-time-simulation) | How do grip, drag, downforce, weight and power change lap time at each circuit? |
 | [Safety car probability model](projects/08-safety-car-probability) | How likely is a safety car on any given lap at each circuit? |
+| [Supercars parity](projects/15-supercars-parity) | Is Ford against Holden and Chevrolet a fair fight in Supercars? |
 
 Every project has a folder in `projects/`. Its README says whether there are results yet.
 
@@ -60,4 +61,4 @@ The built pages (`docs/index.html` and `docs/projects/`) are not committed. The 
 
 ## Credits
 
-Timing data comes through [OpenF1](https://openf1.org), and historical results from [Jolpica F1](https://github.com/jolpica/jolpica-f1) (CC BY-NC-SA 4.0). The circuit outline on the site is drawn from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). Trackside footage is from the [RACECAR dataset](https://github.com/linklab-uva/RACECAR_DATA) (CC BY-NC 4.0). This is an independent student project, not associated with Formula 1 or any team.
+Timing data comes through [OpenF1](https://openf1.org), and historical results from [Jolpica F1](https://github.com/jolpica/jolpica-f1) (CC BY-NC-SA 4.0). Supercars results come from [Wikipedia](https://en.wikipedia.org/wiki/Supercars_Championship) (CC BY-SA 4.0). The circuit outline on the site is drawn from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). Trackside footage is from the [RACECAR dataset](https://github.com/linklab-uva/RACECAR_DATA) (CC BY-NC 4.0). This is an independent student project, not associated with Formula 1, Supercars or any team.
