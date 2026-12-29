@@ -1,0 +1,13 @@
+Assumption,Value,BestShare,RuleSaves,BestPolicySaves,RuleAt30Saves
+Seconds lost by a caution stop,5.0,0.2,382.8324,389.1218,371.6387
+Seconds lost by a caution stop,30.0,0.5,129.7336,138.8391,97.8137
+Seconds lost in the pit lane,20.0,0.4,202.7719,210.468,202.6187
+Seconds lost in the pit lane,45.0,0.3,351.3437,355.7588,351.3437
+"Tyre wear, seconds per lap",0.02,0.3,256.8248,261.7391,256.8248
+"Tyre wear, seconds per lap",0.08,0.3,272.6766,281.592,272.6766
+Seconds to change tyres,12.0,0.3,262.266,268.2007,262.266
+Seconds to change tyres,30.0,0.3,261.7878,268.296,261.7878
+"Caution rate, against 2022 to 2024",0.0115,0.3,150.3706,156.9826,150.3706
+"Caution rate, against 2022 to 2024",0.0346,0.4,325.3628,340.8771,324.8122
+Tyre sets,16.0,0.3,266.107,272.1957,266.107
+Tyre sets,25.0,0.3,235.8126,264.7132,235.8126

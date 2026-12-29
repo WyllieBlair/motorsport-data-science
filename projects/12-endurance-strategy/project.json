@@ -3,5 +3,8 @@
   "level": "Advanced",
   "skill": "Race strategy",
   "question": "How should an IMSA or WEC team plan fuel, tyres and driver stints around cautions?",
-  "status": "Planned"
+  "status": "First results",
+  "finding": "In simulated 24-hour races, stopping under caution once 30% of the fuel was used saved about 4 minutes, nearly as much as the best possible policy.",
+  "image": "assets/endurance-strategy.png",
+  "alt": "Seconds saved over a simulated 24-hour race by stopping under caution once a given share of the tank is used. The saving peaks at 262 seconds at 30%, close to the best possible policy at 268, and falls to 72 at 90%."
 }
