@@ -134,7 +134,9 @@ footer{background:var(--navy);padding:24px 0;font-size:15px}
 .readout button{min-width:0;padding:0 12px}
 .bar .in{flex-wrap:wrap;padding:8px 0}
 .brand{width:100%}
-.bar nav{width:100%;justify-content:space-between}
+.bar nav{width:100%;justify-content:space-between;gap:10px;font-size:clamp(13px,3.9vw,16px);white-space:nowrap}
+.brand{font-size:clamp(14px,4.3vw,17px)}
+.menu-panel{white-space:normal;font-size:16px}
 .bar nav>a,.menu summary{padding:6px 0}
 html{scroll-padding-top:120px}
 .page{gap:24px}
