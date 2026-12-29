@@ -1,0 +1,11 @@
+{
+  "title": "Race strategy simulator",
+  "level": "Intermediate",
+  "skill": "Race strategy",
+  "question": "Which pit strategy gives the best range of finishing positions across thousands of simulated races?",
+  "status": "First results",
+  "finding": "Tested on ten 2024 races using only pre-race information, it matched the usual number of pit stops in six, and predicted the finishing order slightly better than the starting grid did.",
+  "demo": "simulator/",
+  "image": "assets/strategy-simulator.png",
+  "alt": "Three pit plans for Lando Norris at the 2024 Spanish Grand Prix, each with a chart of simulated finishing positions. The two one-stop plans average 4.6 and 4.8, and the two-stop plan 5.5."
+}
