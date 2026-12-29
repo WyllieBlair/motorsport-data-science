@@ -57,11 +57,12 @@ class Race:
                          green + self.closed_penalty)
 
 
-def solve(race: Race) -> tuple[float, np.ndarray]:
+def solve(race: Race, short_fills: tuple[float, ...] = ()) -> tuple[float, np.ndarray]:
     """Expected time loss, and the best action for every situation.
 
     The policy is indexed by laps left, fuel units, tyre age, new sets left and
-    track state.
+    track state. Stops fill the tank, or what is needed to finish. Short fills,
+    as shares of a tank, add a FUEL and a TYRES action each, numbered from 3.
     """
     fuel = np.arange(race.tank + 1)
     shape = (race.tank + 1, race.max_tyre_age + 1, race.tyre_sets, 3)
@@ -79,29 +80,45 @@ def solve(race: Race) -> tuple[float, np.ndarray]:
             run[CAUTION_BURN:, :, :, track] = expected[:-CAUTION_BURN, :, :, track]
 
         full = min(race.tank, GREEN_BURN * left)
-        options = np.full((3, *shape), IMPOSSIBLE, dtype=np.float32)
+        targets = [full, *(min(full, round(share * race.tank)) for share in short_fills)]
+        options = np.full((1 + 2 * len(targets), *shape), IMPOSSIBLE, dtype=np.float32)
         options[STAY] = run
         for track in (GREEN, CLOSED, OPEN):
-            for action in (FUEL, TYRES):
-                cost = race.stop_cost(np.maximum(full - fuel, 0), track, action == TYRES)
-                cost = cost[:, None, None].astype(np.float32)
-                if action == FUEL:
-                    options[FUEL, ..., track] = cost + run[full, :, :, track]
-                else:
-                    options[TYRES, :, :, 1:, track] = cost + run[full, 0, :-1, track]
+            for n, target in enumerate(targets):
+                # A stop never takes fuel out, so a fuller car keeps what it has.
+                after = np.maximum(target, np.minimum(fuel, full))
+                for action in (FUEL, TYRES):
+                    cost = race.stop_cost(after - np.minimum(fuel, full), track, action == TYRES)
+                    cost = cost[:, None, None].astype(np.float32)
+                    if action == FUEL:
+                        options[2 * n + FUEL, ..., track] = cost + run[after, :, :, track]
+                    else:
+                        options[2 * n + TYRES, :, :, 1:, track] = cost + run[after, 0, :-1, track][:, None]
         policy[left] = options.argmin(axis=0)
         value = options.min(axis=0)
     return float(value[min(race.tank, GREEN_BURN * race.laps), 0, race.tyre_sets - 1, GREEN]), policy
 
 
-def draw_cautions(race: Race, runs: int, seed: int = 0) -> np.ndarray:
-    """Track state on every lap of many races. Every race starts under green."""
+def draw_cautions(race: Race, runs: int, seed: int = 0, after_restart: float = 1,
+                  restart_laps: int = 5) -> np.ndarray:
+    """Track state on every lap of many races. Every race starts under green.
+
+    A caution can be more likely in the first laps after a restart, by the given
+    factor. The other laps then have a lower rate, so that the total stays the same.
+    """
     rng = np.random.default_rng(seed)
+    fresh = race.caution_rate * restart_laps  # roughly the share of green laps soon after a restart
+    rate = race.caution_rate / (1 + fresh * (after_restart - 1))
     steps = race.transitions().cumsum(axis=1)
     track = np.zeros((runs, race.laps), dtype=np.int8)
+    since = np.full(runs, restart_laps)  # green laps since the last restart
     for lap in range(1, race.laps):
-        draw = rng.random(runs)[:, None]
-        track[:, lap] = np.minimum((draw >= steps[track[:, lap - 1]]).sum(axis=1), 2)
+        draw, before = rng.random(runs), track[:, lap - 1]
+        green = before == GREEN
+        starts = draw >= 1 - rate * np.where(since < restart_laps, after_restart, 1)
+        later = np.minimum((draw[:, None] >= steps[before]).sum(axis=1), 2)
+        track[:, lap] = np.where(green, np.where(starts, CLOSED, GREEN), later)
+        since = np.where(track[:, lap] == GREEN, np.where(green, since + 1, 0), restart_laps)
     return track
 
 

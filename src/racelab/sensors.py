@@ -19,6 +19,9 @@ GEAR_LAG = 2  # samples by which the reported gear can trail a real change
 FAST, SLOW, WIDE = 5, 80, 60  # settled samples used by the three engine checks
 BIG_GAP = 15  # km/h between speed and engine that counts as a bad sample
 QUIET = 60  # seconds: alarms closer together than this count as one
+PACE_WINDOW = 200  # samples, about a minute, for judging whether the car is running slowly
+SLOW_RUNNING = 0.85  # a typical speed below this share of the car's usual one is slow running
+LOW_GEAR = 3  # wheelspin out of slow corners is worst in the gears up to this one
 WARM_UP = 120  # seconds before a fault needed to fill the rolling windows
 
 CHECKS = ("Jump", "Frozen", "Gap", "Bias", "Scatter")
@@ -99,6 +102,17 @@ def checks(car: pd.DataFrame, ratios: pd.Series) -> pd.DataFrame:
     }).fillna(0.0)
 
 
+def unusual(car: pd.DataFrame, usual_speed: float) -> pd.Series:
+    """Samples where the car is running slowly, or was in a low gear in the last few seconds."""
+    slow = car["Speed"].rolling(PACE_WINDOW, min_periods=1).median() < SLOW_RUNNING * usual_speed
+    return slow | (car["Gear"] <= LOW_GEAR).rolling(2 * FAST, min_periods=1).max().astype(bool)
+
+
+def usual_speed(car: pd.DataFrame) -> float:
+    """The car's typical speed in the laps used for learning."""
+    return float(car.loc[~monitored(car), "Speed"].median())
+
+
 def monitored(car: pd.DataFrame) -> pd.Series:
     """Samples after the laps used for learning."""
     return settled(car).cumsum() > LEARN
@@ -142,8 +156,22 @@ def calibrate(healthy: list[tuple[pd.DataFrame, pd.DataFrame]], allowed: int) ->
     return levels
 
 
-def combined(signs: pd.DataFrame, levels: dict[str, float]) -> pd.Series:
-    """The worst warning sign, as a multiple of its alarm level."""
+def calibrate_apart(healthy: list[tuple[pd.DataFrame, pd.DataFrame]], odd: list[pd.Series],
+                    allowed: int) -> dict[str, tuple[dict, dict]]:
+    """Two sets of levels, for usual and unusual running, each with half the false alarms."""
+    usual = calibrate([(car[~o], signs[~o]) for (car, signs), o in zip(healthy, odd)], allowed // 2)
+    other = calibrate([(car[o], signs[o]) for (car, signs), o in zip(healthy, odd)], allowed - allowed // 2)
+    return {method: (usual[method], other[method]) for method in METHODS}
+
+
+def combined(signs: pd.DataFrame, levels: dict[str, float] | tuple[dict, dict],
+             odd: pd.Series | None = None) -> pd.Series:
+    """The worst warning sign, as a multiple of its alarm level.
+
+    A pair of levels is for usual and unusual running, and needs to know which samples are odd.
+    """
+    if isinstance(levels, tuple):
+        return combined(signs, levels[0]).where(~odd, combined(signs, levels[1]))
     return (signs[list(levels)] / pd.Series(levels)).max(axis=1)
 
 
@@ -174,10 +202,10 @@ def delays(car: pd.DataFrame, fault: str, start: float, levels: dict[str, dict[s
     ratios = gear_ratios(car, needed)
     near = car["Time"].between(start - WARM_UP, start + limit)
     window = add_fault(car[near], fault, start, rng)
-    signs = checks(window, ratios)
+    signs, odd = checks(window, ratios), unusual(window, usual_speed(car))
     after = window["Time"] >= start
     found = {}
     for method, level in levels.items():
-        hits = window["Time"][after & (combined(signs, level) > 1)]
+        hits = window["Time"][after & (combined(signs, level, odd) > 1)]
         found[method] = float(hits.iloc[0] - start) if len(hits) else np.inf
     return found

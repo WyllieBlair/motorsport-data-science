@@ -1,24 +1,45 @@
-Driver,Gap,Error,Name,Sessions,Low,High
-max_verstappen,-0.3369,0.0611,Max Verstappen,236,-0.4567,-0.2171
-leclerc,-0.2282,0.0734,Charles Leclerc,192,-0.372,-0.0843
-hamilton,-0.2121,0.0592,Lewis Hamilton,397,-0.3281,-0.0961
-alonso,-0.2075,0.061,Fernando Alonso,367,-0.327,-0.0879
-norris,-0.1671,0.0901,Lando Norris,172,-0.3437,0.0095
-russell,-0.163,0.0854,George Russell,168,-0.3303,0.0044
-sainz,-0.1313,0.0637,Carlos Sainz,248,-0.2562,-0.0064
-hulkenberg,-0.0695,0.0631,Nico Hülkenberg,266,-0.1932,0.0543
-bearman,-0.0413,0.1197,Oliver Bearman,45,-0.2759,0.1933
-bottas,-0.0255,0.0715,Valtteri Bottas,264,-0.1657,0.1147
-gasly,-0.0005,0.0725,Pierre Gasly,185,-0.1425,0.1416
-hadjar,0.0085,0.1272,Isack Hadjar,39,-0.2408,0.2578
-bortoleto,0.0425,0.1314,Gabriel Bortoleto,43,-0.215,0.3
-piastri,0.0494,0.1187,Oscar Piastri,91,-0.1831,0.282
-antonelli,0.0591,0.1375,Andrea Kimi Antonelli,45,-0.2104,0.3287
-ocon,0.0905,0.0698,Esteban Ocon,188,-0.0463,0.2272
-perez,0.0921,0.0588,Sergio Pérez,296,-0.0232,0.2073
-albon,0.1036,0.0817,Alexander Albon,136,-0.0565,0.2637
-arvid_lindblad,0.159,0.1564,Arvid Lindblad,22,-0.1475,0.4655
-lawson,0.2117,0.1081,Liam Lawson,54,-0.0002,0.4236
-tsunoda,0.2154,0.0848,Yuki Tsunoda,106,0.0492,0.3816
-stroll,0.2503,0.0725,Lance Stroll,202,0.1082,0.3925
-colapinto,0.3006,0.1162,Franco Colapinto,49,0.0727,0.5284
+Driver,Gap,Error,Measure,Name,Sessions,Low,High
+max_verstappen,-0.3806,0.1226,Qualifying gap,Max Verstappen,236,-0.6209,-0.1404
+leclerc,-0.238,0.1363,Qualifying gap,Charles Leclerc,192,-0.5051,0.0292
+sainz,-0.1945,0.1364,Qualifying gap,Carlos Sainz,248,-0.4618,0.0729
+norris,-0.1731,0.1691,Qualifying gap,Lando Norris,172,-0.5046,0.1585
+hamilton,-0.1637,0.137,Qualifying gap,Lewis Hamilton,397,-0.4322,0.1047
+alonso,-0.143,0.1569,Qualifying gap,Fernando Alonso,367,-0.4504,0.1644
+russell,-0.1331,0.1519,Qualifying gap,George Russell,168,-0.4309,0.1646
+bearman,-0.0779,0.1404,Qualifying gap,Oliver Bearman,45,-0.353,0.1972
+hadjar,-0.0706,0.1361,Qualifying gap,Isack Hadjar,39,-0.3373,0.1962
+gasly,-0.051,0.1354,Qualifying gap,Pierre Gasly,185,-0.3163,0.2143
+piastri,0.0005,0.1708,Qualifying gap,Oscar Piastri,91,-0.3342,0.3352
+hulkenberg,0.0028,0.155,Qualifying gap,Nico Hülkenberg,266,-0.301,0.3066
+antonelli,0.017,0.1616,Qualifying gap,Andrea Kimi Antonelli,45,-0.2997,0.3337
+bottas,0.0507,0.1405,Qualifying gap,Valtteri Bottas,264,-0.2247,0.3261
+perez,0.0542,0.1299,Qualifying gap,Sergio Pérez,296,-0.2004,0.3088
+bortoleto,0.0797,0.1646,Qualifying gap,Gabriel Bortoleto,43,-0.2429,0.4023
+albon,0.0855,0.1362,Qualifying gap,Alexander Albon,136,-0.1815,0.3525
+ocon,0.1151,0.1362,Qualifying gap,Esteban Ocon,188,-0.1519,0.3822
+lawson,0.1667,0.1281,Qualifying gap,Liam Lawson,54,-0.0843,0.4178
+tsunoda,0.2616,0.135,Qualifying gap,Yuki Tsunoda,106,-0.003,0.5262
+colapinto,0.2992,0.1411,Qualifying gap,Franco Colapinto,49,0.0226,0.5759
+stroll,0.3301,0.1569,Qualifying gap,Lance Stroll,202,0.0225,0.6376
+max_verstappen,-0.7216,0.1144,Race pace,Max Verstappen,206,-0.9459,-0.4973
+perez,-0.24,0.1223,Race pace,Sergio Pérez,250,-0.4798,-0.0003
+leclerc,-0.2395,0.1253,Race pace,Charles Leclerc,166,-0.485,0.0061
+norris,-0.1866,0.1556,Race pace,Lando Norris,158,-0.4916,0.1184
+hamilton,-0.1445,0.1259,Race pace,Lewis Hamilton,358,-0.3913,0.1023
+antonelli,-0.086,0.1473,Race pace,Andrea Kimi Antonelli,42,-0.3748,0.2028
+gasly,-0.0495,0.1271,Race pace,Pierre Gasly,162,-0.2985,0.1996
+sainz,-0.0456,0.1266,Race pace,Carlos Sainz,203,-0.2937,0.2025
+alonso,-0.0168,0.1461,Race pace,Fernando Alonso,305,-0.3031,0.2696
+albon,-0.0104,0.1272,Race pace,Alexander Albon,119,-0.2597,0.239
+bearman,-0.0052,0.1279,Race pace,Oliver Bearman,43,-0.2559,0.2455
+russell,0.0055,0.1389,Race pace,George Russell,156,-0.2667,0.2777
+piastri,0.0064,0.1571,Race pace,Oscar Piastri,86,-0.3015,0.3143
+hadjar,0.0081,0.1256,Race pace,Isack Hadjar,38,-0.238,0.2541
+hulkenberg,0.0871,0.1429,Race pace,Nico Hülkenberg,220,-0.1931,0.3673
+stroll,0.1036,0.1462,Race pace,Lance Stroll,173,-0.1829,0.3901
+ocon,0.1469,0.1243,Race pace,Esteban Ocon,165,-0.0967,0.3904
+colapinto,0.1747,0.1339,Race pace,Franco Colapinto,40,-0.0877,0.4371
+bortoleto,0.2083,0.1515,Race pace,Gabriel Bortoleto,36,-0.0887,0.5053
+lawson,0.2269,0.1208,Race pace,Liam Lawson,47,-0.0099,0.4636
+tsunoda,0.2914,0.1244,Race pace,Yuki Tsunoda,96,0.0476,0.5352
+bottas,0.4868,0.1336,Race pace,Valtteri Bottas,231,0.2249,0.7487

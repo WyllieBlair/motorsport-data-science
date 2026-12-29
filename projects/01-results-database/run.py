@@ -11,6 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from racelab.openf1 import get
 from racelab.results_db import build
 
 HERE = Path(__file__).parent
@@ -30,15 +31,17 @@ WHERE p.counted_points > 0
 """
 
 
-# From 1979 every point scored by either car counted for the constructor.
 COMPARE_TEAMS = """
-SELECT s.year, c.name, s.position, s.points AS official, COALESCE(SUM(x.points), 0) AS calculated
+SELECT s.year, c.name, s.position, s.points AS official, COALESCE(p.counted_points, 0) AS calculated
 FROM constructor_standings s
 JOIN constructors c USING (constructor_id)
-JOIN races r USING (year)
-LEFT JOIN results x ON x.race_id = r.race_id AND x.constructor_id = s.constructor_id
-WHERE s.year >= 1979
-GROUP BY s.year, s.constructor_id
+LEFT JOIN constructor_points p USING (year, constructor_id)
+"""
+FINISHES = """
+SELECT r.year, r.name AS race, r.date, d.name, CAST(x.car_number AS INTEGER) AS driver_number,
+       CASE WHEN x.classified THEN x.position END AS position, x.laps
+FROM results x JOIN races r USING (race_id) JOIN drivers d USING (driver_id)
+WHERE x.session = 'race' AND r.year >= 2023
 """
 
 
@@ -49,6 +52,27 @@ def mismatches(check: pd.DataFrame, label: str) -> pd.DataFrame:
     print(f"\n{label}: {len(scorers) - len(wrong)} of {len(scorers)} season totals match")
     print(wrong.to_string(index=False))
     return wrong.round(2)
+
+
+def second_source(db) -> pd.DataFrame:
+    """Compare finishing places and laps with OpenF1, which records Formula 1's live timing."""
+    ours = pd.read_sql(FINISHES, db, parse_dates="date")
+    rows = []
+    for year in sorted(ours["year"].unique()):
+        sessions = get("sessions", year=int(year), session_name="Race")
+        for session in sessions[~sessions["is_cancelled"].astype(bool)].itertuples():
+            # Night races can fall on the next day in universal time.
+            away = (ours["date"] - pd.Timestamp(session.date_start[:10])).abs()
+            theirs = get("session_result", session_key=session.session_key)
+            theirs = theirs[["driver_number", "position", "number_of_laps"]]
+            rows.append(ours[away <= pd.Timedelta(days=1)].merge(theirs, on="driver_number", how="outer",
+                                                                 suffixes=("", "_openf1")))
+    both = pd.concat(rows, ignore_index=True)
+    same = (both["position"].fillna(0) == both["position_openf1"].fillna(0)) & (
+        both["laps"].fillna(0) == both["number_of_laps"].fillna(0))
+    print(f"\nSecond source, {len(rows)} races: {same.sum()} of {len(both)} results match")
+    print(both[~same].to_string(index=False))
+    return both[~same].drop(columns="date")
 
 
 def plot(titles: pd.DataFrame, path: Path) -> None:
@@ -81,14 +105,15 @@ def main() -> None:
     results.mkdir(exist_ok=True)
     db = build()
 
-    tables = ["races", "drivers", "constructors", "circuits", "results", "qualifying",
+    tables = ["races", "drivers", "constructors", "circuits", "results", "qualifying", "lap_times", "pit_stops",
               "driver_standings", "constructor_standings"]
     for table in tables:
         print(f"{table:22} {db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]:>6}")
 
     wrong = [mismatches(pd.read_sql(COMPARE, db), "Drivers"),
-             mismatches(pd.read_sql(COMPARE_TEAMS, db), "Constructors since 1979")]
+             mismatches(pd.read_sql(COMPARE_TEAMS, db), "Constructors")]
     pd.concat(wrong).to_csv(results / "mismatches.csv", index=False)
+    second_source(db).to_csv(results / "second-source.csv", index=False)
 
     for query in sorted((HERE / "queries").glob("*.sql")):
         answer = pd.read_sql(query.read_text(encoding="utf-8"), db)

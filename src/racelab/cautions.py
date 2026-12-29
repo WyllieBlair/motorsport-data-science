@@ -5,17 +5,23 @@ chance, because the field is closest together. After that each circuit's rate is
 pulled towards the average, by an amount learned from how much circuits differ.
 """
 
+import sqlite3
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize_scalar
 from scipy.stats import gamma, nbinom
 
+from racelab.jolpica import download
 from racelab.openf1 import get
 
 KINDS = ("Safety car", "Virtual safety car")
 RECENT_LAPS = 5
+RECORD = Path(__file__).parents[2] / "data" / "safety-cars.csv"
+# Every full safety car since 1973, CC BY-NC-SA 4.0. Its race names are Jolpica's.
+RECORD_URL = "https://huggingface.co/datasets/tracinginsights/RaceData/resolve/main/data/safety_cars.csv"
 NO_POOLING_LIMIT = 1e4  # a strength this high means circuits are treated as alike
 
 
@@ -42,6 +48,36 @@ def load(years: range) -> tuple[pd.DataFrame, pd.DataFrame]:
             found = deployments(get("race_control", session_key=row.session_key))
             events.append(found.assign(Race=row.session_key, Lap=found["Lap"].clip(upper=laps)))
     return pd.DataFrame(races), pd.concat(events, ignore_index=True)
+
+
+def record() -> pd.DataFrame:
+    if not RECORD.exists():
+        body = download(RECORD_URL)
+        RECORD.parent.mkdir(parents=True, exist_ok=True)
+        RECORD.write_bytes(body)
+    return pd.read_csv(RECORD)
+
+
+def history(db: sqlite3.Connection, first: int, last: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The same tables as load, for full safety cars only, from a longer record.
+
+    Each deployment also has the lap it ended. Races that started behind the
+    safety car in the rain are kept, but that start does not count as a deployment.
+    """
+    races = pd.read_sql(
+        """SELECT r.race_id AS Race, r.year AS Year, r.circuit_id AS Circuit, c.name AS CircuitName,
+                  r.year || ' ' || r.name AS Name, MAX(x.laps) AS Laps
+           FROM races r JOIN results x USING (race_id) JOIN circuits c USING (circuit_id)
+           WHERE x.session = 'race' AND r.year BETWEEN ? AND ? GROUP BY r.race_id""", db, params=(first, last))
+    found = record().rename(columns={"Race": "Name", "Deployed": "Lap", "Retreated": "End"})
+    found = found[found["Name"].str[:4].astype(int).between(first, last)]
+    if unknown := set(found["Name"]) - set(races["Name"]):
+        raise ValueError(f"No such race: {sorted(unknown)}")
+    wet_start = (found["Lap"] == 1) & found["Cause"].str.contains("Rain")
+    events = found[~wet_start].merge(races[["Name", "Race", "Laps"]], on="Name")
+    # A missing end means that the race finished behind the safety car.
+    events["End"] = pd.to_numeric(events["End"], errors="coerce").fillna(events["Laps"] + 1).astype(int)
+    return races, events[["Race", "Lap", "End"]]
 
 
 @dataclass(frozen=True)
@@ -102,15 +138,23 @@ def baselines(races: pd.DataFrame, events: pd.DataFrame, circuit: str) -> tuple[
     return float(had.mean()), float((here.sum() + 0.5) / (len(here) + 1))
 
 
-def validate(races: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
-    """Predict each season from the others."""
-    rows = []
+def seasons_apart(races: pd.DataFrame, first_test: int | None):
+    """Each season with the races used to predict it: earlier ones, or all others if no first test is given."""
     for year in sorted(races["Year"].unique()):
-        train, test = races[races["Year"] != year], races[races["Year"] == year]
+        if first_test is None:
+            yield races[races["Year"] != year], races[races["Year"] == year]
+        elif year >= first_test:
+            yield races[races["Year"] < year], races[races["Year"] == year]
+
+
+def validate(races: pd.DataFrame, events: pd.DataFrame, first_test: int | None = None) -> pd.DataFrame:
+    """Predict each season from the others, or only from earlier ones."""
+    rows = []
+    for train, test in seasons_apart(races, first_test):
         model, seen = fit(train, events), events[events["Race"].isin(train["Race"])]
         for race in test.itertuples():
             everywhere, here = baselines(train, seen, race.Circuit)
-            rows.append({"Year": year, "Circuit": race.Circuit,
+            rows.append({"Year": race.Year, "Circuit": race.Circuit,
                          "Happened": int((events["Race"] == race.Race).any()),
                          "Model": model.in_race(race.Circuit, race.Laps),
                          "Same everywhere": everywhere, "This circuit only": here})
@@ -120,6 +164,24 @@ def validate(races: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
 def log_loss(happened, chance) -> np.ndarray:
     return -np.log(np.where(happened == 1, chance, 1 - chance))
 
+
+def restart_table(races: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
+    """One row per racing lap after the first: was there a deployment, and was there a recent restart?
+
+    Laps behind the safety car are left out, because it cannot be called again.
+    """
+    rows = []
+    for race in races.itertuples():
+        own = events[events["Race"] == race.Race]
+        laps = np.arange(2, race.Laps + 1)
+        start, end = own["Lap"].to_numpy(), own["End"].to_numpy()
+        behind = ((laps[:, None] > start) & (laps[:, None] < end)).any(axis=1)
+        since = laps[:, None] - end
+        rows.append(pd.DataFrame({
+            "Race": race.Race, "Year": race.Year, "Lap": laps, "Hit": np.isin(laps, start),
+            "Recent": ((since >= 0) & (since < RECENT_LAPS)).any(axis=1),
+        })[~behind])
+    return pd.concat(rows, ignore_index=True)
 
 
 def lap_table(races: pd.DataFrame, events: pd.DataFrame, causes: pd.DataFrame) -> pd.DataFrame:
@@ -151,6 +213,18 @@ def after_caution(laps: pd.DataFrame, draws: int = 2000, seed: int = 0) -> dict[
     low, high = np.nanquantile(ratio, [0.025, 0.975])
     return {"Recent": recent, "Other": other, "Ratio": recent / other, "Low": low, "High": high,
             "RecentDeployments": int(table[:, 1].sum())}
+
+
+def restart_losses(laps: pd.DataFrame, first_test: int) -> pd.DataFrame:
+    """Loss per race when every racing lap is predicted from earlier seasons, with and without restarts."""
+    rows = []
+    for year in range(first_test, int(laps["Year"].max()) + 1):
+        train, test = laps[laps["Year"] < year], laps[laps["Year"] == year]
+        rates = after_caution(train, draws=1)
+        apart = np.where(test["Recent"], rates["Recent"], rates["Other"])
+        rows.append(pd.DataFrame({"Race": test["Race"], "Alike": log_loss(test["Hit"], train["Hit"].mean()),
+                                  "Restart separate": log_loss(test["Hit"], apart)}).groupby("Race").sum())
+    return pd.concat(rows)
 
 
 def lap_losses(races: pd.DataFrame, events: pd.DataFrame, causes: pd.DataFrame) -> pd.DataFrame:

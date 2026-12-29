@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from racelab.endurance import (GREEN, OPEN, Race, draw_cautions, fixed_rule, longest_drive, optimal,
+from racelab.endurance import (CLOSED, GREEN, OPEN, Race, draw_cautions, fixed_rule, longest_drive, optimal,
                                simulate, solve)
 
 HERE = Path(__file__).parent
@@ -31,6 +31,8 @@ ROLEX = pd.DataFrame(
 GREEN_LAP = 97  # seconds, assumed for a GTP car: 31 laps is the reported stint of about 50 minutes
 DRIVE_LIMIT = 4  # hours in any six
 IGNORE = 2.0  # a caution share that is never reached
+AFTER_RESTART = [1.0, 2.2, 3.4]  # project 08's Formula 1 estimate and the top of its 95% range
+SHORT_FILLS = (0.25, 0.5, 0.75)
 SHARES = np.round(np.arange(0.1, 1.0, 0.1), 1)
 
 
@@ -98,6 +100,22 @@ def vary(job: tuple[str, str, float, int]) -> dict:
             "RuleAt30Saves": rules["SecondsSaved"].iloc[2]}
 
 
+def short_fills(race: Race) -> dict:
+    """The most that part-filling the tank could save, on average."""
+    full, short = solve(race)[0], solve(race, SHORT_FILLS)[0]
+    return {"ExpectedLossFull": full, "ExpectedLossShort": short, "SecondsSaved": full - short}
+
+
+def cluster(job: tuple[float, int]) -> dict:
+    """The simple rules when cautions are more likely after a restart, with the same number in total."""
+    factor, runs = job
+    track = draw_cautions(BASE, runs, seed=1, after_restart=factor)
+    ignore = simulate(BASE, track, fixed_rule(BASE, IGNORE))["loss"]
+    saved = {f"From{share:.0%}": (ignore - simulate(BASE, track, fixed_rule(BASE, share))["loss"]).mean()
+             for share in SHARES}
+    return {"TimesAsLikely": factor, "Cautions": (track == CLOSED).sum(axis=1).mean(), **saved}
+
+
 def drivers(track: np.ndarray, stops: np.ndarray) -> pd.DataFrame:
     """How often a fixed driver rota breaks the limit of four hours in any six."""
     # Caution laps take whatever time is left of the 24 hours, on average.
@@ -141,18 +159,20 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=4, help="each needs about 1 GB of memory")
     args = parser.parse_args()
 
-    table, raw = compare(BASE, args.runs, seed=1)
-    rota = drivers(raw["track"], raw["Best policy"]["stops"])
-
     jobs = [(label, field, value, args.runs)
             for label, (field, *values) in VARIED.items() for value in values]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        rows = list(pool.map(vary, jobs))
-    sensitivity = pd.DataFrame(rows)
+        fills = pool.submit(short_fills, BASE)
+        clusters = pool.map(cluster, [(factor, args.runs) for factor in AFTER_RESTART])
+        sensitivity = pd.DataFrame(pool.map(vary, jobs))
+        table, raw = compare(BASE, args.runs, seed=1)
+        rota = drivers(raw["track"], raw["Best policy"]["stops"])
+        fills, clusters = pd.DataFrame([fills.result()]), pd.DataFrame(clusters)
 
     results = HERE / "results"
     results.mkdir(exist_ok=True)
-    for name, frame in {"plans": table, "sensitivity": sensitivity, "drivers": rota}.items():
+    for name, frame in {"plans": table, "sensitivity": sensitivity, "drivers": rota,
+                        "short-fills": fills, "clustered-cautions": clusters}.items():
         frame.round(4).to_csv(results / f"{name}.csv", index=False)
         print(frame.round(3).to_string(index=False), end="\n\n")
     SITE_FIGURE.parent.mkdir(parents=True, exist_ok=True)

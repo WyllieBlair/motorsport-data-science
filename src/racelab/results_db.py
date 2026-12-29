@@ -3,7 +3,9 @@
 import sqlite3
 from pathlib import Path
 
-from racelab.jolpica import pages
+import pandas as pd
+
+from racelab.jolpica import dump, pages
 
 DATABASE = Path(__file__).parents[2] / "data" / "f1.sqlite"
 SCHEMA = Path(__file__).with_name("schema.sql")
@@ -47,6 +49,11 @@ def seconds(text: str | None) -> float | None:
     return round(60 * int(minutes or 0) + float(rest), 3)
 
 
+def classified(result: dict) -> bool:
+    """Whether the car has a finishing position. The source gives some disqualified cars a number."""
+    return result["positionText"].isdigit() and result["status"] != "Disqualified"
+
+
 def races_in(endpoint: str, field: str):
     """Every (race, row) pair. One race can be split between two pages."""
     for page in pages(endpoint):
@@ -59,6 +66,41 @@ def insert(db: sqlite3.Connection, table: str, rows) -> None:
     rows = list(rows)
     if rows:
         db.executemany(f"INSERT INTO {table} VALUES ({', '.join('?' * len(rows[0]))})", rows)
+
+
+def race_entries() -> pd.DataFrame:
+    """Year, round and driver for every race entry in the database dump."""
+    def table(name, prefix, *columns):
+        found = dump(name, ["id", *columns])
+        return found.rename(columns={"id": f"{prefix}_id"})
+
+    sessions = table("session", "session", "round_id", "type")
+    return (table("sessionentry", "session_entry", "session_id", "round_entry_id")
+            .merge(sessions[sessions["type"] == "R"], on="session_id")
+            .merge(table("roundentry", "round_entry", "team_driver_id"), on="round_entry_id")
+            .merge(table("teamdriver", "team_driver", "driver_id"), on="team_driver_id")
+            .merge(table("driver", "driver", "reference"), on="driver_id")
+            .merge(table("round", "round", "number", "season_id"), on="round_id")
+            .merge(table("season", "season", "year"), on="season_id")
+            [["session_entry_id", "year", "number", "reference"]]
+            .rename(columns={"number": "round", "reference": "driver"}))
+
+
+def load_laps(db: sqlite3.Connection) -> None:
+    """Add lap times and pit stops from the database dump, for races already loaded."""
+    races = pd.read_sql("SELECT race_id, year, round FROM races", db)
+    entries = race_entries().merge(races, on=["year", "round"])
+    laps = dump("lap", ["id", "session_entry_id", "number", "position", "time"])
+    laps = laps.dropna(subset="number").merge(entries, on="session_entry_id")
+    laps["seconds"] = pd.to_timedelta(laps["time"]).dt.total_seconds()
+    stops = dump("pitstop", ["session_entry_id", "lap_id", "number", "duration"])
+    stops = stops.rename(columns={"number": "stop"}).merge(
+        laps[["id", "race_id", "driver", "number"]], left_on="lap_id", right_on="id")
+    stops["seconds"] = pd.to_timedelta(stops["duration"]).dt.total_seconds()
+    for table, rows, columns in (("lap_times", laps, ["race_id", "driver", "number", "position", "seconds"]),
+                                 ("pit_stops", stops, ["race_id", "driver", "stop", "number", "seconds"])):
+        rows = rows[columns].astype({"number": int}).astype(object)
+        insert(db, table, rows.where(rows.notna(), None).itertuples(index=False, name=None))
 
 
 def create(path: Path | str) -> sqlite3.Connection:
@@ -91,7 +133,7 @@ def load(db: sqlite3.Connection) -> None:
             for key, r in races_in(endpoint, field):
                 yield (None, keys[key], session, r["Driver"]["driverId"],
                        r["Constructor"]["constructorId"], r.get("number"), number(r.get("grid")),
-                       int(r["position"]), int(r["positionText"].isdigit()), float(r["points"]),
+                       int(r["position"]), int(classified(r)), float(r["points"]),
                        int(r["laps"]), r["status"])
     insert(db, "results", result_rows())
     insert(db, "qualifying", (
@@ -120,6 +162,8 @@ def build(path: Path = DATABASE) -> sqlite3.Connection:
     partial.unlink(missing_ok=True)
     db = create(partial)
     load(db)
+    load_laps(db)
+    db.commit()
     db.close()
     partial.replace(path)
     db = sqlite3.connect(path)
