@@ -26,7 +26,7 @@ LIFT = 0.10  # a throttle dip this deep counts as a lift
 TURNED = 0.2  # share of the corner's peak steering that counts as turning
 NEAR = 100  # metres either side of the slowest point in which corrections are counted
 CORRECTION = np.radians(4)  # a steering wheel reversal this big counts as a correction
-SLOW_LAP = 1.02  # laps this far off the best usually hold a mistake or cold tyres
+SLOW_LAP = 1.015  # laps this far off the best usually hold a mistake or cold tyres
 FEWEST = 5  # laps needed before spread means anything
 DRAWS = 2000
 
@@ -54,6 +54,7 @@ class Lap:
     steering: np.ndarray  # radians
     seconds: float
     off_track: np.ndarray  # true where the car was off the circuit
+    path: Path | None = None
 
 
 def sample_rate(table: pd.DataFrame) -> float:
@@ -106,7 +107,7 @@ def load(path: Path, seconds: float | None = None) -> Lap | None:
     length = speed.sum() / rate / (share[-1] - share[0])
     return Lap(np.arange(len(table)) / rate, np.maximum.accumulate(share) * length, speed, pedals["Brake"],
                pedals["Throttle"], table["SteeringWheelAngle"].to_numpy(float), seconds or len(table) / rate,
-               (place == OFF_TRACK).to_numpy())
+               (place == OFF_TRACK).to_numpy(), path)
 
 
 def load_all(paths: dict[Path, float | None]) -> list[Lap]:
@@ -253,50 +254,30 @@ def summary(table: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index()
 
 
-def against(reference: Lap, laps: list[Lap], places: pd.DataFrame, table: pd.DataFrame) -> pd.DataFrame:
-    """Each corner of one other lap, such as the driver's best, beside the typical lap.
-
-    Lost is the typical time minus the reference time, so positive means slower.
-    """
-    scale = laps[0].distance[-1] / reference.distance[-1]
-    if abs(scale - 1) > 0.03:
-        raise ValueError("The reference lap is not from the same circuit")
-    reference.distance = reference.distance * scale
-    typical = summary(table).set_index("Corner")
-    other = pd.DataFrame([{"Corner": c.Corner, **measure(reference, c)} for c in places.itertuples()])
-    other = other.set_index("Corner")
-    out = pd.DataFrame({"Lost": typical["Time"] - other["Time"]})
-    for name in MEASURES:
-        out[name], out[f"{name}Reference"] = typical[name], other[name]
-    return out.reset_index()
-
-
 def habits(table: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
-    """Seconds per corner that go with a typical change in each measure, with 95% intervals over laps.
+    """Seconds in each corner that go with a typical change in each measure, with 99% intervals over laps.
 
-    Each corner is compared only with itself, and each lap with its own average,
-    so tyres warming up over a run do not look like a habit. This shows what the driver's
-    quicker laps have in common, not what would happen if one thing changed.
+    Laps are compared only within their own session, and any fuel load given is allowed for.
+    The wide interval is because so many pairs are tried: about one in a hundred passes by luck.
+    This shows what the driver's quicker laps have in common, not what one change would do.
     """
-    centred = table.set_index(["Lap", "Corner"]).astype(float)
-    for _ in range(10):  # repeated, since a corner left out of a lap unbalances the averages
-        centred = centred - centred.groupby("Corner").transform("mean")
-        centred = centred - centred.groupby("Lap").transform("mean")
-    laps = table["Lap"].unique()
     rng = np.random.default_rng(seed)
-    draws = rng.integers(len(laps), size=(DRAWS, len(laps)))
     rows = []
-    for name in MEASURES:
-        pair = centred[[name, "Time"]].dropna()
-        size = pair[name].std()
-        if len(pair) < 2 * FEWEST or not size > 0:
-            continue
-        x, y = pair[name] / size, pair["Time"]
-        xy = (x * y).groupby("Lap").sum().reindex(laps, fill_value=0).to_numpy()
-        xx = (x * x).groupby("Lap").sum().reindex(laps, fill_value=0).to_numpy()
-        below = xx[draws].sum(axis=1)
-        drawn = xy[draws].sum(axis=1)[below > 0] / below[below > 0]
-        low, high = np.percentile(drawn, [2.5, 97.5])
-        rows.append({"Measure": name, "TypicalChange": size, "Seconds": xy.sum() / xx.sum(),
-                     "Low": low, "High": high})
+    for corner, group in table.groupby("Corner"):
+        for name in MEASURES:
+            pair = group[["Session", "Fuel", name, "Time"]].dropna(subset=[name, "Time"])
+            pair = pair.set_index("Session").astype(float)
+            pair = pair - pair.groupby("Session").transform("mean")
+            fuel, x, y = pair["Fuel"].to_numpy(), pair[name].to_numpy(), pair["Time"].to_numpy()
+            size = x.std() if len(pair) >= 2 * FEWEST else 0
+            if size < 1e-9:
+                continue
+            if np.isfinite(fuel).all() and fuel.std() > 0:
+                x, y = (v - fuel * (fuel @ v) / (fuel @ fuel) for v in (x, y))
+            pick = rng.integers(len(x), size=(DRAWS, len(x)))
+            below = (x[pick] ** 2).sum(axis=1)
+            drawn = (x * y)[pick].sum(axis=1)[below > 0] / below[below > 0]
+            low, high = np.percentile(size * drawn, [0.5, 99.5])
+            rows.append({"Corner": corner, "Measure": name, "TypicalChange": size, "Seconds": size * (x @ y) / (x @ x),
+                         "Low": low, "High": high})
     return pd.DataFrame(rows)

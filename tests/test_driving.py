@@ -10,7 +10,7 @@ import pytest
 from made_up_laps import BEST, LENGTH, PEAK, RATE, RELEASE, lap_file, varied
 
 from racelab import garage61
-from racelab.driving import against, corners, dips, habits, load, load_all, measure_all, summary
+from racelab.driving import MEASURES, corners, dips, habits, load, load_all, measure_all, summary
 
 
 @pytest.fixture(scope="module")
@@ -97,11 +97,24 @@ def test_downshift_blips_are_not_a_throttle_pick_up(tmp_path):
 
 
 def test_habits_find_what_costs_time(driven):
-    table = habits(driven[2]).set_index("Measure")
-    assert table.loc["MinSpeed", "High"] < 0  # quicker through the corner, less time
-    flat = driven[2].assign(BrakePeak=np.random.default_rng(1).normal(80, 5, len(driven[2])))
-    noise = habits(flat).set_index("Measure").loc["BrakePeak"]
-    assert noise["Low"] < 0 < noise["High"]
+    table = driven[2].assign(Session=1, Fuel=np.nan)
+    found = habits(table).set_index(["Measure", "Corner"])
+    assert (found.loc["MinSpeed", "Seconds"] < 0).all()  # quicker through the corner, less time
+    noise = habits(table.assign(BrakePeak=np.random.default_rng(1).normal(80, 5, len(table))))
+    noise = noise[noise["Measure"] == "BrakePeak"]
+    assert ((noise["Low"] < 0) & (noise["High"] > 0)).all()
+
+
+def test_habits_ignore_fuel_and_session():
+    rng = np.random.default_rng(0)
+    fuel, session, late = rng.uniform(5, 40, 60), np.repeat([1, 2], 30), rng.normal(0, 5, 60)
+    empty = dict.fromkeys(MEASURES, np.nan)
+    table = pd.DataFrame({**empty, "Corner": 1, "Session": session, "Fuel": fuel, "FullThrottle": late,
+                          "MinSpeed": 100 - 0.2 * fuel + 9 * session + rng.normal(0, 0.5, 60),
+                          "Time": 10 + 0.02 * fuel + session + 0.01 * late + rng.normal(0, 0.01, 60)})
+    found = habits(table).set_index("Measure")
+    assert found.loc["FullThrottle", "Seconds"] == pytest.approx(0.05, abs=0.015)
+    assert found.loc["MinSpeed", "Low"] < 0 < found.loc["MinSpeed", "High"]
 
 
 def test_spread_matches_how_much_the_driver_varied(driven):
@@ -109,15 +122,6 @@ def test_spread_matches_how_much_the_driver_varied(driven):
     spread = np.array([[c["brake"] for c in lap] for lap in driven[0]]).std(axis=0, ddof=1)
     assert table["BrakePointSpread"].to_numpy() == pytest.approx(spread, abs=0.8)
     assert (table["WithinReach"] >= 0).all()
-
-
-def test_a_better_lap_shows_where_time_was_lost(driven, tmp_path):
-    _, laps, table = driven
-    quicker = [c | {"slowest": c["slowest"] + (3 if c["apex"] == 1350 else 0)} for c in BEST]
-    lap_file(quicker).to_csv(tmp_path / "best.csv", index=False)
-    gaps = against(load(tmp_path / "best.csv"), laps, corners(laps), table).set_index("Corner")
-    assert gaps["Lost"].idxmax() == 2
-    assert (gaps["MinSpeedReference"] - gaps["MinSpeed"])[2] == pytest.approx(3 * 3.6, abs=1.5)
 
 
 def test_small_wobbles_are_not_counted():
@@ -173,18 +177,18 @@ def test_running_wide_loses_only_that_corner(tmp_path):
     assert list(summary(table)["Laps"]) == [5, 4, 5]
 
 
-def test_only_the_drivers_own_full_laps_from_one_session_are_fetched(tmp_path, monkeypatch):
-    def lap(name, session, start, **changes):
-        return {"id": name, "event": "e", "session": session, "track": 1, "car": 2, "startTime": start,
-                "lapTime": 90.0, "clean": True, "canViewTelemetry": True} | changes
+def test_only_the_drivers_own_laps_from_the_quickest_sessions_are_fetched(tmp_path, monkeypatch):
+    def lap(name, session, seconds=90.0, **changes):
+        return {"id": name, "event": "e", "session": session, "track": 1, "car": 2, "startTime": f"2026-02-0{session}",
+                "lapTime": seconds, "canViewTelemetry": True, "fuelLevel": 20.0} | changes
 
     asked = []
     replies = {
         "tracks": {"items": [{"id": 1, "name": "Mount Panorama", "platform": "iracing"}]},
         "cars": {"items": [{"id": 2, "name": "Supercar", "platform": "iracing"}]},
-        "laps": {"items": [lap("old", 1, "2026-01-01"), lap("a", 2, "2026-02-01"),
-                           lap("b", 2, "2026-02-02"), lap("slip", 2, "2026-02-03", clean=False),
-                           lap("part", 2, "2026-02-04", incomplete=True)]},
+        "laps": {"items": [*(lap(f"slow{i}", 1, 95.0) for i in range(5)), *(lap(f"few{i}", 2, 80.0) for i in range(4)),
+                           *(lap(f"good{i}", 3) for i in range(5)), lap("mistake", 3, 99.0),
+                           lap("part", 3, incomplete=True)]},
     }
 
     def reply(path, **params):
@@ -194,8 +198,13 @@ def test_only_the_drivers_own_full_laps_from_one_session_are_fetched(tmp_path, m
     monkeypatch.setattr(garage61, "request", reply)
     monkeypatch.setattr(garage61, "CACHE", tmp_path)
     monkeypatch.setattr(garage61.time, "sleep", lambda s: None)
-    assert [p.stem for p in garage61.fetch("panorama", "supercar")] == ["a", "b", "slip"]
+    both = garage61.fetch("panorama", "supercar")
+    assert [s["Date"] for s in both] == ["2026-02-03", "2026-02-01"]
+    assert [p.stem for p in both[0]["Files"]] == [f"good{i}" for i in range(5)]
     assert dict(asked)["laps"]["drivers"] == "me"
+    before = len(asked)
+    garage61.fetch("panorama", "supercar", sessions=1)
+    assert len(asked) == before + 3  # laps already kept are not downloaded again
 
 
 def test_a_refused_request_does_not_show_the_token(monkeypatch):
