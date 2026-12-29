@@ -54,6 +54,20 @@ The typical error is 1.9% in lap time and 12 km/h in speed. That is far too coar
 
 **Do teams agree with the advice?** When downforce and drag were fitted to each circuit alone, circuits where the model says a wing is worth more tended to run more drag. The rank correlation is 0.76 across 12 circuits. Both numbers come from the same model, so this is encouraging but not independent proof.
 
+## Why are some circuits predicted too quick?
+
+Four circuits came out more than 2.5% too quick: Sakhir, Suzuka, Shanghai and Interlagos. The likely reason is grip, from tyres and from the track surface.
+
+The test takes the car fitted above, changes only its grip until it matches one pole lap, and repeats that for every dry session from 2023 to 2025.
+
+![Grip shown by the pole lap at 12 circuits in three seasons, coloured by tyre compound](../../docs/assets/lap-time-grip.png)
+
+- **Sakhir and Suzuka have less grip every year.** They needed 3% to 7% less than the shared car in all three seasons, so this is not about cars early in one season. Both races always get the hardest set of tyres that [Pirelli](https://www.formula1.com/en/latest/article/what-tyres-will-the-teams-and-drivers-have-for-the-2025-japanese-grand-prix.5dxDtDqIkRerswA1JSKpDC) makes. Across all sessions, laps on the C3 compound showed 5% less grip than the shared car, and laps on the softer C5 showed 2% more.
+- **Shanghai was the surface.** It was 5% short of grip in 2024 and 2% above in 2025, on the same compound. The track was [completely resurfaced in August 2024](https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2026-chinese-grand-prix.2KbEu5okNlIMtVgklEpGJT), and Pirelli said grip rose significantly. No other circuit changed as much between those two years. The model was not told about it.
+- **Interlagos is still open.** It was 4% to 5% short in 2023 and 2025, on a middle compound.
+
+Tyres and circuits cannot be fully separated here. Pirelli picks hard tyres for circuits that are tough on them, so the tyre and the surface usually change together.
+
 ## What helped and what did not
 
 - **DRS helped.** Lowering drag where the flap was open cut the speed error from 12.8 to 11.8 km/h, and it fell at all 12 circuits. Lap time error stayed about the same.
@@ -62,7 +76,7 @@ The typical error is 1.9% in lap time and 12 km/h in speed. That is far too coar
 
 ## Limits
 
-- **One car for every circuit:** real teams change wings, and track surfaces and tyre compounds differ. This is probably the largest source of error.
+- **One car for every circuit:** real teams change wings, and track surfaces and tyre compounds differ. The test above suggests grip is the largest source of error.
 - **A single point:** there is no suspension, tyre temperature, weight transfer or gear change.
 - **Banking and crests:** neither is in the model.
 - **Estimated properties:** some can stand in for each other, such as power and drag, so the fitted car is a useful stand-in and not a measurement of a real one.
@@ -70,7 +84,7 @@ The typical error is 1.9% in lap time and 12 km/h in speed. That is far too coar
 
 ## Next steps
 
-Find out why Sakhir, Suzuka and Shanghai are predicted too quick. The [racing line project](../10-racing-line) replaces the published line with one found for this car.
+Give the car a grip for each tyre compound, and look for a reason behind Interlagos. The [racing line project](../10-racing-line) replaces the published line with one found for this car.
 
 ## Reproduce it
 
@@ -80,4 +94,4 @@ Install the repo as described in the [main README](../../README.md), then from t
 python run.py
 ```
 
-The first run downloads laps, which takes around 20 minutes within OpenF1's free limit. Later runs take about two minutes. The car is in [`src/racelab/laptime.py`](../../src/racelab/laptime.py) and the fit in [`src/racelab/carfit.py`](../../src/racelab/carfit.py).
+The first run downloads laps, which takes around 30 minutes within OpenF1's free limit. Later runs take about two minutes. The compounds in [`tyres.csv`](tyres.csv) come from the Wikipedia page of each race. The car is in [`src/racelab/laptime.py`](../../src/racelab/laptime.py) and the fit in [`src/racelab/carfit.py`](../../src/racelab/carfit.py).

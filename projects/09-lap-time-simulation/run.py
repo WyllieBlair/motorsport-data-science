@@ -9,6 +9,7 @@ import argparse
 import os
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
+from itertools import product
 from pathlib import Path
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # each circuit already has its own process
@@ -30,6 +31,9 @@ LABELS = {"grip": "1% more grip", "power": "1% more power", "mass": "1% less mas
           "downforce": "1% more downforce", "drag": "1% less drag"}
 
 HERE = Path(__file__).parent
+TYRES = HERE / "tyres.csv"  # the compounds taken to each race, from the race pages on Wikipedia
+SEASONS = [2023, 2024, 2025]
+MARKS = dict(zip(SEASONS, "^os"))
 ASSETS = HERE.parents[1] / "docs" / "assets"
 NAVY, TEAL, WHITE, ACCENT, GRID = "#001F27", "#025F73", "#F8F8FF", "#F2A61A", "#DCE4EA"
 
@@ -63,6 +67,44 @@ def sensitivity(c: Circuit, car: Car) -> dict:
     # The extra drag, in percent, that would cancel the gain from 10% more downforce.
     row["DragWorth"] = 10 * (times[0] - times[-2]) / (times[-1] - times[0])
     return row
+
+
+def grip_shown(weekend: tuple[str, int], car: Car) -> dict | None:
+    """The grip that makes the shared car match one real pole lap, against its usual grip."""
+    name, year = weekend
+    c = load(name, year)
+    if c is None or c.mismatch >= MAX_MISMATCH or not c.compound:
+        return None
+    tyres = pd.read_csv(TYRES).set_index(["Year", "Circuit"]).loc[(year, name)]
+    return {"Circuit": name, "Year": year, "Pole": c.pole, "Grip": fit([c], car, ["grip"]).grip / car.grip,
+            "Compound": int(tyres[c.compound.title()]), "ErrorPercent": 100 * (float(c.time(car)) / c.pole - 1)}
+
+
+def plot_grip(table: pd.DataFrame, path: Path) -> None:
+    """One row per circuit, one mark per season, coloured by the tyre used."""
+    order = table.groupby("Circuit")["Grip"].mean().sort_values().index[::-1]
+    fig, ax = plt.subplots(figsize=(8, 1.8 + 0.4 * len(order)), layout="constrained", facecolor=WHITE)
+    style(ax)
+    ax.axvline(0, color=NAVY, lw=1)
+    percent = 100 * (table["Grip"] - 1)
+    y = table["Circuit"].map({name: i for i, name in enumerate(order)})
+    for i, name in enumerate(order):
+        own = percent[table["Circuit"] == name]
+        ax.plot([own.min(), own.max()], [i, i], color=GRID, lw=5, zorder=1, solid_capstyle="round")
+    shades = {3: ACCENT, 4: "#8FB8C4", 5: TEAL, 6: NAVY}
+    kinds = {3: "hardest range", 4: "middle range", 5: "softest range", 6: "softest of all"}
+    for (compound, year), rows in table.groupby(["Compound", "Year"]):
+        ax.scatter(percent[rows.index], y[rows.index], s=75, marker=MARKS[year], color=shades[compound], edgecolor=NAVY,
+                   linewidth=0.8, zorder=3)
+    handles = [plt.Line2D([], [], marker="s", ls="", ms=9, color=shades[c], label=f"C{c} tyre, {kinds[c]}")
+               for c in sorted(table["Compound"].unique())]
+    handles += [plt.Line2D([], [], marker=MARKS[y], ls="", ms=8, color="none", markeredgecolor=NAVY, label=str(y))
+                for y in sorted(table["Year"].unique())]
+    ax.set_yticks(range(len(order)), order)
+    ax.set_xlabel("Grip shown by the pole lap against the shared car, percent", color=NAVY)
+    fig.legend(handles=handles, loc="outside upper left", ncols=3, frameon=False, labelcolor=NAVY)
+    fig.savefig(path, dpi=200, facecolor=WHITE)
+    plt.close(fig)
 
 
 def style(ax, axis: str = "x") -> None:
@@ -143,6 +185,12 @@ def main() -> None:
         checks = pd.DataFrame(pool.map(partial(check, circuits), range(len(circuits))))
         car = fit(circuits)
         # Each team picks a wing for each circuit: let that alone vary, to compare with the advice.
+        # The same circuits in other seasons show whether an error belongs to the circuit.
+        ran = set(pd.read_csv(TYRES).set_index(["Circuit", "Year"]).index)
+        weekends = [w for w in product([c.name for c in circuits], SEASONS) if w in ran]
+        for name, year in weekends:
+            tm.fetch_session(year, name)
+        grip = pd.DataFrame([g for g in pool.map(partial(grip_shown, car=car), weekends) if g])
         own = list(pool.map(partial(fit, start=car, names=["downforce", "drag"]), [[c] for c in circuits]))
     table = pd.DataFrame([sensitivity(c, car) for c in circuits])
     table["OwnDownforce"] = [c.downforce / car.downforce for c in own]
@@ -152,11 +200,13 @@ def main() -> None:
     results.mkdir(exist_ok=True)
     checks.round(4).to_csv(results / "validation.csv", index=False)
     table.round(4).to_csv(results / "sensitivity.csv", index=False)
+    grip.round(4).to_csv(results / "grip.csv", index=False)
     pd.Series({n: getattr(car, n) for n in [*FITTED, "mass"]}).round(4).to_csv(
         results / "car.csv", header=["Value"], index_label="Property")
     ASSETS.mkdir(parents=True, exist_ok=True)
     plot_wing(table, ASSETS / "lap-time-simulation.png")
     plot_sensitivity(table, ASSETS / "lap-time-sensitivity.png")
+    plot_grip(grip, ASSETS / "lap-time-grip.png")
     # Draw a typical circuit, neither the best nor the worst predicted.
     typical = checks["ErrorPercent"].abs().rank(method="first").sub((len(checks) + 1) // 2).abs().idxmin()
     i = next((i for i, c in enumerate(circuits) if c.name == args.example), typical)
@@ -166,6 +216,9 @@ def main() -> None:
     print(car)
     print(checks.round(2).to_string(index=False))
     print(table.round(3).to_string(index=False))
+    print(grip.pivot(index="Circuit", columns="Year", values="Grip").round(3).to_string())
+    print(grip.pivot(index="Circuit", columns="Year", values="Compound").to_string())
+    print(grip.groupby("Compound")["Grip"].agg(["mean", "count"]).round(3).to_string())
     print("Left out:", [(n, "wet" if c is None else f"{c.mismatch:.1f} m") for n, c in zip(names, loaded)
                         if c is None or c.mismatch >= MAX_MISMATCH])
     error = checks["ErrorPercent"]

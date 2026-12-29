@@ -30,6 +30,7 @@ class Circuit:
     along: np.ndarray  # place of each telemetry point on it, as a share of the lap
     opened: np.ndarray  # whether DRS was open at each telemetry point
     flap: np.ndarray  # and at each point of the line
+    compound: str = ""  # tyre on the pole lap
 
     def on(self, line: np.ndarray) -> "Circuit":
         """The same lap and air on a different line, given as points evenly spaced along it."""
@@ -63,7 +64,7 @@ def load(name: str, year: int) -> Circuit | None:
     empty = np.empty(0)
     circuit = Circuit(name, year, 0.0, empty, empty, density, session.laps[pole].duration, session.laps[pole].driver,
                       empty, session.traces[pole].speed, session.reference.points[:, :2], along % 1,
-                      session.traces[pole].flap, empty)
+                      session.traces[pole].flap, empty, session.laps[pole].compound)
     return circuit.on(tracks.resample(tracks.read("racelines", name), STEP))
 
 
