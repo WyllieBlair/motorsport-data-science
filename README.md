@@ -17,7 +17,7 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Sensor anomaly detection](projects/11-sensor-anomaly-detection) | How quickly can a failing sensor be caught without false alarms? |
 | [Endurance strategy under uncertainty](projects/12-endurance-strategy) | How should an IMSA or WEC team plan fuel, tyres and driver stints around cautions? |
 | [Trackside computer vision](projects/13-trackside-vision) | Can gaps and racing lines be measured from video? |
-| [Live pit wall dashboard](projects/14-pit-wall-dashboard) | What would a strategist need to see, lap by lap, in a replayed race? |
+| [Pit wall dashboard](projects/14-pit-wall-dashboard) | What would a strategist need to see, lap by lap, in a replayed race? |
 
 Every project has a folder in `projects/`. Its README says whether there are results yet.
 
@@ -50,4 +50,4 @@ The built pages (`docs/index.html` and `docs/projects/`) are not committed. The 
 
 ## Credits
 
-Timing data comes through [OpenF1](https://openf1.org). The circuit outline on the site is drawn from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). This is an independent student project, not associated with Formula 1 or any team.
+Timing data comes through [OpenF1](https://openf1.org). The circuit outline on the site is drawn from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). Trackside footage is from the [RACECAR dataset](https://github.com/linklab-uva/RACECAR_DATA) (CC BY-NC 4.0). This is an independent student project, not associated with Formula 1 or any team.
