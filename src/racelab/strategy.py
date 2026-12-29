@@ -4,7 +4,7 @@ Every simulated race runs the whole field lap by lap. Fuel burn affects all cars
 alike, so it does not change the order and is left out.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import combinations, pairwise, product
 
 import numpy as np
@@ -41,6 +41,9 @@ class RaceModel:
     pass_advantage: float  # pace advantage giving a 50% chance of passing each lap
     safety_car_rate: float  # chance per lap
     retirement_rate: float  # chance per car per lap
+    pass_spread: float = PASS_SPREAD
+    drop_rate: float = 0.0  # extra seconds lost per lap once a tyre is past its onset age
+    drop_onset: dict[str, float] = field(default_factory=dict)  # compounds left out never drop
 
 
 def clean_air_time(model: RaceModel, strategy: Strategy) -> float:
@@ -50,6 +53,8 @@ def clean_air_time(model: RaceModel, strategy: Strategy) -> float:
     for compound, start, end in zip(strategy.compounds, bounds, bounds[1:]):
         n = end - start
         total += n * model.offset[compound] + model.wear[compound] * n * (n + 1) / 2
+        late = max(n - model.drop_onset.get(compound, np.inf), 0)
+        total += model.drop_rate * late * (late + 1) / 2
     return total
 
 
@@ -98,6 +103,7 @@ def simulate(
     names = list(model.offset)
     offset = np.array([model.offset[c] for c in names])
     wear = np.array([model.wear[c] for c in names])
+    onset = np.array([model.drop_onset.get(c, np.inf) for c in names])
 
     # Plans as arrays: tyres[plan, stint] and stops[plan, stint].
     plans = rivals + ([focus[1]] if focus else [])
@@ -134,6 +140,7 @@ def simulate(
 
         tyre = tyres[grid[0], grid[1], stint]
         speed = pace + offset[tyre] + wear[tyre] * age
+        speed += model.drop_rate * np.maximum(age - onset[tyre], 0)
         due = stops[grid[0], grid[1], stint]
         window = np.where(safety == SAFETY_CAR_LAPS, SAFETY_CAR_WINDOW, 0)[:, None]
         pits = (due <= lap + window) & (due < never) & (lap < model.laps)
@@ -152,7 +159,7 @@ def simulate(
             car = order[:, place]
             time, own = clock[row, car], speed[row, car]
             racing = running[row, car] & ~pits[row, car]
-            chance = 1 / (1 + np.exp(-(ahead_speed - own - model.pass_advantage) / PASS_SPREAD))
+            chance = 1 / (1 + np.exp(-(ahead_speed - own - model.pass_advantage) / model.pass_spread))
             stuck = racing & (time < ahead_time + FOLLOW) & (slow | (luck[row, car] > chance))
             time = np.where(stuck, ahead_time + FOLLOW, time)
             clock[row, car] = time

@@ -67,3 +67,18 @@ def test_candidates_are_legal_and_sorted(model):
             assert b - a <= model.max_stint[compound]
     times = [clean_air_time(model, p) for p in plans]
     assert times == sorted(times)
+
+
+def test_late_drop_adds_only_laps_past_the_onset(model):
+    dropping = replace(model, drop_rate=0.1, drop_onset={"MEDIUM": 18.0})
+    # Laps 19 and 20 on the medium lose an extra 0.1 and 0.2 s. The hard never drops.
+    assert clean_air_time(dropping, ONE_STOP) - clean_air_time(model, ONE_STOP) == pytest.approx(0.3)
+
+
+def test_late_drop_makes_long_stints_costly_in_the_race(model):
+    dropping = replace(model, drop_rate=0.3, drop_onset={"MEDIUM": 12.0, "HARD": 15.0})
+    two_stop = Strategy(("MEDIUM", "HARD", "HARD"), (16, 33))
+    def gain(m):
+        return (simulate(m, [ONE_STOP], 300, focus=("E", ONE_STOP))[:, 4].mean()
+                - simulate(m, [ONE_STOP], 300, focus=("E", two_stop))[:, 4].mean())
+    assert gain(dropping) > gain(model) + 1

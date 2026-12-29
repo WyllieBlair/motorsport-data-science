@@ -1,8 +1,12 @@
-"""Backtest the simulator on 2024 races using only pre-race information.
+"""Backtest the simulator, old version against new, using only pre-race information.
 
-Writes tables to results/ and the data behind the interactive page in docs/.
+Usage: python run.py [--target 2025]
+
+The past is every season from 2023 up to the target. Writes tables to results/
+and, for the latest target, the data behind the interactive page in docs/.
 """
 
+import argparse
 import json
 from concurrent.futures import ProcessPoolExecutor
 from itertools import product
@@ -15,11 +19,11 @@ from prerace import circuit_facts, race_model, season_facts
 from racelab import openf1
 from racelab.strategy import candidates, clean_air_time, simulate
 
-PAST, TARGET = 2023, 2024
-# Circuits raced in the dry in both years, chosen before looking at any result.
+FIRST, LATEST = 2023, 2025
+# Circuits raced in the dry in 2023 and 2024, chosen before looking at any result.
 CIRCUITS = ["Sakhir", "Jeddah", "Suzuka", "Catalunya", "Spielberg", "Hungaroring",
             "Monza", "Austin", "Mexico City", "Yas Marina Circuit"]
-PASS_OPTIONS = [0.2, 0.5, 0.8, 1.1, 1.4, 1.7]
+PASS_OPTIONS = [0.2, 0.5, 0.8, 1.1, 1.4, 1.7]  # tried by the old version
 RUNS = 1000
 RIVAL_MARGIN = 10  # rivals use any plan within this many seconds of the quickest
 
@@ -49,76 +53,117 @@ def score(year: int, circuit: str, model, positions: np.ndarray) -> pd.DataFrame
     })
 
 
-def calibration_error(job) -> float:
-    circuit, model = job
-    table = score(PAST, circuit, model, simulate(model, rival_plans(model), RUNS))
+def order_error(job) -> float:
+    year, circuit, model = job
+    table = score(year, circuit, model, simulate(model, rival_plans(model), RUNS))
     return float((table["Predicted"] - table["Actual"]).abs().mean())
 
 
 def study(job):
-    """Backtest one race, then compare every plan for every driver."""
-    circuit, model = job
+    """Backtest one race and compare every plan, for the front ten or for every driver."""
+    year, circuit, model, everyone = job
     rivals = rival_plans(model)
-    table = score(TARGET, circuit, model, simulate(model, rivals, RUNS))
+    table = score(year, circuit, model, simulate(model, rivals, RUNS))
     plans = candidates(model)[:6]
+    drivers = model.drivers if everyone else model.drivers[:10]
     counts = {
         driver: [np.bincount(simulate(model, rivals, RUNS, focus=(driver, plan))[:, i],
                              minlength=len(model.drivers) + 1)[1:].tolist() for plan in plans]
-        for i, driver in enumerate(model.drivers)
+        for i, driver in enumerate(drivers)
     }
-    return circuit, table, plans, counts
+    # The plan with the best average finish across the front ten on the grid.
+    places = np.arange(1, len(model.drivers) + 1)
+    average = np.mean([np.array(counts[d]) @ places / RUNS for d in model.drivers[:10]], axis=0)
+    return table, plans, counts, plans[int(average.argmin())]
 
 
-def actual_stops(circuit: str) -> int:
-    """Most common number of stops among the top ten finishers."""
-    laps = openf1.race_laps(TARGET, circuit)
-    top = openf1.race_result(TARGET, circuit).nsmallest(10, "Position")["Driver"]
-    return int((laps[laps["Driver"].isin(top)].groupby("Driver")["Stint"].nunique() - 1).mode()[0])
+def actual_stops(year: int, circuit: str) -> int:
+    """Most common number of stops among the top ten finishers.
+
+    Tyres changed while the race was stopped by a red flag do not count.
+    """
+    laps = openf1.race_laps(year, circuit)
+    messages = openf1.get("race_control", session_key=openf1.session_key(year, circuit, "Race"))
+    red = messages.loc[messages["flag"] == "RED", "lap_number"]
+    top = openf1.race_result(year, circuit).nsmallest(10, "Position")["Driver"]
+    ends = laps[laps["Driver"].isin(top)].groupby(["Driver", "Stint"])["LapNumber"].max().reset_index()
+    ends = ends[ends["Stint"] < ends.groupby("Driver")["Stint"].transform("max")]
+    ends = ends[[not any(abs(end - lap) <= 1 for lap in red) for end in ends["LapNumber"]]]
+    return int(ends.groupby("Driver").size().reindex(top, fill_value=0).mode()[0])
+
+
+def versions(target: int, pool) -> dict[str, list]:
+    """The race models to compare, each adding one change to the one before.
+
+    Old: the first version, which learns from the previous year only.
+    """
+    recent, past = [target - 1], list(range(FIRST, target))
+    old = {c: circuit_facts(recent, c) for c in CIRCUITS}
+    old_season = season_facts(recent, old)
+    jobs = [(target - 1, c, race_model(target - 1, c, old[c], old_season, p, drop=False))
+            for p, c in product(PASS_OPTIONS, CIRCUITS)]
+    errors = np.reshape(list(pool.map(order_error, jobs)), (len(PASS_OPTIONS), -1)).mean(axis=1)
+    single = PASS_OPTIONS[int(errors.argmin())]
+    facts = {c: circuit_facts(past, c) for c in CIRCUITS}
+    season = season_facts(past, facts)
+    print(f"Old version: one pass advantage of {single} s, {old_season}\n\nNew version: {season}\n")
+    for c, f in facts.items():
+        print(c, "wear", {k: round(v, 3) for k, v in f.wear.items()}, "drop from lap", f.drop_onset)
+    # Measured inputs, for the README.
+    pd.DataFrame([{"Circuit": c, "PassAdvantage": season.pass_advantage[c], "Chances": len(f.chances),
+                   "Passes": f.chances["Passed"].sum(),
+                   **{f"DropFrom {k.title()}": v for k, v in f.drop_onset.items()}}
+                  for c, f in facts.items()]).round(2).to_csv(HERE / "results" / f"measured-{target}.csv", index=False)
+
+    out = {"Old": [race_model(target, c, old[c], old_season, single, drop=False) for c in CIRCUITS]}
+    if past != recent:
+        out["All past seasons"] = [race_model(target, c, facts[c], season, single, drop=False) for c in CIRCUITS]
+    out["Late drop"] = [race_model(target, c, facts[c], season, single) for c in CIRCUITS]
+    out["New"] = [race_model(target, c, facts[c], season) for c in CIRCUITS]  # and measured overtaking
+    return out
 
 
 def main() -> None:
-    facts = {c: circuit_facts(PAST, c) for c in CIRCUITS}
-    season = season_facts(PAST, facts)
-    print(season)
-
-    with ProcessPoolExecutor() as pool:
-        # Overtaking difficulty is not measured directly: pick the value that best fits 2023.
-        jobs = [(c, race_model(PAST, c, facts[c], season, p)) for p, c in product(PASS_OPTIONS, CIRCUITS)]
-        errors = np.reshape(list(pool.map(calibration_error, jobs)), (len(PASS_OPTIONS), -1)).mean(axis=1)
-        best = PASS_OPTIONS[int(errors.argmin())]
-        print("Pass advantage:", dict(zip(PASS_OPTIONS, errors.round(3).tolist())), "->", best)
-        jobs = [(c, race_model(TARGET, c, facts[c], season, best)) for c in CIRCUITS]
-        studies = list(pool.map(study, jobs))
-
-    tables, strategy, site = [], [], []
-    for circuit, table, plans, counts in studies:
-        tables.append(table)
-        places = np.arange(1, len(counts) + 1)
-        # The plan with the best average finish across the front ten on the grid.
-        front = list(counts)[:10]
-        average = [np.mean([np.dot(counts[d][i], places) / RUNS for d in front]) for i in range(len(plans))]
-        pick = plans[int(np.argmin(average))]
-        strategy.append({"Race": f"{TARGET} {circuit}", "Pick": str(pick), "PickStops": len(pick.stops),
-                         "ActualStops": actual_stops(circuit)})
-        site.append({"race": f"{TARGET} {circuit}", "laps": facts[circuit].laps,
-                     "plans": [{"tyres": p.compounds, "stops": p.stops} for p in plans],
-                     "drivers": [{"name": d, "counts": c} for d, c in counts.items()],
-                     "result": dict(zip(table["Driver"], table["Actual"].tolist()))})
-
-    table = pd.concat(tables, ignore_index=True)
-    summary = table.assign(
-        Model=(table["Predicted"] - table["Actual"]).abs(),
-        GridOrder=(table["Grid"] - table["Actual"]).abs(),
-    ).groupby("Race", sort=False)[["Model", "GridOrder", "InRange"]].mean()
-    summary.loc["All races"] = summary.mean()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", type=int, default=LATEST)
+    target = parser.parse_args().target
     results = HERE / "results"
     results.mkdir(exist_ok=True)
-    summary.round(3).to_csv(results / "backtest.csv")
-    strategy = pd.DataFrame(strategy)
-    strategy.to_csv(results / "strategy.csv", index=False)
-    SITE_DATA.parent.mkdir(parents=True, exist_ok=True)
-    SITE_DATA.write_text(json.dumps({"runs": RUNS, "races": site}, separators=(",", ":")))
-    print(summary.round(3).to_string(), strategy.to_string(index=False), sep="\n\n")
+
+    with ProcessPoolExecutor() as pool:
+        models = versions(target, pool)
+        jobs = [(target, c, m, name == "New") for name, ms in models.items() for c, m in zip(CIRCUITS, ms)]
+        studies = list(pool.map(study, jobs, chunksize=1))
+    studies = {name: studies[i * len(CIRCUITS):(i + 1) * len(CIRCUITS)] for i, name in enumerate(models)}
+
+    races = [f"{target} {c}" for c in CIRCUITS]
+    order, ranges = pd.DataFrame(index=races), pd.DataFrame(index=races)
+    stops = pd.DataFrame({"Actual": [actual_stops(target, c) for c in CIRCUITS],
+                          "Previous year": [actual_stops(target - 1, c) for c in CIRCUITS]}, index=races)
+    picks = pd.DataFrame(index=races)
+    for name, runs in studies.items():
+        tables = [table for table, *_ in runs]
+        order[name] = [(t["Predicted"] - t["Actual"]).abs().mean() for t in tables]
+        ranges[name] = [t["InRange"].mean() for t in tables]
+        stops[name] = [len(pick.stops) for *_, pick in runs]
+        picks[name] = [str(pick) for *_, pick in runs]
+    order["Grid"] = [(t["Grid"] - t["Actual"]).abs().mean() for t, *_ in studies["New"]]
+
+    order.loc["All races"] = order.mean()
+    ranges.loc["All races"] = ranges.mean()
+    for name, table in {"order": order, "ranges": ranges, "stops": stops, "picks": picks}.items():
+        table.round(3).to_csv(results / f"{name}-{target}.csv", index_label="Race")
+        print(f"\n{name}\n{table.round(3).to_string()}")
+    print("\nRaces with the right number of stops:",
+          {c: int((stops[c] == stops["Actual"]).sum()) for c in stops.columns[1:]})
+
+    if target == LATEST:
+        site = [{"race": race, "laps": model.laps,
+                 "plans": [{"tyres": p.compounds, "stops": p.stops} for p in plans],
+                 "drivers": [{"name": d, "counts": c} for d, c in counts.items()],
+                 "result": dict(zip(table["Driver"], table["Actual"].tolist()))}
+                for race, model, (table, plans, counts, _) in zip(races, models["New"], studies["New"])]
+        SITE_DATA.write_text(json.dumps({"runs": RUNS, "races": site}, separators=(",", ":")))
 
 
 if __name__ == "__main__":
