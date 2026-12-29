@@ -1,5 +1,9 @@
 """Checks on simulated laps whose true time at every point is known."""
 
+import json
+import re
+from urllib.parse import unquote
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -86,3 +90,51 @@ def test_last_shared_segment():
     a = pd.Series({"Q1": 80.0, "Q2": 79.0, "Q3": np.nan})
     b = pd.Series({"Q1": 80.1, "Q2": 79.5, "Q3": 78.0})
     assert tm.last_shared_segment(a, b) == "Q2"
+
+
+def test_a_stuck_speed_feed_is_noticed():
+    times = np.arange(0, 80, 0.25)
+    car = pd.DataFrame({"Time": times, "speed": (200 + 80 * np.sin(times / 4)).round(1)})
+    assert not tm.frozen(car)
+    car.loc[car["Time"].between(30, 36), "speed"] = 250.0
+    assert tm.frozen(car)
+
+
+def test_every_shared_part_of_qualifying_is_compared():
+    times = pd.DataFrame({"Driver": ["AAA", "BBB", "CCC"], "Team": ["X", "X", "Y"],
+                          "Q1": [81.0, 80.5, 82.0], "Q2": [80.0, 80.2, None], "Q3": [79.0, None, None]})
+    found = [(kind, part, a["Driver"]) for kind, part, a, _ in tm.pairs(times, every=True)]
+    assert found == [("Teammates", "Q1", "BBB"), ("Teammates", "Q2", "AAA"),
+                     ("Front two", "Q1", "BBB"), ("Front two", "Q2", "AAA")]
+    assert [part for _, part, *_ in tm.pairs(times)] == ["Q2", "Q2"]
+
+
+def test_laps_downloaded_together_are_saved_apart(tmp_path, monkeypatch):
+    start = pd.Timestamp("2024-06-01T14:00:00", tz="UTC").timestamp()
+    laps = {1: (start + 20, 70.0), 2: (start + 60, 72.0), 3: (start + 3000, 71.0)}  # the last one is far away
+    asked = []
+
+    def find_lap(year, circuit, number, lap_time):
+        begin, time = laps[number]
+        return pd.Series(dtype=float), {"date>": tm._stamp(begin - 5), "date<": tm._stamp(begin + time + 5)}
+
+    def download(url):
+        asked.append(url)
+        window = [pd.Timestamp(t).timestamp() for t in re.findall(r"=(\d{4}-[^&]+)", unquote(url))]
+        ticks = np.arange(*window, 1.0)
+        return json.dumps([{"driver_number": n, "date": tm._stamp(t) + "000+00:00"} for t in ticks for n in laps]).encode()
+
+    monkeypatch.setattr(tm, "find_lap", find_lap)
+    monkeypatch.setattr(tm.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(tm.openf1, "session_key", lambda *a: 7)
+    monkeypatch.setattr(tm.openf1, "download", download)
+    monkeypatch.setattr(tm.openf1, "CACHE", tmp_path)
+    tm.prefetch(2024, "Test", [(n, time) for n, (_, time) in laps.items()])
+    assert len(asked) == 4  # two windows from each of two feeds
+    for number, (begin, time) in laps.items():
+        window = find_lap(0, "", number, time)[1]
+        saved = tm.openf1.get("car_data", session_key=7, driver_number=number, **window)
+        assert set(saved["driver_number"]) == {number}
+        assert len(saved) == pytest.approx(time + 10, abs=2)
+    tm.prefetch(2024, "Test", [(1, 70.0)])
+    assert len(asked) == 4  # nothing is asked for twice
