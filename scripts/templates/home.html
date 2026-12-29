@@ -1,19 +1,33 @@
-<section class="hero"><div class="in">
-<div>
+<section class="hero">
+<div class="in intro">
 <h1>Data science for motorsport</h1>
+<div>
 <p class="lead">Projects in race strategy, car performance and data engineering. Each one starts with a question a team would ask, and all the code is open.</p>
-<p class="actions"><a class="button" href="#results">See the results</a> <a class="button quiet" href="#projects">Browse all {{count}} projects</a></p>
+<p class="actions"><a class="button" href="#projects">Browse all {{count}} projects</a> <a class="button quiet" href="#try">Try one live</a></p>
 </div>
-<figure>
-<svg viewBox="0 0 980 834" role="img" aria-label="Outline of the Circuit de Barcelona-Catalunya">
-<path d="M619,682 599,670 580,657 560,644 541,632 521,619 501,607 482,594 462,581 443,569 423,556 403,543 384,531 364,518 344,506 325,493 305,480 286,468 266,455 246,443 227,430 207,417 187,405 168,392 148,380 128,367 109,355 89,342 76,323 80,300 93,281 100,259 97,236 83,217 70,198 56,179 45,159 40,136 42,113 49,91 63,72 81,57 102,47 124,41 147,40 171,42 193,47 215,56 236,66 256,79 275,91 295,104 314,116 334,129 354,142 373,154 393,167 406,186 406,209 395,229 377,244 355,251 331,251 309,245 288,234 269,221 249,209 230,196 210,183 191,171 170,160 148,164 137,183 142,206 152,227 161,249 171,270 180,291 190,312 204,331 220,348 238,363 257,376 277,389 296,401 318,408 339,398 351,379 366,361 386,349 408,340 429,331 451,322 472,313 494,304 515,295 538,292 561,296 581,308 596,325 608,346 618,367 628,388 638,409 649,430 659,450 670,471 680,492 690,513 700,534 711,555 721,576 731,597 742,618 752,639 761,660 776,677 797,677 803,654 809,631 814,609 816,586 803,567 791,547 787,524 794,502 811,488 834,483 856,489 872,506 886,524 901,543 916,561 931,579 940,599 928,619 915,638 901,656 887,675 892,694 902,713 890,733 878,752 864,772 846,786 824,794 801,793 779,785 759,773 740,761 720,748 701,735 681,722 661,710 642,697 622,685Z" fill="none" class="track" stroke-linejoin="round"/>
-<path d="M619,682 599,670 580,657 560,644 541,632 521,619 501,607 482,594 462,581 443,569 423,556 403,543 384,531 364,518 344,506 325,493 305,480 286,468 266,455 246,443 227,430 207,417 187,405 168,392 148,380 128,367 109,355 89,342 76,323 80,300 93,281 100,259 97,236 83,217 70,198 56,179 45,159 40,136 42,113 49,91 63,72 81,57 102,47 124,41 147,40 171,42 193,47 215,56 236,66 256,79 275,91 295,104 314,116 334,129 354,142 373,154 393,167 406,186 406,209 395,229 377,244 355,251 331,251 309,245 288,234 269,221 249,209 230,196 210,183 191,171 170,160 148,164 137,183 142,206 152,227 161,249 171,270 180,291 190,312 204,331 220,348 238,363 257,376 277,389 296,401 318,408 339,398 351,379 366,361 386,349 408,340 429,331 451,322 472,313 494,304 515,295 538,292 561,296 581,308 596,325 608,346 618,367 628,388 638,409 649,430 659,450 670,471 680,492 690,513 700,534 711,555 721,576 731,597 742,618 752,639 761,660 776,677 797,677 803,654 809,631 814,609 816,586 803,567 791,547 787,524 794,502 811,488 834,483 856,489 872,506 886,524 901,543 916,561 931,579 940,599 928,619 915,638 901,656 887,675 892,694 902,713 890,733 878,752 864,772 846,786 824,794 801,793 779,785 759,773 740,761 720,748 701,735 681,722 661,710 642,697 622,685Z" fill="none" class="line" stroke-linejoin="round"/>
+</div>
+<figure class="lap" id="lap">
+<svg viewBox="{{lap_view}}" role="img" aria-label="{{lap_name}}, drawn as a wall around the circuit that is taller where the car is faster">
+<polyline class="track" points="{{lap_track}}"/>
+<g class="walls">
+{{lap_walls}}
+</g>
+<g class="car" hidden><polyline class="trail"/><line class="post"/><circle class="glow" r="15"/><circle class="dot" r="6"/></g>
 </svg>
-<figcaption>Circuit de Barcelona-Catalunya, drawn from the TUM racetrack database</figcaption>
+<figcaption class="in">
+<p><strong>{{lap_name}}</strong><br>The faster the car, the taller the wall. Drawn from <a href="https://openf1.org">OpenF1</a> timing data.</p>
+<div class="readout">
+<p><b id="lap-speed" hidden></b><span hidden>km/h</span></p>
+<p><b id="lap-gear" hidden></b><span hidden>gear</span></p>
+<p><b id="lap-time">{{lap_time}}</b><span>lap time</span></p>
+<button type="button" id="lap-play" hidden>Pause</button>
+</div>
+</figcaption>
+<script type="application/json" id="lap-data">{{lap_data}}</script>
 </figure>
-</div></section>
-<section id="results"><div class="in">
-<h2>Results so far</h2>
+</section>
+<section id="try"><div class="in">
+<h2>Try one live</h2>
 {{features}}
 </div></section>
 <section id="projects"><div class="in">
