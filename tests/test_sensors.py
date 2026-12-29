@@ -34,7 +34,7 @@ def levels():
 
 
 def test_learns_the_gear_ratios():
-    ratios = gear_ratios(drive(0))
+    ratios = gear_ratios(drive(0), needed=20)
     for gear, true in RATIOS.items():
         assert ratios[gear] == pytest.approx(true, rel=0.01)
 
@@ -72,3 +72,11 @@ def test_alarm_level_respects_the_allowance():
     level = alarm_level(healthy, allowed=2)
     assert false_alarms(healthy, level) <= 2
     assert len(alarms(np.array([0, 10, 50, 200.0]), np.array([True, True, True, True]))) == 2
+
+
+def test_rarely_used_gears_are_not_trusted():
+    car = drive(0)
+    counts = gear_ratios(car, needed=1).index
+    slow = car[(car["Gear"] != 3) | (car.index < 200)].reset_index(drop=True)
+    assert 3 in counts and 3 in gear_ratios(slow, needed=1).index
+    assert 3 not in gear_ratios(slow, needed=100).index

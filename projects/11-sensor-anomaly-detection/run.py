@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from racelab.sensors import (FAULTS, METHODS, alarms, calibrate, checks, combined, delays, gear_ratios,
+from racelab.sensors import (FAULTS, METHODS, NEEDED, alarms, calibrate, checks, combined, delays, gear_ratios,
                              monitored, telemetry)
 
 HERE = Path(__file__).parent
@@ -21,8 +21,8 @@ SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "sensor-anomaly.png"
 INK, MUTED = "#001F27", "#5a636d"
 COLOURS = {"Simple limits": "#F2A61A", "Engine check": "#7FB0BA", "Both together": "#025F73"}
 YEAR = 2024
-SETTING = ["Catalunya", "Suzuka", "Sakhir", "Monza"]
-TESTING = ["Hungaroring", "Austin", "Spielberg", "Silverstone"]
+SETTING = ["Catalunya", "Suzuka", "Sakhir", "Monza", "Hungaroring", "Austin", "Spielberg", "Silverstone"]
+TESTING = ["Baku", "Mexico City", "Yas Marina Circuit", "Zandvoort"]
 DRIVERS = [1, 4, 16, 63, 14, 10, 22, 23]  # one car from each of eight teams
 MIN_SAMPLES = 6000  # shorter races leave too little to monitor
 ALLOWED = [0.1, 0.5]  # false alarms per car per race
@@ -42,9 +42,14 @@ def cars(circuits: list[str]) -> list[pd.DataFrame]:
     return found
 
 
-def watched(car: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def watched(car: pd.DataFrame, needed: int = NEEDED) -> tuple[pd.DataFrame, pd.DataFrame]:
     keep = monitored(car)
-    return car[keep], checks(car, gear_ratios(car))[keep]
+    return car[keep], checks(car, gear_ratios(car, needed))[keep]
+
+
+def count_alarms(healthy: list, level: dict[str, float]) -> int:
+    return sum(len(alarms(car["Time"].to_numpy(), (combined(signs, level) > 1).to_numpy()))
+               for car, signs in healthy)
 
 
 def plot(table: pd.DataFrame, path: Path) -> None:
@@ -75,7 +80,8 @@ def main() -> None:
     parser.add_argument("--faults", type=int, default=5, help="faults of each kind per car")
     args = parser.parse_args()
 
-    setting, testing = [watched(car) for car in cars(SETTING)], cars(TESTING)
+    known, testing = cars(SETTING), cars(TESTING)
+    setting = [watched(car) for car in known]
     healthy = [watched(car) for car in testing]
     hours = sum(np.minimum(car["Time"].diff(), 5).sum() for car, _ in healthy) / 3600
     print(f"{len(setting)} cars to set levels, {len(testing)} to test, {hours:.0f} hours watched")
@@ -84,8 +90,7 @@ def main() -> None:
     for allowed in ALLOWED:
         levels = calibrate(setting, round(allowed * len(setting)))
         for method, level in levels.items():
-            count = sum(len(alarms(car["Time"].to_numpy(), (combined(signs, level) > 1).to_numpy()))
-                        for car, signs in healthy)
+            count = count_alarms(healthy, level)
             wrong.append({"Allowed": allowed, "Method": method, "FalseAlarms": count,
                           "PerCarRace": count / len(testing), **level})
         rng = np.random.default_rng(0)  # the same faults for every setting
@@ -101,6 +106,14 @@ def main() -> None:
                              "Within10": (waits <= 10).mean(),
                              "Within60": (waits <= 60).mean(), "Within120": (waits <= LIMIT).mean(),
                              "MedianSeconds": waits.median()})
+
+    # The first version trusted every gear, however few samples it had.
+    first = calibrate([watched(car, needed=1) for car in known], round(ALLOWED[0] * len(known)))
+    before = [watched(car, needed=1) for car in testing]
+    for method, level in first.items():
+        count = count_alarms(before, level)
+        wrong.append({"Allowed": ALLOWED[0], "Method": f"{method}, first version", "FalseAlarms": count,
+                      "PerCarRace": count / len(testing), **level})
 
     results = HERE / "results"
     results.mkdir(exist_ok=True)

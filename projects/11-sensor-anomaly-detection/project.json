@@ -4,7 +4,7 @@
   "skill": "Performance",
   "question": "How quickly can a failing sensor be caught without false alarms?",
   "status": "First results",
-  "finding": "Checking the speed sensor against the engine caught a 5% error in about 15 seconds and a slow drift in about 28. Simple limits missed both. The cost was one false alarm per car in about every three races.",
+  "finding": "Checking the speed sensor against the engine caught nearly every 5% error, typically in 19 seconds, and slow drifts in 30. Simple limits missed almost all of both. The cost was one false alarm per car in about every two races.",
   "image": "assets/sensor-anomaly.png",
-  "alt": "Share of added faults caught within a minute. All methods catch stuck and dropped-out sensors. The engine check also catches every 5% error and slow drift, which simple limits miss. Spikes are hardest: 61% for simple limits, 10% for the engine check and 39% for both together."
+  "alt": "Share of added faults caught within a minute. All methods catch stuck and dropped-out sensors. The engine check also catches 98% of 5% errors and 99% of slow drifts, which simple limits miss. Spikes are hardest: 61% for simple limits, 12% for the engine check and 39% for both together."
 }
