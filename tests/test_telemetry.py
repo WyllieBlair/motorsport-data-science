@@ -34,7 +34,7 @@ def record(driver: str, grip: float, clock: float, rng) -> tm.Lap:
     speed = np.interp(real, t, v)
     slowing = np.interp(real, t, np.gradient(v, t)) < -5
     car = pd.DataFrame({"Time": stamped, "Speed": np.round(speed * 3.6) / 3.6,
-                        "Throttle": np.where(slowing, 0, 100), "Brake": slowing})
+                        "Throttle": np.where(slowing, 0, 100), "Brake": slowing, "Flap": False})
     stamped, real = samples()
     angle = 2 * np.pi * np.interp(real, t, s) / LENGTH
     radius = LENGTH / (2 * np.pi)

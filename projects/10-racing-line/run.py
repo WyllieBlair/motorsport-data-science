@@ -3,12 +3,13 @@
 Uses the car fitted by the lap time simulation (projects/09-lap-time-simulation).
 Writes tables to results/ and the figures to docs/assets/.
 
-Usage: python run.py [--year 2024] [--example Hungaroring]
+Usage: python run.py [--example Hungaroring]
 """
 
 import argparse
 import os
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 
@@ -34,20 +35,26 @@ NAVY, TEAL, WHITE, ACCENT, GRID = "#001F27", "#025F73", "#F8F8FF", "#F2A61A", "#
 COLOURS = {"Shortest": "#7A8B99", "Smoothest": ACCENT, "Fastest": TEAL}
 
 
-def solve(circuit: str, car: Car, density: float) -> tuple[dict, dict[str, np.ndarray]]:
+def marked(circuit: carfit.Circuit) -> lines.Track:
+    """The track, marked where DRS was open on the pole lap."""
+    track = lines.load(circuit.name)
+    return replace(track, flap=circuit.on(track.centre).flap)
+
+
+def solve(circuit: carfit.Circuit, car: Car) -> tuple[dict, dict[str, np.ndarray]]:
     """The offset of each line from the centre line, and one row of results."""
-    track = lines.load(circuit)
+    track, density = marked(circuit), circuit.density
     centre, short, smooth = np.zeros(len(track.centre)), lines.shortest(track), lines.smoothest(track)
     # The search stops at the nearest good line, so start it in three places.
     found = [lines.fastest(track, car, density, start)[0] for start in ([short, smooth], [centre], [short])]
     tried = [float(lines.times(track, f[:, None], car, density)[0]) for f in found]
     offsets = dict(zip(NAMES, [centre, short, smooth, found[int(np.argmin(tried))]]))
-    row = {"Circuit": circuit, "SearchSpread": max(tried) - min(tried)}
+    row = {"Circuit": circuit.name, "SearchSpread": max(tried) - min(tried)}
     for name, offset in offsets.items():
         row[f"Time {name}"] = float(lines.times(track, offset[:, None], car, density)[0])
         row[f"Length {name}"] = float(lines.geometry(track, offset[:, None])[0].sum())
         row[f"Weave {name}"] = float(lines.weave(track, offset[:, None])[0])
-    published = tracks.resample(tracks.read("racelines", circuit), lines.STEP)
+    published = tracks.resample(tracks.read("racelines", circuit.name), lines.STEP)
     row["FromPublished"] = float(np.median(distance(track.points(offsets["Smoothest"]), published)))
     row["FastestFromSmoothest"] = float(np.abs(offsets["Fastest"] - offsets["Smoothest"]).mean())
     return row, offsets
@@ -86,9 +93,9 @@ def style(ax, axis: str) -> None:
     ax.tick_params(length=0, colors=NAVY)
 
 
-def plot_corner(circuit: str, offsets: dict, car: Car, density: float, path: Path) -> None:
-    track = lines.load(circuit)
-    speeds = {n: 3.6 * lines.speed(track, offsets[n], car, density) for n in COLOURS}
+def plot_corner(circuit: carfit.Circuit, offsets: dict, car: Car, path: Path) -> None:
+    track = marked(circuit)
+    speeds = {n: 3.6 * lines.speed(track, offsets[n], car, circuit.density) for n in COLOURS}
     # Centre the drawing where the fastest line gains most on the smoothest within 200 m.
     slower = 1 / speeds["Smoothest"] - 1 / speeds["Fastest"]
     middle = int(np.argmax(tracks.smooth(slower, lines.STEP, 60)))
@@ -145,15 +152,15 @@ def plot_losses(table: pd.DataFrame, path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--year", type=int, default=2024)
     parser.add_argument("--example", default="Hungaroring")
     args = parser.parse_args()
 
     car = Car(**pd.read_csv(CAR / "car.csv", index_col="Property")["Value"])
-    names = list(pd.read_csv(CAR / "validation.csv")["Circuit"])
+    used = pd.read_csv(CAR / "validation.csv")
+    names = list(used["Circuit"])
     with ProcessPoolExecutor() as pool:
-        circuits = list(pool.map(partial(carfit.load, year=args.year), names))
-        solved = list(pool.map(solve, names, [car] * len(names), [c.density for c in circuits]))
+        circuits = list(pool.map(carfit.load, names, used["Year"]))
+        solved = list(pool.map(solve, circuits, [car] * len(names)))
         table, offsets = pd.DataFrame([row for row, _ in solved]), [o for _, o in solved]
         real = pd.DataFrame(pool.map(partial(against_real, circuits=circuits, offsets=offsets), NAMES))
 
@@ -163,7 +170,7 @@ def main() -> None:
     real.round(3).to_csv(results / "real.csv", index=False)
     ASSETS.mkdir(parents=True, exist_ok=True)
     i = names.index(args.example)
-    plot_corner(args.example, offsets[i], car, circuits[i].density, ASSETS / "racing-line.png")
+    plot_corner(circuits[i], offsets[i], car, ASSETS / "racing-line.png")
     plot_losses(table, ASSETS / "racing-line-losses.png")
 
     print(table.round(3).T.to_string())

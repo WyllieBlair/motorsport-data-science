@@ -24,6 +24,7 @@ class Car:
     mass: float = 808.0  # kg, 2024 minimum weight plus about 10 kg of fuel
     traction: float = 0.6  # share of the grip that the driven wheels can use to accelerate
     braking: float = 0.9  # share of the grip that is used to brake
+    open_drag: float = 1.0  # share of the drag left when the rear wing flap (DRS) is open
 
     def scaled(self, **factors: float) -> "Car":
         return replace(self, **{name: getattr(self, name) * f for name, f in factors.items()})
@@ -42,12 +43,13 @@ def corner_speed(car: Car, curvature: np.ndarray, density: float) -> np.ndarray:
     return np.minimum(np.sqrt(square), TOP_SPEED)
 
 
-def drive(car: Car, step: np.ndarray, curvature: np.ndarray, density: float) -> np.ndarray:
+def drive(car: Car, step: np.ndarray, curvature: np.ndarray, density: float,
+          flap: np.ndarray | None = None) -> np.ndarray:
     """Speed at each point of a closed line, in m/s.
 
     step is the distance from each point to the next and curvature is in 1/m.
     With arrays in car, the result has one column per car. Curvature may also
-    have one column per line, and step likewise.
+    have one column per line, and step likewise. flap marks the points where DRS is open.
     """
     shape = np.broadcast_shapes(np.shape(car.grip), np.shape(car.mass), np.shape(curvature)[1:],
                                 *(np.shape(getattr(car, f.name)) for f in fields(car)))
@@ -57,6 +59,8 @@ def drive(car: Car, step: np.ndarray, curvature: np.ndarray, density: float) -> 
     steps = np.broadcast_to(steps, (len(step), *shape))
     limit = np.array(np.broadcast_to(corner_speed(car, flat, density), (len(step), *shape)))
     lift, resist = 0.5 * density * car.downforce / car.mass, 0.5 * density * car.drag / car.mass
+    drags = (resist, resist * car.open_drag)
+    flap = np.zeros(len(step), dtype=int) if flap is None else np.asarray(flap, dtype=int)
     push = car.power / car.mass
     square = limit**2
     n = len(step)
@@ -65,19 +69,23 @@ def drive(car: Car, step: np.ndarray, curvature: np.ndarray, density: float) -> 
         total = car.grip * (G + lift * v2)
         return np.sqrt(np.maximum(total**2 - (v2 * k) ** 2, 0.0))
 
-    # Start both sweeps at the slowest corner, where the speed is certain.
+    # Start both sweeps at the slowest corner. Its speed is usually certain, so one
+    # lap of each is enough. If a sweep lowers it, go round again.
     start = int(square.reshape(n, -1).max(axis=1).argmin())
-    for lap in range(2):  # twice, so that the join does not matter
+    for _ in range(3):
+        before = square[start].copy()
         for i in range(start, start + n):
             a, b = i % n, (i + 1) % n
             v2 = square[a]
             force = np.minimum(push / np.sqrt(v2), car.traction * spare_grip(v2, flat[a]))
-            square[b] = np.minimum(square[b], v2 + 2 * steps[a] * (force - resist * v2))
+            square[b] = np.minimum(square[b], v2 + 2 * steps[a] * (force - drags[flap[a]] * v2))
         for i in range(start + n, start, -1):
             a, b = i % n, (i - 1) % n
             v2 = square[a]
-            slow = car.braking * spare_grip(v2, flat[a]) + resist * v2
+            slow = car.braking * spare_grip(v2, flat[a]) + drags[flap[b]] * v2
             square[b] = np.minimum(square[b], v2 + 2 * steps[b] * slow)
+        if np.array_equal(before, square[start]):
+            break
     return np.sqrt(square)
 
 

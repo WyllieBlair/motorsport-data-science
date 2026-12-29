@@ -56,3 +56,12 @@ def test_match_undoes_a_turn_a_slide_and_a_new_start():
     shift, error, _ = tracks.match(line, turned)
     assert error < 3
     assert shift == pytest.approx(1000 * 100 / len(line), abs=2)
+
+
+def test_open_flap_raises_top_speed_only_where_it_is_open():
+    car = Car(open_drag=0.8)
+    step, curvature = tracks.geometry(oval(1500, 60))
+    first_straight = np.arange(len(step)) < 1500 / 5
+    shut, opened = (drive(car, step, curvature, AIR, flap) for flap in (None, first_straight))
+    assert opened[first_straight].max() > shut[first_straight].max() + 1
+    assert opened[~first_straight][60:].max() == pytest.approx(shut[~first_straight][60:].max(), abs=0.1)

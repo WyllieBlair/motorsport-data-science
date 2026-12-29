@@ -34,6 +34,7 @@ STEP = 2.0  # metres between points of the reference line
 BANDS = [150, 220, 280]  # km/h
 ZONES = ["Under 150 km/h", "150 to 220 km/h", "220 to 280 km/h", "Over 280 km/h"]
 FULL_THROTTLE = 95  # percent
+OPEN = 10  # DRS codes from here up mean the flap is open
 PEDALS = ["Braking", "Cornering", "Full throttle"]
 
 
@@ -43,7 +44,7 @@ class Lap:
 
     driver: str
     lines: np.ndarray  # official times at the start, both sector lines and the finish
-    car: pd.DataFrame  # Time, Speed (m/s), Throttle, Brake
+    car: pd.DataFrame  # Time, Speed (m/s), Throttle, Brake, Flap (DRS open)
     position: pd.DataFrame  # Time, X, Y, Z (m)
     compound: str = ""
 
@@ -61,6 +62,7 @@ class Trace:
     speed: np.ndarray
     throttle: np.ndarray
     brake: np.ndarray
+    flap: np.ndarray
 
 
 # Data
@@ -117,7 +119,8 @@ def fetch_lap(year: int, circuit: str, number: int, driver: str, lap_time: float
     return Lap(
         driver, lines,
         pd.DataFrame({"Time": car["Time"], "Speed": car["speed"] / 3.6,
-                      "Throttle": car["throttle"].clip(0, 100), "Brake": car["brake"] > 0}),
+                      "Throttle": car["throttle"].clip(0, 100), "Brake": car["brake"] > 0,
+                      "Flap": car["drs"] >= OPEN if "drs" in car else False}),
         pd.DataFrame({"Time": position["Time"], "X": position["x"] / 10, "Y": position["y"] / 10,
                       "Z": position["z"] / 10}),
         str(own["compound"].iloc[0]) if len(own) else "",
@@ -260,7 +263,8 @@ def trace(lap: Lap, projected: np.ndarray, lines: np.ndarray, grid: np.ndarray) 
     car = lap.car
     return Trace(lap.driver, at, np.interp(at, car["Time"], car["Speed"]),
                  np.interp(at, car["Time"], car["Throttle"]),
-                 np.interp(at, car["Time"], car["Brake"].astype(float)))
+                 np.interp(at, car["Time"], car["Brake"].astype(float)),
+                 np.interp(at, car["Time"], car["Flap"].astype(float)))
 
 
 @dataclass
@@ -339,10 +343,15 @@ def fetch_session(year: int, circuit: str) -> tuple[list[Lap], list[dict]]:
     return laps, rows
 
 
+def usable(laps: list[Lap]) -> bool:
+    """Whether a session has enough laps, all on dry tyres."""
+    return len(laps) >= MIN_LAPS and {lap.compound for lap in laps} <= DRY
+
+
 def load_session(year: int, circuit: str) -> tuple[Session | None, list[dict]]:
     """The rebuilt session, or None if it was wet, and one row per pair as in fetch_session."""
     laps, rows = fetch_session(year, circuit)
-    if len(laps) < MIN_LAPS or not {lap.compound for lap in laps} <= DRY:
+    if not usable(laps):
         return None, rows
     return rebuild(laps), rows
 

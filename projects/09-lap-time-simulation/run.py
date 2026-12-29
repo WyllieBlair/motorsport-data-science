@@ -34,13 +34,18 @@ ASSETS = HERE.parents[1] / "docs" / "assets"
 NAVY, TEAL, WHITE, ACCENT, GRID = "#001F27", "#025F73", "#F8F8FF", "#F2A61A", "#DCE4EA"
 
 
+def load_dry(name: str, year: int) -> Circuit | None:
+    """The pole lap of the first dry qualifying session, this season or the next."""
+    return load(name, year) or load(name, year + 1)
+
+
 def check(circuits: list[Circuit], i: int) -> dict:
     """Predict one circuit with a car fitted to all the others."""
     c = circuits[i]
     speed = c.simulate(fit(circuits[:i] + circuits[i + 1:]))
     error = c.compare(speed) - c.speed
     predicted = float(lap_time(speed, c.step))
-    return {"Circuit": c.name, "Pole": c.pole, "Predicted": predicted,
+    return {"Circuit": c.name, "Year": c.year, "Pole": c.pole, "Predicted": predicted,
             "ErrorPercent": 100 * (predicted / c.pole - 1),
             "SpeedError": 3.6 * np.sqrt((error**2).mean()),
             "Correlation": np.corrcoef(c.compare(speed), c.speed)[0, 1],
@@ -127,10 +132,13 @@ def main() -> None:
     held = set(openf1.get("sessions", year=args.year, session_name="Qualifying")["circuit_short_name"])
     names = [n for n in tracks.NAMES if n in held]
     for name in names:  # download one at a time, then use every core
-        tm.fetch_session(args.year, name)
+        for season in (args.year, args.year + 1):
+            laps, _ = tm.fetch_session(season, name)
+            if tm.usable(laps):
+                break
         tracks.read("racelines", name)
     with ProcessPoolExecutor() as pool:
-        loaded = list(pool.map(partial(load, year=args.year), names))
+        loaded = list(pool.map(partial(load_dry, year=args.year), names))
         circuits = [c for c in loaded if c and c.mismatch < MAX_MISMATCH]
         checks = pd.DataFrame(pool.map(partial(check, circuits), range(len(circuits))))
         car = fit(circuits)

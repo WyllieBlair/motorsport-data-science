@@ -11,12 +11,13 @@ from racelab.laptime import Car, drive, lap_time
 STEP = 5.0  # metres between points of the line
 SMOOTH = 8.0  # metres, averaging width of the curvature, which the drawn lines leave jagged
 MAX_MISMATCH = 8.0  # metres between the drawn line and the real one before a layout is called different
-FITTED = ["grip", "downforce", "drag", "power", "traction", "braking"]
+FITTED = ["grip", "downforce", "drag", "power", "traction", "braking", "open_drag"]
 
 
 @dataclass
 class Circuit:
     name: str
+    year: int
     mismatch: float  # metres
     step: np.ndarray
     curvature: np.ndarray
@@ -27,16 +28,20 @@ class Circuit:
     speed: np.ndarray  # real, m/s
     real: np.ndarray  # the reference line through real positions, in the feed's own axes
     along: np.ndarray  # place of each telemetry point on it, as a share of the lap
+    opened: np.ndarray  # whether DRS was open at each telemetry point
+    flap: np.ndarray  # and at each point of the line
 
     def on(self, line: np.ndarray) -> "Circuit":
         """The same lap and air on a different line, given as points evenly spaced along it."""
         shift, mismatch, _ = tracks.match(line, self.real)
         step, curvature = tracks.geometry(line)
+        where = (self.along + shift / tracks.EVEN) % 1
+        flap = np.interp(np.arange(len(line)) / len(line), where, self.opened, period=1) > 0.5
         return replace(self, mismatch=mismatch, step=step, curvature=tracks.smooth(curvature, step.mean(), SMOOTH),
-                       where=(self.along + shift / tracks.EVEN) % 1)
+                       where=where, flap=flap)
 
     def simulate(self, car: Car) -> np.ndarray:
-        return drive(car, self.step, self.curvature, self.density)
+        return drive(car, self.step, self.curvature, self.density, self.flap)
 
     def time(self, car: Car) -> np.ndarray:
         return lap_time(self.simulate(car), self.step)
@@ -56,8 +61,9 @@ def load(name: str, year: int) -> Circuit | None:
     density = (weather["pressure"] * 100 / (287.05 * (weather["air_temperature"] + 273.15))).mean()
     along = (session.grid + session.lines[0]) / session.reference.length
     empty = np.empty(0)
-    circuit = Circuit(name, 0.0, empty, empty, density, session.laps[pole].duration, session.laps[pole].driver,
-                      empty, session.traces[pole].speed, session.reference.points[:, :2], along % 1)
+    circuit = Circuit(name, year, 0.0, empty, empty, density, session.laps[pole].duration, session.laps[pole].driver,
+                      empty, session.traces[pole].speed, session.reference.points[:, :2], along % 1,
+                      session.traces[pole].flap, empty)
     return circuit.on(tracks.resample(tracks.read("racelines", name), STEP))
 
 

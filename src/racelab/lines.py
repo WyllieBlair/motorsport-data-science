@@ -29,6 +29,7 @@ class Track:
     left: np.ndarray  # unit vectors pointing left
     low: np.ndarray  # furthest right a line may go, metres, negative
     high: np.ndarray  # furthest left
+    flap: np.ndarray | None = None  # where DRS is open
 
     def points(self, offset: np.ndarray) -> np.ndarray:
         return self.centre + offset[:, None] * self.left
@@ -59,7 +60,7 @@ def geometry(track: Track, offsets: np.ndarray) -> tuple[np.ndarray, np.ndarray]
 
 def times(track: Track, offsets: np.ndarray, car: Car, density: float) -> np.ndarray:
     step, curvature = geometry(track, offsets)
-    return lap_time(drive(car, step, tracks.smooth(curvature, STEP, SMOOTH), density), step)
+    return lap_time(drive(car, step, tracks.smooth(curvature, STEP, SMOOTH), density, track.flap), step)
 
 
 def weave(track: Track, offsets: np.ndarray) -> np.ndarray:
@@ -70,7 +71,7 @@ def weave(track: Track, offsets: np.ndarray) -> np.ndarray:
 
 def speed(track: Track, offset: np.ndarray, car: Car, density: float) -> np.ndarray:
     step, curvature = geometry(track, offset[:, None])
-    return drive(car, step, tracks.smooth(curvature, STEP, SMOOTH), density)[:, 0]
+    return drive(car, step, tracks.smooth(curvature, STEP, SMOOTH), density, track.flap)[:, 0]
 
 
 def _ahead(n: int):
@@ -86,10 +87,11 @@ def bounded(hessian, slope: np.ndarray, low: np.ndarray, high: np.ndarray) -> np
     """
     x = (low + high) / 2
     a = b = np.full(len(x), max(np.abs(hessian @ x - slope).mean(), 1e-12))
+    scale = max(np.abs(slope).max(), 1e-12)
     for _ in range(100):
         gap = (a @ (x - low) + b @ (high - x)) / (2 * len(x))
         uneven = hessian @ x - slope - a + b
-        if gap < 1e-12 and np.abs(uneven).max() < 1e-9:
+        if gap < 1e-9 * scale and np.abs(uneven).max() < 1e-7 * scale:
             break
         aim = 0.1 * gap
         dx = spsolve(hessian + diags_array(a / (x - low) + b / (high - x)),
@@ -99,6 +101,8 @@ def bounded(hessian, slope: np.ndarray, low: np.ndarray, high: np.ndarray) -> np
         moves = np.concatenate([dx / (low - x), dx / (high - x), -da / a, -db / b])
         size = min(1.0, 0.99 / max(moves.max(), 1e-12))
         x, a, b = x + size * dx, a + size * da, b + size * db
+        # Rounding must not put a point exactly on a wall.
+        x = np.clip(x, low + 1e-12 * (high - low), high - 1e-12 * (high - low))
     return x
 
 
