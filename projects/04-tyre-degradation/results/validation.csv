@@ -1,4 +1,0 @@
-Race,RawLaps,CleanLaps,PredictedLaps,LapNumberEffect,TrafficEffect,MAE Model,MAE Shared trend,MAE No change
-2024 Sakhir,1129,988,688,-0.0677,0.2641,0.3371,0.3422,0.4615
-2024 Catalunya,1310,1176,876,-0.0564,0.2538,0.5373,0.5442,0.5966
-2024 Hungaroring,1355,1156,916,-0.0417,0.5293,0.5973,0.6305,0.6559

@@ -6,7 +6,7 @@ import pytest
 
 from racelab.openf1 import caution_periods
 from racelab.tyres import (
-    DROP_LAPS, clean_laps, degradation, drop_rate, fit, fit_races, late_drop, stint_table,
+    DROP_LAPS, clean_laps, degradation, drop_rate, fit, fit_races, late_drop, pool, stint_table,
     typical_life, validate,
 )
 
@@ -99,3 +99,16 @@ def test_late_drop_is_measured_before_a_stop(race):
     into = DROP_LAPS + 1 - (race.groupby(["Driver", "Stint"])["LapNumber"].transform("max") - race["LapNumber"])
     dropping = race.assign(LapTime=race["LapTime"] + 0.1 * into.clip(lower=0) * (race["Stint"] < 3))
     assert drop_rate(late_drop(clean_laps(dropping), stint_table(dropping))) == pytest.approx(0.1, abs=0.02)
+
+
+def test_pooling_recovers_the_mean_and_the_real_spread():
+    rng = np.random.default_rng(0)
+    errors = rng.uniform(0.005, 0.02, 400)
+    result = pool(rng.normal(0.08, 0.03, 400) + rng.normal(0, errors), errors)
+    assert result["Mean"] == pytest.approx(0.08, abs=0.005)
+    assert result["Between"] == pytest.approx(0.03, abs=0.004)
+    assert result["Low"] < 0.08 < result["High"]
+
+
+def test_pooling_favours_precise_races_when_races_agree():
+    assert pool([0.05, 0.10], [0.01, 0.10])["Mean"] == pytest.approx(0.0505, abs=0.0005)

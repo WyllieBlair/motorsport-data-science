@@ -13,6 +13,7 @@ stop on different laps, so tyres of different ages run on the same lap.
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
+from scipy.stats import t as student_t
 
 DRY = ["SOFT", "MEDIUM", "HARD"]
 TRAFFIC_GAP = 1.5  # seconds behind the car ahead at the line
@@ -176,3 +177,25 @@ def drop_rate(late: pd.DataFrame) -> float:
     """Extra seconds lost per lap, over the last DROP_LAPS laps before a stop."""
     into_drop = DROP_LAPS + 1 - late["ToGo"]
     return max(float((into_drop * late["Excess"]).sum() / (into_drop**2).sum()), 0.0)
+
+
+def pool(estimates, errors) -> dict[str, float]:
+    """Average of several races' estimates, allowing for real differences between them.
+
+    A random-effects average (DerSimonian-Laird), with the wider Hartung-Knapp
+    95% interval. `Between` is the standard deviation of the true values.
+    """
+    estimates, variances = np.asarray(estimates, float), np.asarray(errors, float) ** 2
+    n = len(estimates)
+    if n < 2:
+        raise ValueError("Pooling needs at least two races")
+    weights = 1 / variances
+    centre = (weights * estimates).sum() / weights.sum()
+    excess = (weights * (estimates - centre) ** 2).sum() - (n - 1)
+    between = max(excess / (weights.sum() - (weights**2).sum() / weights.sum()), 0.0)
+    weights = 1 / (variances + between)
+    mean = (weights * estimates).sum() / weights.sum()
+    scatter = (weights * (estimates - mean) ** 2).sum() / (n - 1)
+    margin = student_t.ppf(0.975, n - 1) * np.sqrt(max(scatter, 1.0) / weights.sum())
+    return {"Mean": mean, "Low": mean - margin, "High": mean + margin,
+            "Between": np.sqrt(between), "Races": n}
