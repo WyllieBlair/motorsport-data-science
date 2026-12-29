@@ -5,6 +5,7 @@ Each projects/NN-slug/ folder needs a project.json (its card) and a README.md
 """
 
 import json
+import math
 import re
 from html import escape
 from pathlib import Path
@@ -17,6 +18,8 @@ TEMPLATES = ROOT / "scripts" / "templates"
 REPO = "https://github.com/WyllieBlair/motorsport-data-science"
 SITE_URL = "https://wyllieblair.github.io/motorsport-data-science/"
 STATUSES = ["First results", "In progress", "Planned"]
+HERO_WIDTH = 1200
+SPEED_COLOURS = [(15, 90, 108), (95, 167, 181), (239, 220, 174), (242, 166, 26)]  # slow to fast
 REQUIRED = {"title", "level", "skill", "question", "status"}
 
 
@@ -85,28 +88,83 @@ def pill(project: dict) -> str:
 
 
 def feature(project: dict) -> str:
-    image = demo = ""
+    image = ""
     url = f"projects/{project['slug']}/"
     if "image" in project:
-        image = (f'<a class="shot" href="{url}" tabindex="-1">'
+        image = (f'<a class="shot" href="{escape(project["demo"])}" tabindex="-1">'
                  f'<img src="{escape(project["image"])}" alt="{escape(project["alt"])}"></a>')
-    if "demo" in project:
-        demo = f'<a class="button" href="{escape(project["demo"])}">Try it</a> '
-    quiet = " quiet" if demo else ""
     return f"""<article class="feature"><div>
 <h3>{escape(project["title"])}</h3>
-<p>{escape(project["finding"])}</p>
-<p class="actions">{demo}<a class="button{quiet}" href="{url}">Read the project</a></p>
+<p>{escape(project.get("finding", project["question"]))}</p>
+<p class="actions"><a class="button" href="{escape(project["demo"])}">Try it</a>
+<a class="button quiet" href="{url}">Read the project</a></p>
 </div>{image}</article>"""
 
 
 def card(project: dict) -> str:
+    image = ""
+    if "image" in project:
+        image = (f'<span class="thumb"><img src="{escape(project["image"])}" '
+                 f'alt="{escape(project["alt"])}" loading="lazy"></span>')
     return (
-        f'<li class="card" data-skill="{escape(project["skill"])}">{pill(project)}'
+        f'<li class="card" data-skill="{escape(project["skill"])}" '
+        f'style="view-transition-name:card-{project["slug"]}">{image}<div>{pill(project)}'
         f'<h3><a href="projects/{project["slug"]}/">{escape(project["title"])}</a></h3>'
-        f'<p>{escape(project["question"])}</p>'
-        f'<small>{escape(project["skill"])}, {escape(project["level"].lower())}</small></li>'
+        f'<p>{escape(project.get("finding", project["question"]))}</p>'
+        f'<small>{escape(project["skill"])}, {escape(project["level"].lower())}</small></div></li>'
     )
+
+
+def wall_colour(speed: float, side_on: float) -> str:
+    """Colour for a speed from 0 (slowest) to 1, darker where the wall turns away."""
+    place = speed * (len(SPEED_COLOURS) - 1)
+    i = min(int(place), len(SPEED_COLOURS) - 2)
+    light = 0.7 + 0.3 * side_on
+    return "#" + "".join(f"{round((a + (b - a) * (place - i)) * light):02x}"
+                         for a, b in zip(SPEED_COLOURS[i], SPEED_COLOURS[i + 1]))
+
+
+def hero_lap() -> dict[str, str]:
+    """The homepage drawing: a real lap, with a wall as tall as the car is fast.
+
+    The circuit lies on the ground, seen at an angle from the side. Each piece
+    of wall covers an equal slice of time, and the furthest are drawn first.
+    """
+    lap = json.loads((TEMPLATES / "hero-lap.json").read_text(encoding="utf-8"))
+    margin, tilt, height = 40, 0.42, 0.34
+    scale = (HERO_WIDTH - 2 * margin) / (max(lap["x"]) - min(lap["x"]))
+    ground = [((x - min(lap["x"])) * scale + margin, (max(lap["y"]) - y) * scale * tilt)
+              for x, y in zip(lap["x"], lap["y"])]
+    top = min(y - v * height for (_, y), v in zip(ground, lap["speed"])) - 16
+    ground = [(round(x, 1), round(y - top, 1)) for x, y in ground]
+    walls = [(x, round(y - v * height, 1)) for (x, y), v in zip(ground, lap["speed"])]
+
+    slowest, fastest = min(lap["speed"]), max(lap["speed"])
+    pieces = []
+    for i in range(len(ground) - 1):
+        (ax, ay), (bx, by), (cx, cy), (dx, dy) = ground[i], ground[i + 1], walls[i + 1], walls[i]
+        colour = wall_colour((lap["speed"][i] - slowest) / (fastest - slowest),
+                             abs(bx - ax) / math.hypot(bx - ax, by - ay))
+        pieces.append((ay + by, f'<g style="--i:{i};--c:{colour}">'
+                                f'<path d="M{ax},{ay} {bx},{by} {cx},{cy} {dx},{dy}Z"/>'
+                                f'<path class="edge" d="M{dx},{dy} {cx},{cy}"/></g>'))
+    data = {"seconds": lap["seconds"], "ground": ground, "top": walls,
+            "speed": lap["speed"], "gear": lap["gear"]}
+    minutes, seconds = divmod(lap["seconds"], 60)
+    return {
+        "lap_view": f"0 0 {HERO_WIDTH} {math.ceil(max(y for _, y in ground)) + 30}",
+        "lap_track": " ".join(f"{x},{y}" for x, y in ground),
+        "lap_walls": "\n".join(piece for _, piece in sorted(pieces, key=lambda piece: piece[0])),
+        "lap_data": json.dumps(data, separators=(",", ":")),
+        "lap_name": escape(f"{lap['driver']}'s pole lap at {lap['circuit']} in {lap['year']}"),
+        "lap_time": f"{int(minutes)}:{seconds:06.3f}",
+    }
+
+
+def speed_trace() -> str:
+    """The same lap's speed as a flat line, for the top of project pages."""
+    speed = json.loads((TEMPLATES / "hero-lap.json").read_text(encoding="utf-8"))["speed"]
+    return " ".join(f"{i * 1200 / (len(speed) - 1):.1f},{116 - v * 0.33:.1f}" for i, v in enumerate(speed))
 
 
 def menu(projects: list[dict], root: str) -> str:
@@ -138,8 +196,8 @@ def home_page(projects: list[dict]) -> str:
     ]
     content = fill(
         "home.html", count=str(len(projects)), filters="\n".join(filters),
-        features="\n".join(feature(p) for p in projects if "finding" in p),
-        cards="\n".join(map(card, projects)),
+        features="\n".join(feature(p) for p in projects if "demo" in p),
+        cards="\n".join(map(card, projects)), **hero_lap(),
     )
     return page(
         projects, "./", "", "Wyllie Blair | Motorsport data science",
@@ -163,8 +221,8 @@ def project_page(projects: list[dict], index: int) -> str:
             pager.append(f'<a class="{label.lower()}" href="../{other["slug"]}/">'
                          f'<small>{label}</small>{escape(other["title"])}</a>')
     content = fill(
-        "project.html", root=root, name=escape(project["title"]),
-        question=escape(project["question"]), body=body, actions=actions, pager="\n".join(pager),
+        "project.html", root=root, trace=speed_trace(), name=escape(project["title"]),
+        question=escape(project["question"]), body=body, actions=actions, pager="\n".join(pager), slug=project["slug"],
         tags=f'{pill(project)} {escape(project["skill"])}, {escape(project["level"].lower())}',
         contents="\n".join(f'<li><a href="#{s["id"]}">{s["name"]}</a></li>' for s in sections),
     )
