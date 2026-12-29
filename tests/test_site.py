@@ -19,6 +19,7 @@ def test_internal_links_and_images_exist(tmp_path):
     for page in build(tmp_path):
         for target in re.findall(r'(?:href|src)="([^"]+)"', page.read_text(encoding="utf-8")):
             path, _, anchor = target.partition("#")
+            path = path.partition("?")[0]
             if ":" in path:
                 continue
             full = (page.parent / path).resolve() if path else page
