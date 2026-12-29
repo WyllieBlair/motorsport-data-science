@@ -62,9 +62,12 @@ def test_unfair_comparisons_are_left_out():
 
 def test_model_recovers_the_gain_and_its_chances_match():
     rng = np.random.default_rng(1)
-    wait = rng.integers(1, 6, 600)
-    tyre = 0.2 + 1.3 * wait + rng.normal(0, 1, 600)
-    model = fit_model(pd.DataFrame({"Wait": wait, "TyreGain": tyre, "Gain": tyre + rng.normal(0, 1, 600)}))
+    wait, gap = rng.integers(1, 6, 3000), rng.uniform(-3.5, 3.5, 3000)
+    tyre = 0.2 + 1.3 * wait + rng.normal(0, 1, 3000)
+    gain = tyre + rng.normal(0, 1, 3000)
+    table = pd.DataFrame({"Wait": wait, "TyreGain": tyre, "Gain": gain, "GapBefore": gap,
+                          "Undercut": gap > 0, "Worked": (gap > 0) & (gain > gap)})
+    model = fit_model(table)
     assert model.per_lap == pytest.approx(1.3, abs=0.1)
-    assert model.chance(model.tyre_gain(1), 1)[0] == pytest.approx(0.5, abs=0.06)
-    assert model.chance(0.5, 1)[0] > model.chance(2.5, 1)[0]
+    assert model.chance(model.tyre_gain(1), 1) == pytest.approx(0.5, abs=0.06)
+    assert model.chance(0.5, 1) > model.chance(2.5, 1)

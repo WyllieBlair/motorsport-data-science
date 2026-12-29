@@ -121,15 +121,32 @@ export function pitLoss(race, lap, circuit, model, status = 'GREEN') {
   return green * (status === 'SC' ? model.sc_share : status === 'VSC' ? model.vsc_share : 1);
 }
 
-// Where a car would come out if it stopped on the next lap and nobody else did.
-export function rejoin(view, name, loss) {
+// What the chance that a rival stops on the same lap is based on.
+export const stopFeatures = (rival, me, model) => [1, Math.min(1.25, (rival.age || 0) / (model.stints[rival.tyre] ?? 20)),
+  rival.stops === 0 ? 1 : 0, Math.abs(rival.gap - me.gap) < 4 ? 1 : 0];
+export const logistic = z => 1 / (1 + Math.exp(-z));
+export const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
+
+// Where a car would come out if it stopped on the next lap. `ahead` and `behind` take the
+// order as it stands. `position` and the 80% range also allow for rivals stopping on the
+// same lap, and for the stop costing more or less than expected.
+export function rejoin(view, name, loss, model) {
   const me = view.rows.find(r => r.name === name);
   if (!me || !Number.isFinite(me.gap)) return null;
   const gap = me.gap + loss;
   const others = view.rows.filter(r => r !== me && Number.isFinite(r.gap));
   const ahead = others.filter(r => r.gap <= gap).at(-1), behind = others.find(r => r.gap > gap);
+  let mean = 1, places = [1]; // places[n]: chance that n cars are in front
+  for (const r of others) {
+    const canStop = view.status === 'GREEN' && !r.inPit && r.gap > me.gap - UNDERCUT_RANGE;
+    const stays = canStop ? 1 - logistic(dot(stopFeatures(r, me, model), model.stop_weights)) : 1;
+    const inFront = stays * logistic(1.7 * (gap - r.gap) / model.loss_spread);
+    mean += inFront;
+    places = [...places, 0].map((p, n) => p * (1 - inFront) + (places[n - 1] ?? 0) * inFront);
+  }
+  const at = share => { let sum = 0; return 1 + places.findIndex(p => (sum += p) >= share); };
   return {
-    gap, position: 1 + others.filter(r => r.gap <= gap).length,
+    gap, position: Math.round(mean), best: at(0.1), worst: at(0.9),
     ahead: ahead && { name: ahead.name, by: gap - ahead.gap },
     behind: behind && { name: behind.name, by: behind.gap - gap },
   };
@@ -138,8 +155,7 @@ export function rejoin(view, name, loss) {
 // Chance that a car `gap` seconds behind gets ahead by stopping `wait` laps earlier.
 export function undercutChance(gap, model, wait = 1) {
   if (!(gap >= 0 && gap <= UNDERCUT_RANGE)) return null;
-  const needed = gap - model.undercut.start - model.undercut.per_lap * wait;
-  return model.undercut.errors.filter(e => e > needed).length / model.undercut.errors.length;
+  return logistic(dot([1, gap, wait], model.undercut.weights));
 }
 
 export const safetyCarChance = (model, laps) => 1 - (1 - model.sc_rate) ** laps;

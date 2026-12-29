@@ -1,6 +1,6 @@
-Stops,Count,PlacesOut,UsualDropPlacesOut,ExactShare,WithinOneShare,MedianLossErrorSeconds
-Green, 2025,510,1.17,2.53,0.467,0.739,1.94
-Green, 2026,402,0.9,1.95,0.48,0.781,2.78
-Green, both,912,1.05,2.27,0.473,0.758,2.27
-Safety car,11,0.36,2.64,0.727,0.909,13.97
-Virtual safety car,13,1.69,1.38,0.231,0.462,1.72
+Stops,Count,PlacesOut,UsualDropPlacesOut,NobodyElsePlacesOut,ExactShare,WithinOneShare,InRangeShare,MedianLossErrorSeconds
+Green, 2025,510,1.1,2.53,1.17,0.376,0.79,0.794,1.94
+Green, 2026,402,0.85,1.95,0.9,0.425,0.858,0.831,2.78
+Green, both,912,0.99,2.27,1.05,0.398,0.82,0.81,2.27
+Safety car,11,0.45,2.64,0.36,0.727,0.909,0.818,13.97
+Virtual safety car,13,1.69,1.38,1.69,0.231,0.462,0.231,1.72

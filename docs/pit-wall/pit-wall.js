@@ -73,7 +73,7 @@ function drawCalls(view, me, loss, after) {
   if (after) {
     const beside = (car, side) => car && (car.by < 0.05 ? `level with ${car.name}` : `${secs(car.by)} ${side} ${car.name}`);
     const places = [beside(after.ahead, 'behind'), beside(after.behind, 'ahead of')].filter(Boolean).join(', ');
-    calls.push(call('Comes out of the pits', `P${after.position}`, `${places[0].toUpperCase() + places.slice(1)}.`));
+    calls.push(call('Comes out of the pits', `P${after.position}`, `${view.status !== 'GREEN' ? 'A rough guess: many cars stop at once under a safety car. ' : after.best === after.worst ? '' : `Likely P${after.best} to P${after.worst}, as others may stop too. `}As they stand: ${places}.`));
   }
   if (view.lap < race.total) calls.push(call('Cost of a stop', secs(loss.value), own
     ? 'Measured from stops already made in this race.' : 'From earlier races, until this one has three stops.'));
@@ -167,7 +167,7 @@ function draw() {
   $('driver').value = chosen;
   const past = pitLoss(race, 0, circuit, model, view.status), value = pitLoss(race, lap, circuit, model, view.status);
   const loss = { value, own: value !== past };
-  const after = me && lap < race.total && view.status !== 'RED' ? rejoin(view, chosen, value) : null;
+  const after = me && lap < race.total && view.status !== 'RED' ? rejoin(view, chosen, value, model) : null;
   $('answer').textContent = !me ? `${chosen} is out of the race.`
     : lap === race.total ? `${chosen} finishes on the road in P${me.position}.`
       : view.status === 'RED' ? `The race is stopped. ${chosen} is P${me.position}.`

@@ -140,7 +140,7 @@ def main() -> None:
 
     by_year = pd.DataFrame({
         y: vars(fit_model(rows)) for y, rows in known.groupby("Year")
-    }).T.drop(columns="errors").astype(float)
+    }).T.drop(columns="weights").astype(float)
     sides = known.groupby(["Undercut", "Wait"])["TyreGain"].agg(["median", "size"]).unstack(0)
     print(by_year.round(2).to_string(), sides.round(2).to_string(), sep="\n\n")
     stops = (known["StopGain"].abs() > known["TyreGain"].abs()).mean()
@@ -162,9 +162,9 @@ def main() -> None:
     scores.astype(float).round(4).to_csv(results / "test.csv")
     chances.round(3).to_csv(results / "chances.csv")
     # For the pit wall dashboard, which works out the same chances in the browser.
-    errors = np.quantile(model.errors, np.linspace(0, 1, 101)).round(2).tolist()
     (results / "model.json").write_text(json.dumps(
-        {"start": round(model.start, 3), "per_lap": round(model.per_lap, 3), "errors": errors}) + "\n")
+        {"start": round(model.start, 3), "per_lap": round(model.per_lap, 3),
+         "weights": [round(w, 3) for w in model.weights]}) + "\n")
     plot_gain(known, model, ASSETS / "undercut-gain.png")
     plot_success(groups, ASSETS / "undercut-success.png")
 

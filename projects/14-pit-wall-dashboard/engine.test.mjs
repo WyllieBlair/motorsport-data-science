@@ -7,7 +7,8 @@ import { buildRace, pitLoss, recentPace, rejoin, snapshot, stopLosses, trackPeri
 
 const START = Date.UTC(2025, 0, 1), at = s => new Date(START + s * 1000).toISOString();
 const MODEL = { pit_loss: { Here: 25 }, pit_loss_any: 22, sc_share: 0.5, vsc_share: 0.6, sc_rate: 0.01,
-  undercut: { start: 0, per_lap: 1, errors: [-2, -1, 0, 1, 2] } };
+  stints: { MEDIUM: 20 }, stop_weights: [-99, 0, 0, 0], loss_spread: 0.01,
+  undercut: { weights: [0, -1, 1] } };
 
 // Six cars 4 s apart, all lapping in 90 s. AAA leads. Stops cost 20 s.
 function raw({ laps = 20, stops = {}, messages = [], ends = {}, outLap = 15 } = {}) {
@@ -45,7 +46,7 @@ test('nothing after the chosen lap changes what is shown', () => {
   const show = data => {
     const race = buildRace(data), view = snapshot(race, 8);
     return [view.status, view.rows.map(({ car, ...row }) => row), pitLoss(race, 8, 'Here', MODEL),
-      recentPace(race, 'BBB', 8), rejoin(view, 'BBB', 20)];
+      recentPace(race, 'BBB', 8), rejoin(view, 'BBB', 20, MODEL)];
   };
   assert.deepEqual(show(busy), show(quiet));
 });
@@ -61,7 +62,7 @@ test('a stop is charged what it cost, and past races are used until there are en
 
 test('the rejoin forecast matches what then happens', () => {
   const race = buildRace(raw({ stops: { AAA: 10 }, outLap: 13 })); // costs 18 s
-  const guess = rejoin(snapshot(race, 9), 'AAA', 18);
+  const guess = rejoin(snapshot(race, 9), 'AAA', 18, MODEL);
   assert.equal(guess.position, 5);
   assert.deepEqual([guess.ahead.name, guess.ahead.by, guess.behind.name, guess.behind.by], ['EEE', 2, 'FFF', 2]);
   assert.equal(snapshot(race, 11).rows.find(r => r.name === 'AAA').position, guess.position);
@@ -83,8 +84,19 @@ test('safety cars are read from race control', () => {
 });
 
 test('undercut chances fall with the gap and stop at the model range', () => {
-  assert.equal(undercutChance(1, MODEL), 0.4);
+  assert.equal(undercutChance(1, MODEL), 0.5);
   assert.ok(undercutChance(0.2, MODEL) > undercutChance(2.5, MODEL));
   assert.equal(undercutChance(5, MODEL), null);
   assert.equal(undercutChance(NaN, MODEL), null);
+});
+
+test('rivals who may stop too, and an uncertain stop, change the place and widen the range', () => {
+  const view = snapshot(buildRace(raw()), 9), guess = model => rejoin(view, 'AAA', 18, { ...MODEL, ...model });
+  const place = ({ best, position, worst }) => [best, position, worst];
+  assert.deepEqual(place(guess({})), [5, 5, 5]);
+  assert.deepEqual(place(guess({ stop_weights: [99, 0, 0, 0] })), [1, 1, 1]);
+  const half = guess({ stop_weights: [0, 0, 0, 0] }); // each of the four cars passed stops half the time
+  assert.deepEqual(place(half), [2, 3, 4]);
+  const unsure = guess({ loss_spread: 5 });
+  assert.ok(unsure.best < 5 && unsure.worst > 5);
 });

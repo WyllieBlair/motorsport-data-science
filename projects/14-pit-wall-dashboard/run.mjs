@@ -4,7 +4,8 @@
 // Writes docs/pit-wall/model.json and results/.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { DRY, buildRace, median, pitLoss, rejoin, snapshot, stopLosses } from '../../docs/pit-wall/engine.js';
+import { DRY, UNDERCUT_RANGE, buildRace, dot, logistic, median, pitLoss, rejoin, snapshot, stopFeatures, stopLosses }
+  from '../../docs/pit-wall/engine.js';
 
 const ROOT = new URL('../../', import.meta.url);
 const read = path => JSON.parse(readFileSync(new URL(path, ROOT)));
@@ -26,6 +27,29 @@ function season(year) {
   });
 }
 
+const LOSS_SPREAD = 3; // seconds: of 0, 1.5 and 3, gave the best places and 80% ranges on 2023 and 2024
+
+// How likely a rival is to stop on the same lap, by logistic regression on past green flag stops.
+function learnStops(races, model) {
+  const rows = races.flatMap(({ circuit, race }) => stopLosses(race).filter(s => s.green && s.lap > 2).flatMap(({ car, lap }) => {
+    const view = snapshot(race, lap - 1), me = view.rows.find(r => r.name === car.name);
+    if (!Number.isFinite(me?.gap)) return [];
+    const furthest = me.gap + pitLoss(race, lap - 1, circuit, model);
+    return view.rows.filter(r => r !== me && !r.inPit && r.gap > me.gap - UNDERCUT_RANGE && r.gap <= furthest)
+      .map(r => ({ x: stopFeatures(r, me, model), stopped: +r.car.pit.includes(lap) }));
+  }));
+  const weights = [-2, 0, 0, 0];
+  for (let step = 0; step < 1500; step++) {
+    const slope = weights.map(() => 0);
+    for (const { x, stopped } of rows) {
+      const miss = logistic(dot(x, weights)) - stopped;
+      x.forEach((v, i) => { slope[i] += miss * v; });
+    }
+    slope.forEach((v, i) => { weights[i] -= 2 * v / rows.length; });
+  }
+  return weights.map(w => round(w));
+}
+
 function learn(races) {
   const losses = races.flatMap(({ circuit, race }) => stopLosses(race).map(s => ({ ...s, circuit })));
   const green = losses.filter(s => s.green), byCircuit = Object.groupBy(green, s => s.circuit);
@@ -40,12 +64,13 @@ function learn(races) {
     const lengths = green.filter(s => s.car.tyre[s.lap] === compound).map(s => s.car.age[s.lap]);
     stints[compound] = median(lengths);
   }
-  return {
+  const model = {
     learned_from: '2023 and 2024', pit_loss, pit_loss_any: round(median(green.map(s => s.loss)), 1),
     sc_share: share('SC'), vsc_share: share('VSC'),
     sc_rate: round(deployed / races.reduce((n, { race }) => n + race.total, 0), 4), stints,
-    undercut: read('projects/06-undercut-analysis/results/model.json'),
+    undercut: read('projects/06-undercut-analysis/results/model.json'), loss_spread: LOSS_SPREAD,
   };
+  return { ...model, stop_weights: learnStops(races, model) };
 }
 
 // Every stop in a race: what the screen said the lap before, and what happened.
@@ -57,10 +82,11 @@ function forecasts({ year, circuit, race }, model) {
     if (lap < 3 || !start || !end || !Number.isFinite(start.gap)) continue;
     const kind = green ? 'Green' : before.status === 'SC' || before.status === 'VSC' ? before.status : null;
     if (!kind) continue; // the caution came out after the forecast
-    const cost = pitLoss(race, lap - 1, circuit, model, before.status);
+    const cost = pitLoss(race, lap - 1, circuit, model, before.status), guess = rejoin(before, car.name, cost, model);
     rows.push({
       Year: year, Circuit: circuit, Driver: car.name, Lap: lap, Track: kind, Before: start.position,
-      Forecast: rejoin(before, car.name, cost).position, Actual: end.position,
+      Forecast: guess.position, Best: guess.best, Worst: guess.worst, Actual: end.position,
+      IfNobodyElseStops: 1 + before.rows.filter(r => r !== start && r.gap <= guess.gap).length,
       ForecastLoss: round(cost, 2), ActualLoss: round(loss, 2),
     });
   }
@@ -86,7 +112,9 @@ for (const [name, keep] of [['Green, 2025', r => r.Track === 'Green' && r.Year =
   scores.push({
     Stops: name, Count: part.length, PlacesOut: round(mean(miss), 2),
     UsualDropPlacesOut: round(mean(part.map(r => Math.abs(r.Before + usualDrop[r.Track] - r.Actual))), 2),
+    NobodyElsePlacesOut: round(mean(part.map(r => Math.abs(r.IfNobodyElseStops - r.Actual))), 2),
     ExactShare: round(mean(miss.map(m => +(m === 0)))), WithinOneShare: round(mean(miss.map(m => +(m <= 1)))),
+    InRangeShare: round(mean(part.map(r => +(r.Best <= r.Actual && r.Actual <= r.Worst)))),
     MedianLossErrorSeconds: round(median(part.map(r => Math.abs(r.ForecastLoss - r.ActualLoss))), 2),
   });
 }

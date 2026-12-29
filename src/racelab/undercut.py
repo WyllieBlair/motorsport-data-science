@@ -117,29 +117,32 @@ def exchanges(laps: pd.DataFrame, lane: pd.Series) -> pd.DataFrame:
 
 @dataclass(frozen=True)
 class UndercutModel:
-    """Tyre gain as a straight line in the laps the rival waits."""
+    """Tyre gain as a straight line in the laps the rival waits, and the chance of an undercut working."""
 
     start: float
     per_lap: float
     per_lap_error: float
-    errors: np.ndarray  # real gain minus the prediction, pit stops included
+    weights: tuple[float, float, float]  # logistic regression: constant, gap and wait
 
     def tyre_gain(self, wait):
         return self.start + self.per_lap * wait
 
-    def chance(self, gap, wait) -> np.ndarray:
+    def chance(self, gap, wait):
         """Chance that the car behind comes out ahead, given the gap before its stop."""
-        needed = np.atleast_1d(gap - self.tyre_gain(wait))
-        return (self.errors[None, :] > needed[:, None]).mean(axis=1)
+        constant, by_gap, by_wait = self.weights
+        return 1 / (1 + np.exp(-(constant + by_gap * gap + by_wait * wait)))
 
 
 def fit_model(table: pd.DataFrame) -> UndercutModel:
-    """Fit past exchanges with a known tyre gain. Huber loss limits the pull of odd races.
+    """Fit past exchanges with a known tyre gain.
 
-    Tyre age, compounds, traffic and circuit were tried on 2023 and 2024 races.
-    None predicted unseen races better than the wait alone.
+    The gain uses every exchange, and Huber loss limits the pull of odd races. Tyre
+    age, compounds, traffic and circuit were tried on 2023 and 2024 races. None
+    predicted unseen races better than the wait alone. The chance uses undercut
+    attempts only, because teams choose which gaps to try.
     """
     result = smf.rlm("TyreGain ~ Wait", table, M=sm.robust.norms.HuberT()).fit()
-    start, per_lap = result.params["Intercept"], result.params["Wait"]
-    errors = np.sort((table["Gain"] - start - per_lap * table["Wait"]).to_numpy())
-    return UndercutModel(float(start), float(per_lap), float(result.bse["Wait"]), errors)
+    tries = table[table["Undercut"]]
+    chance = sm.Logit(tries["Worked"].astype(float), sm.add_constant(tries[["GapBefore", "Wait"]].astype(float))).fit(disp=0)
+    return UndercutModel(float(result.params["Intercept"]), float(result.params["Wait"]),
+                         float(result.bse["Wait"]), tuple(map(float, chance.params)))
