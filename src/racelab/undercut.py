@@ -47,11 +47,11 @@ def troubled_stops(laps: pd.DataFrame, lane: pd.Series) -> set[tuple[str, int]]:
     return set(driving.index[driving > driving.median() + TROUBLE])
 
 
-def exchanges(laps: pd.DataFrame, lane: pd.Series) -> pd.DataFrame:
+def exchanges(laps: pd.DataFrame, lane: pd.Series, penalties: pd.Series) -> pd.DataFrame:
     """Every exchange in one race, for the nearest rival on each side of a stop.
 
-    `lane` is the time in the pit lane, indexed by driver and lap. Only stops
-    under green, onto dry tyres, with every lap in between also green, count.
+    `lane` is the time in the pit lane and `penalties` the time penalties served
+    there, both indexed by driver and lap. Only stops under green, onto dry tyres, with every lap in between also green, count.
     """
     # Stints in the source sometimes overlap by a lap.
     laps = laps.drop_duplicates(["Driver", "LapNumber"], keep="last")
@@ -98,6 +98,7 @@ def exchanges(laps: pd.DataFrame, lane: pd.Series) -> pd.DataFrame:
                     "First": first, "Rival": rival, "Lap": lap, "Wait": answer - lap,
                     "GapBefore": gap, "GapAfter": ends.at[after, first] - ends.at[after, rival],
                     "Lane": lane.get((first, lap), np.nan), "RivalLane": lane.get((rival, answer), np.nan),
+                    "Penalty": penalties.get((first, lap), 0), "RivalPenalty": penalties.get((rival, answer), 0),
                     "OldCompound": old["Compound"], "OldAge": old["TyreLife"],
                     "NewCompound": new["Compound"], "NewAge": new["TyreLife"] - 1,
                     "RivalCompound": rival_old["Compound"], "RivalAge": rival_old["TyreLife"],
@@ -112,6 +113,8 @@ def exchanges(laps: pd.DataFrame, lane: pd.Series) -> pd.DataFrame:
     table["StopGain"] = table["RivalLane"] - table["Lane"]
     table["TyreGain"] = table["Gain"] - table["StopGain"]
     table["Worked"] = table["Undercut"] & (table["GapAfter"] < 0)
+    # Penalties are announced before the stop, so the team can count them in the gap to make up.
+    table["Needed"] = table["GapBefore"] + table["Penalty"] - table["RivalPenalty"]
     return table
 
 
@@ -123,12 +126,20 @@ class UndercutModel:
     per_lap: float
     per_lap_error: float
     weights: tuple[float, float, float]  # logistic regression: constant, gap and wait
+    weights_before: tuple[float, float]  # the same before the rival answers: constant and gap
 
     def tyre_gain(self, wait):
         return self.start + self.per_lap * wait
 
-    def chance(self, gap, wait):
-        """Chance that the car behind comes out ahead, given the gap before its stop."""
+    def chance(self, gap, wait=None):
+        """Chance that the car behind comes out ahead, given the gap it has to make up.
+
+        Without a wait, this is the chance before anyone knows when the rival will
+        stop, given that it does so within a few laps.
+        """
+        if wait is None:
+            constant, by_gap = self.weights_before
+            return 1 / (1 + np.exp(-(constant + by_gap * gap)))
         constant, by_gap, by_wait = self.weights
         return 1 / (1 + np.exp(-(constant + by_gap * gap + by_wait * wait)))
 
@@ -139,10 +150,15 @@ def fit_model(table: pd.DataFrame) -> UndercutModel:
     The gain uses every exchange, and Huber loss limits the pull of odd races. Tyre
     age, compounds, traffic and circuit were tried on 2023 and 2024 races. None
     predicted unseen races better than the wait alone. The chance uses undercut
-    attempts only, because teams choose which gaps to try.
+    attempts only, because teams choose which gaps to try. Attempts where a penalty
+    was served are left out of it, as they say more about the penalty.
     """
     result = smf.rlm("TyreGain ~ Wait", table, M=sm.robust.norms.HuberT()).fit()
-    tries = table[table["Undercut"]]
-    chance = sm.Logit(tries["Worked"].astype(float), sm.add_constant(tries[["GapBefore", "Wait"]].astype(float))).fit(disp=0)
+    tries = table[table["Undercut"] & table["Penalty"].eq(0) & table["RivalPenalty"].eq(0)]
+
+    def logistic(columns: list[str]) -> tuple[float, ...]:
+        fit = sm.Logit(tries["Worked"].astype(float), sm.add_constant(tries[columns].astype(float))).fit(disp=0)
+        return tuple(map(float, fit.params))
+
     return UndercutModel(float(result.params["Intercept"]), float(result.params["Wait"]),
-                         float(result.bse["Wait"]), tuple(map(float, chance.params)))
+                         float(result.bse["Wait"]), logistic(["GapBefore", "Wait"]), logistic(["GapBefore"]))
