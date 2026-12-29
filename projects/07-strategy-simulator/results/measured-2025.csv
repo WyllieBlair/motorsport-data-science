@@ -1,0 +1,11 @@
+Circuit,PassAdvantage,Chances,Passes,DropFrom Soft,DropFrom Hard,DropFrom Medium
+Sakhir,1.45,173,41,10.0,15.0,
+Jeddah,1.35,252,49,,inf,27.0
+Suzuka,1.47,173,59,7.0,16.0,11.0
+Catalunya,1.17,252,88,14.0,28.0,18.0
+Spielberg,1.29,232,60,,22.0,18.0
+Hungaroring,1.82,220,42,,24.0,15.0
+Monza,1.53,237,52,,24.0,13.0
+Austin,1.35,170,57,,30.0,14.0
+Mexico City,1.43,254,71,,42.0,24.0
+Yas Marina Circuit,1.31,212,80,,23.0,10.0

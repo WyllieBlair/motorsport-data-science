@@ -25,6 +25,7 @@ CIRCUITS = ["Sakhir", "Jeddah", "Suzuka", "Catalunya", "Spielberg", "Hungaroring
             "Monza", "Austin", "Mexico City", "Yas Marina Circuit"]
 PASS_OPTIONS = [0.2, 0.5, 0.8, 1.1, 1.4, 1.7]  # tried by the old version
 RUNS = 1000
+SITE_VERSION = "All past seasons"  # chosen after the 2025 test, before the 2026 one
 RIVAL_MARGIN = 10  # rivals use any plan within this many seconds of the quickest
 
 HERE = Path(__file__).parent
@@ -132,7 +133,7 @@ def main() -> None:
 
     with ProcessPoolExecutor() as pool:
         models = versions(target, pool)
-        jobs = [(target, c, m, name == "New") for name, ms in models.items() for c, m in zip(CIRCUITS, ms)]
+        jobs = [(target, c, m, name == SITE_VERSION) for name, ms in models.items() for c, m in zip(CIRCUITS, ms)]
         studies = list(pool.map(study, jobs, chunksize=1))
     studies = {name: studies[i * len(CIRCUITS):(i + 1) * len(CIRCUITS)] for i, name in enumerate(models)}
 
@@ -162,7 +163,7 @@ def main() -> None:
                  "plans": [{"tyres": p.compounds, "stops": p.stops} for p in plans],
                  "drivers": [{"name": d, "counts": c} for d, c in counts.items()],
                  "result": dict(zip(table["Driver"], table["Actual"].tolist()))}
-                for race, model, (table, plans, counts, _) in zip(races, models["New"], studies["New"])]
+                for race, model, (table, plans, counts, _) in zip(races, models[SITE_VERSION], studies[SITE_VERSION])]
         SITE_DATA.write_text(json.dumps({"runs": RUNS, "races": site}, separators=(",", ":")))
 
 
