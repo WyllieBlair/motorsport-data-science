@@ -38,6 +38,8 @@ Each project's page is made from its own folder, so projects can be worked on se
 - `project.json` holds the card on the homepage: `title`, `level`, `skill`, `question` and `status` (`Planned`, `In progress` or `First results`). Once there is a result, add `finding` (one sentence), `image` (a file in `docs/`), `alt` (its description) and, if there is an interactive page in `docs/`, `demo`.
 - `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. Relative links and images are adjusted for the site.
 
+The homepage draws a real qualifying lap, saved in `scripts/templates/hero-lap.json`. To show a different one, edit and run `scripts/fetch_hero_lap.py`.
+
 Images go in `docs/assets/`. To build and view the site:
 
 ```bash

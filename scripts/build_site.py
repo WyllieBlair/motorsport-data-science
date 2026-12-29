@@ -145,9 +145,9 @@ def hero_lap() -> dict[str, str]:
         (ax, ay), (bx, by), (cx, cy), (dx, dy) = ground[i], ground[i + 1], walls[i + 1], walls[i]
         colour = wall_colour((lap["speed"][i] - slowest) / (fastest - slowest),
                              abs(bx - ax) / math.hypot(bx - ax, by - ay))
-        pieces.append((ay + by, f'<g style="--i:{i};--c:{colour}">'
-                                f'<path d="M{ax},{ay} {bx},{by} {cx},{cy} {dx},{dy}Z"/>'
-                                f'<path class="edge" d="M{dx},{dy} {cx},{cy}"/></g>'))
+        piece = (f'<g style="--i:{i};--c:{colour}"><path d="M{ax},{ay} {bx},{by} {cx},{cy} {dx},{dy}Z"/>'
+                 f'<path class="edge" d="M{dx},{dy} {cx},{cy}"/></g>')
+        pieces.append((ay + by, piece))
     data = {"seconds": lap["seconds"], "ground": ground, "top": walls,
             "speed": lap["speed"], "gear": lap["gear"]}
     minutes, seconds = divmod(lap["seconds"], 60)

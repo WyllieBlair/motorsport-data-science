@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+
 from racelab.openf1 import get, seconds, session_key
 
 YEAR, CIRCUIT, NAME = 2026, "Spa-Francorchamps", "Spa"

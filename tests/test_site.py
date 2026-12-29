@@ -1,3 +1,4 @@
+import json
 import re
 import sys
 from pathlib import Path
@@ -49,3 +50,19 @@ def test_readme_links_become_site_links():
 def test_main_readme_lists_every_project():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert all(f"(projects/{p['folder'].name})" in text for p in load_projects())
+
+
+def test_built_pages_load_nothing_from_other_sites(tmp_path):
+    for page in build(tmp_path):
+        html = page.read_text(encoding="utf-8")
+        assert "default-src 'self'" in html
+        loaded = re.findall(r'<(?:script|img|iframe)\b[^>]*\bsrc="([^"]+)"|<link\b[^>]*\bhref="([^"]+)"', html)
+        assert not [url for pair in loaded for url in pair if re.match(r"(https?:)?//", url)], page
+
+
+def test_homepage_draws_the_whole_lap(tmp_path):
+    build(tmp_path)
+    html = (tmp_path / "index.html").read_text(encoding="utf-8")
+    lap = json.loads(re.search(r'id="lap-data">(.+?)</script>', html)[1])
+    assert len(lap["ground"]) == len(lap["top"]) == len(lap["speed"]) == len(lap["gear"])
+    assert html.count('class="edge"') == len(lap["speed"]) - 1
