@@ -31,6 +31,8 @@ pytest -q
 
 Each project's README explains how to reproduce its results. Data is downloaded on first use and kept in `data/`. Code shared between projects is in `src/racelab/`.
 
+OpenF1's data is licensed CC BY-NC-SA 4.0, for non-commercial use. The track widths and lines in the lap time and racing line projects come from the TUM racetrack database.
+
 ## Update the portfolio site
 
 Each project's page is made from its own folder, so projects can be worked on separately:
@@ -50,4 +52,4 @@ The built pages (`docs/index.html` and `docs/projects/`) are not committed. The 
 
 ## Credits
 
-Timing data comes through [OpenF1](https://openf1.org) and historical results from [Jolpica F1](https://github.com/jolpica/jolpica-f1), both CC BY-NC-SA 4.0, for non-commercial use. The circuit outline on the site, and the track widths and lines in the lap time projects, come from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). This is an independent student project, not associated with Formula 1 or any team.
+Timing data comes through [OpenF1](https://openf1.org), and historical results from [Jolpica F1](https://github.com/jolpica/jolpica-f1) (CC BY-NC-SA 4.0). The circuit outline on the site is drawn from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). This is an independent student project, not associated with Formula 1 or any team.
