@@ -11,8 +11,9 @@ ANCHOR_SCALE = 3.0
 WINDOW, LEAST = 2.0, 5  # seconds of measurements behind each distance, and how many it needs
 
 STEP = 400  # pixels between scanning windows
-ZOOM = 2.5  # a closer look covers this many times the size of the box
-START, KEEP = 0.35, 0.20  # score needed to pick up a car, and to keep following it
+ZOOMS = (3.0, 4.0, 5.0)  # closer looks cover this many times the size of the box
+AGREE = 2  # looks that must see the car
+START, KEEP = 0.45, 0.20  # score needed to pick up a car, and to keep following it
 LOST = 0.7  # seconds without a match before searching the whole frame again
 JUMP = 1.4  # a followed car cannot change size by more than this factor between matches
 SHAPE = (1.3, 3.5)  # width over height of a racing car seen from behind
@@ -53,15 +54,15 @@ def undistort(u, v, camera: dict) -> tuple[np.ndarray, np.ndarray]:
     return x, y
 
 
-def smooth(times, values, window: float = WINDOW, least: int = LEAST) -> np.ndarray:
-    """Straight line through the last few seconds of measurements, read off at the latest.
+def smooth(times, values, at, window: float = WINDOW, least: int = LEAST) -> np.ndarray:
+    """Straight line through the last few seconds of measurements, read off at each time in `at`.
 
     The line's slope is the median of the slopes between every pair, so a few wild
     values do not move it. Blank until there are enough measurements. Uses no later ones.
     """
     times, values = np.asarray(times, dtype=float), np.asarray(values, dtype=float)
-    out = np.full(len(times), np.nan)
-    for i, now in enumerate(times):
+    out = np.full(len(at), np.nan)
+    for i, now in enumerate(at):
         near = (times > now - window) & (times <= now)
         if near.sum() < least:
             continue
@@ -73,11 +74,25 @@ def smooth(times, values, window: float = WINDOW, least: int = LEAST) -> np.ndar
 
 
 def look_near(frame: np.ndarray, box: np.ndarray, best_box) -> np.ndarray:
-    """Score and box of the best match in a square around an earlier box."""
-    side = int(np.clip(ZOOM * max(box[2] - box[0], box[3] - box[1]), 96, frame.shape[0]))
-    left = int(np.clip((box[0] + box[2] - side) / 2, 0, frame.shape[1] - side))
-    top = int(np.clip((box[1] + box[3] - side) / 2, 0, frame.shape[0] - side))
-    return best_box(frame[top:top + side, left:left + side]) + [0, left, top, left, top]
+    """Score and box from several looks at the area around an earlier box.
+
+    Each look uses a different zoom, plain and mirrored, and the box is the middle
+    one of those that see the car. Too little agreement scores zero.
+    """
+    looks = []
+    for zoom in ZOOMS:
+        side = int(np.clip(zoom * max(box[2] - box[0], box[3] - box[1]), 96, frame.shape[0]))
+        left = int(np.clip((box[0] + box[2] - side) / 2, 0, frame.shape[1] - side))
+        top = int(np.clip((box[1] + box[3] - side) / 2, 0, frame.shape[0] - side))
+        crop = frame[top:top + side, left:left + side]
+        plain, mirror = best_box(crop), best_box(np.ascontiguousarray(crop[:, ::-1]))
+        mirror[[1, 3]] = side - mirror[[3, 1]]
+        looks += [plain + [0, left, top, left, top], mirror + [0, left, top, left, top]]
+    looks = np.array(looks)
+    sure = looks[looks[:, 0] > KEEP]
+    if len(sure) < AGREE:
+        return np.concatenate([[0.0], np.median(looks[:, 1:], axis=0)])
+    return np.concatenate([[sure[:, 0].max()], np.median(sure[:, 1:], axis=0)])
 
 
 def scan(frame: np.ndarray, band: tuple[int, int], best_box) -> np.ndarray:
@@ -91,7 +106,7 @@ def scan(frame: np.ndarray, band: tuple[int, int], best_box) -> np.ndarray:
 def follow(times, frames, band: tuple[int, int], best_box):
     """Yield score, box and whether it counts as the car, for each frame in turn.
 
-    Uses only the frames so far, so it could run live.
+    Uses only the frames so far.
     """
     last, seen = None, -np.inf
     for time, frame in zip(times, frames):

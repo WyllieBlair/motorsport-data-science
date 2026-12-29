@@ -49,13 +49,18 @@ def calibrate(seen: pd.DataFrame) -> dict:
 
 
 def estimate(seen: pd.DataFrame, fixed: dict) -> pd.DataFrame:
+    """Distance and sideways position for every frame, found or not, from the frames up to it."""
     seen = seen.assign(FromHeight=fixed["height"] / seen["High"], FromWidth=fixed["width"] / seen["Wide"])
     seen["Both"] = np.sqrt(seen["FromHeight"] * seen["FromWidth"])
-    seen["Measured"] = np.nan
+    seen.loc[~seen["Found"], ["FromHeight", "FromWidth", "Both"]] = np.nan
+    seen[["Measured", "Direction"]] = np.nan
     for _, rows in seen.groupby("Pass"):
-        seen.loc[rows.index, "Measured"] = np.exp(smooth(rows["Time"], np.log(rows["Both"])))
-    seen["MeasuredSide"] = seen["Measured"] * (fixed["aim"] - seen["Aim"])
-    return seen
+        hits = rows[rows["Found"]]
+        seen.loc[rows.index, "Measured"] = np.exp(smooth(hits["Time"], np.log(hits["Both"]), rows["Time"]))
+        seen.loc[rows.index, "Direction"] = smooth(hits["Time"], fixed["aim"] - hits["Aim"], rows["Time"])
+    # The latest sighting gives the direction best. The line fills in the frames without one.
+    direction = (fixed["aim"] - seen["Aim"]).where(seen["Found"], seen["Direction"])
+    return seen.assign(MeasuredSide=seen["Measured"] * direction)
 
 
 def errors(seen: pd.DataFrame, columns: list[str]) -> dict:
@@ -110,7 +115,7 @@ def plot_example(test: pd.DataFrame, path: Path) -> None:
     wanted = [40, 75, 110]
     fig, axes = plt.subplots(len(wanted), 1, figsize=(8, 7.6), layout="constrained", facecolor=WHITE)
     for ax, metres in zip(axes, wanted):
-        near = test[((test["Ahead"] - metres).abs() < 8) & test["Measured"].notna()]
+        near = test[((test["Ahead"] - metres).abs() < 8) & test["Measured"].notna() & test["Found"]]
         off = (near["Measured"] / near["Ahead"] - 1).abs()
         row = near.loc[(off - off.median()).abs().idxmin()]  # a typical error, not the best one
         frame = cv2.cvtColor(cv2.imread(str(FRAMES / f"{int(row['Stamp'])}.jpg")), cv2.COLOR_BGR2RGB)
@@ -138,17 +143,17 @@ def main() -> None:
     fixed = calibrate(learn[learn["Found"]])
     print({k: round(v, 3) for k, v in fixed.items()})
     print("False alarms:", empty["Found"].sum(), "of", len(empty))
-    check = errors(estimate(learn[learn["Found"]], fixed), ["FromHeight", "FromWidth", "Both", "Measured"])
+    check = errors(estimate(learn, fixed), ["FromHeight", "FromWidth", "Both", "Measured"])
     print("Learning passes:", {k: round(v, 1) for k, v in check.items()})
 
-    found = line_errors(estimate(test[test["Found"]], fixed))
+    found = line_errors(estimate(test, fixed))
     constant = float(learn["Ahead"].median())
     rows = []
     bands = [("All", 0, FAR), ("Under 50 m", 0, 50), ("50 to 80 m", 50, 80), ("80 to 110 m", 80, 110), ("110 to 140 m", 110, FAR)]
     for name, low, high in bands:
-        all_, part = (t[t["Ahead"].between(low, high, inclusive="left")] for t in (test, found))
+        part = found[found["Ahead"].between(low, high, inclusive="left")]
         rows.append({
-            "Range": name, "Frames": len(all_), "Found": len(part) / len(all_), "Measured": part["Measured"].notna().sum() / len(all_),
+            "Range": name, "Frames": len(part), "Found": part["Found"].mean(), "WithDistance": part["Measured"].notna().mean(),
             **errors(part, ["FromHeight", "FromWidth", "Both", "Measured"]),
             "MedianMetres": (part["Measured"] - part["Ahead"]).abs().median(),
             "Bias": (part["Measured"] - part["Ahead"]).median(),
@@ -158,7 +163,7 @@ def main() -> None:
     scores = pd.DataFrame(rows)
     print(scores.round(2).T.to_string())
     print(found.groupby("Pass").apply(lambda p: pd.Series({
-        "Frames": len(p), "Percent": 100 * (p["Measured"] / p["Ahead"] - 1).abs().median(),
+        "Frames": len(p), "Measured": p["Measured"].notna().mean(), "Percent": 100 * (p["Measured"] / p["Ahead"] - 1).abs().median(),
         "Bias": (p["Measured"] - p["Ahead"]).median(), "Line": p["Across"].abs().median(),
         "LineBias": p["Across"].median()}), include_groups=False).round(2))
     seconds = ((found["Measured"] - found["Ahead"]) / found["Speed"]).abs()

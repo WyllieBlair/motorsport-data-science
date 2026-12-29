@@ -32,10 +32,10 @@ def test_smoothing_follows_a_closing_gap_past_wild_values():
     gap = 100 - 8 * times
     seen = gap.copy()
     seen[[20, 33, 34]] = [300, 10, 12]
-    out = smooth(times, seen)
+    out = smooth(times, seen, times)
     assert np.isnan(out[:4]).all()
     assert out[10:] == pytest.approx(gap[10:], abs=0.5)
-    assert smooth(times[:40], seen[:40]) == pytest.approx(out[:40], nan_ok=True)  # no peeking ahead
+    assert smooth(times[:40], seen[:40], times[:40]) == pytest.approx(out[:40], nan_ok=True)  # no peeking ahead
 
 
 def frame_with_car(left, size=40):
@@ -68,6 +68,6 @@ def test_follow_finds_a_moving_car_and_rejects_a_sudden_change_of_size():
 def test_a_weak_match_keeps_a_car_but_does_not_start_one():
     frames = [frame_with_car(400)] * 2
     assert not any(good for _, good in follow([0, 0.1], frames, BAND, bright_box(0.25)))
-    scores = iter([0.6] * 4 + [0.25] * 20)
+    scores = iter([0.6] * 9 + [0.25] * 99)
     changing = lambda crop: bright_box(next(scores))(crop)  # noqa: E731
     assert [good for _, good in follow([0, 0.1, 0.2 + LOST], [frames[0]] * 3, BAND, changing)] == [True, True, False]
