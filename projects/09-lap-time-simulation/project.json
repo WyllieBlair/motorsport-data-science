@@ -3,5 +3,8 @@
   "level": "Advanced",
   "skill": "Vehicle modelling",
   "question": "How do grip, drag, downforce, mass and power change lap time by circuit?",
-  "status": "Planned"
+  "status": "First results",
+  "finding": "In a simple car model, 10% more downforce is worth up to 45% more drag at the Hungaroring, but only 11% at Monza.",
+  "image": "assets/lap-time-simulation.png",
+  "alt": "The extra drag worth accepting for 10% more downforce: 45% at the Hungaroring, 23% in Mexico City, 22% in Austin, 21% in Spielberg, 18% in Shanghai, Suzuka and Sakhir, 17% in Montreal and 11% at Monza."
 }
