@@ -1,0 +1,24 @@
+Driver,Gap,Error,Name,Sessions,Low,High
+max_verstappen,-0.3369,0.0611,Max Verstappen,236,-0.4567,-0.2171
+leclerc,-0.2282,0.0734,Charles Leclerc,192,-0.372,-0.0843
+hamilton,-0.2121,0.0592,Lewis Hamilton,397,-0.3281,-0.0961
+alonso,-0.2075,0.061,Fernando Alonso,367,-0.327,-0.0879
+norris,-0.1671,0.0901,Lando Norris,172,-0.3437,0.0095
+russell,-0.163,0.0854,George Russell,168,-0.3303,0.0044
+sainz,-0.1313,0.0637,Carlos Sainz,248,-0.2562,-0.0064
+hulkenberg,-0.0695,0.0631,Nico Hülkenberg,266,-0.1932,0.0543
+bearman,-0.0413,0.1197,Oliver Bearman,45,-0.2759,0.1933
+bottas,-0.0255,0.0715,Valtteri Bottas,264,-0.1657,0.1147
+gasly,-0.0005,0.0725,Pierre Gasly,185,-0.1425,0.1416
+hadjar,0.0085,0.1272,Isack Hadjar,39,-0.2408,0.2578
+bortoleto,0.0425,0.1314,Gabriel Bortoleto,43,-0.215,0.3
+piastri,0.0494,0.1187,Oscar Piastri,91,-0.1831,0.282
+antonelli,0.0591,0.1375,Andrea Kimi Antonelli,45,-0.2104,0.3287
+ocon,0.0905,0.0698,Esteban Ocon,188,-0.0463,0.2272
+perez,0.0921,0.0588,Sergio Pérez,296,-0.0232,0.2073
+albon,0.1036,0.0817,Alexander Albon,136,-0.0565,0.2637
+arvid_lindblad,0.159,0.1564,Arvid Lindblad,22,-0.1475,0.4655
+lawson,0.2117,0.1081,Liam Lawson,54,-0.0002,0.4236
+tsunoda,0.2154,0.0848,Yuki Tsunoda,106,0.0492,0.3816
+stroll,0.2503,0.0725,Lance Stroll,202,0.1082,0.3925
+colapinto,0.3006,0.1162,Franco Colapinto,49,0.0727,0.5284
