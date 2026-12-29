@@ -50,4 +50,4 @@ The built pages (`docs/index.html` and `docs/projects/`) are not committed. The 
 
 ## Credits
 
-Timing data comes through [OpenF1](https://openf1.org). The circuit outline on the site is drawn from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). This is an independent student project, not associated with Formula 1 or any team.
+Timing data comes through [OpenF1](https://openf1.org) (CC BY-NC-SA 4.0, for non-commercial use). The circuit outline on the site, and the track widths and lines used in the lap time projects, come from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). This is an independent student project, not associated with Formula 1 or any team.
