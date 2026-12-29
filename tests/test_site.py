@@ -80,9 +80,10 @@ def test_homepage_asks_every_question_once_in_order(tmp_path):
 
 
 def test_key_numbers_match_the_project_page():
-    """A result that changes in the README must change on the homepage too."""
+    """A result that changes in the answer, finding or image text must change on the homepage too."""
     for project in load_projects():
-        text = (project["folder"] / "README.md").read_text(encoding="utf-8")
+        readme = (project["folder"] / "README.md").read_text(encoding="utf-8")
+        text = re.search(r"\*\*Answer:\*\*.+", readme)[0] + project.get("finding", "") + project.get("alt", "")
         for number in re.findall(r"\d[\d,.]*", project.get("row", {}).get("figure", "")):
             assert re.search(rf"(?<![\d.,]){re.escape(number)}(?![\d]|[.,]\d)", text), f"{project['title']}: {number}"
 
