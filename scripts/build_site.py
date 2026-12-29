@@ -4,6 +4,7 @@ Each projects/NN-slug/ folder needs a project.json (its card) and a README.md
 (its page, served at projects/slug/). See the main README for the fields.
 """
 
+import hashlib
 import json
 import math
 import re
@@ -179,12 +180,18 @@ def menu(projects: list[dict], root: str) -> str:
     return "\n".join(groups)
 
 
+def asset_version() -> str:
+    """Changes with the styles and scripts, so browsers never pair new pages with old ones."""
+    files = (DOCS / "assets" / name for name in ("site.css", "site.js"))
+    return hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:8]
+
+
 def page(projects: list[dict], root: str, path: str, title: str, description: str,
          content: str, image: str = "assets/strategy-simulator.png") -> str:
     return fill(
         "base.html", root=root, menu=menu(projects, root), content=content, repo=REPO,
         title=escape(title), description=escape(description),
-        url=SITE_URL + path, image=SITE_URL + image,
+        version=asset_version(), url=SITE_URL + path, image=SITE_URL + image,
     )
 
 
