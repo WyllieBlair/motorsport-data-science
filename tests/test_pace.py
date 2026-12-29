@@ -61,6 +61,13 @@ def test_missing_or_stopped_laps_do_not_flatter_a_driver(race):
         assert gap(laps) == pytest.approx(gap(race), abs=0.05)
 
 
+def test_early_retirement_has_no_all_laps_average(race):
+    retired = race[(race["Driver"] != "D05") | (race["LapNumber"] <= 40)]
+    table = measures(retired, clean_laps(retired))
+    assert np.isnan(table.loc["D05", "AllLaps"])
+    assert table["AllLaps"].notna().sum() == 11 and table["Adjusted"].notna().all()
+
+
 def test_resampled_gaps_cover_the_truth(race):
     clean = clean_laps(race)
     levels = resample(clean, sorted(clean["Driver"].unique()), runs=100)
