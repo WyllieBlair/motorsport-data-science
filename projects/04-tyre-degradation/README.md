@@ -42,7 +42,24 @@ Mediums wore faster than hards. For softs the data cannot say, perhaps because t
 
 The model beat the shared trend in 54 races, by 0.023 seconds on average (95% interval 0.013 to 0.034). With only three races this was too close to call. The gain is real but small.
 
-**Does last year help?** Barely. Predicting a race's wear from earlier seasons at the same circuit missed by 0.025 seconds a lap. The average of all circuits missed by 0.028, and that gap could be chance.
+**Does last year help?** Barely. Average miss when predicting a race's wear from earlier seasons, over 49 races:
+
+| Prediction | Miss (seconds per lap) |
+|---|---|
+| Earlier races at the same circuit | 0.026 |
+| Average of all circuits | 0.028 |
+| Mix of the two | 0.025 |
+
+The gaps between them could all be chance.
+
+**Does a hot track wear tyres faster?** Not clearly. Comparing races at the same circuit, a track 10 degrees hotter added 0.010 seconds a lap, but the 95% interval runs from -0.004 to 0.023. Teams can also choose to push less when it is hot, which would hide some of the effect.
+
+**Is there a sudden drop before a stop?**
+
+![Seconds slower than the trend over the last five laps of a stint](../../docs/assets/tyre-late-drop.png)
+
+Lap times do fall away from the steady trend, by 0.24 seconds on the last lap before the in lap. But stints that ran on, usually to the flag, show nearly the same: 0.20 seconds. So this is probably not a cliff that forces teams to stop. More likely, wear speeds up slightly late in any stint, or drivers ease off.
+
 
 **Did the new 2026 cars change wear?** Not clearly. Wear in 2026 was 0.012 seconds a lap lower than in earlier seasons at the same circuits, but the interval includes no change.
 
@@ -62,12 +79,12 @@ The tests simulate races with known wear rates and check that the model recovers
 ## Limits
 
 - 19 of the 93 races with timing were left out: 8 were wet, and in 11 nearly everyone stopped together, so fuel and wear could not be separated. OpenF1 has no timing for Imola 2023, or for Sakhir and Jeddah 2026.
-- Soft, medium and hard are relative names. Pirelli brings a different set to each circuit, so a hard at one race can be the medium at another.
+- Soft, medium and hard are relative names. Pirelli brings a different set to each circuit, so a hard at one race can be the medium at another. OpenF1 does not record which set was used, so I cannot compare the actual compounds.
 - Two races gave negative wear (Las Vegas and Montreal in 2026). Tyres rarely get quicker with age, so something else, such as a drying or cooling track, is probably mixed in.
 - Most circuits have only two to four races, so their order in the figure is uncertain.
 - Fuel loads are not public. Lap number stands in for fuel, so it also absorbs track evolution.
 - Drivers manage their pace, so this measures the wear seen in lap times, not the tyre's physical limit.
-- Wear is treated as linear, so a sudden drop in grip late in a stint is missed. The [strategy simulator](../07-strategy-simulator) measures that drop.
+- Wear is treated as linear, so the slight slowing at the end of stints is missed.
 - Teams stop when tyres fade, so the worst laps are often never seen.
 - The validation gives the model each later lap's real traffic, which a strategist would not know in advance.
 - Traffic is judged only from the gap at the finish line, and misses lapped cars.

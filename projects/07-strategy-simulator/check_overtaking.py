@@ -32,7 +32,7 @@ def real_passes(year: int, circuit: str) -> int:
 def main() -> None:
     past = [2023, 2024]
     facts = {c: circuit_facts(past, c) for c in CIRCUITS}
-    season = season_facts(past, facts)
+    season = season_facts(facts)
     rows = []
     for circuit in CIRCUITS:
         row = {"Circuit": circuit, "Real": real_passes(2025, circuit)}

@@ -152,25 +152,28 @@ def typical_life(ages: pd.Series, chosen: pd.Series) -> float:
     return np.inf
 
 
-def late_drop(clean: pd.DataFrame, stints: pd.DataFrame) -> pd.DataFrame:
+def late_drop(clean: pd.DataFrame, stints: pd.DataFrame, chosen: bool = True) -> pd.DataFrame:
     """How far the last laps before each chosen stop fall off the steady trend.
 
     Each race's trend is fitted without the last DROP_LAPS laps before the in
     lap, then compared with them. `ToGo` counts laps left before the in lap.
-    Within a stint, tyre age rises in step with lap number, so it covers fuel too.
+    With `chosen` false, it looks at the other stints instead, most of which ran
+    to the flag. Within a stint, tyre age rises in step with lap number, so it covers fuel too.
     """
     keys = ["Race", "Driver", "Stint"]
     laps = clean.merge(stints[[*keys, "EndLap", "Chosen"]], on=keys)
     laps["ToGo"] = laps["EndLap"] - laps["LapNumber"]
-    laps = laps[laps["Chosen"]]
-    out = []
+    laps = laps[laps["Chosen"] == chosen]
+    out = [pd.DataFrame({"Race": [], "StintId": [], "ToGo": [], "Excess": []})]
     for _, race in laps.groupby("Race"):
         early = race[race["ToGo"] > DROP_LAPS]
+        if early.empty:
+            continue
         race = race[race["StintId"].isin(early["StintId"]) & race["Compound"].isin(early["Compound"])]
         trend = smf.ols("LapTime ~ C(StintId) + Traffic + C(Compound):TyreLife", data=early).fit()
         race = race.assign(Excess=race["LapTime"] - trend.predict(race))
         out.append(race.loc[race["ToGo"].between(1, DROP_LAPS), ["Race", "StintId", "ToGo", "Excess"]])
-    return pd.concat(out, ignore_index=True)
+    return pd.concat(out[1:] or out, ignore_index=True)
 
 
 def drop_rate(late: pd.DataFrame) -> float:

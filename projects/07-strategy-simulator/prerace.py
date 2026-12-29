@@ -20,6 +20,7 @@ from racelab.tyres import (
 class CircuitFacts:
     """Measured from past races at one circuit."""
 
+    years: list[int]  # the races it was measured from
     laps: int
     offset: dict[str, float]
     wear: dict[str, float]
@@ -86,6 +87,7 @@ def circuit_facts(years: list[int], circuit: str) -> CircuitFacts:
     stints = pd.concat([stint_table(raw) for raw in races], ignore_index=True)
     life = {c: typical_life(s["Age"], s["Chosen"]) for c, s in stints.groupby("Compound")}
     return CircuitFacts(
+        years=years,
         laps=max(int(raw["LapNumber"].max()) for raw in races),
         offset=offset,
         # Tyres do not get quicker with age: a negative estimate is noise.
@@ -101,10 +103,10 @@ def circuit_facts(years: list[int], circuit: str) -> CircuitFacts:
     )
 
 
-def season_facts(years: list[int], facts: dict[str, CircuitFacts]) -> SeasonFacts:
+def season_facts(facts: dict[str, CircuitFacts]) -> SeasonFacts:
     pace = pd.concat([f.pace for f in facts.values()])
     slope = (pace["RacePace"] * pace["QualiPace"]).sum() / (pace["QualiPace"] ** 2).sum()
-    races = [(year, circuit) for circuit in facts for year in years]
+    races = [(year, circuit) for circuit, f in facts.items() for year in f.years]
     laps = sum(int(openf1.race_laps(*race)["LapNumber"].max()) for race in races)
     results = pd.concat([openf1.race_result(*race) for race in races])
     advantage, spread = fit_difficulty(
@@ -122,24 +124,30 @@ def season_facts(years: list[int], facts: dict[str, CircuitFacts]) -> SeasonFact
 
 def race_model(
     year: int, circuit: str, facts: CircuitFacts, season: SeasonFacts,
-    pass_advantage: float | None = None, drop: bool = True,
+    pass_advantage: float | None = None, drop: bool = True, form: tuple[pd.Series, float] | None = None,
 ) -> RaceModel:
     """`pass_advantage` replaces the measured overtaking with one value and the
     default spread. Without `drop`, tyres wear steadily, as in the first version.
+    `form` replaces pace from qualifying alone: each driver's expected pace and its
+    spread, as fractions of a lap.
     """
     grid = openf1.qualifying(year, circuit)
     base = openf1.get("session_result", session_key=openf1.session_key(year, circuit, "Qualifying"))
     pole = min(t for times in base["duration"] if isinstance(times, list) for t in times if t)
     # No representative lap says little about the car, so assume average pace.
     gap = grid["QualiGap"].fillna(grid["QualiGap"].median()) * pole
+    pace, spread = season.pace_slope * (gap - gap.min()), season.pace_sd
+    if form is not None:
+        expected = grid["Driver"].map(form[0])
+        pace, spread = pole * (expected - expected.min()), pole * form[1]
     overtaking = {"pass_advantage": pass_advantage}
     if pass_advantage is None:
         overtaking = {"pass_advantage": float(season.pass_advantage[circuit]), "pass_spread": season.pass_spread}
     late = {"drop_rate": season.drop_rate, "drop_onset": facts.drop_onset} if drop else {}
     return RaceModel(
         laps=facts.laps, drivers=tuple(grid["Driver"]),
-        pace=(season.pace_slope * (gap - gap.min())).to_numpy(),
-        pace_sd=season.pace_sd, lap_sd=facts.lap_sd,
+        pace=pace.to_numpy(),
+        pace_sd=spread, lap_sd=facts.lap_sd,
         offset=facts.offset, wear=facts.wear, max_stint=facts.max_stint,
         pit_loss=facts.pit_loss, pit_sd=facts.pit_sd,
         safety_car_rate=season.safety_car_rate, retirement_rate=season.retirement_rate,
