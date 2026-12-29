@@ -95,12 +95,14 @@ def test_nested_lists_are_not_run_together(tmp_path):
         assert not re.search(r"<li>(?:(?!</li>|<ul>).)*\n\s*- ", page.read_text(encoding="utf-8"), re.S), page
 
 
-def test_about_section_needs_words_and_a_linkedin_link(tmp_path):
+def test_linkedin_button_appears_only_with_a_link(tmp_path):
     def section(**details):
         (tmp_path / "about.json").write_text(json.dumps(details), encoding="utf-8")
         return about(tmp_path)
 
     link = "https://www.linkedin.com/in/example"
-    assert section(text=[], linkedin=link) == section(text=["Hello"], linkedin="") == ""
+    assert section(text=[], linkedin=link) == ""
+    assert "Hello" in section(text=["Hello"], linkedin="")
+    assert "LinkedIn" not in section(text=["Hello"], linkedin="")
     html = section(text=["Cars & data"], linkedin=link)
     assert "Cars &amp; data" in html and f'href="{link}"' in html

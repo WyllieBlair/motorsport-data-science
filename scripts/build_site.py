@@ -224,13 +224,14 @@ def page(projects: list[dict], root: str, path: str, title: str, description: st
 
 
 def about(folder: Path = TEMPLATES) -> str:
-    """The About me section, or nothing until about.json has both words and a link."""
+    """The About me section, with a LinkedIn button once about.json has a link."""
     details = json.loads((folder / "about.json").read_text(encoding="utf-8"))
-    if not details["text"] or not details["linkedin"]:
+    if not details["text"]:
         return ""
-    if not re.match(r"https://([a-z]+\.)?linkedin\.com/in/[^/]+/?$", details["linkedin"]):
+    link = details["linkedin"]
+    if link and not re.match(r"https://([a-z]+\.)?linkedin\.com/in/[^/]+/?$", link):
         raise ValueError("about.json: linkedin must be a full profile address, https://www.linkedin.com/in/...")
-    return fill("about.html", linkedin=escape(details["linkedin"]),
+    return fill("about.html", linkedin=fill("linkedin.html", link=escape(link)) if link else "",
                 text="\n".join(f'<p class="lead">{escape(p)}</p>' for p in details["text"]))
 
 

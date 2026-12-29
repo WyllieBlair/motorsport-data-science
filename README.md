@@ -46,7 +46,7 @@ Each project's page is made from its own folder, so projects can be worked on se
 
 The homepage draws a real qualifying lap, saved in `scripts/templates/hero-lap.json`. To show a different one, edit and run `scripts/fetch_hero_lap.py`.
 
-The About me section on the homepage comes from `scripts/templates/about.json`: `text` is a list of paragraphs and `linkedin` a profile address. It stays hidden until both are filled in.
+The About me section on the homepage comes from `scripts/templates/about.json`: `text` is a list of paragraphs and `linkedin` a profile address. The LinkedIn button appears once the address is filled in.
 
 Images go in `docs/assets/`. To build and view the site:
 
