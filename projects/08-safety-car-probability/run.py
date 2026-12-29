@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from racelab.cautions import KINDS, fit, lap_losses, load, log_loss, validate
+from racelab.cautions import KINDS, after_caution, fit, lap_losses, lap_table, load, log_loss, validate
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "safety-car-probability.png"
@@ -55,11 +55,11 @@ def main() -> None:
     kinds = {KINDS[0]: events[events["Kind"] == KINDS[0]],
              KINDS[1]: events[events["Kind"] == KINDS[1]], "Either": events}
 
-    rates, scores = [], []
+    rates, scores, clusters = [], [], []
     for kind, chosen in kinds.items():
         model = fit(races, chosen)
         tested = validate(races, chosen)
-        laps = lap_losses(races, chosen)
+        laps = lap_losses(races, chosen, events)
         losses = {name: pd.Series(log_loss(tested["Happened"], tested[name]))
                   for name in ("Model", "Same everywhere", "This circuit only")}
         rates.append({"Kind": kind, "Races": len(races), "Deployments": len(chosen),
@@ -68,9 +68,12 @@ def main() -> None:
                       "Next10Laps": 1 - np.exp(-10 * model.rate), "Strength": model.strength})
         extra = losses["This circuit only"] - losses["Same everywhere"]
         better = laps["Every lap alike"] - laps["Lap 1 separate"]
+        more = laps["Lap 1 separate"] - laps["Recent caution separate"]
         scores.append({"Kind": kind, **{name: loss.mean() for name, loss in losses.items()},
                        "CircuitOnlyWorseBy": extra.mean(), "Margin95": margin(extra),
-                       "Lap1Gain": better.mean(), "Lap1Margin95": margin(better)})
+                       "Lap1Gain": better.mean(), "Lap1Margin95": margin(better),
+                       "RecentGain": more.mean(), "RecentMargin95": margin(more)})
+        clusters.append({"Kind": kind, **after_caution(lap_table(races, chosen, events))})
 
     chosen = kinds[KINDS[0]]
     model = fit(races, chosen)
@@ -84,7 +87,7 @@ def main() -> None:
 
     results = HERE / "results"
     results.mkdir(exist_ok=True)
-    for name, frame in {"rates": rates, "validation": scores, "circuits": circuits}.items():
+    for name, frame in {"rates": rates, "validation": scores, "after-caution": clusters, "circuits": circuits}.items():
         frame = pd.DataFrame(frame)
         frame.round(4).to_csv(results / f"{name}.csv", index=False)
         print(frame.round(3).to_string(index=False), end="\n\n")

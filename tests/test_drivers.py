@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from racelab.drivers import against_group, car_share, fit, qualifying_gaps, teammate_gaps, validate
+from racelab.drivers import against_group, car_share, fit, qualifying_gaps, race_places, teammate_gaps, validate
 from racelab.results_db import SCHEMA
 
 TRUE = {"Car": 0.8, "Weekend": 0.3, "Driver": 0.3, "Form": 0.1, "Noise": 0.2}
@@ -78,3 +78,13 @@ def test_teammates_are_compared_in_the_last_segment_they_share():
     gaps = qualifying_gaps(db, 2020, 2020).set_index("Driver")["Gap"]
     assert gaps["a"] == pytest.approx(0) and gaps["b"] == pytest.approx(100 / 98)
     assert "c" not in gaps and "d" not in gaps  # d never set a real time
+
+
+def test_race_places_need_both_teammates_classified():
+    db = sqlite3.connect(":memory:")
+    db.executescript(SCHEMA.read_text(encoding="utf-8"))
+    db.execute("INSERT INTO races VALUES (1, 2020, 1, 'Race', '2020-01-01', 'x')")
+    db.executemany("INSERT INTO drivers VALUES (?, ?, NULL)", [(d, d) for d in "abcd"])
+    db.executemany("INSERT INTO results VALUES (NULL, 1, 'race', ?, ?, '1', 1, ?, ?, 0, 50, 'Finished')",
+                   [("a", "one", 1, 1), ("b", "one", 3, 1), ("c", "two", 2, 1), ("d", "two", 4, 0)])
+    assert race_places(db, 2020, 2020).set_index("Driver")["Gap"].to_dict() == {"a": 1.0, "b": 3.0}

@@ -15,7 +15,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from racelab.drivers import against_group, car_share, fit, qualifying_gaps, validate
+from racelab.drivers import (against_group, car_share, fit, qualifying_gaps, race_places,
+                             single_race_shares, validate)
 from racelab.results_db import DATABASE, build
 
 HERE = Path(__file__).parent
@@ -44,16 +45,36 @@ def plot(table: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 
+def score(tested: pd.DataFrame) -> dict[str, float]:
+    """How well the model predicted unseen seasons, against two simple guesses."""
+    split = tested[(tested["PointsA"] != tested["PointsB"]) & (tested["Actual"] != 0)]
+    ahead = np.sign(split["Actual"])
+    miss = (tested["Actual"] - tested["Predicted"]).abs()
+    level = tested["Actual"].abs()
+    return {
+        "Pairs": len(tested), "PairsCompared": len(split),
+        "ModelPicksQuicker": (ahead == np.sign(split["Predicted"])).mean(),
+        "PointsPicksQuicker": (ahead == np.sign(split["PointsB"] - split["PointsA"])).mean(),
+        "ModelError": miss.mean(), "EqualTeammatesError": level.mean(),
+        "Improvement": (level - miss).mean(),
+        "Margin95": 1.96 * (level - miss).std(ddof=1) / np.sqrt(len(tested)),
+        "Inside80": (miss < 1.2816 * tested["Spread"]).mean(),
+    }
+
+
 def main() -> None:
     db = sqlite3.connect(DATABASE) if DATABASE.exists() else build()
     gaps = qualifying_gaps(db, FIRST, LAST)
     points = pd.read_sql("SELECT year AS Year, driver_id AS Driver, points AS Points FROM driver_standings", db)
 
     effects = fit(gaps)
-    spreads = [{"Seasons": f"{FIRST} to {LAST}", **effects.spread, "CarShare": car_share(effects.spread)}]
-    for first, last in ERAS:
-        spread = fit(gaps[gaps["Year"].between(first, last)]).spread
-        spreads.append({"Seasons": f"{first} to {last}", **spread, "CarShare": car_share(spread)})
+    places = race_places(db, FIRST, LAST)
+    spreads = []
+    for measure, laps in (("Qualifying gap", gaps), ("Race finish", places)):
+        for first, last in [(FIRST, LAST), *ERAS]:
+            spread = fit(laps[laps["Year"].between(first, last)]).spread
+            spreads.append({"Measure": measure, "Seasons": f"{first} to {last}", **spread,
+                            "CarShare": car_share(spread), **single_race_shares(spread)})
 
     names = dict(zip(gaps["Driver"], gaps["Name"]))
     sessions = gaps["Driver"].value_counts()
@@ -62,27 +83,15 @@ def main() -> None:
     drivers["Name"], drivers["Sessions"] = drivers["Driver"].map(names), drivers["Driver"].map(sessions)
     drivers["Low"], drivers["High"] = drivers["Gap"] - 1.96 * drivers["Error"], drivers["Gap"] + 1.96 * drivers["Error"]
 
-    tested = validate(gaps, points, FIRST_TEST)
-    split = tested[tested["PointsA"] != tested["PointsB"]]
-    ahead = np.sign(split["Actual"])
-    miss = (tested["Actual"] - tested["Predicted"]).abs()
-    level = tested["Actual"].abs()
-    scores = pd.DataFrame([{
-        "Pairs": len(tested), "PairsWithDifferentPoints": len(split),
-        "ModelPicksQuicker": (ahead == np.sign(split["Predicted"])).mean(),
-        "PointsPicksQuicker": (ahead == np.sign(split["PointsB"] - split["PointsA"])).mean(),
-        "ModelError": miss.mean(), "EqualTeammatesError": level.mean(),
-        "Improvement": (level - miss).mean(),
-        "Margin95": 1.96 * (level - miss).std(ddof=1) / np.sqrt(len(tested)),
-        "Inside80": (miss < 1.2816 * tested["Spread"]).mean(),
-    }])
+    scores = pd.DataFrame([{"Measure": "Qualifying gap", **score(validate(gaps, points, FIRST_TEST))},
+                           {"Measure": "Race finish", **score(validate(places, points, FIRST_TEST))}])
 
     results = HERE / "results"
     results.mkdir(exist_ok=True)
     for name, frame in {"spreads": pd.DataFrame(spreads), "drivers": drivers, "validation": scores}.items():
         frame.round(4).to_csv(results / f"{name}.csv", index=False)
         print(frame.round(3).to_string(index=False), end="\n\n")
-    print(len(gaps), "laps,", gaps["Driver"].nunique(), "drivers")
+    print(len(gaps), "laps,", gaps["Driver"].nunique(), "drivers,", len(places), "race finishes")
     plot(drivers, SITE_FIGURE)
 
 

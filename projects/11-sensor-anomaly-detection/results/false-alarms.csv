@@ -1,0 +1,7 @@
+Allowed,Method,FalseAlarms,PerCarRace,Jump,Frozen,Gap,Bias,Scatter
+0.1,Simple limits,3,0.097,360.713,11.96,,,
+0.1,Engine check,12,0.387,,,39.012,5.646,0.209
+0.1,Both together,12,0.387,394.492,13.08,39.061,5.653,0.21
+0.5,Simple limits,12,0.387,335.363,8.6,,,
+0.5,Engine check,19,0.613,,,22.283,5.211,0.086
+0.5,Both together,19,0.613,430.668,11.044,24.596,5.751,0.094
