@@ -5,8 +5,8 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 <!-- projects:start -->
 | Project | Question | Status |
 |---|---|---|
+| [Race strategy simulator](projects/07-strategy-simulator) | Which pit strategy gives the best range of finishing positions across thousands of simulated races? | First results |
 | [Tyre degradation model](projects/04-tyre-degradation) | How much time does each tyre compound lose per lap, once fuel burn is separated out? | First results |
-| Race strategy simulator | Which pit strategy gives the best range of finishing positions across thousands of simulated races? | Planned |
 | Endurance strategy under uncertainty | How should an IMSA or WEC team plan fuel, tyres and driver stints around cautions? | Planned |
 | Motorsport results database | Can one tested SQL database answer questions across every F1 season? | Planned |
 | Race pace report | Who was really quickest once pit laps, safety cars and outliers are removed? | Planned |
@@ -27,11 +27,11 @@ Each project gets a folder in `projects/` when work on it starts.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -e ".[dev]"
 pytest -q
 ```
 
-Each project's README explains how to fetch its data and reproduce its results.
+Each project's README explains how to reproduce its results. Data is downloaded on first use and kept in `data/`. Code shared between projects is in `src/racelab/`.
 
 ## Update the portfolio site
 

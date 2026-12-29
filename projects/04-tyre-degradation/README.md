@@ -51,9 +51,10 @@ The tests simulate races with known wear rates and check that the model recovers
 
 ## Reproduce it
 
-From this folder:
+Install the repo as described in the [main README](../../README.md), then from this folder:
 
 ```bash
-python fetch_data.py
 python run.py
 ```
+
+The model is in [`src/racelab/tyres.py`](../../src/racelab/tyres.py), so later projects can reuse it.

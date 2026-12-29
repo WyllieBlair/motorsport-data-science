@@ -5,3 +5,4 @@ __pycache__/
 .ipynb_checkpoints/
 # Downloaded timing data is not ours to redistribute: rebuild it with fetch_data.py
 data/
+*.egg-info/

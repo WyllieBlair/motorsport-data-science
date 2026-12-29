@@ -1,5 +1,9 @@
-"""Fit every race in data/laps.parquet and write the tables and figure to results/."""
+"""Fit each race and write the tables and figure to results/.
 
+Usage: python run.py [--races 2024:Sakhir 2024:Catalunya 2024:Hungaroring]
+"""
+
+import argparse
 from pathlib import Path
 
 import matplotlib
@@ -7,8 +11,11 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
-from model import clean_laps, degradation, fit, validate
 
+from racelab.openf1 import race_laps
+from racelab.tyres import clean_laps, degradation, fit, validate
+
+DEFAULT_RACES = ["2024:Sakhir", "2024:Catalunya", "2024:Hungaroring"]
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "tyre-degradation.png"
 INK, MUTED, BLUE = "#101418", "#5a636d", "#2a78d6"
@@ -42,9 +49,14 @@ def plot(table: pd.DataFrame, path: Path) -> None:
 
 
 def main() -> None:
-    laps = pd.read_parquet(HERE / "data" / "laps.parquet")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--races", nargs="+", default=DEFAULT_RACES, metavar="YEAR:CIRCUIT")
+    args = parser.parse_args()
+
     tables, scores = [], []
-    for race, raw in laps.groupby("Race", sort=False):
+    for name in args.races:
+        year, circuit = name.split(":", 1)
+        race, raw = f"{year} {circuit}", race_laps(int(year), circuit)
         clean = clean_laps(raw)
         result = fit(clean)
         table = degradation(result, clean)

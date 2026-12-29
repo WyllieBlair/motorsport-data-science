@@ -1,15 +1,11 @@
 """Checks on simulated races, where the true degradation is known."""
 
-import sys
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parents[1]))
-from fetch_data import caution_periods
-from model import clean_laps, degradation, fit, validate
+from racelab.openf1 import caution_periods
+from racelab.tyres import clean_laps, degradation, fit, validate
 
 TRUE = {"SOFT": 0.12, "MEDIUM": 0.07, "HARD": 0.03}
 FUEL = -0.05

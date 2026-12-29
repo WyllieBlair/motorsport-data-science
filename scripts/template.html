@@ -23,6 +23,7 @@ p{margin:12px 0;max-width:62ch}
 .big{font-size:20px}
 a{color:inherit;text-underline-offset:3px}
 a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+section+section:not(.list){padding-top:0}
 .button{display:inline-block;margin-top:12px;padding:12px 20px;background:var(--ink);color:#fff;text-decoration:none;border-radius:4px}
 svg,img{display:block;width:100%;height:auto}
 figure{margin:0}figcaption,small{font-size:14px}
@@ -49,7 +50,7 @@ footer{background:var(--ink);color:#fff}
 </figure>
 </div></header>
 <main>
-<section class="band"><div class="in">{{feature}}</div></section>
+{{features}}
 <section class="band list"><div class="in">
 <h2>What comes next</h2>
 <ul>

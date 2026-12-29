@@ -23,6 +23,7 @@ p{margin:12px 0;max-width:62ch}
 .big{font-size:20px}
 a{color:inherit;text-underline-offset:3px}
 a:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+section+section:not(.list){padding-top:0}
 .button{display:inline-block;margin-top:12px;padding:12px 20px;background:var(--ink);color:#fff;text-decoration:none;border-radius:4px}
 svg,img{display:block;width:100%;height:auto}
 figure{margin:0}figcaption,small{font-size:14px}
@@ -49,16 +50,21 @@ footer{background:var(--ink);color:#fff}
 </figure>
 </div></header>
 <main>
-<section class="band"><div class="in"><div class="feature"><div>
+<section class="band"><div class="in feature"><div>
+<p>First results · Race strategy</p>
+<h2>Race strategy simulator</h2>
+<p class="big">Tested on ten 2024 races using only pre-race information, it matched the usual number of pit stops in six, and predicted the finishing order slightly better than the starting grid did.</p>
+<a class="button" href="simulator/">Try it</a> <a class="button" href="https://github.com/WyllieBlair/motorsport-data-science/tree/main/projects/07-strategy-simulator">Read the method and code</a>
+</div><img src="assets/strategy-simulator.png" alt="Three pit plans for Lando Norris at the 2024 Spanish Grand Prix, each with a chart of simulated finishing positions. The two one-stop plans average 4.6 and 4.8, and the two-stop plan 5.5."></div></section>
+<section class="band"><div class="in feature"><div>
 <p>First results · Race strategy</p>
 <h2>Tyre degradation model</h2>
 <p class="big">In three 2024 races, each extra lap of tyre age cost about 0.08 to 0.13 seconds, once fuel burn was separated out.</p>
 <a class="button" href="https://github.com/WyllieBlair/motorsport-data-science/tree/main/projects/04-tyre-degradation">Read the method and code</a>
-</div><img src="assets/tyre-degradation.png" alt="Estimated seconds lost per lap of tyre age for each compound at Sakhir, Catalunya and Hungaroring in 2024, with 95% intervals. Soft tyres at Sakhir lost most, at 0.134."></div></div></section>
+</div><img src="assets/tyre-degradation.png" alt="Estimated seconds lost per lap of tyre age for each compound at Sakhir, Catalunya and Hungaroring in 2024, with 95% intervals. Soft tyres at Sakhir lost most, at 0.134."></div></section>
 <section class="band list"><div class="in">
 <h2>What comes next</h2>
 <ul>
-<li><h3>Race strategy simulator</h3><p>Which pit strategy gives the best range of finishing positions across thousands of simulated races?</p><small>Race strategy · Planned</small></li>
 <li><h3>Endurance strategy under uncertainty</h3><p>How should an IMSA or WEC team plan fuel, tyres and driver stints around cautions?</p><small>Race strategy · Planned</small></li>
 <li><h3>Motorsport results database</h3><p>Can one tested SQL database answer questions across every F1 season?</p><small>Data engineering · Planned</small></li>
 <li><h3>Race pace report</h3><p>Who was really quickest once pit laps, safety cars and outliers are removed?</p><small>Performance · Planned</small></li>

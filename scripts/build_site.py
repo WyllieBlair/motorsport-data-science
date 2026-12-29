@@ -1,7 +1,8 @@
 """Build docs/index.html and the project table in README.md from projects.json.
 
-A project may add "finding" (one sentence), "image" (a file in docs/) and "alt"
-once it has a result. The first project with a finding leads the site.
+Once a project has a result, add "finding" (one sentence), "image" (a file in
+docs/), "alt" and, if it has a page of its own in docs/, "demo". Projects with a
+finding are featured in file order.
 """
 
 import json
@@ -21,12 +22,15 @@ def feature(project: dict) -> str:
     image = ""
     if project.get("image"):
         image = f'<img src="{escape(project["image"])}" alt="{escape(project["alt"])}">'
-    return f"""<div class="feature"><div>
+    demo = ""
+    if project.get("demo"):
+        demo = f'<a class="button" href="{escape(project["demo"])}">Try it</a> '
+    return f"""<section class="band"><div class="in feature"><div>
 <p>{escape(project["status"])} · {escape(project["skill"])}</p>
 <h2>{escape(project["title"])}</h2>
-<p class="big">{escape(project.get("finding", project["question"]))}</p>
-<a class="button" href="{link(project)}">Read the method and code</a>
-</div>{image}</div>"""
+<p class="big">{escape(project["finding"])}</p>
+{demo}<a class="button" href="{link(project)}">Read the method and code</a>
+</div>{image}</div></section>"""
 
 
 def item(project: dict) -> str:
@@ -41,12 +45,11 @@ def item(project: dict) -> str:
 
 def main() -> None:
     projects = json.loads((ROOT / "scripts/projects.json").read_text())
-    started = [p for p in projects if "path" in p]
-    lead = next((p for p in started if "finding" in p), started[0])
+    featured = [p for p in projects if "finding" in p]
 
     page = (ROOT / "scripts/template.html").read_text()
-    page = page.replace("{{feature}}", feature(lead)).replace("{{repo}}", REPO)
-    page = page.replace("{{items}}", "\n".join(item(p) for p in projects if p is not lead))
+    page = page.replace("{{features}}", "\n".join(map(feature, featured))).replace("{{repo}}", REPO)
+    page = page.replace("{{items}}", "\n".join(item(p) for p in projects if p not in featured))
     (ROOT / "docs/index.html").write_text(page)
 
     rows = ["| Project | Question | Status |", "|---|---|---|"]
