@@ -1,0 +1,13 @@
+{
+  "title": "Driving style analysis",
+  "order": 18,
+  "skill": "Performance",
+  "question": "Which driving habits cost lap time, and in which corners?",
+  "status": "In progress",
+  "terms": [
+    "Telemetry",
+    "Clean lap",
+    "Trail braking",
+    "95% interval"
+  ]
+}
