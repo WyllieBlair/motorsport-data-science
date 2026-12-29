@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{image}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="{{root}}assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..900&display=swap">
+<link rel="stylesheet" href="{{root}}assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="{{root}}">Wyllie Blair <span>Motorsport data science</span></a>
+<nav aria-label="Main">
+<details class="menu"><summary>All projects</summary><div class="menu-panel">
+{{menu}}
+</div></details>
+<a href="{{root}}simulator/">Simulator</a>
+<a href="{{repo}}">GitHub</a>
+</nav>
+</div></header>
+<main id="main">
+{{content}}
+</main>
+<footer><div class="in">
+<p>Timing data comes through <a href="https://openf1.org">OpenF1</a>. This is an independent student project, not associated with Formula 1 or any team.</p>
+</div></footer>
+<script src="{{root}}assets/site.js"></script>
+</body>
+</html>

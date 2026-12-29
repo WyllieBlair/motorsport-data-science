@@ -14,5 +14,5 @@ jobs:
           cache-dependency-path: pyproject.toml
       - run: pip install -e ".[dev]"
       - run: pytest -q
-      - name: Site matches projects.json
-        run: python scripts/build_site.py && git diff --exit-code README.md docs/index.html
+      - name: Site builds
+        run: python scripts/build_site.py

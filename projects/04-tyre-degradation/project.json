@@ -1,0 +1,10 @@
+{
+  "title": "Tyre degradation model",
+  "level": "Intermediate",
+  "skill": "Race strategy",
+  "question": "How much time does each tyre compound lose per lap, once fuel burn is separated out?",
+  "status": "First results",
+  "finding": "In three 2024 races, each extra lap of tyre age cost about 0.08 to 0.13 seconds, once fuel burn was separated out.",
+  "image": "assets/tyre-degradation.png",
+  "alt": "Estimated seconds lost per lap of tyre age for each compound at Sakhir, Catalunya and Hungaroring in 2024, with 95% intervals. Soft tyres at Sakhir lost most, at 0.134."
+}

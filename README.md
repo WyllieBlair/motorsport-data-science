@@ -2,26 +2,24 @@
 
 A portfolio of motorsport data projects by Wyllie Blair: race strategy, car performance and the data engineering behind them.
 
-<!-- projects:start -->
-| Project | Question | Status |
-|---|---|---|
-| [Race strategy simulator](projects/07-strategy-simulator) | Which pit strategy gives the best range of finishing positions across thousands of simulated races? | First results |
-| [Tyre degradation model](projects/04-tyre-degradation) | How much time does each tyre compound lose per lap, once fuel burn is separated out? | First results |
-| Endurance strategy under uncertainty | How should an IMSA or WEC team plan fuel, tyres and driver stints around cautions? | Planned |
-| Motorsport results database | Can one tested SQL database answer questions across every F1 season? | Planned |
-| Race pace report | Who was really quickest once pit laps, safety cars and outliers are removed? | Planned |
-| Qualifying telemetry comparison | Where on the lap does one driver gain time on another? | Planned |
-| Driver versus car performance | How much of a result is the driver, and how much is the car? | Planned |
-| Pit stop and undercut analysis | When does an undercut work, and what is it worth? | Planned |
-| Safety car probability model | How likely is a safety car on any given lap at each circuit? | Planned |
-| Lap time simulation | How do grip, drag, downforce, mass and power change lap time by circuit? | Planned |
-| Racing line optimisation | How do the shortest, smoothest and fastest lines differ? | Planned |
-| Sensor anomaly detection | How quickly can a failing sensor be caught without false alarms? | Planned |
-| Trackside computer vision | Can gaps and racing lines be measured from video? | Planned |
-| Live pit wall dashboard | What would a strategist need to see, lap by lap, in a replayed race? | Planned |
-<!-- projects:end -->
+| Project | Question |
+|---|---|
+| [Motorsport results database](projects/01-results-database) | Can one tested SQL database answer questions across every F1 season? |
+| [Race pace report](projects/02-race-pace) | Who was really quickest once pit laps, safety cars and outliers are removed? |
+| [Qualifying telemetry comparison](projects/03-qualifying-telemetry) | Where on the lap does one driver gain time on another? |
+| [Tyre degradation model](projects/04-tyre-degradation) | How much time does each tyre compound lose per lap, once fuel burn is separated out? |
+| [Driver versus car performance](projects/05-driver-vs-car) | How much of a result is the driver, and how much is the car? |
+| [Pit stop and undercut analysis](projects/06-undercut-analysis) | When does an undercut work, and what is it worth? |
+| [Race strategy simulator](projects/07-strategy-simulator) | Which pit strategy gives the best range of finishing positions across thousands of simulated races? |
+| [Safety car probability model](projects/08-safety-car-probability) | How likely is a safety car on any given lap at each circuit? |
+| [Lap time simulation](projects/09-lap-time-simulation) | How do grip, drag, downforce, mass and power change lap time by circuit? |
+| [Racing line optimisation](projects/10-racing-line) | How do the shortest, smoothest and fastest lines differ? |
+| [Sensor anomaly detection](projects/11-sensor-anomaly-detection) | How quickly can a failing sensor be caught without false alarms? |
+| [Endurance strategy under uncertainty](projects/12-endurance-strategy) | How should an IMSA or WEC team plan fuel, tyres and driver stints around cautions? |
+| [Trackside computer vision](projects/13-trackside-vision) | Can gaps and racing lines be measured from video? |
+| [Live pit wall dashboard](projects/14-pit-wall-dashboard) | What would a strategist need to see, lap by lap, in a replayed race? |
 
-Each project gets a folder in `projects/` when work on it starts.
+Every project has a folder in `projects/`. Its README says whether there are results yet.
 
 ## Run it
 
@@ -35,11 +33,20 @@ Each project's README explains how to reproduce its results. Data is downloaded 
 
 ## Update the portfolio site
 
-The site is `docs/index.html`, made for GitHub Pages. Edit `scripts/projects.json`, then rebuild the page and the table above:
+Each project's page is made from its own folder, so projects can be worked on separately:
+
+- `project.json` holds the card on the homepage: `title`, `level`, `skill`, `question` and `status` (`Planned`, `In progress` or `First results`). Once there is a result, add `finding` (one sentence), `image` (a file in `docs/`), `alt` (its description) and, if there is an interactive page in `docs/`, `demo`.
+- `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. Relative links and images are adjusted for the site.
+
+Images go in `docs/assets/`. To build and view the site:
 
 ```bash
+pip install -e ".[site]"
 python scripts/build_site.py
+python -m http.server -d docs
 ```
+
+The built pages (`docs/index.html` and `docs/projects/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`.
 
 ## Credits
 
