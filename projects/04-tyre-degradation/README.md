@@ -60,8 +60,19 @@ The gaps between them could all be chance.
 
 Lap times do fall away from the steady trend, by 0.24 seconds on the last lap before the in lap. But stints that ran on, usually to the flag, show nearly the same: 0.20 seconds. So this is probably not a cliff that forces teams to stop. More likely, wear speeds up slightly late in any stint, or drivers ease off.
 
+## The car dynamics: why do some circuits wear tyres faster?
 
-**Did the new 2026 cars change wear?** Not clearly. Wear in 2026 was 0.012 seconds a lap lower than in earlier seasons at the same circuits, but the interval includes no change.
+A tyre wears where it slides, and it slides more the closer it is to its limit. So a lap with long, fast corners should cost more rubber than one with slow corners and straights. The [car dynamics project](../19-car-dynamics) works out the forces on a real pole lap, which gives a score for how hard each circuit works the tyres.
+
+![Measured tyre wear against the work done by the tyres on one lap, at 11 circuits](../../docs/assets/tyre-work.png)
+
+Circuits that work the tyres harder do tend to wear them faster, with a rank correlation of 0.65 across 11 circuits. Predicting each circuit from the other ten, tyre work missed by 0.018 seconds a lap on average, against 0.027 for simply using their average.
+
+Sakhir is the clear exception: it wears tyres twice as fast as its corners suggest. Its [rough, granite-based asphalt](https://press.pirelli.com/pirelli-bahrain-grand-prix-preview/) is a likely reason, because this score knows nothing about the asphalt. Eleven circuits is a small sample, so treat this as a good lead and not a law.
+
+## Did the new 2026 cars change wear?
+
+Not clearly. Wear in 2026 was 0.012 seconds a lap lower than in earlier seasons at the same circuits, but the interval includes no change.
 
 ## Why it is hard
 
