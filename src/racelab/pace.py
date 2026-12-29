@@ -17,6 +17,7 @@ MEASURES = ["AllLaps", "Clean", "Adjusted"]
 MIN_LAPS = 15  # clean laps a driver needs to be ranked
 BLOCK = 10  # laps resampled together, because neighbouring laps are alike
 MIN_SEPARATION = 0.15
+FULL_DISTANCE = 0.9  # share of the race a driver must cover to have an all-laps average
 STOPPED = 3  # a lap this many times the usual length means the race was halted
 HALF_LAPS = 8  # clean laps needed in each half of the race to compare halves
 
@@ -53,8 +54,11 @@ def measures(raw: pd.DataFrame, clean: pd.DataFrame) -> pd.DataFrame:
     # Red flags: some drivers' laps include the wait and others' do not.
     stopped = times.max(axis=1) > STOPPED * raw["LapTime"].median()
     times = times[~missing & ~stopped]
+    # An early retirement misses the slow laps under later safety cars.
+    distance = raw.groupby("Driver")["LapNumber"].max()
+    average = times.mean().where(distance >= FULL_DISTANCE * distance.max())
     table = pd.DataFrame({
-        "AllLaps": times.mean()[ranked],
+        "AllLaps": average[ranked],
         "Clean": clean.groupby("Driver")["LapTime"].median()[ranked],
         "Adjusted": driver_levels(fit(clean).params, ranked),
     })

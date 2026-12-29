@@ -1,0 +1,6 @@
+Season,Races,AllLaps,Clean,Adjusted,ClearlyQuickest,ClearlyBeaten,RawLaps,CleanLaps,HalfChangeClean,HalfChangeAdjusted,SteadierAdjusted
+2023,17,14,12,15,4,1,18634,14957,0.3381,0.2656,13
+2024,19,13,10,7,3,1,21384,18077,0.4031,0.2447,19
+2025,20,19,9,12,1,1,23042,18810,0.3579,0.2633,17
+2026,18,16,12,10,3,2,20989,16370,0.3714,0.3099,14
+All,74,62,43,44,11,5,84049,68214,0.3682,0.2704,63
