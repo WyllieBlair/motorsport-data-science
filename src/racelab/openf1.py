@@ -158,3 +158,17 @@ def qualifying(year: int, circuit: str) -> pd.DataFrame:
     table = pd.DataFrame({"Grid": grid, "QualiGap": gap})
     table.insert(0, "Driver", table.index.map(names))
     return table.sort_values("Grid").reset_index(drop=True)
+
+
+def pit_lane_times(year: int, circuit: str) -> pd.Series:
+    """Seconds from pit entry to pit exit, by driver and lap. Empty without pit data."""
+    key = session_key(year, circuit, "Race")
+    names = get("drivers", session_key=key).set_index("driver_number")["name_acronym"]
+    try:
+        pits = get("pit", session_key=key)
+    except HTTPError as error:
+        if error.code != 404:
+            raise
+        return pd.Series(dtype=float)
+    pits["Driver"] = pits["driver_number"].map(names)
+    return pits.drop_duplicates(["Driver", "lap_number"]).set_index(["Driver", "lap_number"])["lane_duration"]

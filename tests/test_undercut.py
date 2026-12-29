@@ -1,0 +1,70 @@
+"""Checks on simulated races where the value of new tyres is known."""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from racelab.undercut import exchanges, fit_model
+
+FRESH = 1.5  # seconds a lap that new tyres are quicker
+
+
+def race(stops, start, laps=30, slow_lane=None, broken=None, caution=None):
+    """Each car laps in 90 s on old tyres. `stops` gives each driver's in lap."""
+    rows, lane = [], {}
+    for driver, stop in stops.items():
+        clock = start[driver]
+        for lap in range(1, laps + 1):
+            time = 90.0 - FRESH * (lap > stop)
+            if lap == stop:
+                lane[driver, lap] = 20.0 + (slow_lane or {}).get(driver, 0.0)
+                time += 2.0
+            if lap == stop + 1:
+                time += lane[driver, stop] + (broken or {}).get(driver, 0.0)
+            clock += time
+            rows.append({
+                "Driver": driver, "LapNumber": lap, "Stint": 1 + (lap > stop),
+                "Compound": "HARD" if lap > stop else "MEDIUM", "TyreLife": lap - stop * (lap > stop),
+                "LapTime": time, "Time": clock, "PitIn": lap == stop, "PitOut": lap == stop + 1,
+                "Green": lap != caution,
+            })
+    return pd.DataFrame(rows), pd.Series(lane)
+
+
+def test_gain_is_the_fresh_tyre_advantage_times_the_wait():
+    table = exchanges(*race({"AAA": 10, "BBB": 12}, {"AAA": 1.0, "BBB": 0.0}))
+    row = table.iloc[0]
+    assert len(table) == 1 and row["First"] == "AAA" and row["Undercut"] and row["Worked"]
+    assert row["Wait"] == 2 and row["GapBefore"] == pytest.approx(1.0)
+    assert row["Gain"] == row["TyreGain"] == pytest.approx(2 * FRESH)
+
+
+def test_slow_stop_is_not_blamed_on_the_tyres():
+    row = exchanges(*race({"AAA": 10, "BBB": 11}, {"AAA": 1.0, "BBB": 0.0}, slow_lane={"AAA": 4})).iloc[0]
+    assert not row["Worked"]
+    assert row["StopGain"] == pytest.approx(-4)
+    assert row["TyreGain"] == pytest.approx(FRESH)
+
+
+def test_car_ahead_stopping_first_is_not_an_undercut():
+    row = exchanges(*race({"AAA": 10, "BBB": 11}, {"AAA": 0.0, "BBB": 1.0})).iloc[0]
+    assert row["First"] == "AAA" and not row["Undercut"] and not row["Worked"]
+    assert row["TyreGain"] == pytest.approx(FRESH)
+
+
+def test_unfair_comparisons_are_left_out():
+    stops, start = {"AAA": 10, "BBB": 11, "CCC": 20, "DDD": 25}, {"AAA": 1.0, "BBB": 0.0, "CCC": 50, "DDD": 90}
+    assert len(exchanges(*race(stops, start))) == 1
+    assert exchanges(*race(stops, start, caution=11)).empty
+    assert exchanges(*race(stops, start, broken={"BBB": 30})).empty  # damage, not strategy
+    assert exchanges(*race({"AAA": 10, "BBB": 11}, {"AAA": 9.0, "BBB": 0.0})).empty  # too far apart
+
+
+def test_model_recovers_the_gain_and_its_chances_match():
+    rng = np.random.default_rng(1)
+    wait = rng.integers(1, 6, 600)
+    tyre = 0.2 + 1.3 * wait + rng.normal(0, 1, 600)
+    model = fit_model(pd.DataFrame({"Wait": wait, "TyreGain": tyre, "Gain": tyre + rng.normal(0, 1, 600)}))
+    assert model.per_lap == pytest.approx(1.3, abs=0.1)
+    assert model.chance(model.tyre_gain(1), 1)[0] == pytest.approx(0.5, abs=0.06)
+    assert model.chance(0.5, 1)[0] > model.chance(2.5, 1)[0]
