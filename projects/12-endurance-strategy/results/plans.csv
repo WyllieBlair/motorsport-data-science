@@ -1,0 +1,12 @@
+Plan,SecondsSaved,Margin95,BetterThanIgnoring,Stops,CautionStops
+Best policy,268.2271,6.2595,0.996,27.824,11.805
+Caution stop from 10% used,200.1461,6.4776,0.975,34.498,19.177
+Caution stop from 20% used,250.0024,6.3074,0.994,30.088,14.477
+Caution stop from 30% used,262.1087,6.3928,0.993,28.08,12.147
+Caution stop from 40% used,257.9019,6.4873,0.991,26.769,10.4
+Caution stop from 50% used,244.6336,6.4513,0.994,25.72,8.854
+Caution stop from 60% used,218.0146,6.6804,0.98,24.745,7.182
+Caution stop from 70% used,183.855,6.5884,0.955,24.087,5.75
+Caution stop from 80% used,130.5278,6.2491,0.897,23.62,4.234
+Caution stop from 90% used,72.2441,5.1612,0.751,23.268,2.748
+Ignore cautions,0.0,0.0,0.0,23.076,1.194
