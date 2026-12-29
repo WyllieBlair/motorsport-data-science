@@ -4,6 +4,7 @@
 export const DRY = ['SOFT', 'MEDIUM', 'HARD'];
 export const UNDERCUT_RANGE = 3.5; // seconds: the largest gap the undercut model was fitted on
 const HALTED = 3; // a lap this many times the usual length means the race was stopped
+const TRAFFIC = 3; // seconds: a car this close in front after a stop is in the way
 const MIN_STOPS = 3; // green stops needed before this race's own pit loss replaces the past one
 
 export const median = values => {
@@ -35,10 +36,18 @@ export function trackPeriods(messages) {
   return periods;
 }
 
+// Time penalties as race control announced them: {number, seconds, time}.
+export function penalties(messages) {
+  return messages.flatMap(m => {
+    const text = String(m.message).toUpperCase(), found = /(\d+) SECOND TIME PENALTY FOR CAR (\d+)/.exec(text);
+    return found && !text.includes('PENALTY SERVED') ? [{ number: +found[2], seconds: +found[1], time: seconds(m.date) }] : [];
+  });
+}
+
 export function buildRace({ laps, stints, drivers, pits, messages }) {
   const cars = new Map(drivers.map(d => [d.driver_number, {
     number: d.driver_number, name: d.name_acronym, full: d.full_name, team: d.team_name,
-    end: [], time: [], tyre: [], age: [], pit: [],
+    end: [], time: [], tyre: [], age: [], pit: [], penalties: [],
   }]));
   const sorted = [...laps].sort((a, b) => a.lap_number - b.lap_number);
   for (const lap of sorted) {
@@ -61,17 +70,25 @@ export function buildRace({ laps, stints, drivers, pits, messages }) {
     }
   }
   for (const p of pits) cars.get(p.driver_number)?.pit.push(p.lap_number);
+  for (const p of penalties(messages)) cars.get(p.number)?.penalties.push(p);
   const list = [...cars.values()].filter(c => c.end.some(Number.isFinite));
   const total = Math.max(...list.map(c => c.end.findLastIndex(Number.isFinite)));
-  return { cars: list, total, periods: trackPeriods(messages), usual: median(list.flatMap(c => c.time)) };
+  // When each lap was first completed, by whoever was leading.
+  const first = Array.from({ length: total + 1 }, (_, n) => Math.min(...list.map(c => c.end[n]).filter(Number.isFinite)));
+  return { cars: list, total, first, periods: trackPeriods(messages), usual: median(list.flatMap(c => c.time)) };
 }
 
 const statusAt = (race, time) => race.periods.find(p => p.start <= time && time < p.end)?.kind ?? 'GREEN';
 const touched = (race, start, end) => race.periods.some(p => p.start < end && p.end > start);
 
+// Seconds of time penalty announced by then and not yet served. They are served at the next stop.
+const owed = (car, done, time) => car.penalties
+  .filter(p => p.time <= time && !car.pit.some(n => n <= done && car.end[n] > p.time))
+  .reduce((sum, p) => sum + p.seconds, 0);
+
 // The order after a lap, from line crossings up to that point only.
 export function snapshot(race, lap) {
-  const lead = Math.min(...race.cars.map(c => c.end[lap]).filter(Number.isFinite));
+  const lead = race.first[lap];
   const until = lead + race.usual; // by now every car on the lead lap has finished it
   const rows = [];
   for (const car of race.cars) {
@@ -83,6 +100,9 @@ export function snapshot(race, lap) {
     rows.push({
       car, name: car.name, done, down: lap - done, end: car.end[done],
       gap: done === lap ? car.end[lap] - lead : NaN,
+      // The same for lapped cars, over the laps they have done. One that is overdue is at least this late.
+      behind: done === lap ? car.end[lap] - lead : Math.max(car.end[done] - race.first[done], until - race.first[done + 1]),
+      penalty: owed(car, done, lead),
       last: car.time[done], tyre: car.tyre[done], age: car.age[done],
       stops: car.pit.filter(n => n < done || (n === done && car.end[done] <= until)).length,
       inPit: car.pit.includes(done),
@@ -118,47 +138,59 @@ export function stopLosses(race, upTo = race.total) {
 export function pitLoss(race, lap, circuit, model, status = 'GREEN') {
   const seen = stopLosses(race, lap).filter(s => s.green).map(s => s.loss);
   const green = seen.length >= MIN_STOPS ? median(seen) : model.pit_loss[circuit] ?? model.pit_loss_any;
-  return green * (status === 'SC' ? model.sc_share : status === 'VSC' ? model.vsc_share : 1);
+  return green * (model.caution[status]?.share ?? 1);
 }
 
 // What the chance that a rival stops on the same lap is based on.
 export const stopFeatures = (rival, me, model) => [1, Math.min(1.25, (rival.age || 0) / (model.stints[rival.tyre] ?? 20)),
-  rival.stops === 0 ? 1 : 0, Math.abs(rival.gap - me.gap) < 4 ? 1 : 0];
+  rival.stops === 0 ? 1 : 0, Math.abs(rival.behind - me.behind) < 4 ? 1 : 0];
 export const logistic = z => 1 / (1 + Math.exp(-z));
 export const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
 
 // Where a car would come out if it stopped on the next lap. `ahead` and `behind` take the
 // order as it stands. `position` and the 80% range also allow for rivals stopping on the
-// same lap, and for the stop costing more or less than expected.
-export function rejoin(view, name, loss, model) {
+// same lap, and for the stop costing more or less than expected. Rivals stop far more often
+// under a safety car, so `status` can also ask what happens if one comes out now.
+export function rejoin(view, name, loss, model, status = view.status) {
   const me = view.rows.find(r => r.name === name);
-  if (!me || !Number.isFinite(me.gap)) return null;
-  const gap = me.gap + loss;
-  const others = view.rows.filter(r => r !== me && Number.isFinite(r.gap));
-  const ahead = others.filter(r => r.gap <= gap).at(-1), behind = others.find(r => r.gap > gap);
+  if (!me || !Number.isFinite(me.behind)) return null;
+  const { weights, spread } = model.caution[status] ?? { weights: model.stop_weights, spread: model.loss_spread };
+  const gap = me.behind + loss;
+  const others = view.rows.filter(r => r !== me && Number.isFinite(r.behind)).sort((a, b) => a.behind - b.behind);
+  const ahead = others.filter(r => r.behind <= gap).at(-1), behind = others.find(r => r.behind > gap);
   let mean = 1, places = [1]; // places[n]: chance that n cars are in front
   for (const r of others) {
-    const canStop = view.status === 'GREEN' && !r.inPit && r.gap > me.gap - UNDERCUT_RANGE;
-    const stays = canStop ? 1 - logistic(dot(stopFeatures(r, me, model), model.stop_weights)) : 1;
-    const inFront = stays * logistic(1.7 * (gap - r.gap) / model.loss_spread);
+    const canStop = !r.inPit && r.behind > me.behind - UNDERCUT_RANGE;
+    const stays = canStop ? 1 - logistic(dot(stopFeatures(r, me, model), weights)) : 1;
+    const inFront = stays * logistic(1.7 * (gap - r.behind) / spread);
     mean += inFront;
     places = [...places, 0].map((p, n) => p * (1 - inFront) + (places[n - 1] ?? 0) * inFront);
   }
   const at = share => { let sum = 0; return 1 + places.findIndex(p => (sum += p) >= share); };
   return {
     gap, position: Math.round(mean), best: at(0.1), worst: at(0.9),
-    ahead: ahead && { name: ahead.name, by: gap - ahead.gap },
-    behind: behind && { name: behind.name, by: behind.gap - gap },
+    ahead: ahead && { name: ahead.name, by: gap - ahead.behind },
+    behind: behind && { name: behind.name, by: behind.behind - gap },
   };
 }
 
-// Chance that a car `gap` seconds behind gets ahead by stopping `wait` laps earlier.
-export function undercutChance(gap, model, wait = 1) {
-  if (!(gap >= 0 && gap <= UNDERCUT_RANGE)) return null;
-  return logistic(dot([1, gap, wait], model.undercut.weights));
+// The car just in front on the road after a stop, if it is on a different lap.
+export function lapTraffic(view, name, gap, usual) {
+  const near = view.rows.filter(r => r.name !== name && Number.isFinite(r.behind) && Math.abs(gap - r.behind) > usual / 2)
+    .map(r => ({ name: r.name, by: (((gap - r.behind) % usual) + usual) % usual }))
+    .sort((a, b) => a.by - b.by)[0];
+  return near && near.by <= TRAFFIC ? near : null;
 }
 
-export const safetyCarChance = (model, laps) => 1 - (1 - model.sc_rate) ** laps;
+// Chance that a car `gap` seconds behind gets ahead by stopping first, if the rival answers within
+// a few laps. `penalty` is any time penalty the car has to serve, less the rival's.
+export function undercutChance(gap, model, penalty = 0) {
+  if (!(gap >= 0 && gap <= UNDERCUT_RANGE)) return null;
+  return logistic(dot([1, gap + penalty], model.undercut.weights_before));
+}
+
+// Chance of a safety car or virtual safety car in the next laps, after lap 1.
+export const cautionChance = (rate, laps) => 1 - (1 - rate) ** laps;
 
 // Average of a car's last few laps, leaving out pit laps and any lap that was not green.
 export function recentPace(race, name, lap, count = 3) {

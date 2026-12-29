@@ -73,14 +73,14 @@ def smooth(times, values, at, window: float = WINDOW, least: int = LEAST) -> np.
     return out
 
 
-def look_near(frame: np.ndarray, box: np.ndarray, best_box) -> np.ndarray:
+def look_near(frame: np.ndarray, box: np.ndarray, best_box, zooms=ZOOMS) -> np.ndarray:
     """Score and box from several looks at the area around an earlier box.
 
     Each look uses a different zoom, plain and mirrored, and the box is the middle
     one of those that see the car. Too little agreement scores zero.
     """
     looks = []
-    for zoom in ZOOMS:
+    for zoom in zooms:
         side = int(np.clip(zoom * max(box[2] - box[0], box[3] - box[1]), 96, frame.shape[0]))
         left = int(np.clip((box[0] + box[2] - side) / 2, 0, frame.shape[1] - side))
         top = int(np.clip((box[1] + box[3] - side) / 2, 0, frame.shape[0] - side))
@@ -95,15 +95,15 @@ def look_near(frame: np.ndarray, box: np.ndarray, best_box) -> np.ndarray:
     return np.concatenate([[sure[:, 0].max()], np.median(sure[:, 1:], axis=0)])
 
 
-def scan(frame: np.ndarray, band: tuple[int, int], best_box) -> np.ndarray:
+def scan(frame: np.ndarray, band: tuple[int, int], best_box, zooms=ZOOMS) -> np.ndarray:
     """Search the band of the frame that holds the track, then look closer at the best match."""
     side = band[1] - band[0]
     found = [best_box(frame[band[0]:band[1], left:left + side]) + [0, left, band[0], left, band[0]]
              for left in range(0, frame.shape[1] - side + 1, STEP)]
-    return look_near(frame, max(found, key=lambda hit: hit[0])[1:], best_box)
+    return look_near(frame, max(found, key=lambda hit: hit[0])[1:], best_box, zooms)
 
 
-def follow(times, frames, band: tuple[int, int], best_box):
+def follow(times, frames, band: tuple[int, int], best_box, zooms=ZOOMS):
     """Yield score, box and whether it counts as the car, for each frame in turn.
 
     Uses only the frames so far.
@@ -111,7 +111,7 @@ def follow(times, frames, band: tuple[int, int], best_box):
     last, seen = None, -np.inf
     for time, frame in zip(times, frames):
         following = last is not None and time - seen <= LOST
-        hit = look_near(frame, last, best_box) if following else scan(frame, band, best_box)
+        hit = look_near(frame, last, best_box, zooms) if following else scan(frame, band, best_box, zooms)
         wide, high = hit[3] - hit[1], hit[4] - hit[2]
         good = hit[0] > (KEEP if following else START) and SHAPE[0] < wide / high < SHAPE[1]
         if good and following:

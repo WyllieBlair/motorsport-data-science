@@ -1,0 +1,4 @@
+Setting,WithDistance,MeasuredPercent,MeasuredP90,LineMetres,FalseAlarms,Empty
+detections-lite0,0.738,4.726,16.186,0.97,46,600
+detections-two,0.641,7.304,21.113,1.351,7,600
+detections,0.88,6.974,17.093,1.299,13,600
