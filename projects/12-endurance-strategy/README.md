@@ -25,11 +25,11 @@ The tests check the policy against trying every possible plan in a short race, a
 
 | Input | Value | Source |
 |---|---|---|
-| Race length | 778 laps | Average winner's distance: [2022](https://www.racing-reference.info/race-results/2022_Rolex_24_at_Daytona/TU), [2023](https://www.racing-reference.info/race-results/2023_Rolex_24_at_Daytona/TU), [2024](https://www.racing-reference.info/race-results/2024_Rolex_24_at_Daytona/TU) |
+| Race length | 778 laps, the average for winners | Results: [2022](https://www.racing-reference.info/race-results/2022_Rolex_24_at_Daytona/TU), [2023](https://www.racing-reference.info/race-results/2023_Rolex_24_at_Daytona/TU), [2024](https://www.racing-reference.info/race-results/2024_Rolex_24_at_Daytona/TU) |
 | Cautions | 47 over the three races, averaging 6.3 laps | Same pages |
-| Full tank | 31 laps | [Stints of about 50 minutes](https://racer.com/2024/01/27/tire-limits-force-rethinks-on-rolex-24-strategy), at an assumed 97 seconds a lap |
+| Full tank | 31 laps: 50 minutes, assuming 97 seconds a lap | [RACER](https://racer.com/2024/01/27/tire-limits-force-rethinks-on-rolex-24-strategy) |
 | Full refuel | 40 seconds | [RACER](https://racer.com/2023/01/27/virtual-energy-will-determine-gtp-pit-stop-time) |
-| Tyre sets | 20 for the race | [21 for qualifying and the race](https://racer.com/2024/01/27/tire-limits-force-rethinks-on-rolex-24-strategy) |
+| Tyre sets | 20 for the race, of 21 with qualifying | [RACER](https://racer.com/2024/01/27/tire-limits-force-rethinks-on-rolex-24-strategy) |
 | Driving limit | 4 hours in any 6 | [Grande Prêmio](https://grandepremio.com/en/endurance/max-verstappen-can-drive-for-13-hours-at-daytona-the-rule-that-matters-most-limits-him-to-four/) |
 | Fuel used under caution | Half as much per lap | Assumed |
 | Time lost by a caution stop | 15 seconds | Assumed |
