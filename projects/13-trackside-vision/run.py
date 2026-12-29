@@ -132,12 +132,30 @@ def plot_example(test: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 
-def main() -> None:
-    camera = json.loads((HERE / "results" / "camera.json").read_text())
-    table = measure(pd.read_csv(HERE / "results" / "detections.csv").sort_values("Time"), camera)
+def load(path: Path, camera: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Frames with the car in view, numbered by pass, and frames without it."""
+    table = measure(pd.read_csv(path).sort_values("Time"), camera)
     view = table[table["InView"] & (table["Ahead"] < FAR)].copy()
     view["Pass"] = (view["Time"].diff() > NEW_PASS).cumsum() + 1
-    empty = table[table["OutOfView"]]
+    return view, table[table["OutOfView"]]
+
+
+def compare(camera: dict) -> pd.DataFrame:
+    """The same test for each detector setting saved by detect.py, each with its own calibration."""
+    rows = []
+    for path in sorted((HERE / "results").glob("detections*.csv")):
+        view, empty = load(path, camera)
+        learn, test = view[view["Pass"] <= LEARN], view[view["Pass"] > LEARN]
+        found = line_errors(estimate(test, calibrate(learn[learn["Found"]])))
+        rows.append({"Setting": path.stem, "WithDistance": found["Measured"].notna().mean(),
+                     **errors(found, ["Measured"]), "LineMetres": found["Across"].abs().median(),
+                     "FalseAlarms": int(empty["Found"].sum()), "Empty": len(empty)})
+    return pd.DataFrame(rows)
+
+
+def main() -> None:
+    camera = json.loads((HERE / "results" / "camera.json").read_text())
+    view, empty = load(HERE / "results" / "detections.csv", camera)
     learn, test = view[view["Pass"] <= LEARN], view[view["Pass"] > LEARN]
 
     fixed = calibrate(learn[learn["Found"]])
@@ -169,6 +187,9 @@ def main() -> None:
     seconds = ((found["Measured"] - found["Ahead"]) / found["Speed"]).abs()
     print("Gap error in seconds: median", round(seconds.median(), 3), "p90", round(seconds.quantile(0.9), 3))
 
+    settings = compare(camera)
+    print(settings.round(3).to_string())
+    settings.round(3).to_csv(HERE / "results" / "settings.csv", index=False)
     scores.round(3).to_csv(HERE / "results" / "scores.csv", index=False)
     plot_distance(found, ASSETS / "trackside-vision.png")
     if FRAMES.exists():

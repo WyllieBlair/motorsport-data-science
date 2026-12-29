@@ -33,6 +33,30 @@ Every driver's rating in every season is in [`ratings.csv`](results/ratings.csv)
 
 **The makes still come out level.** This model also estimates Ford against Holden and Chevrolet, the subject of [Supercars parity](../15-supercars-parity). Over all seasons the gap is 0.0 places, give or take 1.1. The two seasons that stood out there are a little clearer here: Ford ahead by 3.9 places in 2019 (range 0.7 to 7.1) and Chevrolet ahead by 3.0 in 2023 (range 0.1 to 5.8).
 
+## What if retirements count?
+
+The main ratings use only races a driver finished. Counting each retirement or disqualification as last place changes little:
+
+| Driver | Rank | Races not finished | Rank with retirements |
+|---|---|---|---|
+| Matt Payne | 1 | 6% | 1 |
+| Broc Feeney | 2 | 3% | 2 |
+| Cam Waters | 3 | 0% | 3 |
+| Brodie Kostecki | 4 | 3% | 4 |
+| Chaz Mostert | 5 | 14% | 5 |
+| Anton de Pasquale | 6 | 3% | 6 |
+| Ryan Wood | 7 | 9% | 9 |
+| Will Brown | 8 | 6% | 7 |
+| Kai Allen | 9 | 0% | 8 |
+| Andre Heimgartner | 10 | 6% | 10 |
+
+- **The order hardly moves**, because cars now finish 95% of races. The top two get closer: 8.6 places for Payne and 8.3 for Feeney, against 9.1 and 7.8.
+- **Predictions get no better.** With retirements the model picks the better teammate 82% of the time, against 83% without, so finishes alone stay the main rating.
+- **Not finishing is only partly the driver.** A driver's rate follows the year before weakly in the same team (correlation 0.23) and more weakly after a move (0.14, which could be nothing).
+- **Crashes cannot be told from breakdowns.** The season tables say only that a car retired, not why.
+
+All 24 drivers are in [`retirements.csv`](results/retirements.csv).
+
 ## Method
 
 1. **Score each finish** by its place in the field, and average the scores over each round. This uses 16,703 results by 142 drivers from 2003 to 2026.
@@ -58,7 +82,7 @@ For each season from 2010, the model used only earlier seasons to predict the ga
 ## Limits
 
 - **Past ratings use hindsight.** The model sees a driver's whole career, so a 2010 rating is informed by 2011. Only the test above is limited to earlier seasons.
-- **Only finishers count.** A driver who crashes often is not marked down for it.
+- **The main ratings count only finishers.** The section on retirements shows the difference.
 - **Shared-car races are left out**, including the Bathurst 1000.
 - **Teammates are assumed to have equal cars.** If one gets better equipment or staff, that counts as driving.
 - **Single-car teams are harder to judge**, because there is no teammate to compare with.
@@ -67,7 +91,7 @@ For each season from 2010, the model used only earlier seasons to predict the ga
 
 ## Next steps
 
-Count crashes and retirements, so that a rating covers finishing the race as well as pace.
+Separate crashes from breakdowns, using the separate Wikipedia page that some rounds have. Pages do not exist for every round, so only part of each season could be covered.
 
 ## Reproduce it
 
@@ -77,6 +101,6 @@ Install the repo as described in the [main README](../../README.md), then from t
 python run.py
 ```
 
-It takes about a minute, plus the time to download 24 pages if the parity project has not done so already. The code is in [`src/racelab/ratings.py`](../../src/racelab/ratings.py) and [`src/racelab/parity.py`](../../src/racelab/parity.py).
+It takes about two minutes, plus the time to download 24 pages if the parity project has not done so already. The code is in [`src/racelab/ratings.py`](../../src/racelab/ratings.py) and [`src/racelab/parity.py`](../../src/racelab/parity.py).
 
 Data: the season pages of the [Supercars Championship on Wikipedia](https://en.wikipedia.org/wiki/Supercars_Championship), by their contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The tables in `results/` are estimates made from it, shared under the same licence. This project is not associated with Supercars or any team.

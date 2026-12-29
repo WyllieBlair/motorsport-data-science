@@ -65,3 +65,30 @@ def validate(scores: pd.DataFrame, first_test: int) -> pd.DataFrame:
     jobs = [(scores, year) for year in range(first_test, int(scores["Year"].max()) + 1)]
     with ProcessPoolExecutor() as pool:
         return pd.DataFrame([row for rows in pool.map(_test_season, jobs) for row in rows])
+
+
+def with_retirements(starters: pd.DataFrame) -> pd.DataFrame:
+    """Place every car that did not finish behind all those that did, sharing the last places."""
+    return starters.assign(Place=starters["Place"].fillna(len(starters)))
+
+
+def retirement_rates(starters: pd.DataFrame, min_races: int = 15) -> pd.DataFrame:
+    """Share of races not finished by each driver in each season, and how far that is from the season's average."""
+    out = starters.assign(Rate=starters["Place"].isna())
+    table = out.groupby(["Year", "Driver"]).agg(Rate=("Rate", "mean"), Races=("Rate", "size"),
+                                                Team=("Team", "last")).reset_index()
+    table["AboveAverage"] = table["Rate"] - table["Year"].map(out.groupby("Year")["Rate"].mean())
+    return table[table["Races"] >= min_races].reset_index(drop=True)
+
+
+def repeats(rates: pd.DataFrame) -> pd.DataFrame:
+    """How closely a driver's retirement rate follows the season before, for those who stayed and those who moved."""
+    pairs = rates.assign(Year=rates["Year"] + 1).merge(rates, on=["Year", "Driver"], suffixes=("Before", ""))
+    stayed = pairs["TeamBefore"] == pairs["Team"]
+    rows = []
+    for name, chosen in (("Same team", pairs[stayed]), ("New team", pairs[~stayed])):
+        link = chosen["AboveAverageBefore"].corr(chosen["AboveAverage"])
+        margin = 1.96 / np.sqrt(len(chosen) - 3)  # on Fisher's scale
+        rows.append({"Drivers": name, "Pairs": len(chosen), "Correlation": link,
+                     "Low": np.tanh(np.arctanh(link) - margin), "High": np.tanh(np.arctanh(link) + margin)})
+    return pd.DataFrame(rows)

@@ -1,0 +1,16 @@
+{
+  "title": "Driving style analysis",
+  "order": 18,
+  "skill": "Performance",
+  "question": "Which driving habits cost lap time, and in which corners?",
+  "status": "First results",
+  "finding": "Five of my simulator laps of Imola, with every lost tenth traced to a cause. Slowing too much for Tamburello cost the most, even against a lap from the same session. ABS was not to blame.",
+  "image": "assets/driving-style-causes.png",
+  "alt": "Seconds lost in each corner of Imola, split into eight causes. Brake pressure at Tamburello is the largest loss at 1.05 seconds, partly offset by other causes, for a total of 0.40. Brake pressure at Piratella cost 0.32. Tosa and Acque Minerali lost most from arriving slowly.",
+  "terms": [
+    "Telemetry",
+    "Clean lap",
+    "Trail braking",
+    "95% interval"
+  ]
+}

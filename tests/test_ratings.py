@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from racelab.parity import fit
-from racelab.ratings import rate, teammate_gaps, validate
+from racelab.ratings import rate, retirement_rates, teammate_gaps, validate, with_retirements
 
 CARRY, YEARS = 0.9, 10
 
@@ -49,3 +49,11 @@ def test_teammate_gap_uses_only_shared_rounds():
     rows += [{"Year": 1, "Round": 9, "Driver": "a", "Team": "t", "Score": 9.0}]
     pair = teammate_gaps(pd.DataFrame(rows)).iloc[0]
     assert pair["Gap"] == pytest.approx(0.3) and pair["Rounds"] == 6
+
+
+def test_retirements_share_last_place_and_are_counted():
+    starters = pd.DataFrame([{"Year": 1, "Round": r, "Race": r, "Driver": d, "Team": "t", "Make": "Ford", "Place": p}
+                             for r in range(20) for d, p in (("a", 1.0), ("b", 2.0), ("c", None if r < 5 else 3.0))])
+    assert (with_retirements(starters).query("Driver == 'c' and Race < 5")["Place"] > 2).all()
+    rates = retirement_rates(starters).set_index("Driver")["Rate"]
+    assert rates["c"] == pytest.approx(0.25) and rates["a"] == 0

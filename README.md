@@ -23,6 +23,7 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Supercars parity](projects/15-supercars-parity) | Is Ford against Holden and Chevrolet a fair fight in Supercars? |
 | [Bathurst 1000 starting place](projects/16-bathurst-grid) | How much does the starting place matter in the Bathurst 1000? |
 | [Supercars driver ratings](projects/17-supercars-driver-ratings) | Who are the best Supercars drivers once the car is taken out? |
+| [Driving style analysis](projects/18-driving-style) | Which driving habits cost lap time, and in which corners? |
 
 Every project has a folder in `projects/`. Its README says whether there are results yet.
 

@@ -2,7 +2,7 @@
 
 **Question:** what would a strategist need to see, lap by lap, in a replayed race?
 
-**Answer:** mostly one thing: where the car comes out if it stops now. The dashboard forecasts that for any driver on any lap of a 2025 or 2026 race. On 912 real stops it was 0.99 places out on average, and within one place 82% of the time.
+**Answer:** mostly one thing: where the car comes out if it stops now. The dashboard forecasts that for any driver on any lap of a 2025 or 2026 race. On 907 real stops it was 0.99 places out on average, and within one place 81% of the time.
 
 ![The dashboard on lap 18 of the 2025 Japanese Grand Prix](../../docs/assets/pit-wall.png)
 
@@ -16,46 +16,56 @@ A strategist has seconds to decide whether to stop. The question is rarely how l
 
 - **After a stop:** the expected place, a likely range, and the gaps to the cars in front and behind.
 - **Cost of a stop:** measured from this race once three cars have stopped, and from earlier races before that.
-- **Undercut:** the chance of passing the car ahead by stopping first, and the risk from the car behind. Both come from the [undercut analysis](../06-undercut-analysis).
+- **If a safety car came out now:** where the same stop would put them, when it is cheaper and many rivals stop too.
+- **Penalties:** a time penalty counts in the cost and the undercut from the moment it is announced.
+- **Traffic:** a warning if a car on another lap would be just in front on the road.
+- **Undercut:** the chance of passing the car ahead by stopping first, and the risk from the car behind, before anyone knows when the rival will answer. Both come from the [undercut analysis](../06-undercut-analysis).
 - **Tyres and pace:** tyre age against when teams usually stop, and recent pace against the car ahead.
-- **Safety car:** the average chance over the next five laps.
+- **Safety car chance:** the average over the next five laps.
 
 Everything on the screen uses only laps finished by that point. A test changes the rest of the race and checks that the screen stays the same.
 
 ## How good are the forecasts?
 
-Settings were learned from 2023 and 2024. The test covers every stop in 2025 and 2026 that could be measured, comparing the forecast from the lap before with the place after the out lap.
+Settings were learned from 2023 and 2024. The test covers every stop in 2025 and 2026 that could be measured, comparing the forecast from the lap before with the place after the out lap. For a safety car, the forecast is told that it came out on the lap of the stop, as a team would know.
 
 | Stops | Number | Forecast, places out | Usual drop, places out | Within one place | In the 80% range |
 |---|---|---|---|---|---|
-| Green flag, 2025 | 510 | 1.10 | 2.53 | 79% | 79% |
-| Green flag, 2026 | 402 | 0.85 | 1.95 | 86% | 83% |
-| Safety car | 11 | 0.45 | 2.64 | 91% | 82% |
-| Virtual safety car | 13 | 1.69 | 1.38 | 46% | 23% |
+| Green flag, 2025 | 508 | 1.10 | 2.55 | 78% | 80% |
+| Green flag, 2026 | 399 | 0.85 | 1.81 | 84% | 83% |
+| Green flag, a lap or more down | 91 | 0.52 | 1.20 | 95% | 88% |
+| Safety car | 92 | 1.38 | 1.63 | 67% | 72% |
+| Virtual safety car | 99 | 1.03 | 2.04 | 78% | 84% |
 
-"Usual drop" assumes that every stop costs the typical number of places in 2023 and 2024: four under green, and two under a safety car or virtual safety car.
+"Usual drop" assumes that every stop costs the typical number of places in 2023 and 2024: four under green, one if already lapped, one under a safety car and three under a virtual one.
 
-The first version assumed that nobody else stopped. It was 1.05 places out, and within one place 76% of the time. Allowing for rivals stopping on the same lap was developed on 2023 and 2024 only.
+- **Rivals who stop too:** under green, assuming that nobody else stops was 1.08 places out. Under a safety car it was 1.59, and under a virtual one 1.65.
+- **The version before this one** ignored lapped cars and penalties. It was 1.04 places out on the same green flag stops. It also could not forecast most safety car stops.
+- **Traffic:** stops that came out just behind a car on another lap cost about 1.5 seconds more than others in 2023 and 2024, and 1.3 in the later seasons. The dashboard says so, but does not add it to the forecast.
 
-Under a virtual safety car the forecast was worse than the usual drop, so the screen calls it a rough guess. The safety car rows are small because most teams stop as soon as it comes out, before the forecast could know about it.
+The changes were developed on 2023 and 2024. The later seasons had been used to test the first version, so this is not a fully independent test. The place after a stop is also now read when that car finishes its out lap. Before, a car that had just been lapped was read too early.
 
 ## Method
 
 1. **Load:** your browser fetches laps, stints, pit stops and race control messages from [OpenF1](https://openf1.org). Nothing is stored on this site.
 2. **Rebuild the order:** line crossing times give the order and gaps after each lap.
 3. **Cost a stop:** the in lap and out lap, against cars that stayed out on the same laps.
-4. **Allow for rivals:** each has a chance of stopping on the same lap, learned from tyre age, stops made and how close they are.
+4. **Allow for rivals:** each has a chance of stopping on the same lap, learned from tyre age, stops made and how close they are. Under a safety car, one average did better: 54% stop, or 36% under a virtual one.
 5. **Forecast:** add the cost to the car's gap, and count the cars likely to be in front.
 
 The browser and the test run the same code, in [`docs/pit-wall/engine.js`](../../docs/pit-wall/engine.js).
 
 ## Limits
 
-- **Rivals stopping under a safety car** are not modelled, although most of the field often does.
-- **Lapped cars are ignored** as traffic, and cars a lap down get no forecast.
-- **The safety car chance is one average** for every circuit and lap. The [safety car project](../08-safety-car-probability) found that a circuit's own record predicts worse, but also that lap 1 is far riskier than the rest.
+- **Safety cars are still the weak spot.** Teams tend to stop together or not at all, and the model treats each one separately.
+- **The safety car chance is one average** for every circuit and every lap after the first. The [safety car project](../08-safety-car-probability) found that a circuit's own record predicts worse.
 - **It replays past races.** It needs OpenF1 to be up, and OpenF1 closes free access while an F1 session is running.
-- **Not tested on people:** the plan was to time users answering strategy questions with this screen and with a timing page. That has not been done.
+
+## Next steps
+
+- **Done:** rivals stopping under a safety car, lapped cars, time penalties, and a safety car chance that leaves out lap 1.
+- **Needs people:** the plan was to time users answering strategy questions with this screen and with a timing page. That takes real volunteers, so it has not been done, and nothing here shows that the screen helps anyone decide.
+- **Not possible for free:** live races. OpenF1 closes free access while a session is running.
 
 ## Reproduce it
 

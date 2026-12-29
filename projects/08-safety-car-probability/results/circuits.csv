@@ -1,27 +1,37 @@
 Circuit,Races,Seen,Chance,Low,High
-Austin,4,0.25,0.4589,0.3886,0.5308
-Baku,4,0.75,0.4601,0.3927,0.529
-Catalunya,4,0.25,0.4984,0.4224,0.5754
-Hungaroring,4,0.0,0.4994,0.4214,0.5785
-Imola,2,0.5,0.5009,0.4246,0.5783
-Interlagos,4,0.75,0.5429,0.465,0.6209
-Jeddah,3,1.0,0.4494,0.3822,0.5183
-Kuala Lumpur,1,1.0,0.4847,0.4123,0.5583
-Las Vegas,4,0.5,0.4555,0.3887,0.5237
-Lusail,4,0.75,0.487,0.4158,0.5593
-Madring,1,0.0,0.4688,0.3952,0.5438
-Melbourne,4,0.5,0.503,0.4313,0.5756
-Mexico City,4,0.75,0.5426,0.4648,0.6207
-Miami,4,0.5,0.4752,0.4041,0.5476
-Monte Carlo,4,0.25,0.554,0.4732,0.6347
-Montreal,4,0.75,0.5517,0.4746,0.6288
-Monza,4,0.25,0.4464,0.378,0.5164
-Sakhir,3,0.3333,0.469,0.3972,0.5423
-Shanghai,3,0.6667,0.4887,0.4174,0.5612
-Silverstone,4,0.75,0.4867,0.4185,0.556
-Singapore,4,0.25,0.4831,0.4092,0.5583
-Spa-Francorchamps,4,0.25,0.3945,0.3336,0.4576
-Spielberg,4,0.5,0.503,0.4245,0.5825
-Suzuka,4,0.5,0.4462,0.3779,0.5162
-Yas Marina Circuit,4,0.0,0.4547,0.3833,0.5277
-Zandvoort,4,0.5,0.5589,0.4811,0.6366
+Albert Park Grand Prix Circuit,15,0.6,0.5503,0.4698,0.6312
+Circuit of the Americas,14,0.3571,0.4585,0.3783,0.5415
+Bahrain International Circuit,16,0.5,0.4916,0.413,0.5719
+Baku City Circuit,10,0.6,0.545,0.4608,0.6298
+Buddh International Circuit,3,0.0,0.4666,0.3643,0.573
+Circuit de Barcelona-Catalunya,17,0.2353,0.4197,0.342,0.5011
+Hockenheimring,6,0.5,0.5706,0.4714,0.6698
+Hungaroring,17,0.2941,0.4617,0.3808,0.5452
+Autodromo Enzo e Dino Ferrari,5,0.8,0.527,0.4266,0.6289
+Autódromo José Carlos Pace,16,0.625,0.5965,0.5152,0.6772
+Istanbul Park,4,0.0,0.4482,0.3507,0.5503
+Jeddah Corniche Circuit,5,1.0,0.5021,0.4102,0.5962
+Lusail International Circuit,5,0.6,0.507,0.4103,0.6058
+Madring,1,0.0,0.4821,0.376,0.5919
+Marina Bay Street Circuit,15,0.7333,0.636,0.5588,0.712
+Miami International Autodrome,5,0.6,0.507,0.4103,0.6058
+Circuit de Monaco,16,0.625,0.6496,0.5701,0.7274
+Autodromo Nazionale di Monza,17,0.3529,0.4151,0.3415,0.4921
+Autodromo Internazionale del Mugello,1,1.0,0.5458,0.4375,0.6551
+Nürburgring,3,0.6667,0.5198,0.4162,0.6253
+Autódromo Internacional do Algarve,2,0.5,0.5299,0.4192,0.6424
+Red Bull Ring,15,0.4667,0.4609,0.3771,0.5476
+Circuit Paul Ricard,4,0.5,0.457,0.3624,0.5556
+Autódromo Hermanos Rodríguez,11,0.5455,0.4981,0.4068,0.5914
+Sepang International Circuit,9,0.3333,0.502,0.4134,0.5924
+Shanghai International Circuit,13,0.5385,0.5171,0.4345,0.6011
+Silverstone Circuit,18,0.6667,0.5369,0.4618,0.6126
+Sochi Autodrom,8,0.625,0.4627,0.3751,0.5535
+Circuit de Spa-Francorchamps,17,0.5294,0.4308,0.3589,0.5055
+Suzuka Circuit,15,0.5333,0.4491,0.3708,0.5302
+Valencia Street Circuit,3,0.6667,0.5085,0.4071,0.6121
+Las Vegas Strip Street Circuit,4,0.5,0.4917,0.398,0.5879
+Circuit Gilles Villeneuve,15,0.5333,0.5616,0.4776,0.6457
+Yas Marina Circuit,17,0.2941,0.4168,0.3428,0.4942
+Korean International Circuit,4,0.75,0.5754,0.479,0.6717
+Circuit Park Zandvoort,6,0.5,0.605,0.5053,0.7036

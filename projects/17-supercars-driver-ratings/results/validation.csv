@@ -1,2 +1,3 @@
-Pairs,ModelPicksBetter,LastYearPicksBetter,ModelError,LastYearError,EqualTeammatesError,GainOnLastYear,GainOnLastYearMargin95,GainOnEqual,GainOnEqualMargin95,Inside80
-289,0.834,0.817,0.293,0.33,0.49,0.037,0.028,0.197,0.044,0.872
+Ratings,Pairs,ModelPicksBetter,LastYearPicksBetter,ModelError,LastYearError,EqualTeammatesError,GainOnLastYear,GainOnLastYearMargin95,GainOnEqual,GainOnEqualMargin95,Inside80
+Finishes only,289,0.834,0.817,0.293,0.33,0.49,0.037,0.028,0.197,0.044,0.872
+Retirements as last,289,0.824,0.834,0.297,0.341,0.48,0.044,0.028,0.184,0.042,0.844

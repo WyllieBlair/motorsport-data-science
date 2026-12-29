@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from racelab.startplace import bootstrap, fit_power, leave_one_out, win_chance
+from racelab.startplace import add_gap, bootstrap, compare, fit_both, fit_power, leave_one_out, win_chance
 from racelab.supercars import LAST, bathurst
 
 HERE = Path(__file__).parent
@@ -52,7 +52,7 @@ def plot(cars: pd.DataFrame, path: Path) -> None:
 
 
 def main() -> None:
-    races = [bathurst(y) for y in range(FIRST, LAST + 1)]
+    races = [add_gap(bathurst(y)) for y in range(FIRST, LAST + 1)]
     cars = pd.concat(races)
     rng = np.random.default_rng(SEED)
 
@@ -77,11 +77,21 @@ def main() -> None:
                                 "EqualLogLoss": tested["Equal"].mean(), "Improvement": gain.mean(),
                                 "Margin95": 1.96 * gain.std(ddof=1) / np.sqrt(len(gain)),
                                 "RacesImproved": int((gain > 0).sum())}])
-    winners = cars.loc[place == 1, ["Year", "Grid", "Drivers", "Team"]]
+    (power, pace), drawn = fit_both(races, 2000, rng)
+    low, high = np.quantile(drawn, [0.025, 0.975], axis=0)
+    # Between two cars with the same qualifying time, how much likelier the one ahead on the grid is to win.
+    speed = pd.DataFrame([{"Power": power, "PowerLow": low[0], "PowerHigh": high[0], "Pace": pace, "PaceLow": low[1],
+                           "PaceHigh": high[1], "PoleOverTenth": 10**power, "PoleOverTenthLow": 10 ** low[0],
+                           "PoleOverTenthHigh": 10 ** high[0], "TenthPercentQuicker": np.exp(pace / 10)}])
+    models = compare(races)
+    gain = models["Grid"] - models["Pace"]
+    versus = pd.DataFrame([{**{f"{k}LogLoss": models[k].mean() for k in ("Equal", "Grid", "Pace", "Both")},
+                            "PaceOverGrid": gain.mean(), "Margin95": 1.96 * gain.std(ddof=1) / np.sqrt(len(gain))}])
+    winners = cars.loc[place == 1, ["Year", "Grid", "Gap", "Drivers", "Team"]]
 
     results = HERE / "results"
     results.mkdir(exist_ok=True)
-    for name, frame in {"eras": pd.DataFrame(eras), "zones": zones, "validation": validation,
+    for name, frame in {"eras": pd.DataFrame(eras), "zones": zones, "validation": validation, "speed": speed, "speed-validation": versus,
                         "winners": winners}.items():
         frame.round(3).to_csv(results / f"{name}.csv", index=False)
         print(frame.round(3).to_string(index=False), end="\n\n")

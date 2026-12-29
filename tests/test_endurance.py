@@ -50,6 +50,23 @@ def test_cautions_have_the_requested_rate_and_length():
     assert (track[:, 1:][track[:, :-1] == CLOSED] == OPEN).all()
 
 
+def test_clustered_cautions_keep_the_same_total():
+    race = replace(RACE, laps=2_000)
+    even, uneven = (draw_cautions(race, 200, after_restart=factor) for factor in (1, 3))
+    assert (uneven == CLOSED).sum() == pytest.approx((even == CLOSED).sum(), rel=0.1)
+    for track, factor in ((even, 1), (uneven, 3)):
+        restart = (track[:, 1:-1] == GREEN) & (track[:, :-2] != GREEN)
+        soon = (track[:, 2:][restart] == CLOSED).mean()
+        assert soon / ((track == CLOSED).sum() / (track == GREEN).sum()) == pytest.approx(factor, rel=0.3)
+
+
+def test_short_fills_help_only_when_time_matters():
+    assert solve(RACE, (0.25, 0.5))[0] <= solve(RACE)[0] + 1e-3
+    # One extra lap of fuel is needed. Filling up before the caution would be a waste of a full refuel.
+    race = replace(RACE, laps=30, caution_rate=0.2, refuel=200)
+    assert solve(race, (0.25, 0.5))[0] < solve(race)[0] - 1
+
+
 def test_longest_drive_counts_hours_inside_the_window():
     # One-hour laps, a stop every lap, two stints each for two drivers.
     stops = np.ones((1, 12), dtype=bool)

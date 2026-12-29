@@ -19,7 +19,7 @@ import pandas as pd
 from scipy.stats import norm
 
 from racelab.parity import fit, round_scores
-from racelab.ratings import rate, validate
+from racelab.ratings import rate, repeats, retirement_rates, validate, with_retirements
 from racelab.supercars import FIRST, LAST, results as standings, season, season_page
 
 HERE = Path(__file__).parent
@@ -60,7 +60,8 @@ def score(tested: pd.DataFrame) -> dict[str, float]:
 
 
 def main() -> None:
-    results_list = pd.concat([season(y) for y in range(FIRST, LAST + 1)]).dropna(subset="Team")
+    starters = pd.concat([season(y, retired=True) for y in range(FIRST, LAST + 1)]).dropna(subset="Team")
+    results_list = starters.dropna(subset="Place")
     scores = round_scores(results_list)
     model = fit(scores, carry_over=True)
     field = results_list.groupby(["Year", "Race"]).size().groupby("Year").mean()
@@ -82,7 +83,19 @@ def main() -> None:
     champions = champions.merge(ratings, left_on=["Year", "Champion"], right_on=["Year", "Driver"]).drop(columns="Driver")
     champions["TopRated"] = ratings.loc[ratings["Rank"] == 1, "Driver"].to_numpy()
 
-    tested = validate(scores, FIRST_TEST)
+    # The same again, with cars that did not finish counted as last.
+    all_scores = round_scores(with_retirements(starters))
+    now = sorted(current["Driver"])
+    counted = rate(fit(all_scores, carry_over=True), now, LAST).set_index("Driver")["Rating"]
+    rates = retirement_rates(starters)
+    comparison = current[["Rank", "Driver", "Places"]].merge(
+        rates.loc[rates["Year"] == LAST, ["Driver", "Races", "Rate"]], on="Driver", how="left")
+    size = starters.groupby(["Year", "Race"]).size()[LAST].mean()
+    comparison["PlacesWithRetirements"] = comparison["Driver"].map(counted) * size * norm.pdf(0)
+    comparison["RankWithRetirements"] = comparison["PlacesWithRetirements"].rank(ascending=False).astype(int)
+
+    tested = pd.DataFrame([{"Ratings": "Finishes only", **score(validate(scores, FIRST_TEST))},
+                           {"Ratings": "Retirements as last", **score(validate(all_scores, FIRST_TEST))}])
     makes = []
     for name, years in (("All", list(field.index)), ("2019", [2019]), ("2023", [2023])):
         gap, error = model.ford_gap(years)
@@ -94,11 +107,13 @@ def main() -> None:
                              **{f"Spread{k}": v for k, v in model.spread.items()}}])
     results = HERE / "results"
     results.mkdir(exist_ok=True)
-    tables = {"ratings": ratings, "champions": champions, "validation": pd.DataFrame([score(tested)]), "makes": pd.DataFrame(makes), "summary": summary}
+    tables = {"ratings": ratings, "champions": champions, "validation": tested, "makes": pd.DataFrame(makes), "retirements": comparison,
+              "retirements-repeat": repeats(rates), "summary": summary}
     for name, frame in tables.items():
         frame.round(3).to_csv(results / f"{name}.csv", index=False)
     print(current.round(1).to_string(index=False), champions.round(1).to_string(index=False),
-          tables["validation"].round(3).T, summary.round(3).T, tables["makes"].round(2), sep="\n\n")
+          tables["validation"].round(3).T, summary.round(3).T, tables["makes"].round(2),
+          tables["retirements"].round(2).to_string(index=False), tables["retirements-repeat"].round(2), sep="\n\n")
     plot(current, SITE_FIGURE)
 
 

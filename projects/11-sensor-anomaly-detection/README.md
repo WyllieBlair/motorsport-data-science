@@ -2,7 +2,7 @@
 
 **Question:** how quickly can a failing sensor be caught without false alarms?
 
-**Answer:** a car's speed sensor can be checked against its engine. Added to simple limits, that typically caught a stuck sensor in 6 seconds, a 5% error in 19 and a slow drift in 30. Simple limits alone missed almost all of the last two. The cost was one false alarm per car in about every two races, which is still five times the target. Brief spikes are hard to catch.
+**Answer:** a car's speed sensor can be checked against its engine. Added to simple limits, that typically caught a stuck sensor in 3 seconds, a 5% error in 18 and a slow drift in 31, in a season it had never seen. Simple limits alone missed almost all of the last two. The cost was one false alarm per car in about every five races, twice the target.
 
 ![Share of faults caught within a minute](../../docs/assets/sensor-anomaly.png)
 
@@ -17,41 +17,55 @@ A failing sensor can end a race or hide a real fault. Too many false alarms are 
     - Simple limits: an impossible jump in speed, or a reading that stays frozen.
     - Engine check: a gap between speed and engine over a few seconds, a small lasting bias, or many scattered bad samples.
 3. **Allow for quirks in the data.** The gear is reported slightly late and the match breaks down under braking, so the check waits two samples and skips braking.
-4. **Set the alarm levels** on 61 car races from eight 2024 rounds, allowing each method the same number of false alarms: one per ten car races.
+4. **Use separate alarm levels for unusual running.** Slow laps, and moments just after a low gear, get their own levels. A reading that stays frozen is normal at the pit lane speed limit, but suspicious at racing speed.
+5. **Set the alarm levels** on 89 car races from twelve 2024 rounds, allowing each method the same number of false alarms: one per ten car races.
 
 Every check uses only the past, so it could run live.
 
 ## How it was tested
 
-The telemetry is real. The faults are added by code, so the right answer is known. Five faults of each kind were added to each of 28 car races from four other 2024 rounds (Baku, Mexico City, Yas Marina and Zandvoort), giving 140 of each. These rounds were not looked at until the method was final.
+The telemetry is real. The faults are added by code, so the right answer is known. Five faults of each kind were added to each of 46 car races from six 2025 rounds (Sakhir, Suzuka, Miami, Spielberg, Monza and Singapore), giving 230 of each. Every choice was made on 2024 races before the 2025 ones were used.
 
 Typical (median) seconds until the alarm:
 
 | Fault | Simple limits | Engine check | Both together |
 |---|---|---|---|
-| Stuck at one value | 11.9 | 5.5 | 5.6 |
-| Drops out to zero | 0.3 | 1.6 | 0.3 |
-| Reads 5% low | Almost never caught | 18.5 | 19.2 |
-| Drifts by 0.5 km/h each second | Almost never caught | 30.1 | 30.1 |
-| One sample in ten spikes by 20 to 60 km/h | 44.5 | Mostly missed | 77.2 |
+| Stuck at one value | 3.2 | 5.2 | 3.3 |
+| Drops out to zero | 0.2 | 1.4 | 0.2 |
+| Reads 5% low | Almost never caught | 17.2 | 17.8 |
+| Drifts by 0.5 km/h each second | Almost never caught | 30.3 | 30.9 |
+| One sample in ten spikes by 20 to 60 km/h | 31.2 | Mostly missed | 45.9 |
 
-For spikes, both together caught 65% within two minutes, against 84% for simple limits alone.
+For spikes, both together caught 83% within two minutes, against 93% for simple limits alone.
+
+## Did separate levels help?
+
+Yes, in speed. With both checks together, against one set of levels from the same 2024 races:
+
+| | One set of levels | Separate levels |
+|---|---|---|
+| Stuck sensor, typical seconds | 5.5 | 3.3 |
+| Spikes caught within two minutes | 33% | 83% |
+| 5% error, typical seconds | 17.7 | 17.8 |
+| False alarms in 46 car races | 7 | 9 |
+
+They did not reduce false alarms: 7 against 9 is too close to call, and trials on the 2024 races gave a mixed answer too. The gain is that the limits at racing speed can be much tighter.
 
 ## Cutting the false alarms
 
-The first version raised 12 false alarms in 31 car races. Two were real trouble: on lap 64 in Austria, the alarm went off for both Max Verstappen and Lando Norris, on the lap they collided. Eight came around pit stops.
+The target is about 5 false alarms in the 46 test car races:
 
-The cause was second gear. At many circuits it is only used out of slow corners, where wheelspin spoils the few samples there are, so its multiple was learned wrongly. The error showed up when the car then held a steady 80 km/h in second gear in the pit lane. The fix is to skip any gear without enough good samples.
+| Method | Levels from 8 rounds | Levels from 12 rounds | Separate levels, 12 rounds |
+|---|---|---|---|
+| Simple limits | 17 | 10 | 7 |
+| Engine check | 12 | 9 | 7 |
+| Both together | 18 | 7 | 9 |
 
-False alarms in the four new rounds, with a target of about 3 for each method:
+Setting the levels on more races helped most, because a rare false alarm is only learned from if it happens in the races used.
 
-| Method | First version | Now |
-|---|---|---|
-| Simple limits | 6 | 6 |
-| Engine check | 28 | 10 |
-| Both together | 30 | 14 |
+An earlier fix was to stop trusting any gear without 200 good samples. Second gear is often used only out of slow corners, where wheelspin spoils its few samples. That cut the engine check's false alarms from 28 to 10 in four 2024 rounds. In the 2025 rounds it made no clear difference: 9 without it and 12 with it, both with levels from 8 rounds.
 
-The fix removed about half to two thirds of them, but every method still raises more than its target on new races. Four of the remaining 14 came from one car at Zandvoort, and four from the last lap in Baku.
+Not every false alarm is a mistake. On lap 64 in Austria in 2024 the alarm went off for both Max Verstappen and Lando Norris, on the lap they collided.
 
 ## Limits
 
@@ -59,11 +73,12 @@ The fix removed about half to two thirds of them, but every method still raises 
 - The check cannot tell which sensor has failed. A bad engine speed reading would look the same.
 - Public telemetry has about four samples a second. A team sees far more, and could react faster.
 - Nothing is checked in the opening laps, in first gear or at low engine speeds. The engine check also skips gears that are rarely used.
-- The four test rounds are from the same season as those used to set the levels.
+- Every method still raises more false alarms than its target on new races.
+- The 2025 rounds have now been used, so the next change needs other races for a fair test.
 
 ## Next steps
 
-Set separate alarm levels for unusual running, such as wheelspin and slow laps, and test them on another season.
+Cover a second sensor, such as engine speed or throttle, so that the check can say which one has failed.
 
 ## Reproduce it
 

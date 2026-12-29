@@ -38,6 +38,7 @@
   "Teammate": "Another driver in the same team, with the same kind of car.",
   "Telemetry": "Measurements sent from the car, such as speed, gear and throttle.",
   "Trackside": "Filmed from beside the track, rather than from a car.",
+  "Trail braking": "Easing off the brake while turning in, rather than finishing all the braking in a straight line.",
   "Typical error": "The middle error (the median): half the measurements were closer than this.",
   "Tyre compound": "The type of rubber. Soft tyres grip more and hard tyres are built to last longer.",
   "Tyre degradation": "How much slower a car gets as its tyres age.",

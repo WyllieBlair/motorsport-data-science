@@ -4,8 +4,8 @@
   "skill": "Race strategy",
   "question": "How likely is a safety car on any given lap at each circuit?",
   "status": "First results",
-  "finding": "The first lap is the risky one. It brought out a full safety car in about 13% of races, against 0.9% for each later lap. Four seasons are not enough to say which circuits are riskier.",
+  "finding": "The first lap is the risky one. It brought out a full safety car in about 16% of races since 2010, against 0.9% for each later lap. Circuits differ less than their reputations: from about 42% of races to 65%.",
   "image": "assets/safety-car-probability.png",
-  "alt": "Chance of a full safety car at each circuit. The share of races seen runs from 0% to 100%, but the model's estimates all fall between 39% and 56%, with overlapping ranges.",
+  "alt": "Chance of a full safety car at each circuit, since 2010. The share of races seen runs from 24% to 100%, but the model's estimates run only from 42% at Monza to 65% in Monaco, with overlapping ranges.",
   "terms": ["Safety car", "Virtual safety car", "Race control", "Log loss"]
 }

@@ -4,8 +4,13 @@
   "skill": "Performance",
   "question": "Is Ford against Holden and Chevrolet a fair fight in Supercars?",
   "status": "First results",
-  "finding": "Close to it, as far as race results can show. Since 2003 Fords have finished 1.6 places higher on average, but better teams and drivers explain that. The car alone has no clear advantage, though an edge of two or three places in one season could go unseen.",
+  "finding": "Nearly. Fords have finished 1.6 places higher on average since 2003, but better teams and drivers explain that. There were also far more Holdens and Chevrolets on most grids, and at equal numbers the model gives them an edge of about two places.",
   "image": "assets/supercars-parity.png",
   "alt": "Ford's advantage over Holden and Chevrolet in each Supercars season from 2003 to 2026, in finishing places. After allowing for teams and drivers, most seasons' 95% ranges include zero. Ford is furthest ahead in 2019 and furthest behind in 2006 and 2023.",
-  "terms": ["Make", "Parity", "Classified", "95% interval"]
+  "terms": [
+    "Make",
+    "Parity",
+    "Classified",
+    "95% interval"
+  ]
 }

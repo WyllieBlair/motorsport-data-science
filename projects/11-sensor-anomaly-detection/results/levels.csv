@@ -1,0 +1,7 @@
+Method,Running,Jump,Frozen,Gap,Bias,Scatter
+Simple limits,Usual,434.783,3.0,,,
+Simple limits,Unusual,266.667,12.359,,,
+Engine check,Usual,,,42.561,6.001,0.357
+Engine check,Unusual,,,39.647,6.042,0.333
+Both together,Usual,463.158,3.196,43.748,6.169,0.367
+Both together,Unusual,305.06,14.138,45.042,6.865,0.379

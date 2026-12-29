@@ -4,9 +4,9 @@
   "skill": "Race strategy",
   "question": "Which pit stop plan gives a driver the best range of finishing positions?",
   "status": "First results",
-  "finding": "Compare pit plans for any driver over 1,000 simulated races each. Tested on 18 real races, it got the usual number of stops right in 12, but predicted the finishing order no better than the starting grid did.",
+  "finding": "Compare pit plans for any driver over 1,000 simulated races each. Tested on 40 real races, it got the usual number of stops right in 27, and predicted the finishing order slightly better than the starting grid did.",
   "demo": "simulator/",
   "image": "assets/strategy-simulator.png",
-  "alt": "Three pit plans for Lando Norris at the 2026 Catalunya race, each with a chart of simulated finishing positions. The two one-stop plans average 5.0 and 5.3, and the two-stop plan 6.5.",
+  "alt": "Three pit plans for Lando Norris at the 2026 Catalunya race, each with a chart of simulated finishing positions. The two one-stop plans average 5.1 and 5.3, and the two-stop plan 6.0.",
   "terms": ["Grid", "Stint", "Tyre degradation", "Safety car", "Backtest", "95% interval", "80% range"]
 }

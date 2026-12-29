@@ -1,10 +1,13 @@
-Allowed,Method,FalseAlarms,PerCarRace,Jump,Frozen,Gap,Bias,Scatter
-0.1,Simple limits,6,0.214,366.667,11.775,,,
-0.1,Engine check,10,0.357,,,41.572,5.554,0.248
-0.1,Both together,14,0.5,396.634,12.737,41.842,5.59,0.25
-0.5,Simple limits,16,0.571,325.0,8.58,,,
-0.5,Engine check,31,1.107,,,34.657,4.448,0.205
-0.5,Both together,23,0.821,358.333,9.46,37.038,4.754,0.219
-0.1,"Simple limits, first version",6,0.214,366.667,11.775,,,
-0.1,"Engine check, first version",28,1.0,,,46.727,7.698,0.195
-0.1,"Both together, first version",30,1.071,446.78,14.348,46.727,7.698,0.195
+Version,Method,FalseAlarms,PerCarRace
+Eight rounds,Simple limits,17,0.37
+Eight rounds,Engine check,12,0.261
+Eight rounds,Both together,18,0.391
+One set of levels,Simple limits,10,0.217
+One set of levels,Engine check,9,0.196
+One set of levels,Both together,7,0.152
+Separate levels,Simple limits,7,0.152
+Separate levels,Engine check,7,0.152
+Separate levels,Both together,9,0.196
+Every gear trusted,Simple limits,17,0.37
+Every gear trusted,Engine check,9,0.196
+Every gear trusted,Both together,10,0.217

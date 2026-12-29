@@ -1,6 +1,8 @@
 Stops,Count,PlacesOut,UsualDropPlacesOut,NobodyElsePlacesOut,ExactShare,WithinOneShare,InRangeShare,MedianLossErrorSeconds
-Green, 2025,510,1.1,2.53,1.17,0.376,0.79,0.794,1.94
-Green, 2026,402,0.85,1.95,0.9,0.425,0.858,0.831,2.78
-Green, both,912,0.99,2.27,1.05,0.398,0.82,0.81,2.27
-Safety car,11,0.45,2.64,0.36,0.727,0.909,0.818,13.97
-Virtual safety car,13,1.69,1.38,1.69,0.231,0.462,0.231,1.72
+"Green, 2025",508,1.1,2.55,1.18,0.374,0.783,0.801,1.91
+"Green, 2026",399,0.85,1.81,0.94,0.441,0.842,0.83,2.7
+"Green, both",907,0.99,2.22,1.08,0.404,0.809,0.814,2.21
+"Green, penalty to serve",28,0.89,3.11,0.86,0.321,0.821,0.821,2.79
+"Green, a lap or more down",91,0.52,1.2,0.49,0.626,0.945,0.879,3.13
+Safety car,92,1.38,1.63,1.59,0.337,0.674,0.717,7.86
+Virtual safety car,99,1.03,2.04,1.65,0.313,0.778,0.838,3.89
