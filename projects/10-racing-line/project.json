@@ -3,5 +3,8 @@
   "level": "Advanced",
   "skill": "Vehicle modelling",
   "question": "How do the shortest, smoothest and fastest lines differ?",
-  "status": "Planned"
+  "status": "First results",
+  "finding": "In a simple car model the smoothest line is 2.7 seconds a lap slower than the fastest and the shortest is 13 seconds slower. The fastest also best matches real pole laps.",
+  "image": "assets/racing-line.png",
+  "alt": "The shortest, smoothest and fastest lines through a fast corner at the Hungaroring. The fastest turns in slightly later than the smoothest and carries about 70 km/h more, while the shortest slows to about 115 km/h."
 }
