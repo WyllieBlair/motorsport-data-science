@@ -66,7 +66,7 @@ Nissan, Mercedes-Benz, Volvo and Toyota are in the model as makes of their own, 
 
 ## Next steps
 
-Measure how much the starting place matters at the Bathurst 1000, and rate the drivers with the same model.
+Separate the changes made within a season, such as those to the Mustang in 2019 and 2023. The same data is used for [the Bathurst 1000 starting place](../16-bathurst-grid) and [driver ratings](../17-supercars-driver-ratings).
 
 ## Reproduce it
 

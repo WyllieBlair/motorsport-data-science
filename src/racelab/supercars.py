@@ -46,11 +46,11 @@ def page_title(year: int) -> str:
     return f"{year}_Supercars_Championship"
 
 
-def season_page(year: int) -> str:
-    """One season's page, keeping a local copy so reruns make no requests."""
-    cached = CACHE / f"{year}.html"
+def wiki_page(title: str, name: str) -> str:
+    """A Wikipedia page, keeping a local copy so reruns make no requests."""
+    cached = CACHE / f"{name}.html"
     if not cached.exists():
-        request = Request(f"https://en.wikipedia.org/wiki/{page_title(year)}", headers={"User-Agent": "racelab/0.1.0"})
+        request = Request(f"https://en.wikipedia.org/wiki/{title}", headers={"User-Agent": "racelab/0.1.0"})
         for attempt in range(RETRIES):
             try:
                 with urlopen(request, timeout=60) as response:
@@ -64,6 +64,10 @@ def season_page(year: int) -> str:
         cached.write_bytes(body)
         time.sleep(5)
     return cached.read_text(encoding="utf-8")
+
+
+def season_page(year: int) -> str:
+    return wiki_page(page_title(year), str(year))
 
 
 def clean(text: str) -> str:
@@ -196,3 +200,29 @@ def season(year: int) -> pd.DataFrame:
     found = pd.DataFrame(rows)
     guests = found["Team"].isna().groupby(found["Race"]).transform("sum") >= SHARED
     return found[~guests].reset_index(drop=True)
+
+
+def bathurst(year: int) -> pd.DataFrame:
+    """Every car that started a Bathurst 1000: Grid, Place (missing if not classified), Laps, Drivers and Team.
+
+    Cars sent to the back or the pit lane have no grid place, so they share the one behind the last car.
+    """
+    page = wiki_page(f"{year}_Bathurst_1000", f"bathurst-{year}")
+    table = next(t for t in tables(page) if len(t) > 15 and {"Laps", "Grid"} <= set(t[0]))
+    header = table[0]
+    find = lambda *starts: next(i for i, c in enumerate(header) if c.startswith(starts))  # noqa: E731
+    pos, laps, grid_at = find("Pos"), find("Laps"), find("Grid")
+    drivers, team = find("Driver", "Name"), find("Team", "Entry")
+    rows = []
+    for row in table[1:]:
+        if len(row) <= grid_at or not re.match(r"\d", row[laps]) or row[pos] == "DNS":
+            continue
+        start = re.match(r"\d+", row[grid_at])
+        place, done = re.match(r"\d+", row[pos]), re.match(r"\d+", row[laps])
+        rows.append({"Year": year, "Place": int(place[0]) if place else None, "Grid": int(start[0]) if start else None,
+                     "Laps": int(done[0]) if done else 0, "Status": row[pos], "Drivers": " / ".join(row[drivers].split("\n")),
+                     "Team": operator(row[team].split("\n")[0])})
+    cars = pd.DataFrame(rows)
+    cars["SentBack"] = cars["Grid"].isna()
+    cars["Grid"] = cars["Grid"].fillna(cars["Grid"].max() + 1)
+    return cars

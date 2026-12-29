@@ -21,6 +21,8 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Lap time simulation](projects/09-lap-time-simulation) | How do grip, drag, downforce, weight and power change lap time at each circuit? |
 | [Safety car probability model](projects/08-safety-car-probability) | How likely is a safety car on any given lap at each circuit? |
 | [Supercars parity](projects/15-supercars-parity) | Is Ford against Holden and Chevrolet a fair fight in Supercars? |
+| [Bathurst 1000 starting place](projects/16-bathurst-grid) | How much does the starting place matter in the Bathurst 1000? |
+| [Supercars driver ratings](projects/17-supercars-driver-ratings) | Who are the best Supercars drivers once the car is taken out? |
 
 Every project has a folder in `projects/`. Its README says whether there are results yet.
 

@@ -74,27 +74,53 @@ def _design(scores: pd.DataFrame):
     return np.hstack(columns), names, q
 
 
-def fit(scores: pd.DataFrame, spread: dict[str, float] | None = None) -> Parity:
-    """Estimate the spreads by restricted maximum likelihood, then every effect."""
+def _form_links(names: list[tuple]) -> list[np.ndarray]:
+    """The columns that hold each driver's form, in order of season."""
+    seasons = {}
+    for i, name in enumerate(names):
+        if name[0] == "Form":
+            seasons.setdefault(name[1], []).append((name[2], i))
+    return [np.array(sorted(s)) for s in seasons.values()]
+
+
+def fit(scores: pd.DataFrame, spread: dict[str, float] | None = None, carry_over: bool = False) -> Parity:
+    """Estimate the spreads by restricted maximum likelihood, then every effect.
+
+    With carry_over, a driver's form in one season is allowed to resemble the season
+    before. How closely is estimated too, and returned as spread["Carry"].
+    """
     x, names, q = _design(scores)
     y = scores["Score"].to_numpy()
     xx, xy, yy = x.T @ x, x.T @ y, y @ y
     parts = [*RANDOM, "Noise"]
+    links = _form_links(names) if carry_over else []
 
     def solve(sd: dict[str, float]):
         noise = sd["Noise"] ** 2
         prior = np.array([sd[n[0]] ** 2 for n in names[:q]])
         lhs = xx / noise + np.diag(np.concatenate([1 / prior, np.zeros(len(names) - q)]))
+        linked = 0.0
+        for link in links:
+            years, at = link.T
+            shape = sd["Carry"] ** np.abs(years[:, None] - years)
+            lhs[np.ix_(at, at)] += (np.linalg.inv(shape) - np.eye(len(at))) / sd["Form"] ** 2
+            linked += np.linalg.slogdet(shape)[1]
         factor = cho_factor(lhs)
         mean = cho_solve(factor, xy / noise)
         loss = (yy / noise - (xy / noise) @ mean + 2 * np.log(np.diag(factor[0])).sum()
-                + np.log(prior).sum() + len(y) * np.log(noise)) / 2
+                + np.log(prior).sum() + linked + len(y) * np.log(noise)) / 2
         return loss, factor, mean
 
     if spread is None:
-        best = minimize(lambda s: solve(dict(zip(parts, np.exp(s))))[0], np.log([0.3, 0.2, 0.3, 0.2, 0.6]),
-                        method="L-BFGS-B", bounds=[(np.log(0.01), np.log(3))] * len(parts))
-        spread = {k: float(v) for k, v in zip(parts, np.exp(best.x))}
+        def unpack(values: np.ndarray) -> dict[str, float]:
+            sd = dict(zip(parts, np.exp(values)))
+            return sd | {"Carry": values[-1]} if carry_over else sd
+
+        start, bounds = list(np.log([0.3, 0.2, 0.3, 0.2, 0.6])), [(np.log(0.01), np.log(3))] * len(parts)
+        if carry_over:
+            start, bounds = start + [0.5], bounds + [(0.01, 0.98)]
+        best = minimize(lambda v: solve(unpack(v))[0], start, method="L-BFGS-B", bounds=bounds)
+        spread = {k: float(v) for k, v in unpack(best.x).items()}
     _, factor, mean = solve(spread)
     return Parity(spread, names, mean, cho_solve(factor, np.eye(len(mean))))
 
