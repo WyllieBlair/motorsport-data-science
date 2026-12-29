@@ -10,7 +10,7 @@ import pytest
 from made_up_laps import BEST, LENGTH, PEAK, RATE, RELEASE, lap_file, varied
 
 from racelab import garage61
-from racelab.driving import corners, dips, habits, load, load_all, measure_all, summary
+from racelab.driving import against, corners, dips, habits, load, load_all, measure_all, summary
 
 
 @pytest.fixture(scope="module")
@@ -92,7 +92,8 @@ def test_downshift_blips_are_not_a_throttle_pick_up(tmp_path):
         table.to_csv(path, index=False)
     laps = load_all(paths)
     first = measure_all(laps, corners(laps)).iloc[:3]
-    assert first["PickUp"].to_numpy() == pytest.approx([c["pickup"] + 0.1 * (c["full"] - c["pickup"]) for c in BEST], abs=3)
+    pick_up = [c["pickup"] + 0.1 * (c["full"] - c["pickup"]) for c in BEST]
+    assert first["PickUp"].to_numpy() == pytest.approx(pick_up, abs=3)
 
 
 def test_habits_find_what_costs_time(driven):
@@ -108,6 +109,15 @@ def test_spread_matches_how_much_the_driver_varied(driven):
     spread = np.array([[c["brake"] for c in lap] for lap in driven[0]]).std(axis=0, ddof=1)
     assert table["BrakePointSpread"].to_numpy() == pytest.approx(spread, abs=0.8)
     assert (table["WithinReach"] >= 0).all()
+
+
+def test_a_better_lap_shows_where_time_was_lost(driven, tmp_path):
+    _, laps, table = driven
+    quicker = [c | {"slowest": c["slowest"] + (3 if c["apex"] == 1350 else 0)} for c in BEST]
+    lap_file(quicker).to_csv(tmp_path / "best.csv", index=False)
+    gaps = against(load(tmp_path / "best.csv"), laps, corners(laps), table).set_index("Corner")
+    assert gaps["Lost"].idxmax() == 2
+    assert (gaps["MinSpeedReference"] - gaps["MinSpeed"])[2] == pytest.approx(3 * 3.6, abs=1.5)
 
 
 def test_small_wobbles_are_not_counted():

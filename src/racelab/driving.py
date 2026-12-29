@@ -200,7 +200,7 @@ def measure(lap: Lap, corner) -> dict[str, float]:
     search = low
     peak = int(brake.argmax())
     if brake[peak] > 2 * PRESSED:
-        on = peak - int((brake[:peak + 1][::-1] < PRESSED).argmax()) + 1 if (brake[:peak] < PRESSED).any() else 0
+        on = int((brake >= PRESSED).argmax())  # the first touch, as some corners are braked for in two steps
         after = brake[peak:] < PRESSED
         off = peak + int(after.argmax()) if after.any() else len(brake) - 1
         hard = off - int((brake[on:off][::-1] >= 0.9 * brake[peak]).argmax())  # first sample below 90%
@@ -234,7 +234,8 @@ def measure_all(laps: list[Lap], places: pd.DataFrame) -> pd.DataFrame:
 def summary(table: pd.DataFrame) -> pd.DataFrame:
     """Per corner: the typical value and lap-to-lap spread of each measure, and time within reach."""
     by = table.groupby("Corner")
-    out = pd.DataFrame({"Laps": by["Time"].count(), "Time": by["Time"].median(), "WithinReach": by["Time"].median() - by["Time"].min(),
+    typical = by["Time"].median()
+    out = pd.DataFrame({"Laps": by["Time"].count(), "Time": typical, "WithinReach": typical - by["Time"].min(),
                         "TimeSpread": by["Time"].std()})
     for name in MEASURES:
         # Counts are averaged, since the median of 0, 0, 1 hides the correction.
@@ -243,14 +244,35 @@ def summary(table: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index()
 
 
+def against(reference: Lap, laps: list[Lap], places: pd.DataFrame, table: pd.DataFrame) -> pd.DataFrame:
+    """Each corner of one other lap, such as the driver's best, beside the typical lap.
+
+    Lost is the typical time minus the reference time, so positive means slower.
+    """
+    scale = laps[0].distance[-1] / reference.distance[-1]
+    if abs(scale - 1) > 0.03:
+        raise ValueError("The reference lap is not from the same circuit")
+    reference.distance = reference.distance * scale
+    typical = summary(table).set_index("Corner")
+    other = pd.DataFrame([{"Corner": c.Corner, **measure(reference, c)} for c in places.itertuples()])
+    other = other.set_index("Corner")
+    out = pd.DataFrame({"Lost": typical["Time"] - other["Time"]})
+    for name in MEASURES:
+        out[name], out[f"{name}Reference"] = typical[name], other[name]
+    return out.reset_index()
+
+
 def habits(table: pd.DataFrame, seed: int = 0) -> pd.DataFrame:
     """Seconds per corner that go with a typical change in each measure, with 95% intervals over laps.
 
-    Each corner is compared only with itself. This shows what the driver's
+    Each corner is compared only with itself, and each lap with its own average,
+    so tyres warming up over a run do not look like a habit. This shows what the driver's
     quicker laps have in common, not what would happen if one thing changed.
     """
     centred = table.set_index(["Lap", "Corner"]).astype(float)
-    centred = centred - centred.groupby("Corner").transform("mean")
+    for _ in range(10):  # repeated, since a corner left out of a lap unbalances the averages
+        centred = centred - centred.groupby("Corner").transform("mean")
+        centred = centred - centred.groupby("Lap").transform("mean")
     laps = table["Lap"].unique()
     rng = np.random.default_rng(seed)
     draws = rng.integers(len(laps), size=(DRAWS, len(laps)))

@@ -3,7 +3,10 @@
   "order": 18,
   "skill": "Performance",
   "question": "Which driving habits cost lap time, and in which corners?",
-  "status": "In progress",
+  "status": "First results",
+  "finding": "Six of my own simulator laps of Imola, compared with my best. Most of the time went where I slowed down too much: up to 8 km/h too slow through the middle of the corner.",
+  "image": "assets/driving-style.png",
+  "alt": "Typical time lost to the best lap in each corner of Imola. Tamburello costs the most at 0.33 seconds, then Piratella at 0.24. All six laps were slower than the best lap in the middle of Tamburello, Villeneuve and Piratella.",
   "terms": [
     "Telemetry",
     "Clean lap",
