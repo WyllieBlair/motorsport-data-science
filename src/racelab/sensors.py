@@ -11,6 +11,7 @@ import pandas as pd
 from racelab.openf1 import get, seconds, session_key
 
 LEARN = 2000  # samples, about fifteen minutes of racing, used to learn each car's gear ratios
+NEEDED = 200  # settled samples needed in a gear before its ratio is trusted
 MIN_GEAR, MIN_RPM = 2, 6000  # below this the clutch may be slipping
 BREAK = 1.0  # a longer gap than this, in seconds, restarts the checks
 SETTLED = 3  # samples in the same gear, off the brakes, before the engine check is trusted
@@ -51,10 +52,16 @@ def settled(car: pd.DataFrame) -> pd.Series:
     return ~changed.rolling(SETTLED, min_periods=1).max().astype(bool)
 
 
-def gear_ratios(car: pd.DataFrame) -> pd.Series:
-    """Road speed per unit of engine speed in each gear, learned at the start of the race."""
+def gear_ratios(car: pd.DataFrame, needed: int = NEEDED) -> pd.Series:
+    """Road speed per unit of engine speed in each gear, learned at the start of the race.
+
+    Gears without enough samples are left out, so the engine check skips them.
+    At many circuits second gear is only used out of slow corners, where
+    wheelspin spoils the few samples there are.
+    """
     early = car[settled(car)].iloc[:LEARN]
-    return (early["Speed"] / early["Rpm"]).groupby(early["Gear"]).median()
+    ratios = (early["Speed"] / early["Rpm"]).groupby(early["Gear"])
+    return ratios.median()[ratios.size() >= needed]
 
 
 def engine_gap(car: pd.DataFrame, ratios: pd.Series) -> pd.Series:
@@ -162,9 +169,9 @@ def add_fault(car: pd.DataFrame, fault: str, start: float, rng: np.random.Genera
 
 
 def delays(car: pd.DataFrame, fault: str, start: float, levels: dict[str, dict[str, float]],
-           rng: np.random.Generator, limit: float) -> dict[str, float]:
+           rng: np.random.Generator, limit: float, needed: int = NEEDED) -> dict[str, float]:
     """Seconds until each method raises the alarm, or infinity if it takes longer than the limit."""
-    ratios = gear_ratios(car)
+    ratios = gear_ratios(car, needed)
     near = car["Time"].between(start - WARM_UP, start + limit)
     window = add_fault(car[near], fault, start, rng)
     signs = checks(window, ratios)
