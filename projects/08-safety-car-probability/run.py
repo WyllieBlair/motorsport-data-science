@@ -1,9 +1,11 @@
 """Estimate safety car chances and write the tables and figure to results/.
 
-Usage: python run.py [--first 2023 --last 2026]
+Needs the database from projects/01-results-database, and builds it if it is missing.
+
+Usage: python run.py
 """
 
-import argparse
+import sqlite3
 from pathlib import Path
 
 import matplotlib
@@ -13,11 +15,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from racelab.cautions import KINDS, after_caution, fit, lap_losses, lap_table, load, log_loss, validate
+from racelab.cautions import (KINDS, after_caution, fit, history, lap_losses, load, log_loss, restart_losses,
+                              restart_table, validate)
+from racelab.results_db import DATABASE, build
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "safety-car-probability.png"
 INK, MUTED, TEAL, SUNSET = "#001F27", "#5a636d", "#025F73", "#F2A61A"
+FIRST, FIRST_TEST = 2010, 2015  # the long record, and the first season predicted from earlier ones
+LIVE = range(2023, 2027)  # seasons with race control messages, needed for virtual safety cars
 
 
 def margin(difference: pd.Series) -> float:
@@ -25,7 +31,7 @@ def margin(difference: pd.Series) -> float:
 
 
 def plot(table: pd.DataFrame, average: float, path: Path) -> None:
-    table = table[table["Races"] >= 3].sort_values(["Chance", "Seen"]).reset_index(drop=True)
+    table = table[table["Races"] >= 5].sort_values(["Chance", "Seen"]).reset_index(drop=True)
     fig, ax = plt.subplots(figsize=(8, 7.6), layout="constrained")
     ax.hlines(table.index, table["Low"], table["High"], color=TEAL, lw=5, alpha=0.3,
               label="80% range")
@@ -46,48 +52,57 @@ def plot(table: pd.DataFrame, average: float, path: Path) -> None:
     plt.close(fig)
 
 
+def summary(kind: str, races: pd.DataFrame, chosen: pd.DataFrame, every: pd.DataFrame,
+            first_test: int | None = None) -> tuple[dict, dict]:
+    """The rates of one kind of deployment, and how well they predict seasons left out."""
+    model, tested = fit(races, chosen), validate(races, chosen, first_test)
+    seasons = {"Seasons": f"{races['Year'].min()} to {races['Year'].max()}"}
+    losses = {name: pd.Series(log_loss(tested["Happened"], tested[name]))
+              for name in ("Model", "Same everywhere", "This circuit only")}
+    rates = {"Kind": kind, **seasons, "Races": len(races), "Deployments": len(chosen),
+             "RacesWithOne": races["Race"].isin(chosen["Race"]).mean(), "Lap1": model.first_lap,
+             "PerLaterLap": model.rate, "Next10Laps": 1 - np.exp(-10 * model.rate), "Strength": model.strength}
+    gain = losses["Same everywhere"] - losses["Model"]
+    worse = losses["This circuit only"] - losses["Same everywhere"]
+    laps = lap_losses(races, chosen, every)
+    better = laps["Every lap alike"] - laps["Lap 1 separate"]
+    return rates, {"Kind": kind, **seasons, "RacesPredicted": len(tested),
+                   **{name: loss.mean() for name, loss in losses.items()},
+                   "ModelGain": gain.mean(), "ModelMargin95": margin(gain),
+                   "CircuitOnlyWorseBy": worse.mean(), "CircuitOnlyMargin95": margin(worse),
+                   "Lap1Gain": better.mean(), "Lap1Margin95": margin(better)}
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--first", type=int, default=2023)
-    parser.add_argument("--last", type=int, default=2026)
-    args = parser.parse_args()
-    races, events = load(range(args.first, args.last + 1))
-    kinds = {KINDS[0]: events[events["Kind"] == KINDS[0]],
-             KINDS[1]: events[events["Kind"] == KINDS[1]], "Either": events}
+    db = sqlite3.connect(DATABASE) if DATABASE.exists() else build()
+    races, events = history(db, FIRST, max(LIVE))
+    live, called = load(LIVE)
+    virtual = called[called["Kind"] == KINDS[1]]
+    rates, scores = zip(summary(KINDS[0], races, events, events, FIRST_TEST),
+                        summary(KINDS[1], live, virtual, called), summary("Either", live, called, called))
 
-    rates, scores, clusters = [], [], []
-    for kind, chosen in kinds.items():
-        model = fit(races, chosen)
-        tested = validate(races, chosen)
-        laps = lap_losses(races, chosen, events)
-        losses = {name: pd.Series(log_loss(tested["Happened"], tested[name]))
-                  for name in ("Model", "Same everywhere", "This circuit only")}
-        rates.append({"Kind": kind, "Races": len(races), "Deployments": len(chosen),
-                      "RacesWithOne": races["Race"].isin(chosen["Race"]).mean(),
-                      "Lap1": model.first_lap, "PerLaterLap": model.rate,
-                      "Next10Laps": 1 - np.exp(-10 * model.rate), "Strength": model.strength})
-        extra = losses["This circuit only"] - losses["Same everywhere"]
-        better = laps["Every lap alike"] - laps["Lap 1 separate"]
-        more = laps["Lap 1 separate"] - laps["Recent caution separate"]
-        scores.append({"Kind": kind, **{name: loss.mean() for name, loss in losses.items()},
-                       "CircuitOnlyWorseBy": extra.mean(), "Margin95": margin(extra),
-                       "Lap1Gain": better.mean(), "Lap1Margin95": margin(better),
-                       "RecentGain": more.mean(), "RecentMargin95": margin(more)})
-        clusters.append({"Kind": kind, **after_caution(lap_table(races, chosen, events))})
+    recent = races[races["Year"].isin(LIVE)]
+    print(f"Seasons {min(LIVE)} to {max(LIVE)}: {events['Race'].isin(recent['Race']).sum()} full safety cars in the "
+          f"long record, {(called['Kind'] == KINDS[0]).sum()} in race control messages, {len(recent)} races")
 
-    chosen = kinds[KINDS[0]]
-    model = fit(races, chosen)
-    typical = races.groupby("Circuit")["Laps"].median().astype(int)
-    had = races["Race"].isin(chosen["Race"])
+    laps = restart_table(races, events)
+    losses = restart_losses(laps, FIRST_TEST)
+    gain = losses["Alike"] - losses["Restart separate"]
+    restarts = [{**after_caution(laps), "RacesPredicted": len(losses), "Gain": gain.mean(), "Margin95": margin(gain)}]
+
+    model = fit(races, events)
+    had = races["Race"].isin(events["Race"])
     circuits = pd.DataFrame([{
-        "Circuit": circuit, "Races": int((races["Circuit"] == circuit).sum()),
-        "Seen": had[races["Circuit"] == circuit].mean(), "Chance": model.in_race(circuit, laps),
-        **dict(zip(("Low", "High"), model.interval(circuit, laps))),
-    } for circuit, laps in typical.items()])
+        "Circuit": own["CircuitName"].iloc[0], "Races": len(own), "Seen": had[own.index].mean(),
+        "Chance": model.in_race(circuit, int(own["Laps"].median())),
+        **dict(zip(("Low", "High"), model.interval(circuit, int(own["Laps"].median())))),
+    } for circuit, own in races.groupby("Circuit")])
+    years = had.groupby(races["Year"]).mean().rename("RacesWithOne").reset_index()
 
     results = HERE / "results"
     results.mkdir(exist_ok=True)
-    for name, frame in {"rates": rates, "validation": scores, "after-caution": clusters, "circuits": circuits}.items():
+    for name, frame in {"rates": rates, "validation": scores, "after-restart": restarts, "circuits": circuits,
+                        "seasons": years}.items():
         frame = pd.DataFrame(frame)
         frame.round(4).to_csv(results / f"{name}.csv", index=False)
         print(frame.round(3).to_string(index=False), end="\n\n")

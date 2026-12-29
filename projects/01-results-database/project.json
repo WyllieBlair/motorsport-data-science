@@ -4,7 +4,7 @@
   "skill": "Data engineering",
   "question": "Can one tested SQL database answer questions across every F1 season?",
   "status": "First results",
-  "finding": "Every F1 season since 1950 in one checked database. It shows that two titles, in 1964 and 1988, went to a driver who had scored fewer points than a rival, because only the best results counted.",
+  "finding": "Every F1 season since 1950 in one checked database, with 640,000 lap times. It shows that two titles, in 1964 and 1988, went to a driver who had scored fewer points than a rival, because only the best results counted.",
   "image": "assets/results-database.png",
   "alt": "Points counted and dropped in two title fights. In 1964 John Surtees won with 40 points while Graham Hill counted 39 and dropped 2. In 1988 Ayrton Senna won with 90 while Alain Prost counted 87 and dropped 18.",
   "terms": ["Constructor", "Grid", "Classified"]

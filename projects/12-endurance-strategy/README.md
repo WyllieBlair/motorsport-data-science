@@ -37,6 +37,16 @@ Each saving is accurate to about 7 seconds. Ignoring cautions still means a few 
 
 The time lost by a caution stop matters most, and it is also the input with the least evidence behind it.
 
+**If cautions come in bunches.** In Formula 1 a safety car is about [2.2 times as likely just after a restart](../08-safety-car-probability), with a range up to 3.4. Assuming the same here, with the same number of cautions in total, the 30% rule still does well, though it saves less:
+
+| Just after a restart, a caution is | Best share | Seconds saved by it | Seconds saved by the 30% rule |
+|---|---|---|---|
+| Equally likely | 30% | 262 | 262 |
+| 2.2 times as likely | 30% | 235 | 235 |
+| 3.4 times as likely | 40% | 209 | 209 |
+
+**Short fills are not worth much.** Allowing stops for a quarter, half or three quarters of a tank improves the best possible policy by about 4 seconds in 24 hours. Every stop already pays for the pit lane, so it makes sense to fill up.
+
 **Drivers.** Chance that a fixed rota breaks the four-hour limit at least once in the race, with three or four drivers:
 
 | Stints in a row | Longest drive in six hours, typical race | Chance of breaking the limit |
@@ -77,15 +87,15 @@ The tests check the policy against trying every possible plan in a short race, a
 
 ## Limits
 
-- **Not tested on real races.** Lap-by-lap IMSA timing would allow it, but [IMSA's website terms](https://www.imsa.com/terms-of-use/) restrict collecting its data automatically and building models from it, so this project uses only published summary figures.
+- **Not tested on real races, and the cost of a caution stop is not measured.** Both need lap-by-lap IMSA timing. [IMSA's website terms](https://www.imsa.com/terms-of-use/) restrict collecting its data automatically and building models from it, and the public copy found was taken from the same place. So this project uses only published summary figures.
 - **One car, no rivals.** Track position is a fixed cost, so the model misses traffic, class battles and what other teams do.
-- **Cautions are equally likely all race.** Real ones may cluster, for example after restarts.
-- **Every stop fills the tank**, apart from the last. Short fills are not considered.
+- **Cautions are equally likely all race in the main results.** The check for bunching borrows its numbers from Formula 1, not endurance racing.
+- **Every stop fills the tank** in the main results, apart from the last.
 - **Left out:** wave-bys, weather, repairs, damage, and differences between drivers.
 
 ## Next steps
 
-Replace the assumed cost of a caution stop with a measured one, and replay real races, if a timing source with suitable terms can be found.
+Add rivals, so that track position after a caution stop comes from the model instead of an assumed cost. Replaying real races has to wait for a timing source with suitable terms.
 
 ## Reproduce it
 

@@ -2,7 +2,7 @@
 
 **Question:** how much of a result is the driver, and how much is the car?
 
-**Answer:** since 2006, about 60% of the differences in finishing place in a race come from the car, 9% from the driver and 32% from neither, such as strategy, incidents and luck. The driver matters more now: since 2022 the driver's part has been about 19%, against 42% for the car.
+**Answer:** mostly the car. Since 2006, about 84% of the differences in race pace come from the car, 6% from the driver and 10% from neither. Finishing places are less predictable: 60% car, 9% driver and 31% from neither, such as strategy, incidents and luck.
 
 ![Estimated pace of the 2026 drivers in equal cars](../../docs/assets/driver-vs-car.png)
 
@@ -12,33 +12,46 @@ Results mix the driver with the car, and drivers rarely swap cars. Teammates are
 
 ## Results
 
-**One race.** Where the differences in finishing place come from, when both of a team's cars are classified:
+**One race.** Where the differences come from in a single race, with 95% ranges:
 
-| Seasons | Car | Driver | Neither |
-|---|---|---|---|
-| 2006 to 2026 | 60% | 9% | 32% |
-| 2006 to 2013 | 55% | 10% | 35% |
-| 2014 to 2021 | 64% | 9% | 27% |
-| 2022 to 2026 | 42% | 19% | 38% |
-
-**Lasting pace.** Averaging out the luck of single weekends leaves the car and the driver. In qualifying, the typical spread of each, in percent of lap time, is below. On a 90-second lap, 0.1% is about 0.09 seconds:
-
-| Seasons | Car | Driver | Driver's form in a season | Car's share |
+| Seasons | Measure | Car | Driver | Neither |
 |---|---|---|---|---|
-| 2006 to 2026 | 0.85 | 0.26 | 0.12 | 90% |
-| 2006 to 2013 | 1.09 | 0.25 | 0.14 | 94% |
-| 2014 to 2021 | 0.70 | 0.34 | 0.09 | 80% |
-| 2022 to 2026 | 0.43 | 0.27 | 0.05 | 71% |
+| 2006 to 2026 | Race pace | 84% (80 to 87) | 6% (4 to 10) | 10% |
+| | Finishing place | 60% (54 to 65) | 9% (6 to 13) | 31% |
+| 2006 to 2013 | Race pace | 83% (77 to 88) | 7% (4 to 13) | 10% |
+| | Finishing place | 55% (44 to 65) | 10% (5 to 20) | 35% |
+| 2014 to 2021 | Race pace | 83% (75 to 88) | 6% (3 to 13) | 10% |
+| | Finishing place | 64% (51 to 74) | 9% (4 to 20) | 27% |
+| 2022 to 2026 | Race pace | 71% (58 to 81) | 14% (7 to 26) | 15% |
+| | Finishing place | 42% (25 to 60) | 21% (9 to 42) | 37% |
 
-The spread between drivers in qualifying has stayed roughly level, while the spread between cars has more than halved. The driver matters more mostly because the cars are closer.
+**Does the driver matter more now?** Probably, but five seasons cannot prove it, because the ranges overlap. Both measures put the driver's part since 2022 at about twice what it was.
 
-**Drivers.** The chart shows the qualifying pace of the 2026 drivers as if they all had the same car, using every season since 2006. Max Verstappen comes out quickest, but many ranges overlap, so most neighbours cannot be put in order. Drivers with one or two seasons have the widest ranges.
+**Lasting pace.** Averaging out the luck of single weekends leaves the car and the driver. The typical spread of each, in percent of lap time, is below. On a 90-second lap, 0.1% is about 0.09 seconds:
+
+| Seasons | Measure | Car | Driver | Car's share |
+|---|---|---|---|---|
+| 2006 to 2013 | Qualifying | 1.09 | 0.25 | 94% (87 to 97) |
+| | Race | 1.00 | 0.29 | 92% (84 to 96) |
+| 2014 to 2021 | Qualifying | 0.70 | 0.34 | 80% (63 to 90) |
+| | Race | 0.84 | 0.23 | 92% (84 to 96) |
+| 2022 to 2026 | Qualifying | 0.43 | 0.27 | 71% (52 to 85) |
+| | Race | 0.60 | 0.27 | 81% (63 to 91) |
+
+The spread between drivers has stayed roughly level, while the cars have moved closer together. That is why the driver's share looks larger.
+
+**Drivers.** The chart shows the current pace of the 2026 drivers as if they all had the same car, using every season since 2006. Max Verstappen comes out quickest on both measures, by more in races than in qualifying. Most other ranges overlap, so neighbours cannot be put in order. Some drivers differ between the two: Sergio Pérez looks better in races and Valtteri Bottas in qualifying.
+
+**Careers.** A driver's level shifts by about 0.08% to 0.09% from one season to the next, against 0.24% to 0.28% between drivers. A model with changing careers describes the past clearly better than one with fixed levels.
 
 ## Method
 
-1. **Compare teammates fairly.** Take the last part of qualifying that both took part in, and measure each lap against the best lap of that part. Weekends where a teammate set no real time, or where the two were over 2% apart, are left out as mistakes, damage or rain.
-2. **Fit one model** to 8,454 qualifying laps by 105 drivers, and the same model to 6,220 race finishes. Each result is a season average plus the car, the team's weekend, the driver, the driver's form that season and noise. Drivers who changed teams link the teams together.
-3. **Estimate how much each part varies**, rather than assuming it (restricted maximum likelihood). Drivers with few laps are pulled towards the average.
+1. **Measure qualifying pace.** Take the last part of qualifying that both teammates took part in, and measure each lap against the best lap of that part.
+2. **Measure race pace.** Compare every lap with the middle of the field on the same lap, which cancels fuel load, safety cars and weather. A driver's median then ignores pit stops and other slow laps.
+3. **Keep fair comparisons.** Both teammates must take part, for at least half of the race. Weekends where they were over 2% apart are left out as mistakes, damage or rain.
+4. **Fit one model** to 8,454 qualifying results by 105 drivers, 7,028 race pace results and 6,214 finishes. Each result is a season average plus the car, the team's weekend, the driver, the driver's form that season and noise. Drivers who changed teams link the teams together.
+5. **Let careers change.** For the chart, each driver's level can also take a lasting step every season.
+6. **Estimate how much each part varies**, rather than assuming it (restricted maximum likelihood). Drivers with few laps are pulled towards the average.
 
 The tests simulate seasons with known drivers and cars, and check that the model recovers them.
 
@@ -46,31 +59,34 @@ The tests simulate seasons with known drivers and cars, and check that the model
 
 For each season from 2012, the model used only earlier seasons to predict the gap between teammates who had both raced before.
 
-| | Qualifying | Race finish |
-|---|---|---|
-| Teammate pairs | 119 | 117 |
-| Model picks the better teammate | 76.5% | 69.2% |
-| Last year's points pick the better teammate | 73.9% | 71.2% |
-| Model's average error in the gap | 0.191% | 1.47 places |
-| Error if teammates are assumed equal | 0.236% | 1.67 places |
+| | Qualifying | Race pace | Race finish |
+|---|---|---|---|
+| Teammate pairs | 119 | 117 | 117 |
+| Model picks the better teammate | 76.5% | 71.7% | 68.3% |
+| Last year's points pick the better teammate | 73.9% | 67.3% | 71.2% |
+| Model's average error in the gap | 0.191% | 0.167% | 1.48 places |
+| Error if teammates are assumed equal | 0.236% | 0.190% | 1.68 places |
 
-- In qualifying, the model predicts the size of the gap better than assuming equal teammates, by 0.045 with a margin of 0.036. In races the improvement is within the margin of error.
+- In qualifying, the model predicts the size of the gap better than assuming equal teammates, by 0.045 with a margin of 0.036. In races the improvement is within the margin of error on both measures.
 - Neither the model nor last year's points is clearly better at picking the quicker teammate.
-- The model's 80% ranges held the real gap 90% of the time in qualifying, so they are wider than needed, and 79% in races.
+- **Changing careers did not improve predictions.** The average error was the same to within 0.001. The likely reason is that the direction of the next step cannot be read from past results.
+- The model's 80% ranges held the real gap 90% of the time in qualifying and 86% in race pace, so they are wider than needed, and 79% in finishes.
+
+**A second measure.** The [race pace report](../02-race-pace) also adjusts for tyres and traffic, in dry races since 2023. For 42 pairs of teammates, its season gaps and these have a correlation of 0.94, so the simpler measure loses little.
 
 ## Limits
 
-- **Races count only when both cars are classified**, so retirements, whether caused by the car or the driver, are left out.
+- **Finishes count only when both cars are classified**, and race pace needs half the race, so many retirements are left out.
+- **Race pace includes traffic and strategy.** A car stuck behind a slower one looks slower than it is, and a teammate on a worse strategy looks slower too.
 - **Finishing places are a rough measure.** One place at the front and one at the back count the same.
-- **Era figures have no error ranges**, and the last era covers only five seasons.
 - **Good drivers tend to get good cars.** The model treats the two as unrelated, so some of a driver's pace may be credited to the car.
 - **Equal cars are assumed.** Upgrades that reach one teammate first count as driver pace.
-- **Careers are treated as flat**, apart from form that varies from season to season. Ageing and learning are not modelled.
+- **The tables treat a driver's level as fixed within each period**, apart from form that varies from season to season. Only the chart uses changing careers, and age itself is not modelled.
 - A teammate who suits the car better looks quicker than they would elsewhere.
 
 ## Next steps
 
-Use race lap times in place of finishing places, and let a driver's level change through a career.
+Use a driver's age and experience to predict the direction of the next step in their career, not just its size.
 
 ## Reproduce it
 
@@ -80,4 +96,4 @@ Install the repo as described in the [main README](../../README.md). This projec
 python run.py
 ```
 
-The model is in [`src/racelab/drivers.py`](../../src/racelab/drivers.py). Data: [Jolpica F1](https://github.com/jolpica/jolpica-f1), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+The model is in [`src/racelab/drivers.py`](../../src/racelab/drivers.py). It takes about two minutes. Data: [Jolpica F1](https://github.com/jolpica/jolpica-f1), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

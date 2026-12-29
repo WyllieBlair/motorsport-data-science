@@ -1,3 +1,6 @@
-Measure,Pairs,PairsCompared,ModelPicksQuicker,PointsPicksQuicker,ModelError,EqualTeammatesError,Improvement,Margin95,Inside80
-Qualifying gap,119,115,0.7652,0.7391,0.1908,0.2358,0.045,0.0355,0.8992
-Race finish,117,104,0.6923,0.7115,1.4678,1.6709,0.2032,0.2272,0.7863
+Measure,Careers,Pairs,PairsCompared,ModelPicksQuicker,PointsPicksQuicker,ModelError,EqualTeammatesError,Improvement,Margin95,Inside80
+Qualifying gap,Changing,119,115,0.7913,0.7391,0.1905,0.2358,0.0453,0.0398,0.916
+Race pace,Changing,117,113,0.7168,0.6726,0.1678,0.1899,0.022,0.0355,0.8974
+Qualifying gap,Flat,119,115,0.7652,0.7391,0.1908,0.2358,0.045,0.0355,0.8992
+Race pace,Flat,117,113,0.7168,0.6726,0.167,0.1899,0.0229,0.0321,0.8632
+Race finish,Flat,117,104,0.6827,0.7115,1.4757,1.6795,0.2038,0.2272,0.7863
