@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One stop or two? | Wyllie Blair</title>
+<meta name="description" content="Set the tyre wear and the gaps around you to compare Formula 1 finish times on one stop and on two.">
+<meta property="og:title" content="One stop or two? | Wyllie Blair">
+<meta property="og:description" content="Set the tyre wear and the gaps around you to compare Formula 1 finish times on one stop and on two.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/stops/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/strategy-simulator.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="stops.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="../">Wyllie Blair <span>Motorsport data science</span></a>
+<nav aria-label="Main">
+<a href="../#projects">All projects</a>
+<a href="../simulator/">Simulator</a>
+<a href="../pit-wall/">Pit wall</a>
+<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
+</nav>
+</div></header>
+<main class="in" id="main">
+<div class="title">
+<h1>One stop or two?</h1>
+<p class="lead">Set how hard the track is on tyres and who is around you. The page simulates the rest of the race 1,000 times on each plan and compares the finish times.</p>
+</div>
+<div class="desk">
+<form id="inputs" class="panel" aria-label="Race situation">
+<fieldset>
+<legend>Track</legend>
+<label for="circuit">Circuit<select id="circuit"></select></label>
+<label for="wear">Tyre wear today<output id="wearname" for="wear"></output>
+<input type="range" id="wear" min="0" max="0.2" step="0.005" aria-describedby="wearhelp"></label>
+<div class="chips" id="wearsets" role="group" aria-label="Set tyre wear"></div>
+<p class="help" id="wearhelp">How much slower the car gets with each lap on the same tyres.</p>
+<label for="safety">Safety car<select id="safety">
+<option value="usual">Could come out at any time</option>
+<option value="none">Stays in for the rest of the race</option>
+<option value="now">Is out now</option>
+</select></label>
+</fieldset>
+<fieldset>
+<legend>Your car</legend>
+<label for="lap">Laps done<output id="lapname" for="lap"></output>
+<input type="range" id="lap" min="0" value="0"></label>
+<div class="pair" id="running">
+<label for="tyre">Tyre<select id="tyre"></select></label>
+<label for="age">Laps on it<input type="number" id="age" min="0" inputmode="numeric"></label>
+<label for="made">Stops made<select id="made"><option value="0">None</option><option value="1">One</option></select></label>
+</div>
+</fieldset>
+<fieldset id="ahead"><legend>Car ahead</legend><p class="help">Lap time is against yours, on equal tyres.</p></fieldset>
+<fieldset id="behind"><legend>Car behind</legend></fieldset>
+<button type="button" id="reset" class="reset">Reset to the start of the race</button>
+</form>
+<div class="results">
+<section class="panel" aria-labelledby="answer">
+<h2 id="answer" aria-live="polite">Loading the circuits…</h2>
+<p id="reason"></p>
+<div id="plans" class="plans"></div>
+<div id="notes"></div>
+</section>
+<section class="panel" id="tracepanel">
+<h2>How the race unfolds</h2>
+<p>How far the two-stop plan is ahead of the one-stop after each lap, with no other cars in the way. Each stop costs time at once, then fresh tyres win it back.</p>
+<div class="chart"><svg id="trace" role="img" tabindex="0"></svg></div>
+</section>
+<section class="panel" id="wearpanel">
+<h2>How much depends on tyre wear</h2>
+<p id="tipping"></p>
+<div class="chart"><svg id="curve" role="img" tabindex="0"></svg></div>
+<details><summary>Show these numbers as a table</summary><div class="scroll" tabindex="0"><table><thead><tr><th>Wear, seconds a lap</th><th>Quicker plan</th><th>By, seconds</th></tr></thead><tbody id="curvetable"></tbody></table></div></details>
+</section>
+</div>
+</div>
+<section class="panel notes">
+<h2>What decides it</h2>
+<div class="reasons">
+<div><h3>Tyre wear</h3><p>A tyre gives less grip the longer it runs, so the time lost builds up. Twice the stint length costs about four times as much. That is why extra wear pushes teams towards more, shorter stints.</p></div>
+<div><h3>Traffic</h3><p>A car loses downforce in the disturbed air behind another car and slides more in corners. A quicker car can get stuck there, so an extra stop only pays if it can pass. The page uses how hard passing has been at each circuit.</p></div>
+<div><h3>Safety cars</h3><p>The field slows down, so a stop costs less time. The page assumes a safety car lasts four laps and halves the cost of a stop. Those two numbers are assumptions, not measurements.</p></div>
+<div><h3>Why there is no temperature setting</h3><p>Across the dry races I measured since 2023, a hotter track did not clearly change tyre wear. The circuit mattered far more. A temperature slider would suggest an effect the data does not show, so you set the wear itself.</p></div>
+</div>
+</section>
+<section class="panel notes">
+<h2>How far to trust it</h2>
+<p>I ran the same code on 39 races from 2025 and 2026, using only what was known before each one. It picked correctly between one stop and more in 26 of them. Always saying one stop would have been right in 23, so treat it as a guide to what matters and not as a verdict. I had already used these races to build the simulator, so this is not a fresh test.</p>
+<p>In the 18 of those races without a safety car or red flag, the finish time was typically about 2% out, or nearly two minutes. The difference between two plans is steadier than either finish time, because the same errors affect both.</p>
+<p>The page leaves out rain, damage, red flags, penalties and tyre temperature. It assumes the cars around you take their own quickest plan and do not react to yours.</p>
+<p><a href="../projects/strategy-simulator/">Read the method, test and limits</a></p>
+</section>
+</main>
+<div id="tip" role="presentation" hidden></div>
+<footer><div class="in">
+<p>Measured from <a href="https://openf1.org">OpenF1</a> timing data. This is an independent student project, not associated with Formula 1 or any team.</p>
+</div></footer>
+<script type="module" src="stops.js"></script>
+</body>
+</html>
