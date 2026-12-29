@@ -4,7 +4,7 @@
   "skill": "Performance",
   "question": "How much of a result is the driver, and how much is the car?",
   "status": "First results",
-  "finding": "In qualifying since 2006, the car explains about 90% of the lasting differences in pace. That share has fallen to about 71% since 2022, as the cars have become closer.",
+  "finding": "Since 2006, about 60% of the differences in race finishing place come from the car, 9% from the driver, and the rest from neither. Since 2022 the driver's part has been about 19%, as the cars have become closer.",
   "image": "assets/driver-vs-car.png",
   "alt": "Estimated qualifying pace of the 2026 drivers in equal cars, with 95% ranges. Max Verstappen is quickest at 0.34% of lap time better than the group average, and most neighbouring drivers' ranges overlap."
 }

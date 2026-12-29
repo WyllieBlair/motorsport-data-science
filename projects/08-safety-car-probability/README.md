@@ -44,11 +44,17 @@ Each season was predicted from the other three. The score is log loss, where low
 - **The model does not beat the shared chance.** Neither beats a coin toss at saying whether a race will have a full safety car.
 - **Lap 1 is different.** Giving it its own chance improved lap-by-lap predictions for full safety cars, though only just beyond the margin of error.
 
+## Does one safety car lead to another?
+
+There is a hint of it. In the 5 laps after any caution was called, the chance of a full safety car was 2.0% per lap, against 0.8% on other laps. That is 2.5 times as likely, with a 95% range of 1.1 to 4.8.
+
+It rests on only 11 safety cars, and using it did not improve predictions for unseen seasons. So the model leaves it out for now. Windows of 8 and 12 laps gave the same picture. Some of the effect could also be chaotic races, such as wet ones, having more of everything.
+
 ## Limits
 
 - Four seasons give at most four races per circuit. Circuits may well differ, but this data cannot show it.
 - The ranges in the chart take the estimated average and the amount of sharing as exact, so they are somewhat too narrow.
-- After lap 1 every lap is treated alike, although one safety car can lead to another at the restart.
+- After lap 1 every lap is treated alike.
 - Weather, red flags and sprint races are left out.
 
 ## Next steps

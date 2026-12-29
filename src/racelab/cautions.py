@@ -15,6 +15,7 @@ from scipy.stats import gamma, nbinom
 from racelab.openf1 import get
 
 KINDS = ("Safety car", "Virtual safety car")
+RECENT_LAPS = 5
 NO_POOLING_LIMIT = 1e4  # a strength this high means circuits are treated as alike
 
 
@@ -121,17 +122,55 @@ def log_loss(happened, chance) -> np.ndarray:
 
 
 
-def lap_losses(races: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:
-    """Predict every lap of each season from the others, with and without a separate lap 1."""
+def lap_table(races: pd.DataFrame, events: pd.DataFrame, causes: pd.DataFrame) -> pd.DataFrame:
+    """One row per lap after the first: was there a deployment, and was any caution just called?"""
     rows = []
+    for race in races.itertuples():
+        laps = np.arange(2, race.Laps + 1)
+        since = laps[:, None] - causes.loc[causes["Race"] == race.Race, "Lap"].to_numpy()
+        rows.append(pd.DataFrame({
+            "Race": race.Race, "Year": race.Year, "Lap": laps,
+            "Hit": np.isin(laps, events.loc[events["Race"] == race.Race, "Lap"]),
+            "Recent": ((since > 0) & (since <= RECENT_LAPS)).any(axis=1),
+        }))
+    return pd.concat(rows, ignore_index=True)
+
+
+def after_caution(laps: pd.DataFrame, draws: int = 2000, seed: int = 0) -> dict[str, float]:
+    """Chance per lap soon after a caution and otherwise, with a 95% range for their ratio.
+
+    The range comes from resampling whole races, since laps in one race are related.
+    """
+    counts = laps.groupby(["Race", "Recent"])["Hit"].agg(["sum", "size"]).unstack(fill_value=0)
+    counts = counts.reindex(columns=pd.MultiIndex.from_product([["sum", "size"], [False, True]]), fill_value=0)
+    table = counts.to_numpy(float)  # deployments then laps, each for other laps and recent laps
+    other, recent = table[:, 0].sum() / table[:, 2].sum(), table[:, 1].sum() / table[:, 3].sum()
+    picks = np.random.default_rng(seed).integers(len(table), size=(draws, len(table)))
+    sums = table[picks].sum(axis=1)
+    ratio = (sums[:, 1] / sums[:, 3]) / (sums[:, 0] / sums[:, 2])
+    low, high = np.nanquantile(ratio, [0.025, 0.975])
+    return {"Recent": recent, "Other": other, "Ratio": recent / other, "Low": low, "High": high,
+            "RecentDeployments": int(table[:, 1].sum())}
+
+
+def lap_losses(races: pd.DataFrame, events: pd.DataFrame, causes: pd.DataFrame) -> pd.DataFrame:
+    """Predict every lap of each season from the others, adding one distinction at a time."""
+    rows = []
+    laps = lap_table(races, events, causes)
     for year in sorted(races["Year"].unique()):
         train, test = races[races["Year"] != year], races[races["Year"] == year]
         model, seen = fit(train, events), events[events["Race"].isin(train["Race"])]
         flat = len(seen.drop_duplicates()) / train["Laps"].sum()
+        rates = after_caution(laps[laps["Year"] != year], draws=1)
         for race in test.itertuples():
-            hit = np.isin(np.arange(1, race.Laps + 1), events.loc[events["Race"] == race.Race, "Lap"])
-            split = np.where(np.arange(race.Laps) == 0, model.first_lap, model.rate)
-            rows.append({"Year": year, "Circuit": race.Circuit,
-                         "Lap 1 separate": log_loss(hit, split).sum(),
-                         "Every lap alike": log_loss(hit, np.full(race.Laps, flat)).sum()})
+            later = laps[laps["Race"] == race.Race]
+            first = ((events["Race"] == race.Race) & (events["Lap"] == 1)).any()
+            opening = log_loss(first, model.first_lap)
+            rows.append({
+                "Year": year, "Circuit": race.Circuit,
+                "Every lap alike": log_loss(first, flat) + log_loss(later["Hit"], flat).sum(),
+                "Lap 1 separate": opening + log_loss(later["Hit"], model.rate).sum(),
+                "Recent caution separate": opening + log_loss(
+                    later["Hit"], np.where(later["Recent"], rates["Recent"], rates["Other"])).sum(),
+            })
     return pd.DataFrame(rows)

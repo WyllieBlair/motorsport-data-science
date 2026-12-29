@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from racelab.cautions import KINDS, deployments, fit, validate
+from racelab.cautions import KINDS, after_caution, deployments, fit, lap_table, validate
 
 
 def season(circuit_rates, years=4, first_lap=0.15, laps=60, seed=0):
@@ -60,3 +60,17 @@ def test_validation_never_uses_the_season_it_predicts():
     after = validate(races, changed)
     last = before["Year"] == 3
     pd.testing.assert_series_equal(before.loc[last, "Model"], after.loc[last, "Model"])
+
+
+def test_laps_soon_after_a_caution_are_counted():
+    races = pd.DataFrame([{"Race": 1, "Year": 1, "Circuit": "A", "Laps": 20}])
+    events = pd.DataFrame({"Race": [1, 1], "Lap": [4, 7]})
+    laps = lap_table(races, events, events)
+    assert laps.loc[laps["Recent"], "Lap"].tolist() == [5, 6, 7, 8, 9, 10, 11, 12]
+    assert after_caution(laps)["Recent"] == pytest.approx(1 / 8)
+
+
+def test_no_clustering_is_found_when_there_is_none():
+    races, events = season({f"C{n}": 0.02 for n in range(20)}, years=20)
+    found = after_caution(lap_table(races, events, events))
+    assert found["Low"] < 1 < found["High"]

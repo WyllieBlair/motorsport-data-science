@@ -47,6 +47,17 @@ def qualifying_gaps(db: sqlite3.Connection, first: int, last: int) -> pd.DataFra
     return laps.dropna(subset="Gap").drop(columns=["q1", "q2", "q3"]).reset_index(drop=True)
 
 
+def race_places(db: sqlite3.Connection, first: int, last: int) -> pd.DataFrame:
+    """Finishing places, for races where both teammates were classified. Gap holds the place."""
+    places = pd.read_sql(
+        """SELECT r.race_id AS Race, r.year AS Year, r.round AS Round, x.driver_id AS Driver,
+                  d.name AS Name, x.constructor_id AS Team, 1.0 * x.position AS Gap
+           FROM results x JOIN races r USING (race_id) JOIN drivers d USING (driver_id)
+           WHERE x.session = 'race' AND x.classified AND r.year BETWEEN ? AND ?""", db, params=(first, last))
+    both = places.groupby(["Race", "Team"])["Team"].transform("size") == 2
+    return places[both].reset_index(drop=True)
+
+
 @dataclass(frozen=True)
 class Effects:
     spread: dict[str, float]  # standard deviation of each part, in percent of lap time
@@ -125,6 +136,14 @@ def teammate_gaps(gaps: pd.DataFrame) -> pd.DataFrame:
     grouped = table.groupby(["Year", "Team", "A", "B"])["Gap"]
     pairs = grouped.agg(Gap="median", Races="size").reset_index()
     return pairs[pairs["Races"] >= MIN_RACES].reset_index(drop=True)
+
+
+def single_race_shares(spread: dict[str, float]) -> dict[str, float]:
+    """Share of the differences seen in one race that comes from each part."""
+    total = sum(s**2 for s in spread.values())
+    return {"RaceCar": (spread["Car"] ** 2 + spread["Weekend"] ** 2) / total,
+            "RaceDriver": (spread["Driver"] ** 2 + spread["Form"] ** 2) / total,
+            "RaceUnexplained": spread["Noise"] ** 2 / total}
 
 
 def car_share(spread: dict[str, float]) -> float:
