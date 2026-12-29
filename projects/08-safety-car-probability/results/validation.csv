@@ -1,0 +1,4 @@
+Kind,Model,Same everywhere,This circuit only,CircuitOnlyWorseBy,Margin95,Lap1Gain,Lap1Margin95
+Safety car,0.7115,0.705,0.8338,0.1288,0.1185,0.2008,0.1776
+Virtual safety car,0.7261,0.7217,0.9067,0.185,0.1092,-0.0166,0.0113
+Either,0.653,0.6628,0.702,0.0392,0.1082,0.1155,0.1383

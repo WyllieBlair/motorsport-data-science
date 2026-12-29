@@ -53,7 +53,7 @@ def caution_periods(messages: pd.DataFrame) -> list[tuple[float, float]]:
     periods = []
     for row in messages.assign(Time=seconds(messages["date"])).sort_values("Time").itertuples():
         text = str(row.message).upper()
-        deployed = "SAFETY CAR" in text and "DEPLOYED" in text
+        deployed = ("SAFETY CAR" in text or "VSC" in text) and "DEPLOYED" in text
         if deployed or row.flag == "RED":
             open_since.setdefault("track", row.Time)
         elif row.flag in ("YELLOW", "DOUBLE YELLOW"):
