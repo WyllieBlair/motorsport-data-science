@@ -41,7 +41,7 @@ The corner is braked for twice. In every session, the quickest lap started the f
 
 | Session | Came off the throttle | First brake peak | Full throttle |
 |---|---|---|---|
-| 5 February, no. 1 | 7 m too early | 37% against 29% | At the same place |
+| 5 February, no. 1 | 6 m too early | 37% against 29% | At the same place |
 | 5 February, no. 2 | 2 m too early | 35% against 30% | 8 m later |
 | 1 October | 2 m too early | 27% against 22% | 4 m later |
 
