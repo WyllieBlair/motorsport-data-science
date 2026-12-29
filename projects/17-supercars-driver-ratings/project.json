@@ -1,0 +1,11 @@
+{
+  "title": "Supercars driver ratings",
+  "order": 17,
+  "skill": "Performance",
+  "question": "Who are the best Supercars drivers once the car is taken out?",
+  "status": "First results",
+  "finding": "Matt Payne comes out on top in 2026, ahead of champion Broc Feeney, though their ranges overlap. Tested on seasons it had not seen, the model picked the better of two teammates 83% of the time.",
+  "image": "assets/supercars-driver-ratings.png",
+  "alt": "Ratings of 24 Supercars drivers in 2026, in finishing places against the average driver in the same car, with 95% ranges. Matt Payne is highest at 9 places better, then Broc Feeney, Cam Waters, Brodie Kostecki and Chaz Mostert, whose ranges all overlap.",
+  "terms": ["Teammate", "Make", "Classified", "95% interval", "80% range"]
+}
