@@ -1,15 +1,15 @@
-"""Compare teammates' qualifying laps across a season, and find where the time is.
+"""Compare teammates' qualifying laps across three seasons, and find where the time is.
 
 Writes tables to results/ and the figures to docs/assets/.
 
-Usage: python run.py [--year 2024] [--example Monza]
+Usage: python run.py [--years 2023 2024 2025] [--example Monza 2024]
 """
 
 import argparse
 import os
 from concurrent.futures import ProcessPoolExecutor
-from functools import partial
 from pathlib import Path
+from urllib.error import HTTPError
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # each session already has its own process
 
@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.collections import LineCollection
 
-from racelab import openf1
+from racelab import habits, openf1
 from racelab import telemetry as tm
 
 MAX_GAP = 0.02  # teammates further apart than this were not both on a clean lap
@@ -33,15 +33,16 @@ ASSETS = HERE.parents[1] / "docs" / "assets"
 NAVY, TEAL, WHITE, ACCENT, GRID = "#001F27", "#025F73", "#F8F8FF", "#F2A61A", "#DCE4EA"
 
 
-def session_report(circuit: str, year: int) -> tuple[dict, list[dict]]:
-    session, rows = tm.load_session(year, circuit)
+def session_report(year: int, circuit: str) -> tuple[dict, list[dict]]:
+    session, rows = tm.load_session(year, circuit, every=True)
     if session is None:
-        return {"Circuit": circuit, "Excluded": "wet, or too few laps recorded"}, []
+        return {"Year": year, "Circuit": circuit, "Excluded": "wet, or too few laps recorded"}, []
     rng = np.random.default_rng(0)
     speed, pedals = tm.speed_zones(session.traces), tm.pedal_zones(session.traces)
     out = []
     for row in rows:
         i, j = row.pop("i"), row.pop("j")
+        row = {"Year": year} | row
         if i is None or j is None or row["Gap"] > MAX_GAP * row["LapTime"]:
             continue
         gains = tm.zone_gains(session.traces[i], session.traces[j], speed)
@@ -52,7 +53,7 @@ def session_report(circuit: str, year: int) -> tuple[dict, list[dict]]:
             error = tm.split_error(session, i, j, zone, SIMULATED, rng)
             row[f"Error {name}"] = float((error**2).mean() ** 0.5)
         out.append(row)
-    summary = {"Circuit": circuit, "Laps": len(session.laps), "Length": session.reference.length,
+    summary = {"Year": year, "Circuit": circuit, "Laps": len(session.laps), "Length": session.reference.length,
                "ClockSpread": session.clock.std(), "ClockMax": np.abs(session.clock).max(),
                "Check1": np.sqrt((session.check[:, 0] ** 2).mean()),
                "Check2": np.sqrt((session.check[:, 1] ** 2).mean())}
@@ -61,7 +62,7 @@ def session_report(circuit: str, year: int) -> tuple[dict, list[dict]]:
 
 def shares(table: pd.DataFrame) -> pd.DataFrame:
     """Each zone's share of the total gap and of lap time, with 95% intervals over race weekends."""
-    gain = table.groupby("Circuit")[[f"Gain {z}" for z in tm.ZONES]].sum().to_numpy()
+    gain = table.groupby(["Year", "Circuit"])[[f"Gain {z}" for z in tm.ZONES]].sum().to_numpy()
     spent = table[[f"Seconds {z}" for z in tm.ZONES]].sum().to_numpy()
     rng = np.random.default_rng(0)
     drawn = gain[rng.integers(len(gain), size=(DRAWS, len(gain)))].sum(axis=1)
@@ -146,40 +147,98 @@ def plot_shares(table: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 
+def plot_habits(split: pd.DataFrame, found: pd.DataFrame, path: Path) -> None:
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11, 0.9 + 0.42 * max(len(found), 7)), layout="constrained",
+                                      facecolor=WHITE, width_ratios=[1, 1.5])
+    names = {"Habit": "Every weekend\n(habit)", "Weekend": "One weekend\n(circuit or set-up)", "One-off": "One lap only"}
+    style(left, "x")
+    y = np.arange(len(split))[::-1]
+    left.barh(y, 100 * split["Share"], height=0.5, color=[TEAL, ACCENT, "#9FB0BA"])
+    left.hlines(y, 100 * split["Low"], 100 * split["High"], color=NAVY, lw=1.5)
+    for at, r in zip(y, split.itertuples()):
+        left.text(100 * max(r.High, r.Share) + 2, at, f"{100 * r.Share:.0f}%", va="center", color=NAVY)
+    left.set_yticks(y, split["Source"].map(names))
+    left.set_xlim(right=100 * split["High"].max() + 14)
+    left.axvline(0, color=NAVY, lw=1)
+    left.set_title("What the differences between teammates are", loc="left", color=NAVY, fontsize=11)
+    left.set_xlabel("Percent. Lines show 95% intervals.", color=NAVY)
+    style(right, "x")
+    y = np.arange(len(found))[::-1]
+    right.hlines(y, found["Low"], found["High"], color=TEAL, lw=2)
+    right.scatter(found["Gain"], y, color=TEAL, s=50, zorder=3)
+    right.set_yticks(y, [f"{r.Driver} on {r.Teammate}, {r.Zone[0].lower() + r.Zone[1:]}" for r in found.itertuples()])
+    right.set_ylim(-0.8, len(found) - 0.2)
+    right.axvline(0, color=NAVY, lw=1)
+    right.set_title("Strengths that held up across weekends", loc="left", color=NAVY, fontsize=11)
+    right.set_xlabel("Seconds a lap gained there beyond the usual share of the gap", color=NAVY)
+    fig.savefig(path, dpi=200, facecolor=WHITE)
+    plt.close(fig)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--year", type=int, default=2024)
-    parser.add_argument("--example", default="Monza")
+    parser.add_argument("--years", type=int, nargs="+", default=[2023, 2024, 2025])
+    parser.add_argument("--example", nargs=2, default=["Monza", "2024"], metavar=("CIRCUIT", "YEAR"))
     args = parser.parse_args()
 
-    circuits = list(openf1.get("sessions", year=args.year, session_name="Qualifying")["circuit_short_name"])
-    for circuit in circuits:  # download one at a time, then use every core
-        tm.fetch_session(args.year, circuit)
+    weekends = [(year, circuit) for year in args.years
+                for circuit in openf1.get("sessions", year=year, session_name="Qualifying")["circuit_short_name"]]
+    missing = []
+    for weekend in weekends:  # download one at a time, then use every core
+        try:
+            tm.fetch_session(*weekend, every=True)
+        except HTTPError as error:
+            if error.code != 404:
+                raise
+            missing.append(weekend)
+    weekends = [w for w in weekends if w not in missing]
     with ProcessPoolExecutor() as pool:
-        reports = list(pool.map(partial(session_report, year=args.year), circuits))
-    sessions = pd.DataFrame([s for s, _ in reports])
+        reports = list(pool.map(session_report, *zip(*weekends)))
+    sessions = pd.DataFrame([s for s, _ in reports] + [{"Year": y, "Circuit": c, "Excluded": "no lap times in OpenF1"}
+                                                       for y, c in missing])
     gaps = pd.DataFrame([row for _, rows in reports for row in rows])
     mates = gaps[gaps["Kind"] == "Teammates"]
     share = shares(mates)
+    yearly = pd.concat([shares(g).assign(Year=year) for year, g in mates.groupby("Year")])
+    profile = habits.profiles(mates, tm.ZONES)
+    split = habits.sources(profile, tm.ZONES)
+    pace = habits.sources(profile, ["Gap"])
+    # Error speed is per band, so four of its squares belong to each comparison.
+    measuring = len(tm.ZONES) * (mates["Error speed"] ** 2).mean() / (profile[tm.ZONES] ** 2).sum(axis=1).mean()
+    strong = habits.strengths(profile, tm.ZONES)
 
     results = HERE / "results"
     results.mkdir(exist_ok=True)
     sessions.round(4).to_csv(results / "sessions.csv", index=False)
     gaps.round(4).to_csv(results / "gaps.csv", index=False)
-    share.round(2).to_csv(results / "shares.csv", index=False)
+    pd.concat([share.assign(Year="All"), yearly]).round(2).to_csv(results / "shares.csv", index=False)
+    pd.concat([split.assign(Of="Where time is gained"), pace.assign(Of="Whole gap")]).round(3).to_csv(
+        results / "sources.csv", index=False)
+    strong.round(4).to_csv(results / "strengths.csv", index=False)
     ASSETS.mkdir(parents=True, exist_ok=True)
     plot_shares(share, ASSETS / "qualifying-telemetry-season.png")
-    session, rows = tm.load_session(args.year, args.example)
+    plot_habits(split, strong[strong["Holds"]].sort_values("Gain", ascending=False), ASSETS / "qualifying-telemetry-habits.png")
+    circuit, year = args.example[0], int(args.example[1])
+    session, rows = tm.load_session(year, circuit)
     front = next(r for r in rows if r["Kind"] == "Front two")
-    plot_example(session, front, args.example, args.year, ASSETS / "qualifying-telemetry.png")
+    plot_example(session, front, circuit, year, ASSETS / "qualifying-telemetry.png")
 
     print(sessions.round(3).to_string(index=False))
     print(share.round(1).to_string(index=False))
+    print(yearly.round(1).to_string(index=False))
+    # The last part of qualifying both reached is when both try hardest.
+    last = mates.sort_values("Segment").drop_duplicates(["Year", "Circuit", "Team"], keep="last")
+    print("Last shared part only:", shares(last).round(1).to_string(index=False), sep="\n")
     print("Front two:", shares(gaps[gaps["Kind"] == "Front two"]).round(1).to_string(index=False), sep="\n")
+    print("Where time is gained:", split.round(2).to_string(index=False), "Whole gap:", pace.round(2).to_string(index=False), sep="\n")
+    print(f"Measuring error alone: {100 * measuring:.0f}% of where time is gained")
+    print(strong.head(20).round(3).to_string(index=False), f"{len(strong)} looked at", sep="\n")
     used = sessions[sessions["Laps"].notna()]
-    print(f"Sessions {len(used)}, laps {used['Laps'].sum():.0f}, teammate pairs {len(mates)}")
+    print(f"Sessions {len(used)}, laps {used['Laps'].sum():.0f}, comparisons {len(mates)}, "
+          f"pairs {profile.groupby(['Driver', 'Teammate']).ngroups}")
     print("Sector line error, ms:", (1000 * np.sqrt((used[["Check1", "Check2"]] ** 2).mean())).round(1).to_dict())
-    print("Error per zone, s:", (mates[["Error speed", "Error pedals"]] ** 2).mean().pow(0.5).round(3).to_dict())
+    print("Error per zone, s:", (mates[["Error speed", "Error pedals"]] ** 2).mean().pow(0.5).round(3).to_dict(),
+          "typical gap", mates["Gap"].median().round(3), mates["Gap"].mean().round(3))
 
 
 if __name__ == "__main__":

@@ -32,12 +32,15 @@ def download(url: str) -> bytes:
     raise AssertionError("unreachable")
 
 
+def cache_path(endpoint: str, **params) -> Path:
+    return CACHE / f"{endpoint}-{urlencode(params).replace('&', '-')}.json"
+
+
 def get(endpoint: str, **params) -> pd.DataFrame:
     """Fetch one endpoint, keeping a local copy so reruns make no requests."""
-    query = urlencode(params)
-    cached = CACHE / f"{endpoint}-{query.replace('&', '-')}.json"
+    cached = cache_path(endpoint, **params)
     if not cached.exists():
-        body = download(f"{API}/{endpoint}?{query}")
+        body = download(f"{API}/{endpoint}?{urlencode(params)}")
         cached.parent.mkdir(parents=True, exist_ok=True)
         cached.write_bytes(body)
         time.sleep(0.5)

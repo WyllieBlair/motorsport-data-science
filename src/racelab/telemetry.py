@@ -9,8 +9,11 @@ Distances are in metres along a reference line shared by every lap of a session,
 starting at the finish line. Times are in seconds from the start of the lap.
 """
 
+import json
+import time
 from dataclasses import dataclass, replace
 from urllib.error import HTTPError
+from urllib.parse import urlencode
 
 import numpy as np
 import pandas as pd
@@ -18,6 +21,8 @@ import pandas as pd
 from racelab import openf1
 
 MARGIN = 5  # seconds of data fetched either side of a lap
+CHUNK = 480  # seconds of every car's data to ask for at once
+FROZEN = 4  # seconds without any change in speed that mean the feed had stuck
 DRY = {"SOFT", "MEDIUM", "HARD"}
 MIN_LAPS = 8  # laps needed to draw a reference line
 SEGMENTS = 3  # Q1, Q2 and Q3
@@ -91,16 +96,66 @@ def last_shared_segment(a: pd.Series, b: pd.Series) -> str | None:
     return shared[-1] if shared else None
 
 
-def fetch_lap(year: int, circuit: str, number: int, driver: str, lap_time: float) -> Lap | None:
-    """The lap on which a driver set an official time, or None if it was not recorded in full."""
-    key = openf1.session_key(year, circuit, "Qualifying")
-    laps = openf1.get("laps", session_key=key)
+def find_lap(year: int, circuit: str, number: int, lap_time: float) -> tuple[pd.Series, dict] | None:
+    """The lap on which a driver set an official time, and the data to ask for, if it was timed in full."""
+    laps = openf1.get("laps", session_key=openf1.session_key(year, circuit, "Qualifying"))
     match = laps[(laps["driver_number"] == number) & ((laps["lap_duration"] - lap_time).abs() < 0.0015)]
     sectors = match[[f"duration_sector_{i}" for i in (1, 2, 3)]].to_numpy(dtype=float)
     if match.empty or np.isnan(sectors[0]).any() or abs(sectors[0].sum() - lap_time) > 0.005:
         return None
-    start = float(openf1.seconds(match["date_start"]).iloc[0])
-    window = {"date>": _stamp(start - MARGIN), "date<": _stamp(start + lap_time + MARGIN)}
+    lap = match.iloc[0].copy()
+    lap["Start"] = float(openf1.seconds(match["date_start"]).iloc[0])
+    return lap, {"date>": _stamp(lap["Start"] - MARGIN), "date<": _stamp(lap["Start"] + lap_time + MARGIN)}
+
+
+def prefetch(year: int, circuit: str, wanted: list[tuple[int, float]]) -> None:
+    """Download many laps, given as driver numbers and lap times, in a few large requests.
+
+    Most fast laps are set in the last minutes of each part of qualifying, so
+    asking for every car at once takes far fewer requests than lap by lap. Each
+    lap is then saved as if it had been asked for alone.
+    """
+    key = openf1.session_key(year, circuit, "Qualifying")
+    found = [(number, find_lap(year, circuit, number, time)) for number, time in wanted]
+    for endpoint in ("car_data", "location"):
+        needed = sorted((window["date>"], window["date<"], number) for number, (_, window) in
+                        ((n, f) for n, f in found if f)
+                        if not openf1.cache_path(endpoint, session_key=key, driver_number=number, **window).exists())
+        while needed:
+            start = needed[0][0]
+            limit = _stamp(pd.Timestamp(start).timestamp() + CHUNK)
+            chunk = [n for n in needed if n[1] <= limit]
+            needed = [n for n in needed if n[1] > limit]
+            end = max(n[1] for n in chunk)
+            query = urlencode({"session_key": key, "date>": start, "date<": end})
+            try:
+                samples = json.loads(openf1.download(f"{openf1.API}/{endpoint}?{query}"))
+            except HTTPError as error:
+                if error.code != 404:  # OpenF1's answer when it recorded nothing in the window
+                    raise
+                samples = []
+            time.sleep(2)  # the free limit is 30 requests a minute
+            for low, high, number in chunk:
+                own = [s for s in samples if s["driver_number"] == number and low <= s["date"][:23] <= high]
+                path = openf1.cache_path(endpoint, session_key=key, driver_number=number,
+                                         **{"date>": low, "date<": high})
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(own))
+
+
+def frozen(car: pd.DataFrame) -> bool:
+    """Whether the speed stayed exactly the same for longer than a real car could hold it."""
+    held = car.groupby((car["speed"] != car["speed"].shift()).cumsum())["Time"]
+    return bool((held.max() - held.min()).max() > FROZEN)
+
+
+def fetch_lap(year: int, circuit: str, number: int, driver: str, lap_time: float) -> Lap | None:
+    """The lap on which a driver set an official time, or None if it was not recorded in full."""
+    found = find_lap(year, circuit, number, lap_time)
+    if found is None:
+        return None
+    lap, window = found
+    key = openf1.session_key(year, circuit, "Qualifying")
     try:
         car, position = (openf1.get(e, session_key=key, driver_number=number, **window)
                          for e in ("car_data", "location"))
@@ -108,14 +163,18 @@ def fetch_lap(year: int, circuit: str, number: int, driver: str, lap_time: float
         if error.code != 404:
             raise
         return None
-    car, position = (t.assign(Time=openf1.seconds(t["date"]) - start).drop_duplicates("Time")
+    if car.empty or position.empty:
+        return None
+    car, position = (t.assign(Time=openf1.seconds(t["date"]) - lap["Start"]).drop_duplicates("Time")
                      .sort_values("Time", ignore_index=True) for t in (car, position))
-    lines = np.r_[0, np.cumsum(sectors[0])]
+    if frozen(car[car["Time"].between(0, lap_time)]):
+        return None
+    lines = np.r_[0, np.cumsum([lap[f"duration_sector_{i}"] for i in (1, 2, 3)])]
     lines[-1] = lap_time
     stints = openf1.get("stints", session_key=key)
     own = stints[(stints["driver_number"] == number)
-                 & (stints["lap_start"] <= match["lap_number"].iloc[0])
-                 & (stints["lap_end"] >= match["lap_number"].iloc[0])]
+                 & (stints["lap_start"] <= lap["lap_number"])
+                 & (stints["lap_end"] >= lap["lap_number"])]
     return Lap(
         driver, lines,
         pd.DataFrame({"Time": car["Time"], "Speed": car["speed"] / 3.6,
@@ -123,7 +182,7 @@ def fetch_lap(year: int, circuit: str, number: int, driver: str, lap_time: float
                       "Flap": car["drs"] >= OPEN if "drs" in car else False}),
         pd.DataFrame({"Time": position["Time"], "X": position["x"] / 10, "Y": position["y"] / 10,
                       "Z": position["z"] / 10}),
-        str(own["compound"].iloc[0]) if len(own) else "",
+        str(own["compound"].iloc[0]) if own["compound"].iloc[:1].notna().any() else "",
     )
 
 
@@ -308,28 +367,31 @@ def rebuild(laps: list[Lap]) -> Session:
 
 # Whole sessions
 
-def pairs(times: pd.DataFrame) -> list[tuple]:
-    """Teammates, and the first two on the grid, with the last segment they both ran in."""
+def pairs(times: pd.DataFrame, every: bool = False) -> list[tuple]:
+    """Teammates, and the first two on the grid, with the last segment they both ran in, or every one."""
     groups = [("Teammates", g) for _, g in times.groupby("Team") if len(g) == 2]
     groups.append(("Front two", times.head(2)))
     out = []
     for kind, group in groups:
         a, b = (row for _, row in group.iterrows())
-        segment = last_shared_segment(a, b)
-        if segment:
-            a, b = sorted((a, b), key=lambda row: row[segment])
-            out.append((kind, segment, a, b))
+        last = last_shared_segment(a, b)
+        for segment in ("Q1", "Q2", "Q3"):
+            if segment == last or every and pd.notna(a[segment]) and pd.notna(b[segment]):
+                out.append((kind, segment, *sorted((a, b), key=lambda row: row[segment])))
     return out
 
 
-def fetch_session(year: int, circuit: str) -> tuple[list[Lap], list[dict]]:
+def fetch_session(year: int, circuit: str, every: bool = False) -> tuple[list[Lap], list[dict]]:
     """Every lap needed to compare teammates and the front two, and one row per pair.
 
     i and j are the places of the faster and slower lap in the list, or None if
-    that lap was not recorded in full.
+    that lap was not recorded in full. every compares each pair in every part of
+    qualifying that both ran in, not only the last.
     """
     laps, place, rows = [], {}, []
-    for kind, segment, a, b in pairs(qualifying_times(year, circuit)):
+    compared = pairs(qualifying_times(year, circuit), every)
+    prefetch(year, circuit, list({(int(row["Number"]), row[q]) for _, q, *both in compared for row in both}))
+    for kind, segment, a, b in compared:
         for row in (a, b):
             lap_id = (row["Driver"], row[segment])
             if lap_id not in place:
@@ -344,13 +406,13 @@ def fetch_session(year: int, circuit: str) -> tuple[list[Lap], list[dict]]:
 
 
 def usable(laps: list[Lap]) -> bool:
-    """Whether a session has enough laps, all on dry tyres."""
-    return len(laps) >= MIN_LAPS and {lap.compound for lap in laps} <= DRY
+    """Whether a session has enough laps, all on dry tyres. A few laps have no tyre recorded."""
+    return len(laps) >= MIN_LAPS and {lap.compound for lap in laps} - {""} <= DRY
 
 
-def load_session(year: int, circuit: str) -> tuple[Session | None, list[dict]]:
+def load_session(year: int, circuit: str, every: bool = False) -> tuple[Session | None, list[dict]]:
     """The rebuilt session, or None if it was wet, and one row per pair as in fetch_session."""
-    laps, rows = fetch_session(year, circuit)
+    laps, rows = fetch_session(year, circuit, every)
     if not usable(laps):
         return None, rows
     return rebuild(laps), rows
