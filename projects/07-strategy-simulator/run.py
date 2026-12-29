@@ -1,9 +1,9 @@
 """Backtest the simulator, old version against new, using only pre-race information.
 
-Usage: python run.py [--target 2025]
+Usage: python run.py [--target 2024 2025 2026]
 
 The past is every season from 2023 up to the target. Writes tables to results/
-and, for the latest target, the data behind the interactive page in docs/.
+and, for the seasons in SITE_YEARS, the data behind the interactive page in docs/.
 """
 
 import argparse
@@ -19,10 +19,12 @@ from prerace import circuit_facts, race_model, season_facts
 from racelab import openf1
 from racelab.strategy import candidates, clean_air_time, simulate
 
-FIRST, LATEST = 2023, 2025
+FIRST = 2023
+SITE_YEARS = [2025, 2026]
 # Circuits raced in the dry in 2023 and 2024, chosen before looking at any result.
 CIRCUITS = ["Sakhir", "Jeddah", "Suzuka", "Catalunya", "Spielberg", "Hungaroring",
             "Monza", "Austin", "Mexico City", "Yas Marina Circuit"]
+NO_DATA = {2026: {"Sakhir", "Jeddah"}}  # races OpenF1 lists but has no timing for
 PASS_OPTIONS = [0.2, 0.5, 0.8, 1.1, 1.4, 1.7]  # tried by the old version
 RUNS = 1000
 SITE_VERSION = "All past seasons"  # chosen after the 2025 test, before the 2026 one
@@ -93,7 +95,7 @@ def actual_stops(year: int, circuit: str) -> int:
     return int(ends.groupby("Driver").size().reindex(top, fill_value=0).mode()[0])
 
 
-def versions(target: int, pool) -> dict[str, list]:
+def versions(target: int, circuits: list[str], pool) -> dict[str, list]:
     """The race models to compare, each adding one change to the one before.
 
     Old: the first version, which learns from the previous year only.
@@ -116,31 +118,29 @@ def versions(target: int, pool) -> dict[str, list]:
                    **{f"DropFrom {k.title()}": v for k, v in f.drop_onset.items()}}
                   for c, f in facts.items()]).round(2).to_csv(HERE / "results" / f"measured-{target}.csv", index=False)
 
-    out = {"Old": [race_model(target, c, old[c], old_season, single, drop=False) for c in CIRCUITS]}
+    out = {"Old": [race_model(target, c, old[c], old_season, single, drop=False) for c in circuits]}
     if past != recent:
-        out["All past seasons"] = [race_model(target, c, facts[c], season, single, drop=False) for c in CIRCUITS]
-    out["Late drop"] = [race_model(target, c, facts[c], season, single) for c in CIRCUITS]
-    out["New"] = [race_model(target, c, facts[c], season) for c in CIRCUITS]  # and measured overtaking
+        out["All past seasons"] = [race_model(target, c, facts[c], season, single, drop=False) for c in circuits]
+    out["Late drop"] = [race_model(target, c, facts[c], season, single) for c in circuits]
+    out["New"] = [race_model(target, c, facts[c], season) for c in circuits]  # and measured overtaking
     return out
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", type=int, default=LATEST)
-    target = parser.parse_args().target
+def backtest(target: int) -> None:
+    circuits = [c for c in CIRCUITS if c not in NO_DATA.get(target, ())]
     results = HERE / "results"
     results.mkdir(exist_ok=True)
 
     with ProcessPoolExecutor() as pool:
-        models = versions(target, pool)
-        jobs = [(target, c, m, name == SITE_VERSION) for name, ms in models.items() for c, m in zip(CIRCUITS, ms)]
+        models = versions(target, circuits, pool)
+        jobs = [(target, c, m, name == SITE_VERSION) for name, ms in models.items() for c, m in zip(circuits, ms)]
         studies = list(pool.map(study, jobs, chunksize=1))
-    studies = {name: studies[i * len(CIRCUITS):(i + 1) * len(CIRCUITS)] for i, name in enumerate(models)}
+    studies = {name: studies[i * len(circuits):(i + 1) * len(circuits)] for i, name in enumerate(models)}
 
-    races = [f"{target} {c}" for c in CIRCUITS]
+    races = [f"{target} {c}" for c in circuits]
     order, ranges = pd.DataFrame(index=races), pd.DataFrame(index=races)
-    stops = pd.DataFrame({"Actual": [actual_stops(target, c) for c in CIRCUITS],
-                          "Previous year": [actual_stops(target - 1, c) for c in CIRCUITS]}, index=races)
+    stops = pd.DataFrame({"Actual": [actual_stops(target, c) for c in circuits],
+                          "Previous year": [actual_stops(target - 1, c) for c in circuits]}, index=races)
     picks = pd.DataFrame(index=races)
     for name, runs in studies.items():
         tables = [table for table, *_ in runs]
@@ -158,13 +158,23 @@ def main() -> None:
     print("\nRaces with the right number of stops:",
           {c: int((stops[c] == stops["Actual"]).sum()) for c in stops.columns[1:]})
 
-    if target == LATEST:
+    if target in SITE_YEARS:
         site = [{"race": race, "laps": model.laps,
                  "plans": [{"tyres": p.compounds, "stops": p.stops} for p in plans],
                  "drivers": [{"name": d, "counts": c} for d, c in counts.items()],
                  "result": dict(zip(table["Driver"], table["Actual"].tolist()))}
                 for race, model, (table, plans, counts, _) in zip(races, models[SITE_VERSION], studies[SITE_VERSION])]
+        saved = json.loads(SITE_DATA.read_text())["races"] if SITE_DATA.exists() else []
+        site += [r for r in saved if int(r["race"][:4]) in SITE_YEARS and not r["race"].startswith(str(target))]
+        site.sort(key=lambda r: -int(r["race"][:4]))  # newest season first
         SITE_DATA.write_text(json.dumps({"runs": RUNS, "races": site}, separators=(",", ":")))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", type=int, nargs="+", default=[2024, 2025, 2026])
+    for target in parser.parse_args().target:
+        backtest(target)
 
 
 if __name__ == "__main__":

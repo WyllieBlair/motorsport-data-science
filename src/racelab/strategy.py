@@ -90,13 +90,14 @@ def candidates(model: RaceModel, per_stop_count: int = 3) -> list[Strategy]:
 
 def simulate(
     model: RaceModel, rivals: list[Strategy], runs: int, seed: int = 0,
-    focus: tuple[str, Strategy] | None = None,
+    focus: tuple[str, Strategy] | None = None, passes: list | None = None,
 ) -> np.ndarray:
     """Finishing positions, shaped (runs, drivers).
 
     Each car draws a plan from `rivals`, with stop laps moved a little. `focus`
     fixes one driver's plan instead. The same seed gives the same luck whatever
-    the focus plan, so differences between plans are not just noise.
+    the focus plan, so differences between plans are not just noise. The average
+    number of green-flag passes on each lap is added to `passes` if it is given.
     """
     rng = np.random.default_rng(seed)
     n = len(model.drivers)
@@ -166,6 +167,11 @@ def simulate(
             behind = racing & (time > ahead_time)
             ahead_time = np.where(behind, time, ahead_time)
             ahead_speed = np.where(behind, own, ahead_speed)
+
+        if passes is not None and lap > 1:
+            clear = np.take_along_axis(running & ~pits, order, axis=1) & ~slow[:, None]
+            behind_now = np.diff(np.take_along_axis(clock, order, axis=1), axis=1) < 0
+            passes.append((behind_now & clear[:, 1:] & clear[:, :-1]).sum() / runs)
 
         if slow.any():  # the field closes up behind the safety car
             order = np.argsort(np.where(running, clock, np.inf), axis=1)
