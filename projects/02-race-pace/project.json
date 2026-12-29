@@ -3,5 +3,8 @@
   "level": "Beginner",
   "skill": "Performance",
   "question": "Who was really quickest once pit laps, safety cars and outliers are removed?",
-  "status": "Planned"
+  "status": "First results",
+  "finding": "In 19 dry 2024 races, the winner had the quickest underlying pace in only seven, and most races were too close to call.",
+  "image": "assets/race-pace.png",
+  "alt": "The winner's pace against the quickest other driver in 19 races of 2024, with 95% intervals. Seven winners were quicker, three of them clearly. Twelve were slower, and only Russell at Spielberg clearly so."
 }
