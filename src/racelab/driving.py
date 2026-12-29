@@ -19,10 +19,12 @@ EARTH = 6_371_000
 STEP = 2.0  # metres between points when laps are laid over each other
 DIP = 4.0  # m/s a car must slow by for a corner to count
 EARLY = 150  # metres before the typical fastest point to look for laps that brake earlier
+STRAYS = 5  # samples from a neighbouring lap that a file may hold
 PRESSED, FLAT = 0.05, 0.95
 PICK_UP = 0.10
 LIFT = 0.10  # a throttle dip this deep counts as a lift
 TURNED = 0.2  # share of the corner's peak steering that counts as turning
+NEAR = 100  # metres either side of the slowest point in which corrections are counted
 CORRECTION = np.radians(4)  # a steering wheel reversal this big counts as a correction
 SLOW_LAP = 1.03  # laps this far off the best are not a fair sample of the driver
 FEWEST = 5  # laps needed before spread means anything
@@ -75,6 +77,12 @@ def load(path: Path, seconds: float | None = None) -> Lap | None:
     share = table["LapDistPct"].to_numpy(float)
     if share.max() > 1.5:
         share = share / 100
+    # A file can hold a sample or two from the laps either side, across the start line.
+    lap = np.cumsum(np.r_[0, np.diff(share) < -0.5])
+    longest = np.bincount(lap).argmax()
+    if (lap != longest).sum() > STRAYS:
+        return None
+    table, share = table[lap == longest].reset_index(drop=True), share[lap == longest]
     if len(share) < 100 or share.min() > 0.01 or share.max() < 0.99 or np.abs(np.diff(share)).max() > 0.02:
         return None
     place = table.get("PositionType", pd.Series(0, index=table.index))
@@ -179,10 +187,15 @@ def measure(lap: Lap, corner) -> dict[str, float]:
     out["MinSpeed"] = 3.6 * v[low]
     out["Coasting"] = float(((brake < PRESSED) & (throttle < PRESSED)).sum() * (t[1] - t[0]))
 
-    turn = steering * np.sign(steering[np.abs(steering).argmax()])
-    turning = turn > TURNED * turn.max()
-    first, last = turning.argmax(), len(turning) - turning[::-1].argmax()
-    out["Corrections"] = dips(turn[first:last], CORRECTION)
+    # A chicane turns both ways, so each direction is taken on its own.
+    turning = np.abs(steering) > TURNED * np.abs(steering).max()
+    close = np.abs(d - corner.Slowest) < NEAR
+    ways = np.split(np.arange(len(steering)), np.flatnonzero(np.diff(np.sign(steering))) + 1)
+    out["Corrections"] = 0
+    for way in ways:
+        held = way[(turning & close)[way]]
+        if len(held):
+            out["Corrections"] += dips(np.abs(steering[held[0]:held[-1] + 1]), CORRECTION)
 
     search = low
     peak = int(brake.argmax())

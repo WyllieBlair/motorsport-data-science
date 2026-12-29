@@ -5,8 +5,9 @@ import json
 from urllib.error import HTTPError
 
 import numpy as np
+import pandas as pd
 import pytest
-from made_up_laps import BEST, PEAK, RATE, RELEASE, lap_file, varied
+from made_up_laps import BEST, LENGTH, PEAK, RATE, RELEASE, lap_file, varied
 
 from racelab import garage61
 from racelab.driving import corners, dips, habits, load, load_all, measure_all, summary
@@ -81,6 +82,19 @@ def test_brake_release_and_lifts(tmp_path):
     assert row["BrakeRelease"] == pytest.approx(np.sum(-np.diff(x) / speed[1:]), abs=0.05)
 
 
+def test_downshift_blips_are_not_a_throttle_pick_up(tmp_path):
+    """Real laps show the throttle opening briefly at each downshift, while still braking."""
+    paths = {tmp_path / f"{i}.csv": None for i in range(5)}
+    table = lap_file(BEST)
+    for c in BEST:
+        table.loc[(table["LapDistPct"] * LENGTH - c["apex"] + c["brake"] / 2).abs() < 2, "Throttle"] = 0.75
+    for path in paths:
+        table.to_csv(path, index=False)
+    laps = load_all(paths)
+    first = measure_all(laps, corners(laps)).iloc[:3]
+    assert first["PickUp"].to_numpy() == pytest.approx([c["pickup"] + 0.1 * (c["full"] - c["pickup"]) for c in BEST], abs=3)
+
+
 def test_habits_find_what_costs_time(driven):
     table = habits(driven[2]).set_index("Measure")
     assert table.loc["MinSpeed", "High"] < 0  # quicker through the corner, less time
@@ -116,6 +130,14 @@ def test_percent_units_read_the_same(tmp_path):
                  LapDistPct=100 * table["LapDistPct"]).to_csv(tmp_path / "b.csv", index=False)
     a, b = load(tmp_path / "a.csv"), load(tmp_path / "b.csv")
     assert np.allclose(a.brake, b.brake) and np.allclose(a.distance, b.distance)
+
+
+def test_a_stray_sample_from_the_next_lap_is_dropped(tmp_path):
+    table = lap_file(BEST)
+    pd.concat([table, table.iloc[[0]]]).to_csv(tmp_path / "wrapped.csv", index=False)
+    table.to_csv(tmp_path / "plain.csv", index=False)
+    wrapped, plain = load(tmp_path / "wrapped.csv"), load(tmp_path / "plain.csv")
+    assert np.allclose(wrapped.distance, plain.distance)
 
 
 def test_unusable_files_are_left_out(tmp_path):
