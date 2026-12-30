@@ -32,6 +32,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--teal)}
 .chart{position:relative;margin-top:16px}
 .chart svg{overflow:visible;font:500 14px Montserrat,system-ui,sans-serif;touch-action:pan-y}
 .chart text{fill:var(--muted)}
+.chart text{paint-order:stroke;stroke:var(--white);stroke-width:4px;stroke-linejoin:round}
 .chart .strong{fill:var(--navy);font-weight:700}
 .grid{stroke:#d3e0e5;stroke-width:1}
 .zero{stroke:var(--navy);stroke-width:1.5}
@@ -39,10 +40,13 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--teal)}
 .past{fill:var(--teal);stroke:var(--white);stroke-width:2}
 .today{fill:var(--sunset);stroke:var(--navy);stroke-width:2}
 .cross{stroke:var(--muted);stroke-width:1}
-details{margin-top:16px}
-summary{cursor:pointer;font-weight:600;padding:8px 0}
+.panel details{margin-top:16px}
+.panel summary{cursor:pointer;font-weight:600;padding:8px 0}
 .reasons{display:grid;grid-template-columns:1fr 1fr;gap:20px 40px}
 .reasons p,.notes>p{font-size:16px}
 #tip{position:fixed;pointer-events:none;z-index:6;background:var(--navy);color:var(--white);font-size:14px;padding:6px 10px;border-radius:var(--radius);transform:translate(-50%,-130%);white-space:nowrap}
-@media(max-width:960px){.desk{grid-template-columns:minmax(0,1fr);gap:0}}
+.peek{display:none}
+@media(max-width:960px){.desk{grid-template-columns:minmax(0,1fr);gap:0}
+.peek{display:block;position:sticky;bottom:0;margin:16px -22px -22px;padding:14px 22px;background:var(--teal);color:var(--white);border-radius:0 0 var(--radius) var(--radius)}
+.panel .peek{color:var(--white)}}
 @media(max-width:640px){.plans,.reasons{grid-template-columns:minmax(0,1fr);gap:28px}}

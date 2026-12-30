@@ -134,7 +134,14 @@ function update() {
   }
 }
 
+// On a phone the settings fill the screen, so the answer also shows under them.
 function verdict(at, plans, results) {
+  answer(at, plans, results);
+  $('peek').textContent = `${$('answer').textContent}. See why`;
+  $('peek').hidden = false;
+}
+
+function answer(at, plans, results) {
   if (!plans[0] || !plans[1]) {
     $('answer').textContent = plans[0] ? 'There is only time for one stop' : 'There is not enough of the race left';
     $('reason').textContent = 'The page needs at least six laps for each new set of tyres.';

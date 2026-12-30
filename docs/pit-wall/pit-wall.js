@@ -84,14 +84,14 @@ function drawCalls(view, me, loss, after) {
   if (view.lap < race.total) calls.push(call('Cost of a stop', secs(loss.value), `${own
     ? 'Measured from stops already made in this race.' : 'From earlier races, until this one has three stops.'}${
     me.penalty ? ` Includes a ${me.penalty} s penalty to serve.` : ''}`));
-  if (view.lap < race.total && view.status === 'GREEN') {
+  if (view.lap < race.total && view.status === 'GREEN' && !pitting(me)) {
     const [sc, vsc] = ['SC', 'VSC'].map(status => {
       const cost = pitLoss(race, view.lap, circuit, model, status) + me.penalty;
       return { cost, ...rejoin(view, me.name, cost, model, status) };
     });
     calls.push(call('If a safety car came out now', place(sc.position), `Likely ${place(sc.best)} to ${place(sc.worst)} after a stop costing ${secs(sc.cost)}, as about half of rivals stop too. Under a virtual safety car: ${place(vsc.position)}.`));
   }
-  if (view.lap < race.total) calls.push(...undercutCalls(view, me));
+  if (view.lap < race.total && !pitting(me)) calls.push(...undercutCalls(view, me));
   const usual = model.stints[me.tyre];
   calls.push(call('Tyres', `${title(me.tyre)}, ${me.age ?? '?'} laps`, usual
     ? `In 2023 and 2024, half of the green flag stops on this tyre came by lap ${Math.round(usual)}.` : 'No comparison for wet weather tyres.'));
@@ -181,11 +181,13 @@ function draw() {
   $('driver').value = chosen;
   const past = pitLoss(race, 0, circuit, model, view.status), value = pitLoss(race, lap, circuit, model, view.status);
   const loss = { value: value + (me?.penalty ?? 0), own: value !== past };
-  const after = me && lap < race.total && view.status !== 'RED' ? rejoin(view, chosen, loss.value, model) : null;
+  const stopping = me && lap < race.total && pitting(me);
+  const after = me && !stopping && lap < race.total && view.status !== 'RED' ? rejoin(view, chosen, loss.value, model) : null;
   const who = fullName(race.cars.find(c => c.name === chosen)) || chosen;
   $('answer').textContent = !me ? `${who} is out of the race.`
     : lap === race.total ? `${who} finishes ${place(me.position)} on the road.`
       : view.status === 'RED' ? `The race is stopped. ${who} is ${place(me.position)}.`
+        : stopping ? `${who} is ${place(me.position)} and stopping now. Move on a lap or two to see the result.`
         : `${who} is ${place(me.position)}${me.down ? `, ${me.down === 1 ? 'a lap' : `${me.down} laps`} down` : ''}. A pit stop on the next lap would ${after.position === me.position ? 'keep them' : 'drop them to'} ${place(after.position)}.`;
   drawOrder(view, me);
   drawStrip(view, me, after);
@@ -193,6 +195,9 @@ function draw() {
   else $('calls').replaceChildren(call(chosen, 'Out', 'Pick another driver from the order.'));
   history.replaceState(null, '', `#${$('race').value}-${chosen}-${lap}`);
 }
+
+// A stop at the end of this lap is already under way, so there is nothing left to forecast.
+const pitting = row => row.car.pit.includes(row.done);
 
 function choose(name) { chosen = name; draw(); }
 
@@ -231,7 +236,9 @@ async function openRace(key, driver, lap) {
   }
   circuit = sessions[$('year').value].find(s => s.session_key === +key).circuit_short_name;
   $('lap').max = race.total;
-  $('lap').value = lap || Math.round(race.total / 4);
+  let shown = lap || Math.round(race.total / 4);
+  while (!lap && shown > 2 && pitting(snapshot(race, shown).rows[0])) shown--; // open on a decision still to be made
+  $('lap').value = shown;
   const first = snapshot(race, +$('lap').value).rows;
   $('driver').replaceChildren(...race.cars.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => option(c.name, `${fullName(c)} (${c.name})`)));
   chosen = race.cars.some(c => c.name === driver) ? driver : first[0].name;

@@ -50,7 +50,7 @@ select{font:600 17px Montserrat,system-ui,sans-serif;height:50px;padding:0 12px;
 .key .slow i{background:var(--slow)}
 .key b{font-weight:600}
 .chart{padding-top:14px}
-.chart header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;font-size:16px;font-weight:600}
+.chart header{display:flex;justify-content:space-between;gap:0 20px;font-size:16px;font-weight:600}
 .chart header output{font-variant-numeric:tabular-nums;font-weight:700}
 .chart output span+span{margin-left:18px}
 .chart output .fast{color:var(--fast)}
@@ -66,7 +66,7 @@ select{font:600 17px Montserrat,system-ui,sans-serif;height:50px;padding:0 12px;
 .chart .line.slow{stroke:var(--slow)}
 .chart .line.gap{stroke:var(--white);stroke-width:2.5}
 .chart .now{stroke:var(--white);stroke-width:1.5}
-#place{width:100%;height:44px;margin:6px 0 0;accent-color:var(--sunset)}
+#place{width:calc(100% - 34px);height:44px;margin:6px 0 0 36px;accent-color:var(--sunset)}
 .panel{margin:0 0 28px}
 .panel h2{margin:0 0 12px}
 #corners tr.top{background:#fbe3b3}
@@ -76,3 +76,5 @@ select{font:600 17px Montserrat,system-ui,sans-serif;height:50px;padding:0 12px;
 #corners td:not(:first-child),#heads th:not(:first-child){text-align:right}
 @media(max-width:1000px){.summary{grid-template-columns:minmax(0,1fr)}#map{height:220px}}
 @media(max-width:760px){#losses{grid-template-columns:minmax(0,1fr)}.pick label{max-width:none;flex-basis:140px}.source span{padding:11px 14px}}
+.chart header output{white-space:nowrap}
+@media(max-width:480px){.pick label:has(#one,#two){flex-basis:100%}}

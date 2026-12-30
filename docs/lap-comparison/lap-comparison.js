@@ -293,7 +293,7 @@ function drawCharts() {
   const analogue = !!view.fast.steering;
   const plans = [
     { name: 'Speed (km/h)', series: both('speed'), scale: 3.6, low: bottom, high: top, ticks: speeds, height: 230, words: v => `${Math.round(3.6 * v)}` },
-    { name: `Time ${view.loser} has lost ${whole ? 'so far' : 'in this corner'} (s)`, series: [[view.delta.map(v => v - base), 'gap']], scale: 1,
+    { name: `Time ${view.loser} has lost ${whole ? 'so far' : 'here'} (s)`, series: [[view.delta.map(v => v - base), 'gap']], scale: 1,
       low: ticks[0][0], high: ticks.at(-1)[0], ticks, height: 150, words: v => `${signed(v, view.error ? 2 : 3)}` },
     { name: 'Throttle', series: both('throttle'), scale: 1, ...pedal },
     { name: analogue ? 'Brake' : 'Brake (on or off)', series: both('brake'), scale: 1, ...pedal,

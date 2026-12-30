@@ -35,6 +35,16 @@ def test_internal_links_and_images_exist(tmp_path):
                 assert f'id="{anchor}"' in full.read_text(encoding="utf-8"), f"{page}: {target}"
 
 
+def test_interactive_pages_do_not_inherit_homepage_styles():
+    def classes(path):
+        return set(re.findall(r"^\.([\w-]+)\{", path.read_text(encoding="utf-8"), re.M))
+
+    shared = classes(DOCS / "assets" / "site.css") - {"panel", "button", "title"}  # meant to be adjusted
+    for path in DOCS.glob("*/*.css"):
+        if path.parent.name != "assets":
+            assert not classes(path) & shared, f"{path}: rename the class, site.css already styles it"
+
+
 def test_planned_projects_show_no_results():
     for project in load_projects():
         if project["status"] == "Planned":
