@@ -1,8 +1,9 @@
-import { LINES, between, biggestLosses, buildCircuit, lost, nearest, placeAt, timeAt } from './engine.js';
+import { CARS, LINES, between, biggestLosses, buildCircuit, lost, nearest, other, placeAt, timeAt } from './engine.js';
 
 const ZOOMS = [90, 140, 220, 340, 520]; // metres of track across the shorter side of the close-up
 const SCALES = [10, 20, 50, 100];
-const MOST = 'Fastest', RIVAL = 'Smoothest';
+const MOST = 'Fastest';
+const GROUPS = [['Australia', c => c.source !== 'tum'], ['Grand Prix circuits', c => c.source === 'tum']];
 const PAD = { left: 40, right: 8, top: 10, bottom: 46 };
 
 const $ = id => document.getElementById(id);
@@ -21,9 +22,16 @@ const draw = (tag, attributes, parent) => {
 const path = (points, close = true) => `M${points.map(p => p.map(v => v.toFixed(2)).join(' ')).join('L')}${close ? 'Z' : ''}`;
 const km = place => `${((place % circuit.n) * circuit.step / 1000).toFixed(2)} km`;
 
-const shown = new Set(LINES);
+const shown = new Set(['Fastest', 'Borrowed', 'Smoothest']);
+const title = name => name === 'Borrowed' ? `Best for ${other(circuit.car) === 'F1' ? 'an F1 car' : 'a Supercar'}` : name;
 const cars = {}, cells = {}, paths = {};
-let circuit, place = 0, from = 0, zoom = 2, playing = null, view, dot, cursor, plot, asked;
+let data, circuit, place = 0, from = 0, zoom = 2, playing = null, view, dot, cursor, plot, asked;
+
+const SOURCES = {
+  tum: 'Track shape and width from the TUM racetrack database.',
+  laps: 'Track shape and width worked out from my own iRacing laps. In tests the width was right to about 2 metres.',
+  osm: 'Track shape from OpenStreetMap, which has no widths, so 10 metres is assumed all the way round. Distances start where the drawing starts, not at the finish line.'
+};
 
 const clear = svg => [...svg.children].forEach(e => e.tagName !== 'title' && e.remove());
 
@@ -75,7 +83,7 @@ function drawTable() {
     box.addEventListener('change', () => { box.checked ? shown.add(name) : shown.delete(name); update(); });
     const key = draw('svg', { viewBox: '0 0 30 8', 'aria-hidden': 'true' });
     draw('path', { class: `line ${name}`, d: 'M0 4H30' }, key);
-    label.append(box, key, name);
+    label.append(box, key, title(name));
     first.append(label);
     cells[name] = [make('td'), make('td')];
     row.append(first, ...cells[name]);
@@ -83,8 +91,8 @@ function drawTable() {
   }));
 }
 
-function drawJumps() {
-  $('jumps').replaceChildren(...biggestLosses(circuit, RIVAL, MOST).map(stretch => {
+function drawJumps(id, rival) {
+  $(id).replaceChildren(...biggestLosses(circuit, rival, MOST).map(stretch => {
     const button = make('button', '', `${km(stretch.middle)} into the lap`);
     button.type = 'button';
     button.prepend(make('b', '', `${stretch.seconds.toFixed(2)} s lost`));
@@ -160,15 +168,29 @@ function play() {
   playing.frame = requestAnimationFrame(tick);
 }
 
+// Redraw every line as the chosen car drives it.
+function drive(car) {
+  stop();
+  circuit = buildCircuit(data, car);
+  $('car').value = car;
+  $('source').textContent = SOURCES[circuit.source];
+  $('borrowed').textContent = `Where the line for ${other(car) === 'F1' ? 'an F1 car' : 'a Supercar'} costs this ${CARS[car]} most`;
+  drawMaps();
+  drawSpeed();
+  drawTable();
+  drawJumps('swaps', 'Borrowed');
+  drawJumps('jumps', 'Smoothest');
+}
+
 async function choose(slug) {
   stop();
   asked = slug;
   try {
     const response = await fetch(`circuits/${slug}.json`);
     if (!response.ok) throw new Error(response.status);
-    const data = await response.json();
+    const found = await response.json();
     if (asked !== slug) return; // another circuit was picked meanwhile
-    circuit = buildCircuit(data);
+    data = found;
   } catch {
     $('map').hidden = true;
     $('message').hidden = false;
@@ -177,18 +199,16 @@ async function choose(slug) {
   }
   $('message').hidden = true;
   $('map').hidden = false;
+  drive($('car').value);
   $('place').max = circuit.n - 1;
   $('circuit').value = slug;
   history.replaceState(null, '', `#${slug}`);
-  drawMaps();
-  drawSpeed();
-  drawTable();
-  drawJumps();
-  const most = biggestLosses(circuit, RIVAL, MOST, 1)[0];
+  const most = biggestLosses(circuit, 'Borrowed', MOST, 1)[0];
   go(most.middle); // open on the most interesting place
 }
 
 $('circuit').addEventListener('change', e => choose(e.target.value));
+$('car').addEventListener('change', e => { drive(e.target.value); go(place); });
 $('place').addEventListener('input', e => { stop(); go(+e.target.value); });
 $('play').addEventListener('click', () => playing ? stop() : play());
 $('in').addEventListener('click', () => { zoom = Math.max(zoom - 1, 0); update(); });
@@ -209,9 +229,14 @@ try {
   const response = await fetch('circuits/index.json');
   if (!response.ok) throw new Error(response.status);
   const circuits = await response.json();
-  $('circuit').replaceChildren(...circuits.map(c => { const o = make('option', '', c.name); o.value = c.slug; return o; }));
+  $('circuit').replaceChildren(...GROUPS.map(([label, belongs]) => {
+    const group = make('optgroup');
+    group.label = label;
+    group.append(...circuits.filter(belongs).map(c => { const o = make('option', '', c.name); o.value = c.slug; return o; }));
+    return group;
+  }));
   const linked = location.hash.slice(1);
-  await choose(circuits.some(c => c.slug === linked) ? linked : 'hungaroring');
+  await choose(circuits.some(c => c.slug === linked) ? linked : 'bathurst');
 } catch {
   $('message').textContent = 'The list of circuits could not be loaded. Check your connection and reload the page.';
 }

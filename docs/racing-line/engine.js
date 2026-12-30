@@ -1,11 +1,14 @@
 // The arithmetic behind the racing line map. No page code here, so it can be tested alone.
 
-export const LINES = ['Fastest', 'Smoothest', 'Shortest'];
+export const LINES = ['Fastest', 'Borrowed', 'Smoothest', 'Shortest'];
+export const CARS = { F1: 'F1 car', Supercar: 'Supercar' };
+export const other = car => car === 'F1' ? 'Supercar' : 'F1';
 
 const wrap = (i, n) => ((i % n) + n) % n;
 
 // Turn a circuit file into points in metres, x to the right and y down as screens draw it.
-export function buildCircuit(data) {
+// Every line is driven by the chosen car. Borrowed is the line that suits the other car best.
+export function buildCircuit(data, car = 'F1') {
   const n = data.centre.length;
   const left = data.centre.map((_, i) => {
     const [ax, ay] = data.centre[wrap(i - 1, n)], [bx, by] = data.centre[wrap(i + 1, n)];
@@ -13,8 +16,11 @@ export function buildCircuit(data) {
     return [-(by - ay) / length, (bx - ax) / length];
   });
   const across = offsets => data.centre.map(([x, y], i) => [x + offsets[i] * left[i][0], -(y + offsets[i] * left[i][1])]);
-  const lines = Object.fromEntries(LINES.map(name => [name, { ...data.lines[name], points: across(data.lines[name].offset) }]));
-  return { name: data.name, step: data.step, n, centre: across(data.centre.map(() => 0)),
+  const lines = Object.fromEntries(LINES.map(name => {
+    const key = { Fastest: car, Borrowed: other(car) }[name] ?? name;
+    return [name, { ...data.cars[car][key], points: across(data.offsets[key]) }];
+  }));
+  return { name: data.name, source: data.source, car, step: data.step, n, centre: across(data.centre.map(() => 0)),
     right: across(data.low), left: across(data.high), lines };
 }
 
