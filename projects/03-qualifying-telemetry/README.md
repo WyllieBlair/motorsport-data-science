@@ -51,15 +51,36 @@ The practical lesson is not to judge a driver from one pair of speed traces. The
 4. **Split by speed:** divide the circuit into bands by the average speed of every lap, and add up the gain in each.
 5. **Look for repeats:** compare the gains of the same two drivers within a weekend and between weekends.
 
+## How I built it
+
+1. **Join two imperfect feeds.** Speed is smooth, but adding it up into distance slowly drifts. Position does not drift, but each sample is several metres out. Speed gives the shape of the lap and position corrects it.
+2. **Draw one line per session.** Every lap is measured along the same line, made from the pooled positions of all of them. That way 2,000 metres means the same place for every driver.
+3. **Test before using the answer.** Each lap is first placed with only its start and finish times, which leaves the two sector times free as a check. They are added only after that check.
+4. **Start small.** The first version covered 2024 and compared each pair once. The 2023 and 2025 seasons, and the test for habits, came later.
+
+## Problems I ran into
+
+### The clock was wrong on every lap
+
+The telemetry clock disagreed with official timing by a different amount on each lap, so no single correction could fix it. Each lap now gets its own shift, worked out from when it should have crossed the timing lines.
+
+### The first way of splitting the gap was noise
+
+The plan was to split the gap into braking, cornering and full throttle. When I tested it on simulated copies of real laps, the split had an error of 0.29 seconds, larger than the typical gap itself. A clock error of a few hundredths of a second moves time from the exit of a corner to its entry, which looks like better braking. I changed to speed bands. A band is entered and left at the same speed, so most of that error cancels, and the error fell to 0.05 seconds.
+
+### Some laps were frozen
+
+On a few laps the speed feed sticks on one value while the car keeps moving. I first saw it when choosing a lap for the homepage: the 2026 pole lap at Suzuka was frozen for 26 seconds. The code now rejects any lap with no change in speed for more than four seconds.
+
+### Three seasons were too slow to download
+
+Each lap needs two requests, and the source allows 30 a minute, so 2,400 laps one at a time would take well over two hours. Most quick laps are set in the last minutes of each session, so the script now asks for every car at once in windows of up to eight minutes and splits them up afterwards. A season takes about 15 minutes.
+
 ## How far can it be trusted?
 
 - **Where the car is:** placed using only the start and finish times, laps crossed the two sector lines within about 0.022 seconds of when they should have. The sector times were then added, so the final laps should be closer still.
 - **Gain per speed band:** re-measuring simulated copies of each pair of laps gave a typical error of 0.05 seconds per band. The typical gap between teammates is 0.21 seconds, so one pair is a rough guide and three seasons are much firmer.
 - **Known laps:** the tests build laps whose true time is known at every point, and check that the method recovers them.
-
-## A plan that did not work
-
-The first plan was to split the gap into braking, cornering and full throttle. That split had an error of 0.29 seconds, larger than the typical gap itself. A clock error of a few hundredths of a second moves time from the exit of a corner to its entry, which looks like better braking. A speed band is entered and left at the same speed, so most of that error cancels.
 
 ## Limits
 

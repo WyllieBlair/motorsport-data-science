@@ -47,7 +47,7 @@ The model beat the circuit average by 0.5 seconds (95% interval 0.1 to 1.0). For
 
 ![How often undercuts worked, against the model's chance, by gap](../../docs/assets/undercut-success.png)
 
-An earlier version worked out the chance from the average gain and its scatter. It gave gaps over two seconds 37%, when 24% worked. The same fault showed in 2023 and 2024, so the chance is now fitted to undercut attempts directly. Counting penalties then lowered the Brier score from 0.201 to 0.179. Both changes also helped on 2023 and 2024 races left out of the fit, but the later seasons had been seen by then, so this is not a fully independent test.
+The chances were improved twice after the first test, as described under [Problems I ran into](#problems-i-ran-into). Both changes also helped on 2023 and 2024 races left out of the fit, but the later seasons had been seen by then, so this is not a fully independent test.
 
 ## Method
 
@@ -59,6 +59,27 @@ An earlier version worked out the chance from the average gain and its scatter. 
 6. **Fit the chance:** a logistic regression on the gap and the wait, from undercut attempts without a penalty. A second one uses the gap alone, for before the rival answers.
 
 The rival's tyre age did not sharpen the chance before the answer either. Tyre age, tyre compound, traffic at the pit exit and the circuit were all tried on 2023 and 2024 races. None made the predictions better on races left out, so the model does without them.
+
+## How I built it
+
+1. **Define a fair comparison.** The key step was deciding which pairs of stops count. Both cars must be close, on dry tyres and under green throughout, or the gain says more about luck than about tyres.
+2. **Compare line crossings.** The gain comes from when each car crossed the line, before the first stop and after the second. That needs no model of the race in between.
+3. **Keep it simple.** Every extra input had to improve predictions on races left out. None did, so the gain is one straight line that a strategist could do in their head.
+4. **Share the result.** The fitted numbers are saved to a small file, and the pit wall dashboard reads them from there.
+
+## Problems I ran into
+
+### The model was too hopeful about big gaps
+
+The first version worked out the chance of success from the average gain and its scatter. For gaps over two seconds it said 37%, when only 24% worked. The gain was right but the shortcut from gain to chance was not. I replaced it with a second model, fitted directly to whether each attempt worked.
+
+### Penalties looked like slow stops
+
+A driver with a five-second penalty serves it at the next stop. The timing data shows only a long stop, so the undercut looked like a failure of tyres or crew. I read the penalties from race control's messages and matched each one to the stop where it was served. Stops with a five-second penalty turned out to be about six seconds longer, which suggests the matching works. Counting them lowered the Brier score from 0.201 to 0.179.
+
+### It needed to know the future
+
+The first chances all depended on when the rival would answer, which a team cannot know when it makes the call. I added a second chance that uses only the gap. It is less accurate, at 0.201 against 0.179, but it is the one that can be used at the time.
 
 ## Limits
 

@@ -86,9 +86,31 @@ A single point can switch from a left turn to a right turn at once, and a real c
 
 With it, the average gap between the smoothest and fastest lines fell from 3.0 to 2.7 seconds, and the shortest line fell further behind, from 13.7 to 15.4, because it flicks from one inside edge to the next. The limit did not predict real laps noticeably better: the speed error of the fastest line stayed at 11.3 km/h. It makes the lines more realistic, but the data cannot prove it.
 
-### When the search cheated
+## How I built it
 
-The first search cheated. It wove from side to side in ways too quick for the car model to notice, and gained over three seconds that vanished when the line was checked more finely. The search now pays a penalty for weaving, and the gain remains when checked that way.
+1. **Describe a line simply.** A line is how far the car sits from the centre at each point, every five metres. That turns drawing a line into choosing several hundred numbers, or more on a long circuit.
+2. **Solve the easy ones exactly.** The shortest and smoothest lines have a mathematical best answer. They also give the harder search good places to start.
+3. **Search for the fastest.** There is no formula for lap time, so the search nudges each point by a millimetre, sees how lap time changes, and takes the most promising step.
+4. **Reuse the car** from the lap time simulation, so both projects agree about what a car can do.
+5. **Add the map and the second car later,** once the lines held up at 12 circuits.
+
+## Problems I ran into
+
+### The search cheated
+
+The first fastest line was too good. It wove from side to side in ways too quick for the car model to notice, and gained over three seconds that vanished when I checked the line more finely. The search now pays a penalty for weaving, and the gain remains when checked that way.
+
+### It got stuck
+
+Once the car could only change direction at a limited rate, many poor lines had no small move that improved them, so the search stopped early. I start with a loose limit and tighten it step by step. The best stretches from three searches are then joined and searched once more, which gained up to 0.6 seconds.
+
+### The Supercar was up to 11% too quick
+
+I first fitted the Supercar to the line I had really driven at Bathurst. It then came out up to 11% too quick. The likely reason is that a driven line and a computed line do not bend in quite the same places, so the fit made up the difference with extra grip. Fitted on a computed line instead, it is typically about 3% from real lap records.
+
+### Nobody publishes Australian track widths
+
+Without a width there is no racing line to find. For six circuits I worked out the centre and the edges from my own iRacing laps, using how far out any lap went. Escape roads also count as track in that data, which would make some stretches far too wide, so the width is capped. I tested the method on three Grand Prix circuits with known widths before trusting it.
 
 ## Checks
 

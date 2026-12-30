@@ -40,12 +40,10 @@ Settings were learned from 2023 and 2024. The test covers every stop in 2025 and
 "Usual drop" assumes that every stop costs the typical number of places in 2023 and 2024: four under green, one if already lapped, two under a safety car and three under a virtual one.
 
 - **Rivals who stop too:** under green, assuming that nobody else stops was 1.10 places out. Under a safety car it was 1.62, and under a virtual one 1.65.
-- **The version before this one** ignored lapped cars and penalties. It was 1.04 places out on green flag stops, when this version was 0.99. Both figures predate the correction below. It also could not forecast most safety car stops.
+- **The version before this one** ignored lapped cars and penalties. It was 1.04 places out on green flag stops, when this version was 0.99. Both figures predate the correction to the stop records, described under [Problems I ran into](#problems-i-ran-into). It also could not forecast most safety car stops.
 - **Traffic:** stops that came out just behind a car on another lap cost about 1.5 seconds more than others in 2023 and 2024, and 1.3 in the later seasons. The dashboard says so, but does not add it to the forecast.
 
-**Corrected in December 2026.** OpenF1 records a trip through the pit lane as a stop even when the car keeps its tyres. In Montreal in 2025 and Baku in 2026, the whole field was sent through behind a safety car. Those trips no longer count, which moved the average green flag error from 0.99 to 1.02 places. The dashboard also now recognises 2026 red flags, which OpenF1 words differently.
-
-The changes were developed on 2023 and 2024. The later seasons had been used to test the first version, so this is not a fully independent test. The place after a stop is also now read when that car finishes its out lap. Before, a car that had just been lapped was read too early.
+The changes were developed on 2023 and 2024. The later seasons had been used to test the first version, so this is not a fully independent test.
 
 ## Method
 
@@ -56,6 +54,36 @@ The changes were developed on 2023 and 2024. The later seasons had been used to 
 5. **Forecast:** add the cost to the car's gap, and count the cars likely to be in front.
 
 The browser and the test run the same code, in [`docs/pit-wall/engine.js`](../../docs/pit-wall/engine.js).
+
+## How I built it
+
+1. **Decide on one number.** A timing screen shows everything. I started from the decision instead, and put the place after a stop first.
+2. **Same code twice.** The forecasts are written once in JavaScript. The page runs them in the browser and the test runs them in Node, so the version I tested is the version you see.
+3. **No server.** The page fetches each race straight from OpenF1. Nothing is republished and there is nothing to keep running.
+4. **Learn from the race itself.** The cost of a stop starts from past races, then switches to this race once three cars have stopped.
+5. **Guard against hindsight.** It is easy to let a replay peek at the future. A test rewrites the rest of the race and checks that the screen does not change.
+
+## Problems I ran into
+
+### It assumed nobody else would stop
+
+The first version moved one car and held the rest still. When rivals stopped on the same lap, the real place was 1.3 better than forecast on average. Each rival now has its own chance of stopping, learned from 2023 and 2024.
+
+### It was worse than a guess under a virtual safety car
+
+On the first 13 of those stops the forecast was 1.69 places out, and simply assuming the usual drop was 1.38. The forecast did not know that the caution was out, or that others would react to it. I told it both, and measured the cost of a stop against nearby cars that stayed out instead of the whole field. It now covers 99 such stops and is 1.03 places out, against 2.04.
+
+### Lapped cars were read too early
+
+A car a lap down finishes its lap after the leader has started another. The test read its place before it had come round, and fixing that changed the result of 55 of 907 stops. The place is now read once that car has finished its own out lap.
+
+### Stops that were not stops
+
+OpenF1 records a trip through the pit lane as a stop even when the car keeps its tyres. In Montreal in 2025 and Baku in 2026, the whole field was sent through behind a safety car. Leaving those trips out moved the average green flag error from 0.99 to 1.02 places. It is a slightly worse score, and the right one. The dashboard also now recognises 2026 red flags, which OpenF1 words differently.
+
+### The forecasts became unreadable
+
+A redesign of the homepage turned the forecasts into dark text on teal, because both pages used the same style name. I renamed it, and a test now fails if an interactive page reuses a homepage style.
 
 ## Limits
 

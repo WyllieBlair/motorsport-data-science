@@ -99,6 +99,37 @@ These were tested on the ten usual circuits, with pace from qualifying only. The
 
 **Was poor pace to blame for the overtaking result?** Partly, it seems. Measured overtaking gives a more realistic 42 passes a race, against 34 in reality and 14 with one value for every circuit. With qualifying-only pace, easier passing turned pace errors into wrong positions. With recent form, the harm is gone: the two versions are level over 40 races. It still adds nothing clear, so it stays off.
 
+## How I built it
+
+1. **Simulate the whole field.** Timing one car alone is easy, but a stop that is quicker in clean air can drop a car into traffic. So every car runs, and a quick car can get stuck.
+2. **Give every plan the same luck.** Each plan meets the same safety cars and retirements, so the difference between two plans comes from the plans.
+3. **Fix the method, then look.** The upgrades were saved in the repository before any 2025 result was downloaded. The commit history shows the order.
+4. **Put it on a page.** The results for each race are worked out beforehand for the main page. The one-stop or two-stop page runs its own simulation in the browser, and a test checks that both cost a plan the same way.
+
+## Problems I ran into
+
+### The upgrades made it worse
+
+A late drop in tyre grip and a measured overtaking difficulty were meant to make the simulator more realistic. On ten 2025 races, the version with both was 2.27 places out, against 2.09 for the version it was meant to replace. I left both off, kept the one change that did help, and tested that choice on 2026. The figures are under [What did not help](#what-did-not-help).
+
+### The real weakness was pace
+
+Easier overtaking had hurt because the cars were in the wrong order of speed. One qualifying lap is a rough guide to race pace, so better passing just moved cars to the wrong places faster. Adding each driver's earlier races that season fixed the cause, and made the order better on 22 races the simulator had never seen.
+
+### Everyone stopped on the same lap
+
+At Jeddah in 2024 nearly the whole field stopped together, so tyre wear could not be separated from fuel. The simulator, which learned from the previous race at each circuit, had nothing usable for the next year. It now fits every earlier race at a circuit together. A race like that one then adds nothing false.
+
+### Stops that were not stops
+
+The simulator is scored against the number of stops teams really made, so a wrong count is a wrong score. The source had three traps:
+
+- It lists trips through the pit lane on the same tyres as stints.
+- It adds a false one-lap stint when a race ends behind the safety car.
+- From 2026 it words red flags differently, so free tyre changes under four of them had counted as stops.
+
+Fixing the last one changed the real count for Monaco, Zandvoort, Monza and Mexico City. The simulator still gets 27 of 40, but copying the last race rose from 21 to 23, which makes its lead smaller.
+
 ## Limits
 
 - **Small gain on the grid:** the starting order is still nearly as good a guide.
@@ -109,7 +140,6 @@ These were tested on the ten usual circuits, with pace from qualifying only. The
 - **Left out:** weather, red flags, virtual safety cars, team orders and penalties.
 - **Year to year:** the tyre compounds brought to a circuit can change between seasons.
 - **What counts as a stop:** tyre changes under a red flag do not. Nor do trips through the pit lane on the same tyres, which OpenF1 also lists as stints.
-- **Corrected in December 2026:** OpenF1 words red flags differently in 2026, so tyre changes under four of them had counted as stops. Fixing this changed the real count for Monaco, Zandvoort, Monza and Mexico City. The simulator still gets 27 of 40, but copying the last race rose from 21 to 23.
 
 ## Next steps
 

@@ -79,10 +79,6 @@ Across all 30 laps, allowing for fuel, these stood out:
 
 The brackets are 99% intervals, the range the true value should almost always fall in. They are wide on purpose, because 80 pairs of habit and corner were tried.
 
-### What changed from the first version?
-
-The first version of this page blamed heavy braking at Tamburello, from five laps against a best lap set in another session. The lap records now show that comparison was unfair: those five laps came from a long run that looks like a race, on a track 3 °C warmer, and all of them carried more fuel. With conditions matched, the speed in the middle of Tamburello is the same on the quickest laps as on the others.
-
 ## What it measures
 
 For every corner of every lap:
@@ -113,7 +109,39 @@ The laps come from [Garage 61](https://garage61.net), a service that stores driv
 
 ## How it was tested
 
-The tests use made-up laps, where every braking point and correction is known. The method placed braking and throttle points within 3 metres, and slowest speeds within 1.5 km/h. It counted every steering correction and throttle lift correctly. Real laps then showed up three things the made-up ones lacked, including downshift blips and chicanes, and the method was corrected for them. The split by cause was checked on a simulated car where one thing was changed at a time, and it blamed the right one each time. No made-up results are shown on this site.
+The tests use made-up laps, where every braking point and correction is known. The method placed braking and throttle points within 3 metres, and slowest speeds within 1.5 km/h. It counted every steering correction and throttle lift correctly. The split by cause was checked on a simulated car where one thing was changed at a time, and it blamed the right one each time. No made-up results are shown on this site.
+
+## How I built it
+
+1. **Made-up laps first.** I built the method before I had any real files, on laps where I had chosen every braking point myself.
+2. **Real files next,** exported by hand from Garage 61, to see what the made-up ones had missed.
+3. **Then straight from the service.** Once Garage 61 approved access, the laps came with their fuel load and track temperature. That changed the conclusion, as described below.
+4. **Ask why, not only where.** The first charts showed which corner lost time. I then split that time by cause, so that the causes add up exactly and nothing is left unexplained.
+5. **Keep it private.** The code asks only for my own laps, stores the files outside the repository, and publishes only measures and charts.
+
+## Problems I ran into
+
+### My first finding was wrong
+
+The first version of this page blamed heavy braking at Tamburello, from five laps against a best lap set in another session. The lap records later showed that the comparison was unfair. Those five laps came from a long run that looks like a race, on a track 3 °C warmer, and all of them carried more fuel. I replaced the finding and changed the method, so that a lap is now only ever compared with laps from its own session. With conditions matched, the speed in the middle of Tamburello is the same on the quickest laps as on the others.
+
+### Real laps were messier than made-up ones
+
+Three things broke the first version:
+
+- **Stray samples.** A file can hold a sample or two from the next lap, which made the lap look as if it jumped back to the start.
+- **Downshift blips.** The throttle opens briefly at each downshift while the car is still braking. That is not getting back on the power.
+- **Chicanes.** The wheel turns one way and then the other, which counted as a steering correction. Each direction is now measured separately.
+
+The stray samples and the blips each have their own test.
+
+### There was no clock
+
+The files list samples but no times. iRacing records 60 samples a second, so time comes from counting them. I check that rate against the distance between GPS positions before trusting it.
+
+### Too many habits to test
+
+With 80 pairs of habit and corner, a few would look important by luck. I used wider 99% ranges, compared each corner only with itself, and took out the effect of fuel first.
 
 ## Limits
 

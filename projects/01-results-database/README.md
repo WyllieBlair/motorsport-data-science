@@ -51,7 +51,7 @@ Each query is in [`queries`](queries), with its full answer in [`results`](resul
 | Drivers, 1950 to 2026 | 1,563 of 1,566 |
 | Constructors, 1958 to 2026 | 675 of 690 |
 
-**Second source.** Formula 1's live timing, through [OpenF1](https://openf1.org), agrees on the finishing place and laps of 1,902 of 1,904 entries in the 93 races from 2023 to 2026. The other two are the McLarens disqualified in Las Vegas in 2025, where one source gives their laps and the other does not. This check also caught three disqualified cars that had been loaded as finishers.
+**Second source.** Formula 1's live timing, through [OpenF1](https://openf1.org), agrees on the finishing place and laps of 1,902 of 1,904 entries in the 93 races from 2023 to 2026. The other two are the McLarens disqualified in Las Vegas in 2025, where one source gives their laps and the other does not.
 
 **Standings mismatches.** For every one before 1980, Wikipedia agrees with the calculated total:
 
@@ -64,7 +64,27 @@ Each query is in [`queries`](queries), with its full answer in [`results`](resul
 | 2007 | McLaren | 0 | 218 | Excluded from the constructors' championship. |
 | 2020 | Racing Point | 195 | 210 | Docked 15 points. |
 
-One rule was found through these checks. Three drivers scored with two shared cars in a single race, and the source's totals only match if the better score alone counts. For Farina and Trintignant in 1955, [Wikipedia](https://en.wikipedia.org/wiki/1955_Formula_One_season) counts both scores instead, so sources disagree there.
+## How I built it
+
+1. **Schema first.** I wrote the tables and their rules before loading anything. The database itself refuses a result with an unknown driver or negative points, so bad data stops the build instead of slipping through.
+2. **One row for each driver in each car.** In the 1950s drivers could share a car, or drive several in one race. A simpler table with one row per driver would have lost points.
+3. **Scoring rules as data.** Each season has rows saying which rounds they cover and how many scores counted. One query can then total any season, with no special code for each era.
+4. **One SQL file per question,** so every answer on this page can be read and run on its own.
+5. **Tests on tiny seasons with known answers.** One is 1988 in miniature, where Prost scores more points but Senna takes the title.
+
+## Problems I ran into
+
+### Lap times needed thousands of requests
+
+The API allows 500 requests an hour, and 640,000 lap times at 100 to a page would have needed over 6,000. I looked for another route and found that the same source publishes its whole database as one 15 MB file. Lap times and pit stops now come from that file. Results still come from the API, with every page saved, so a rebuild makes no new requests.
+
+### Three disqualified cars were counted as finishers
+
+The source gives some disqualified cars a finishing number, and my loader trusted it. Rebuilding the points could not reveal this, because a disqualified car scores nothing either way. It only showed up when I compared 93 races with a second source. The loader now also reads each car's status, and a test covers it.
+
+### Some 1950s totals would not add up
+
+Three drivers came out with too many points. Each had scored with two shared cars in a single race, and the source's totals only match if the better score alone counts. That rule is now in the database. For Farina and Trintignant in 1955, [Wikipedia](https://en.wikipedia.org/wiki/1955_Formula_One_season) counts both scores instead, so sources disagree there.
 
 ## Limits
 

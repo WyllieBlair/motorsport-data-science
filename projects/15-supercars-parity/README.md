@@ -101,6 +101,32 @@ Nissan, Mercedes-Benz, Volvo and Toyota are in the model as makes of their own, 
 - **Race winners** in the results table match the separate list of winners on each season's page.
 - **Leaving out one team at a time** in the three seasons that stand out. In 2019 the advantage nearly vanishes without Dick Johnson Racing. In 2006 and 2023 it shrinks without some teams, but keeps its direction. The figures are in [`without-one-team.csv`](results/without-one-team.csv).
 
+## How I built it
+
+1. **Find data I could use.** Supercars' own website allows copying for personal use only, so I left it alone. Wikipedia's season pages list every finishing place and can be reused with credit.
+2. **Turn tables into data.** The pages are written for people. The reader fills in merged cells, strips footnotes, and follows drivers who changed team during a season.
+3. **One scale for every race.** Fifth of 32 is not fifth of 24, so places become scores with the same spread in every race.
+4. **Separate the people from the car.** The model leans on drivers and teams that switched make, because they show what the car alone changes.
+5. **Try to fool it.** I simulated championships where the best team happens to run Fords, or where the weakest teams leave, and checked that the model did not blame the make.
+
+## Problems I ran into
+
+### The obvious comparison was unfair
+
+The average Ford finished 1.6 places ahead, which sounds like an answer. But there were far more Holdens and Chevrolets than Fords, and a make that has lost its smaller teams looks better on average. I counted the cars in every season, compared only the best three and six of each make, and added a line through the seasons to estimate the gap at equal numbers. Each of those moved the result towards Holden and Chevrolet.
+
+### One team, many names
+
+The Holden Racing Team became Walkinshaw, and Ford Performance Racing became Tickford. Left alone, the model would treat each new name as a new team and lose the link between seasons. I built a list of which names belong together, and did the same for drivers whose names are spelled in two ways.
+
+### Shared cars
+
+At Bathurst and similar races, two drivers share one finishing place. Giving it to both would count the car twice, so those races are found by their repeated places and left out.
+
+### Wikipedia turned me away
+
+Requesting pages quickly got them refused. The reader now fetches them slowly, waits when asked to, and keeps a copy so each page is only downloaded once.
+
 ## Limits
 
 - **Small gaps are invisible.** A single season's range is about 3.5 places either way, because each make has only a handful of teams.

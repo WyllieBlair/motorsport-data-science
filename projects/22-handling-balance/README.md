@@ -61,6 +61,28 @@ Grip here is tyre force divided by the weight on the car at that moment. I reach
 4. **Compare.** Extra steering is the angle of the wheel minus what the bend needs, using how quickly the car is really rotating.
 5. **Split each corner** by the pedals, and take the middle value for each session.
 
+## How I built it
+
+1. **Turn a feeling into a number.** Drivers say that a car "pushes" or "slides". I measured it as extra steering: how much more or less the wheel is turned than the bend should need.
+2. **Let the car show what it needs.** The steering ratio is not in the data. In gentle bends the tyres hardly slip, so those stretches show how much lock each bend takes.
+3. **Use the car's own sensors.** The files hold forces and rotation 60 times a second. That shows how the car really turned, instead of guessing from its path.
+4. **Split by the pedals.** Balance on the brakes and on the throttle are different problems with different fixes, so one average per corner would hide both.
+5. **Reuse the same laps** as the driving style project, so the two can be read together.
+
+## Problems I ran into
+
+### The steering ratio could not be separated from the slide
+
+Extra steering in a fast bend could mean that the car is pushing wide, or that my figure for the steering is wrong. These laps cannot tell the two apart. So balance is measured against a gentle drive, not as an absolute number. I then set the gentle steering 10% too high and too low. The result on the brakes held, with 23 or 24 of 24 corner entries still below zero. The others moved more, and the page says which.
+
+### Kerbs and engine shake drowned the signal
+
+Raw force readings jump with every kerb. Ordinary smoothing delays a signal, which would have moved the slide to the wrong part of the corner. I used a filter that removes the vibration without shifting anything in time.
+
+### The road changes the grip too
+
+In a dip or on banking the road pushes harder on the tyres, so they can grip more. That is the road's doing, not the driver's. I divide the force by the weight on the car at that moment, using the vertical sensor, and a test checks it.
+
 ## How far can it be trusted?
 
 - **Known answers:** the tests drive made-up laps with a set amount of extra steering, and the method finds it within 0.6 degrees.

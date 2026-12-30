@@ -68,6 +68,28 @@ The model is a top-class (GTP) car at the Rolex 24 at Daytona.
 
 The tests check the policy against trying every possible plan in a short race, and its expected loss against simulated races.
 
+## How I built it
+
+1. **Work backwards.** At the last lap the best choice is obvious. Knowing that, the lap before it is easy too, and so on back to the start. This finds the best choice for every situation the car could be in, not one fixed plan.
+2. **Count fuel in whole units.** A green lap burns two units and a caution lap one, which keeps the number of situations small enough to solve exactly.
+3. **Then look for a simple rule.** The best policy is a huge table that nobody could use on a pit wall. Testing simple rules against it showed that one number, 30% of the fuel, gets almost all of the gain.
+4. **Prove it on a small race.** In a race short enough to try every possible plan, the method finds the same answer as brute force.
+5. **Same races for every plan.** All rules meet the same 1,000 sets of cautions, so none of them just had better luck.
+
+## Problems I ran into
+
+### No timing data I was allowed to use
+
+The plan was to replay real races. IMSA's website terms restrict collecting its timing and building models from it, and the public copy I found came from the same place. I decided not to use either. The project became a model built on published summary figures, and the page says clearly that it has not been checked against real races.
+
+### Half of the inputs had to be assumed
+
+Without timing data, there is no measurement of what a caution stop really costs. Every assumed number is labelled in the table below. I then changed four of those six, one at a time, to see whether the answer moved. The best share of fuel stayed between 20% and 50%, so the advice holds up better than the seconds saved, which ranged from 130 to 383.
+
+### Cautions might not be random
+
+The first version made a caution equally likely on every lap. In Formula 1, a safety car is about twice as likely just after a restart. I added that pattern while keeping the total number of cautions the same, so that only the timing changed. The 30% rule still did well, but saved less.
+
 ## Inputs
 
 | Input | Value | Source |

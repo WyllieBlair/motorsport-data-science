@@ -59,6 +59,32 @@ Lap files exported from [Garage 61](https://garage61.net) are read inside the br
 
 For simulator laps, tests with made-up laps gave back the lap time within 0.002 seconds and each corner's loss within 0.004.
 
+## How I built it
+
+1. **Move the method into the browser.** The clean-up of F1 laps already existed in Python. I rewrote it in JavaScript so that visitors can pick any two drivers without a server. The two versions agree to within 0.003 seconds on well-recorded laps.
+2. **Store only what is slow to make.** The line round each circuit needs every lap of a session, so it is worked out beforehand. The two laps themselves load when you ask for them.
+3. **Charge the straight to the corner.** I split the lap at braking points, not at the corners' exits, so that a slow exit counts against the corner that caused it.
+4. **Keep simulator files private.** They are read on your own device and never sent anywhere.
+5. **Measure the trust.** The page shows its own likely error for each session, because a tool that is sometimes wrong should say when.
+
+## Problems I ran into
+
+### There was no right answer to check against
+
+Nobody publishes which corner really cost the most time, so I could not simply mark the tool's answers. I tested it in two ways. First, I treated real laps as the truth, added realistic timing noise and checked whether the same corner came out. Second, I hid one official sector time and predicted it. Both gave a similar error, which is why I trust the figure.
+
+### Some laps were badly recorded
+
+At Shanghai and Spielberg in 2026, some laps disagreed with official timing by more than 0.15 seconds, more than many corners cost. The page first tries an earlier part of qualifying, where the same drivers may have been recorded better. If nothing is good enough, it shows the laps with a warning.
+
+### Simulator laps came out slightly short
+
+The files start and end just inside the start line, so counting samples missed the last metre or so and the lap time was a little low. Adding the time to reach the line gives the official lap time back within 0.001 seconds, or about 0.02 on a lap that left the track.
+
+### One word stopped a whole session
+
+Singapore in 2026 would not load at all. The source had put the letters "RT" where a finishing position should be, for a car that set no time. The code now reads anything that is not a number as no position.
+
 ## Limits
 
 - **F1 brake is only on or off,** and samples are up to 20 metres apart, so the page does not compare F1 braking points.
