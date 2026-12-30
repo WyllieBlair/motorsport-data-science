@@ -24,7 +24,7 @@ from racelab.supercars import FIRST, LAST, results as standings, season, season_
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "supercars-driver-ratings.png"
-INK, MUTED, TEAL = "#001F27", "#5a636d", "#025F73"
+INK, MUTED, PURPLE = "#1b1446", "#5f5a70", "#4a2c9b"
 FIRST_TEST = 2010
 MIN_ROUNDS = 5  # in a season, to be rated in it
 
@@ -32,13 +32,13 @@ MIN_ROUNDS = 5  # in a season, to be rated in it
 def plot(table: pd.DataFrame, path: Path) -> None:
     rows = table.iloc[::-1].reset_index(drop=True)
     fig, ax = plt.subplots(figsize=(8, 7.5), layout="constrained")
-    ax.hlines(rows.index, rows["Low"], rows["High"], color=TEAL, lw=2)
-    ax.scatter(rows["Places"], rows.index, color=TEAL, s=60, zorder=3)
+    ax.hlines(rows.index, rows["Low"], rows["High"], color=PURPLE, lw=2)
+    ax.scatter(rows["Places"], rows.index, color=PURPLE, s=60, zorder=3)
     ax.axvline(0, color=MUTED, lw=1)
     ax.set_yticks(rows.index, rows["Driver"], color=INK)
     ax.set_xlabel("Finishing places against the average driver in the same car\n(right is better, bars show 95% ranges)",
                   color=MUTED)
-    ax.grid(axis="x", color="#e3e7ea", lw=0.8)
+    ax.grid(axis="x", color="#e5e2ee", lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
     ax.tick_params(length=0, colors=INK)

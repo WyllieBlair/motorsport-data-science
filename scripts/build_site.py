@@ -22,7 +22,7 @@ REPO = "https://github.com/WyllieBlair/motorsport-data-science"
 SITE_URL = "https://wyllieblair.github.io/motorsport-data-science/"
 STATUSES = ["First results", "In progress", "Planned"]
 HERO_WIDTH = 1200
-SPEED_COLOURS = [(15, 90, 108), (95, 167, 181), (239, 220, 174), (242, 166, 26)]  # slow to fast
+SPEED_COLOURS = [(74, 44, 155), (139, 112, 214), (226, 188, 214), (237, 32, 36)]  # slow to fast
 WORK_STAGES = ["Idea", "Planned", "Building", "Testing", "Finished"]  # for the Working on sections
 ALWAYS_OPEN = {"Why it matters", "Results", "Method", "How it works", "Limits"}  # sections of a project page
 LAST = {"How I built it", "Problems I ran into", "Next steps", "Reproduce it"}
@@ -192,6 +192,11 @@ def load_tools() -> dict[str, dict]:
     return json.loads((TEMPLATES / "tools.json").read_text(encoding="utf-8"))
 
 
+# Icons beside a project: one to try, or one to read.
+PLAY = '<path d="M5 3l15 9-15 9Z"/>'
+PAGE = '<path d="M5 2h10l5 5v15H5ZM9 11h7M9 16h7"/>'
+
+
 def tool_links(project: dict, root: str) -> list[tuple[str, str]]:
     """Every interactive page of a project, its main one first: the address and the words for the link."""
     links = [(root + project["demo"], "Try it")] if "demo" in project else []
@@ -205,7 +210,9 @@ def row(project: dict, root: str = "") -> str:
     links = "".join(f'<a class="try" href="{escape(url)}">{escape(words)}</a>' for url, words in tool_links(project, root))
     evidence = (f'<p class="figure"><b>{escape(result["figure"])}</b> {escape(result["measure"])}</p>'
                 f'<p class="basis">{escape(result["basis"])}</p>') if result else pill(project)
-    return (f'<li><div><h3><a href="{root}projects/{project["slug"]}/">{escape(project["title"])}</a></h3>'
+    icon = PLAY if links else PAGE
+    return (f'<li data-about="{escape(" ".join([project.get("plain", ""), *project.get("terms", [])]))}"><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg>'
+            f'<div><h3><a href="{root}projects/{project["slug"]}/">{escape(project["title"])}</a></h3>'
             f'<p>{escape(project["question"])}</p>{links}</div>{evidence}</li>')
 
 
@@ -213,10 +220,22 @@ def stage_id(stage: str) -> str:
     return stage.lower().replace(" ", "-")
 
 
-def stage_links(projects: list[dict], page: str = "") -> str:
+def stage_links(projects: list[dict]) -> str:
     """A link to each part of the race weekend, with how many projects it has."""
     counts = {s: sum(p["stage"] == s for p in projects) for s in STAGES}
-    return "\n".join(f'<li><a href="{page}#{stage_id(s)}">{s} <span>{n}</span></a></li>' for s, n in counts.items() if n)
+    return "\n".join(f'<li><a href="#{stage_id(s)}">{s} <span>{n}</span></a></li>' for s, n in counts.items() if n)
+
+
+def boards(projects: list[dict]) -> str:
+    """The homepage's way in: each part of the race weekend, what it covers and its strongest project."""
+    rows = []
+    for stage, intro in STAGES.items():
+        if inside := [p for p in projects if p["stage"] == stage]:
+            first = inside[0]
+            rows.append(f'<li><p class="count"><span>{len(inside)}</span></p><div><h3><a href="projects/#{stage_id(stage)}">{stage}</a></h3><p>{intro}</p></div>'
+                        f'<p class="first">First up: '
+                        f'<a href="projects/{first["slug"]}/">{escape(first["title"])}</a></p></li>')
+    return "\n".join(rows)
 
 
 def stages(projects: list[dict]) -> str:
@@ -224,7 +243,7 @@ def stages(projects: list[dict]) -> str:
     for stage, intro in STAGES.items():
         rows = "\n".join(row(p, "../") for p in projects if p["stage"] == stage)
         if rows:
-            groups.append(f'<section class="stage" id="{stage_id(stage)}"><header><h2>{stage}</h2><p>{intro}</p></header>\n'
+            groups.append(f'<section class="board slab" id="{stage_id(stage)}"><header><h2>{stage}</h2><span>{intro}</span></header>\n'
                           f'<div class="rows"><ol>{rows}</ol></div></section>')
     return "\n".join(groups)
 
@@ -366,18 +385,16 @@ def start_here(projects: list[dict]) -> str:
     """The few projects to read first, one for each kind of work."""
     picks = sorted((p for p in projects if "start" in p), key=lambda p: p["start"]["place"])
     items = "".join(
-        f'<li><p class="skill">{escape(p["start"]["skill"])}</p>'
-        f'<h3><a href="projects/{p["slug"]}/" aria-label="{escape(p["title"])}">{escape(p["title"])}</a></h3>'
-        f'<p>{escape(p["start"]["text"])}</p>'
-        f'<p class="figure"><b>{escape(p["row"]["figure"])}</b> {escape(p["row"]["measure"])}</p></li>' for p in picks)
-    return f'<section class="start in"><h2>Start with these three</h2><ol>{items}</ol></section>' if picks else ""
+        f'<li><p class="figure"><b>{escape(p["row"]["figure"])}</b> {escape(p["row"]["measure"])}</p>'
+        f'<div><h3><a href="projects/{p["slug"]}/">{escape(p["title"])}</a></h3>'
+        f'<p>{escape(p["start"]["text"])}</p><p class="skill">{escape(p["start"]["skill"])}</p></div></li>' for p in picks)
+    return (f'<section class="start slab"><header><h2>Start here</h2><span>Three to read first</span></header><ol>{items}</ol></section>'
+            if picks else "")
 
 
 def home_page(projects: list[dict]) -> str:
-    tools = sum("demo" in p for p in projects)
-    browse = stage_links(projects, "projects/") + f'\n<li><a href="projects/#try">Try one yourself <span>{tools}</span></a></li>'
     content = fill(
-        "home.html", about=about(), count=str(len(projects)), start=start_here(projects), browse=browse,
+        "home.html", about=about(), count=str(len(projects)), start=start_here(projects), boards=boards(projects),
         working_on=working_on("motorsport", "./"),
     )
     return page(
@@ -397,12 +414,26 @@ def projects_page(projects: list[dict], security: list[dict]) -> str:
                 f"All {len(projects)} of Wyllie Blair's motorsport data science projects, in the order of a race weekend.", content)
 
 
+def course(projects: list[dict], index: int) -> str:
+    """The projects beside the one being read, with its own part of the site open."""
+    here = projects[index]
+    groups = []
+    for stage in dict.fromkeys(p.get("stage", "") for p in projects):
+        links = "".join(f'<li><a href="../{p["slug"]}/"{" aria-current=\'page\'" if p is here else ""}>{escape(p["title"])}</a></li>'
+                        for p in projects if p.get("stage", "") == stage)
+        opened = " open" if stage == here.get("stage", "") else ""
+        groups.append(f"<details{opened}><summary>{stage}</summary><ul>{links}</ul></details>" if stage else f"<ul>{links}</ul>")
+    return "\n".join(groups)
+
+
 def project_page(projects: list[dict], index: int) -> str:
     project, root = projects[index], "../../"
     body, sections = render_readme(project["folder"])
     body = fold(body.replace("</p>", "</p>\n" + terms(project.get("terms", [])), 1))  # after the answer
     if "plain" in project:
         body = f'<p class="plain"><strong>In plain words</strong> {escape(project["plain"])}</p>\n{body}'
+    stage = project.get("stage", "")
+    minutes = max(1, round(len(re.sub("<.+?>", " ", body).split()) / 220))
     actions = "".join(f'<a class="button" href="{escape(url)}">{escape(words)}</a> ' for url, words in tool_links(project, root))
     folder = project["folder"].relative_to(ROOT).as_posix()
     actions += f'<a class="button quiet" href="{REPO}/tree/main/{folder}">See the code on GitHub</a>'
@@ -415,7 +446,9 @@ def project_page(projects: list[dict], index: int) -> str:
     content = fill(
         "project.html", root=root, name=escape(project["title"]),
         question=escape(project["question"]), body=body, actions=actions, pager="\n".join(pager),
-        tags=f'{pill(project)} {project.get("stage", "Cyber security")}', list=root + LISTS[project["side"]],
+        tags=f'{pill(project)} <span>{minutes} minute read</span>', list=root + LISTS[project["side"]],
+        crumb=f' / <a href="../#{stage_id(stage)}">{stage}</a>' if stage else "", board="Motorsport projects" if stage else "Cyber security projects",
+        course=course(projects, index),
         drawing=fill("lap.html", **hero_lap()) if project["slug"] == "lap-comparison" else "",
         contents="\n".join(f'<li><a href="#{s["id"]}">{s["name"]}</a></li>' for s in sections),
     )
@@ -428,7 +461,7 @@ def project_page(projects: list[dict], index: int) -> str:
 def missing_page() -> str:
     """What GitHub Pages shows for a wrong address, at any depth, so its links start from the site's own root."""
     root = "/" + SITE_URL.split("/", 3)[3]
-    content = ('<section class="title in"><h1>That page isn\'t here</h1><p class="lead">It may have moved, or the address may have a typo.</p>'
+    content = ('<section class="missing in"><h1>That page isn\'t here</h1><p class="lead">It may have moved, or the address may have a typo.</p>'
                f'<p class="actions"><a class="button" href="{root}projects/">See all the projects</a></p></section>')
     return page("motorsport", root, "404.html", "Page not found | Wyllie Blair", "This page does not exist.", content)
 

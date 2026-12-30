@@ -1,11 +1,24 @@
-<section class="hero in">
-<div class="intro">
+<section class="banner"><div class="in">
+<div>
 <h1>Race data, turned into race decisions</h1>
-<p class="lead">I'm Wyllie Blair, a computer science and data science student. Here is one of those decisions. Make the call, then see what my model says.</p>
+<p class="lead">I'm Wyllie Blair, a computer science and data science student. These are my motorsport projects. Each one asks a question, answers it with data and shows how I got there.</p>
+<div class="search" role="search" hidden><label for="find">Search the projects</label><input id="find" type="search" placeholder="Try tyres or pit stops" autocomplete="off"></div>
 </div>
-<div class="moment panel">
+<svg class="stripes" viewBox="0 0 300 260" aria-hidden="true"><path d="M66 78Q98 0 196 0H300V78Z"/><path d="M58 98H300V166H34Z"/><path d="M27 186H300V260H0Z"/></svg>
+</div></section>
+<div class="in forum">
+<div>
+{{start}}
+<section class="boards slab" id="projects"><header><h2>Projects</h2><a href="projects/">See all {{count}}</a></header>
+<ul>
+{{boards}}
+</ul></section>
+</div>
+<aside>
+<section class="moment slab"><header><h2>You make the call</h2></header>
+<div>
 <p class="when">Japanese Grand Prix 2025, lap 18 of 53</p>
-<h2>Norris is 2nd, and his tyres are 18 laps old. Stop now, or stay out?</h2>
+<h3>Norris is 2nd, and his tyres are 18 laps old. Stop now, or stay out?</h3>
 <svg viewBox="0 0 560 84" role="img" aria-label="Norris is 2.0 seconds behind Verstappen and 2.0 seconds ahead of Piastri. Leclerc and Russell are 4.6 and 6.8 seconds behind him.">
 <path d="M20 44H540"/>
 <circle cx="30" cy="44" r="8"/><circle class="mine" cx="144" cy="44" r="13"/><circle cx="258" cy="44" r="8"/><circle cx="406" cy="44" r="8"/><circle cx="530" cy="44" r="8"/>
@@ -18,16 +31,8 @@
 <p>McLaren waited until lap 21. Norris finished 2nd, 1.4 seconds behind Verstappen.</p>
 </div>
 <p class="go"><a href="control-room/#10006-NOR">Run this whole race yourself</a></p>
-</div>
-</section>
-{{start}}
-<section class="browse in" id="projects"><h2>Find a project</h2>
-<ul>
-{{browse}}
-</ul>
-<p><a class="button" href="projects/">See all {{count}} projects</a></p>
-</section>
-<div class="in">
+</div></section>
 {{working_on}}
-</div>
 {{about}}
+</aside>
+</div>

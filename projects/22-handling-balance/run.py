@@ -19,10 +19,10 @@ from racelab import balance, driving, garage61
 
 HERE = Path(__file__).parent
 ASSETS = HERE.parents[1] / "docs" / "assets"
-NAVY, TEAL, WHITE, ACCENT, GRID, GREY = "#001F27", "#025F73", "#F8F8FF", "#F2A61A", "#DCE4EA", "#7A8B99"
+NAVY, PURPLE, WHITE, ACCENT, GRID, GREY = "#1b1446", "#4a2c9b", "#ffffff", "#ed2024", "#e2ddf0", "#8a84a0"
 CORNERS = ["Tamburello", "Villeneuve", "Tosa", "Piratella", "Acque Minerali", "Variante Alta", "Rivazza 1", "Rivazza 2"]
 SHOWN = balance.PHASES[:3]
-COLOURS = dict(zip(balance.PHASES, (ACCENT, GREY, TEAL, NAVY)))
+COLOURS = dict(zip(balance.PHASES, (ACCENT, GREY, PURPLE, NAVY)))
 BANDS = np.array([80, 120, 150, 180, 220, 270]) / 3.6
 EXAMPLE = "Piratella"
 MISREAD = 0.10  # how wrong the gentle steering could be in the check
@@ -125,13 +125,13 @@ def plot_example(samples: pd.DataFrame, places: pd.DataFrame, slope: float, stra
         style(ax)
     top, pedals, grip = axes
     top.plot(x, needed, color=NAVY, lw=2, ls="--", label="What the bend needs, driven gently")
-    top.plot(x, turned, color=TEAL, lw=2.6, label="Where the wheel was")
-    top.fill_between(x, needed, turned, where=turned >= needed, color=TEAL, alpha=0.25, interpolate=True, lw=0,
+    top.plot(x, turned, color=PURPLE, lw=2.6, label="Where the wheel was")
+    top.fill_between(x, needed, turned, where=turned >= needed, color=PURPLE, alpha=0.25, interpolate=True, lw=0,
                      label="Extra: front slipping more")
     top.fill_between(x, needed, turned, where=turned < needed, color=ACCENT, alpha=0.45, interpolate=True, lw=0,
                      label="Less: rear slipping more")
     top.set_title("Steering wheel, degrees", loc="left", color=NAVY, fontsize=11)
-    pedals.plot(x, 100 * lap["Throttle"], color=TEAL, lw=2, label="Throttle")
+    pedals.plot(x, 100 * lap["Throttle"], color=PURPLE, lw=2, label="Throttle")
     pedals.plot(x, 100 * lap["Brake"], color=ACCENT, lw=2, label="Brake")
     pedals.set_title("Pedals, percent", loc="left", color=NAVY, fontsize=11)
     grip.plot(x, lap["Side"].abs(), color=NAVY, lw=2, label="Cornering")

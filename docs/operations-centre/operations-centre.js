@@ -226,7 +226,7 @@ function drawMap(todo,mine){
       const box=shape('rect',{x:mx,y:my,width:cell,height:big?34:size,class:`m ${state}`});
       box.append(shape('title',{},`${m.id}, ${m.job}`));box.addEventListener('click',()=>look(`machine:${m.id}`));
       parts.push(box);
-      if(big){const t=shape('text',{x:mx+cell/2,y:my+22,'text-anchor':'middle','pointer-events':'none'},m.id);if(state==='waiting')t.style.fill='#f8f8ff';parts.push(t)}
+      if(big){const t=shape('text',{x:mx+cell/2,y:my+22,'text-anchor':'middle','pointer-events':'none'},m.id);if(state==='waiting')t.style.fill='#ffffff';parts.push(t)}
     });
     tall=Math.max(tall,24+rows*((big?34:size)+gap));x+=wide+14;
   }

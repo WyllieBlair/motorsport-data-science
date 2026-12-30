@@ -1,22 +1,22 @@
-<header class="title">
-<div class="in">
-<p class="crumb"><a href="{{list}}">All projects</a></p>
+<div class="in lesson">
+<details class="course"><summary>{{board}}</summary>
+{{course}}
+</details>
+<div class="topic">
+<p class="crumb"><a href="{{list}}">All projects</a>{{crumb}}</p>
 <h1>{{name}}</h1>
 <p class="lead">{{question}}</p>
 <p class="tags">{{tags}}</p>
 <p class="actions">{{actions}}</p>
-</div></header>
-<div class="in">
-<div class="page">
-<nav class="contents" aria-label="On this page"><strong>On this page</strong>
+<details class="contents"><summary>On this page</summary>
 <ul>
 {{contents}}
-</ul></nav>
+</ul></details>
 <article class="panel">
 {{body}}
 </article>
-</div>
 {{drawing}}<nav class="pager" aria-label="More projects">
 {{pager}}
 </nav>
+</div>
 </div>

@@ -26,7 +26,7 @@ from scipy.optimize import least_squares
 import add_circuits
 from racelab import circuits, lines, tracks
 from racelab.laptime import Car, drive, lap_time
-from run import ASSETS, HERE, MAP, NAVY, TEAL, WHITE, ACCENT, distance, slug_of, style, timed
+from run import ASSETS, HERE, MAP, NAVY, PURPLE, WHITE, ACCENT, distance, slug_of, style, timed
 
 CARS = ["F1", "Supercar"]
 AIR = 1.2  # kg/m3, where no session gives it
@@ -184,7 +184,7 @@ def plot(table: pd.DataFrame, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(8, 1.4 + 0.36 * len(shown)), layout="constrained", facecolor=WHITE)
     style(ax, "x")
     for column, colour, marker, label in (("Supercar loses on F1 line", ACCENT, "o", "Supercar on the F1 car's line"),
-                                          ("F1 loses on Supercar line", TEAL, "D", "F1 car on the Supercar's line")):
+                                          ("F1 loses on Supercar line", PURPLE, "D", "F1 car on the Supercar's line")):
         ax.scatter(shown[column], shown.index, s=60, color=colour, marker=marker, edgecolor=NAVY, linewidth=0.8,
                    zorder=3, label=label)
     ax.set_yticks(shown.index, shown["Circuit"])

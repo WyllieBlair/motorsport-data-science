@@ -19,7 +19,7 @@ from racelab.supercars import LAST, bathurst
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "bathurst-grid.png"
-INK, MUTED, TEAL, SUNSET = "#001F27", "#5a636d", "#025F73", "#F2A61A"
+INK, MUTED, PURPLE, RED = "#1b1446", "#5f5a70", "#4a2c9b", "#ed2024"
 FIRST = 1999
 ERAS = [(FIRST, 2008), (2009, 2017), (2018, LAST), (FIRST, LAST)]
 FIELD = 26  # a typical recent field
@@ -31,9 +31,9 @@ DRAWS, SEED = 4000, 1
 def plot(cars: pd.DataFrame, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(9, 5), layout="constrained")
     others, winners = cars[cars["Place"].isin([2, 3])], cars[cars["Place"] == 1]
-    ax.scatter(others["Year"], others["Grid"], facecolor="white", edgecolor=SUNSET, lw=2, s=46, marker="D",
+    ax.scatter(others["Year"], others["Grid"], facecolor="white", edgecolor=RED, lw=2, s=46, marker="D",
                label="Second and third")
-    ax.scatter(winners["Year"], winners["Grid"], color=TEAL, s=80, zorder=3, label="Winner")
+    ax.scatter(winners["Year"], winners["Grid"], color=PURPLE, s=80, zorder=3, label="Winner")
     for row in winners[winners["Grid"] >= 15].itertuples():
         ax.annotate(row.Drivers.split(" / ")[0].split()[-1], (row.Year, row.Grid), (0, -17),
                     textcoords="offset points", ha="center", color=INK, fontsize=9)
@@ -41,7 +41,7 @@ def plot(cars: pd.DataFrame, path: Path) -> None:
     ax.set_yticks([1, 5, 10, 15, 20, 25])
     ax.set_xticks(range(FIRST, LAST + 1, 3))
     ax.set_ylabel("Starting place", color=MUTED)
-    ax.grid(axis="y", color="#e3e7ea", lw=0.8)
+    ax.grid(axis="y", color="#e5e2ee", lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
     ax.tick_params(length=0, colors=INK)

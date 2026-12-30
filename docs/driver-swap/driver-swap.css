@@ -1,16 +1,16 @@
-.panel select{background:var(--white);color:var(--navy);border-color:var(--teal)}
+.panel select{background:var(--white);color:var(--ink);border-color:var(--purple)}
 #pick{align-items:end;margin:0 0 28px}
-#pick .button{margin:0;height:50px;font:700 17px Montserrat,system-ui,sans-serif;cursor:pointer}
+#pick .button{margin:0;height:50px;font:700 17px Archivo,system-ui,sans-serif;cursor:pointer}
 #headline{min-height:0}
 #why{min-height:0}
-#order tr.moved{background:#fbe3b3}
+#order tr.moved{background:var(--mark)}
 @media(max-width:640px){#pick .button{width:100%}}
 
 /* On a phone each driver is a small card, so nothing hides off to the side. */
 @media(max-width:640px){
 #swap table,#order{display:block}
 #swap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#order tr{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:2px 4px;padding:12px 0;font-size:13px;border-bottom:1px solid #c3d5db}
+#order tr{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:2px 4px;padding:12px 0;font-size:13px;border-bottom:1px solid #d6cfee}
 #order td{padding:0;border:0}
 #order td:nth-child(1),#order td:nth-child(2){font-weight:700;font-size:16px}
 #order td:nth-child(3){grid-area:2/2;color:var(--muted)}

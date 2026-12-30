@@ -1,30 +1,20 @@
-<section class="hero in">
-<div class="intro">
+<section class="banner"><div class="in">
+<div>
 <h1>Break it, catch it, fix it</h1>
-<p class="lead">I'm Wyllie Blair, and this is the cyber security side of my work. Here is one alert from a simulated company. Make the call, then see what my model says.</p>
+<p class="lead">I'm Wyllie Blair, and this is the cyber security side of my work. I attack things I'm allowed to attack, then build what would have caught me.</p>
+<div class="search" role="search" hidden><label for="find">Search the projects</label><input id="find" type="search" placeholder="Try phishing or passwords" autocomplete="off"></div>
 </div>
-<div class="moment panel">
-<p class="when">Security alert, 09:48</p>
-<h2>A computer keeps calling the same address on a timer. Real, or a false alarm?</h2>
-<p>Malware checks in like this, and so do ordinary software updaters. The company had never seen this address before today.</p>
-<p class="calls" hidden><button class="button" type="button" data-call="real">It's real</button><button class="button" type="button" data-call="false">False alarm</button></p>
-<div class="verdict" tabindex="-1">
-<p><strong data-call="real" hidden>My model agrees with you.</strong><strong data-call="false" hidden>My model would look closer.</strong> It gives this alert a 98% chance of being real. The timer alone proves little, but an address first seen today is a bad sign.</p>
-</div>
-<p class="go"><a href="../operations-centre/">Work the whole shift yourself</a></p>
-</div>
-</section>
-<div class="in" id="projects">
-<section class="stage"><header><h2>All {{count}} projects</h2></header>
+<svg class="stripes" viewBox="0 0 300 260" aria-hidden="true"><path d="M66 78Q98 0 196 0H300V78Z"/><path d="M58 98H300V166H34Z"/><path d="M27 186H300V260H0Z"/></svg>
+</div></section>
+<div class="in forum">
+<div>
+<section class="board slab" id="projects"><header><h2>Projects</h2><span>{{count}} projects</span></header>
 {{finished}}
 </section>
-{{working_on}}
-</div>
-<section class="hero in">
-<div class="intro">
-<h2>The same lap, encrypted</h2>
+<p class="none" hidden>No project matches that. Try a shorter word.</p>
+<section class="encrypted slab"><header><h2>The same lap, encrypted</h2></header>
+<div>
 <p>This is a real Formula 1 lap. Without the key, it's only noise.</p>
-</div>
 <figure class="lap">
 <svg viewBox="{{lap_view_tall}}" role="img" aria-label="{{lap_name}}, drawn as a wall around the circuit. Encrypting it turns the wall into random heights.">
 <polyline class="track" points="{{lap_track}}"/>
@@ -39,5 +29,21 @@
 </figcaption>
 <script type="application/json" id="cipher-data">{{lap_data}}</script>
 </figure>
-</section>
+</div></section>
+</div>
+<aside>
+<section class="moment slab"><header><h2>You make the call</h2></header>
+<div>
+<p class="when">Security alert, 09:48</p>
+<h3>A computer keeps calling the same address on a timer. Real, or a false alarm?</h3>
+<p>Malware checks in like this, and so do ordinary software updaters. The company had never seen this address before today.</p>
+<p class="calls" hidden><button class="button" type="button" data-call="real">It's real</button><button class="button" type="button" data-call="false">False alarm</button></p>
+<div class="verdict" tabindex="-1">
+<p><strong data-call="real" hidden>My model agrees with you.</strong><strong data-call="false" hidden>My model would look closer.</strong> It gives this alert a 98% chance of being real. The timer alone proves little, but an address first seen today is a bad sign.</p>
+</div>
+<p class="go"><a href="../operations-centre/">Work the whole shift yourself</a></p>
+</div></section>
+{{working_on}}
 {{about}}
+</aside>
+</div>

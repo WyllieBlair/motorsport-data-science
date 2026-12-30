@@ -3,32 +3,32 @@ main{padding-bottom:64px}
 .panel h2{margin:0 0 12px}
 p.panel{max-width:none}
 .controls{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 0}
-.controls .button{margin:0;font:700 17px Montserrat,system-ui,sans-serif;cursor:pointer}
+.controls .button{margin:0;font:700 17px Archivo,system-ui,sans-serif;cursor:pointer}
 .controls .button:disabled{opacity:.45;pointer-events:none}
 #holes{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #holes li{max-width:none;margin:0}
-#holes label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;height:100%;padding:16px 18px;border:2px solid #c3d5db;border-radius:var(--radius);cursor:pointer;align-content:start}
-#holes label:hover{border-color:var(--teal)}
-#holes label:has(:checked){background:#fbe3b3;border-color:var(--sunset)}
-#holes label:has(:focus-visible){outline:3px solid var(--teal);outline-offset:3px}
-#holes input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--teal)}
+#holes label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;height:100%;padding:16px 18px;border:2px solid #d6cfee;border-radius:var(--radius);cursor:pointer;align-content:start}
+#holes label:hover{border-color:var(--purple)}
+#holes label:has(:checked){background:var(--mark);border-color:var(--accent)}
+#holes label:has(:focus-visible){outline:3px solid var(--purple);outline-offset:3px}
+#holes input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--purple)}
 #holes b{font-size:18px;line-height:1.3;overflow-wrap:anywhere}
 #holes label>p{grid-column:2;margin:4px 0 0;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
 #holes .facts{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600}
-#holes .outcome{padding-top:10px;border-top:1px solid #c3d5db}
+#holes .outcome{padding-top:10px;border-top:1px solid #d6cfee}
 #holes .outcome strong{display:block}
-#holes .hit{border-color:var(--navy);box-shadow:inset 6px 0 0 var(--navy)}
+#holes .hit{border-color:var(--ink);box-shadow:inset 6px 0 0 var(--ink)}
 #holes.over label{cursor:default}
-#holes.over label:hover{border-color:#c3d5db}
-#holes.over .hit:hover{border-color:var(--navy)}
+#holes.over label:hover{border-color:#d6cfee}
+#holes.over .hit:hover{border-color:var(--ink)}
 #tally{font-weight:600}
 #team label{display:grid;gap:6px;font-weight:700;font-size:20px}
-input[type=range]{width:100%;height:32px;accent-color:var(--teal)}
+input[type=range]{width:100%;height:32px;accent-color:var(--purple)}
 #bars{margin:20px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 18px;align-items:center}
 #bars dt{font-weight:600}
 #bars dd{margin:0;display:flex;align-items:center;gap:10px;font-weight:700;font-variant-numeric:tabular-nums}
-#bars i{height:26px;min-width:2px;background:#7fa9b5;border-radius:0 var(--radius) var(--radius) 0}
-#bars .best i{background:var(--teal)}
+#bars i{height:26px;min-width:2px;background:#a892e6;border-radius:0 var(--radius) var(--radius) 0}
+#bars .best i{background:var(--purple)}
 #bars dd span{flex:none}
 .note{color:var(--muted);font-size:15px}
 @media(max-width:800px){#holes{grid-template-columns:minmax(0,1fr)}}

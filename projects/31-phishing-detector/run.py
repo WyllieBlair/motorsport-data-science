@@ -30,7 +30,7 @@ DATA, RESULTS, DOCS = HERE / "data", HERE / "results", HERE.parents[1] / "docs"
 EACH = 6000  # messages taken from each kind in each collection, so no collection swamps the rest
 LATE = 2020  # phishing from this year on is held back while the settings are chosen
 ALARM, CAREFUL = 0.01, 0.05  # share of ordinary mail, from a collection the model never saw, that each level may flag
-NAVY, TEAL, WHITE, ACCENT, GRID = "#001F27", "#025F73", "#F8F8FF", "#F2A61A", "#DCE4EA"
+NAVY, PURPLE, WHITE, ACCENT, GRID = "#1b1446", "#4a2c9b", "#ffffff", "#ed2024", "#e2ddf0"
 SITE_FIGURE = DOCS / "assets" / "phishing-detector.png"
 LEAST = 8  # known words needed before the wording is judged
 KEYWORDS = set("verify account password suspended urgent click login confirm security update bank expire limited unusual "
@@ -195,7 +195,7 @@ def plot(development: pd.DataFrame, results: pd.DataFrame, path: Path) -> None:
     for ax, (kind, title) in zip(axes, titles.items()):
         names = [name for k, name in rows if k == kind]
         for i, name in enumerate(names):
-            for value, shift, colour, label in zip(rows[kind, name], (-0.19, 0.19), (ACCENT, TEAL), ("The model", "Counting warning words")):
+            for value, shift, colour, label in zip(rows[kind, name], (-0.19, 0.19), (ACCENT, PURPLE), ("The model", "Counting warning words")):
                 ax.barh(i + shift, 100 * value, 0.36, color=colour, label=label if i == 0 else None)
                 ax.text(100 * value + 1.5, i + shift, f"{100 * value:.0f}%", va="center", color=NAVY, fontsize=10)
         ax.set(xlim=(0, 115), yticks=range(len(names)), yticklabels=names, xticks=[0, 50, 100], xticklabels=["0%", "50%", "100%"], facecolor=WHITE)

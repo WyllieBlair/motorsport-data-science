@@ -16,7 +16,7 @@ from racelab.results_db import build
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "results-database.png"
-INK, MUTED, TEAL, SUNSET = "#001F27", "#5a636d", "#025F73", "#F2A61A"
+INK, MUTED, PURPLE, RED = "#1b1446", "#5f5a70", "#4a2c9b", "#ed2024"
 
 COMPARE = """
 SELECT s.year, d.name, s.position, s.points AS official, COALESCE(p.counted_points, 0) AS calculated
@@ -81,9 +81,9 @@ def plot(titles: pd.DataFrame, path: Path) -> None:
         names = [row.champion, row.most_points_scored_by]
         counted = [row.champion_counted, row.their_counted]
         total = [row.champion_total, row.their_total]
-        ax.bar(names, counted, color=TEAL, width=0.6, label="Counted")
+        ax.bar(names, counted, color=PURPLE, width=0.6, label="Counted")
         dropped = [t - c for t, c in zip(total, counted)]
-        ax.bar(names, dropped, bottom=counted, color=SUNSET, width=0.6, label="Dropped")
+        ax.bar(names, dropped, bottom=counted, color=RED, width=0.6, label="Dropped")
         for i, (c, t, lost) in enumerate(zip(counted, total, dropped)):
             ax.text(i, c / 2, f"{c:.0f}", ha="center", va="center", color="white", fontweight="bold")
             if lost:
@@ -92,7 +92,7 @@ def plot(titles: pd.DataFrame, path: Path) -> None:
                      fontweight="bold", color=INK)
         ax.set_ylim(0, max(total) * 1.12)
         ax.spines[:].set_visible(False)
-        ax.grid(axis="y", color="#e3e7ea", lw=0.8)
+        ax.grid(axis="y", color="#e5e2ee", lw=0.8)
         ax.set_axisbelow(True)
         ax.tick_params(length=0, colors=INK)
     axes[0].set_ylabel("Championship points", color=MUTED)

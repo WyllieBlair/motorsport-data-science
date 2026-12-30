@@ -74,14 +74,14 @@ Each project's page is made from its own folder, so projects can be worked on se
 - `project.json` holds the project's row in the list of projects: `title`, `order`, `stage`, `question` and `status` (`Planned`, `In progress` or `First results`). `stage` is the part of a race weekend it belongs to: `Setting up the car`, `Qualifying`, `The race` or `After the flag`.
 - Once there is a result, add `finding` (a sentence or two, shown when the page is shared) and `row`: one key `figure`, its `measure`, and its `basis`, which is what it was tested on. The numbers in `figure` must also be in the README's answer, the `finding` or the `alt` text. Add `image` (a file in `docs/`), `alt` (its description) and, if there is an interactive page in `docs/`, `demo`.
 - `order` is the project's place within its stage, strongest first.
-- `start` puts a project in the "Start with these three" row on the homepage, with its `place`, the `skill` it shows and a `text`.
+- `start` puts a project in the "Start here" list on the homepage, with its `place`, the `skill` it shows and a `text`.
 - `side` set to `security` puts a project on the cyber security side. It then needs no `stage`, and `order` is its place in that side's list.
 - `archived` set to `true` takes a project off the site and keeps its folder. Links to it then go to GitHub.
 - `plain` is two to four sentences in everyday words, for someone who knows neither racing nor data science. It opens the project's page.
 - `terms` lists words to explain at the top of the project's page. Their meanings are in `scripts/templates/glossary.json`.
 - `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. Include `How I built it` and `Problems I ran into`, using only problems that really happened. Relative links and images are adjusted for the site. `Why it matters`, `Results`, `Method` and `Limits` stay open on the page, with the first section of findings, and the others fold under their headings.
 
-The motorsport side has a short homepage and one page listing every project, `/projects/`. The cyber security side does both on `/security/`. Each homepage opens with a decision for the visitor to make. Its numbers come from a real run of the control room or the operations centre, and are written by hand in `home.html` and `security.html`, so check them again if either model changes.
+The site is laid out like a forum: projects are grouped into boards, and each project page reads like a tutorial with the rest of its board beside it. The motorsport side has a short homepage and one page listing every project, `/projects/`. The cyber security side does both on `/security/`. Each homepage has a decision for the visitor to make. Its numbers come from a real run of the control room or the operations centre, and are written by hand in `home.html` and `security.html`, so check them again if either model changes.
 
 The lap comparison page and the cyber security page draw a real qualifying lap, saved in `scripts/templates/hero-lap.json`. To show a different one, edit and run `scripts/fetch_hero_lap.py`.
 
@@ -103,7 +103,7 @@ Each interactive page has its own folder in `docs/`. When you add one, describe 
 
 The button in the header switches to the cyber security side, made from `scripts/templates/security.html`. Its two animations, a padlock on the way to cyber security and a race start on the way back, are in `docs/assets/switch.js`. Every interactive page needs that script too.
 
-The built pages (`docs/index.html`, `docs/projects/` and `docs/security/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`.
+The built pages (`docs/index.html`, `docs/projects/` and `docs/security/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`. The colours are white and purple (`#4a2c9b`), with one highlight: red (`#ed2024`) for motorsport and blue (`#3f9bd5`) for cyber security, set in `docs/assets/security.css`. The font is Archivo, wide and bold for headings.
 
 ## Licence
 

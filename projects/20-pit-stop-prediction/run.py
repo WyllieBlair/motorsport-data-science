@@ -29,7 +29,7 @@ SIMPLE, BEST = "Tyre age rule", "Machine learning"
 
 HERE = Path(__file__).parent
 ASSETS = HERE.parents[1] / "docs" / "assets"
-NAVY, TEAL, WHITE, ACCENT, GRID = "#001F27", "#025F73", "#F8F8FF", "#F2A61A", "#DCE4EA"
+NAVY, PURPLE, WHITE, ACCENT, GRID = "#1b1446", "#4a2c9b", "#ffffff", "#ed2024", "#e2ddf0"
 
 
 def predict(past: pd.DataFrame, later: pd.DataFrame, models: dict) -> pd.DataFrame:
@@ -116,7 +116,7 @@ def plot_race(table: pd.DataFrame, race: str) -> None:
     grid = rows.pivot(index="Driver", columns="Lap", values=BEST).reindex(index=order, columns=laps)
     fig, ax = plt.subplots(figsize=(9, 6.2), layout="constrained", facecolor=WHITE)
     ax.set_facecolor(WHITE)
-    colours = LinearSegmentedColormap.from_list("brand", ["#E3EBEE", TEAL, NAVY])
+    colours = LinearSegmentedColormap.from_list("brand", ["#e6e1f2", PURPLE, NAVY])
     image = ax.pcolormesh(np.append(laps, laps[-1] + 1) - 0.5, np.arange(len(order) + 1) - 0.5, 100 * grid,
                           cmap=colours, vmin=0, vmax=60, edgecolor=WHITE, lw=0.4)
     stops = rows[rows["NextLap"]]
@@ -139,7 +139,7 @@ def plot_scores(scores: pd.DataFrame, rate: float) -> None:
     fig, ax = plt.subplots(figsize=(8, 3.4), layout="constrained", facecolor=WHITE)
     style(ax, "x")
     values = 100 * scores["AlarmsRight"]
-    ax.barh(values.index, values, color=[TEAL] * (len(values) - 1) + [ACCENT], height=0.6)
+    ax.barh(values.index, values, color=[PURPLE] * (len(values) - 1) + [ACCENT], height=0.6)
     for i, value in enumerate(values):
         ax.text(value + 0.7, i, f"{value:.0f}%", va="center", color=NAVY, fontweight="bold")
     ax.axvline(100 * rate, color=NAVY, lw=1, ls=(0, (4, 3)))

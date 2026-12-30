@@ -14,15 +14,40 @@ if(moment){
   });
 }
 
-// The list of projects can show only the ones with something to try.
-const only=document.getElementById('only-tools');
-if(only){
-  const list=document.querySelector('.list'),show=()=>list.classList.toggle('tools-only',only.checked);
-  only.closest('.only').hidden=false;
-  const linked=()=>{if(location.hash==='#try')only.checked=true;show()};
-  addEventListener('hashchange',linked);only.addEventListener('change',show);linked();
-  document.querySelector('.jump').addEventListener('click',()=>{only.checked=false;show()});
+// Search the projects, and on the full list show only the ones with something to try.
+const find=document.getElementById('find');
+if(find){
+  const rows=[...document.querySelectorAll('.board li')],only=document.getElementById('only-tools');
+  const none=document.querySelector('.none');
+  find.closest('.search').hidden=false;
+  if(only)only.closest('.only').hidden=false;
+  if(rows.length){
+    const show=()=>{
+      const words=find.value.toLowerCase().split(/\s+/).map(w=>w.replace(/s$/,'')).filter(Boolean); // tyres finds tyre
+      for(const row of rows){
+        const text=`${row.dataset.about} ${row.textContent} ${row.closest('.board').querySelector('h2').textContent}`.toLowerCase();
+        row.hidden=only?.checked&&!row.querySelector('.try')||!words.every(w=>text.includes(w));
+      }
+      for(const board of document.querySelectorAll('.board'))board.hidden=!board.querySelector('li:not([hidden])');
+      none.hidden=rows.some(row=>!row.hidden);
+    };
+    const linked=()=>{
+      let asked='';
+      try{asked=decodeURIComponent(location.hash.match(/^#find=(.*)/)?.[1]??'')}catch{} // a broken link searches for nothing
+      if(asked)find.value=asked;
+      if(only&&location.hash==='#try')only.checked=true;
+      show();
+    };
+    find.addEventListener('input',show);only?.addEventListener('change',show);addEventListener('hashchange',linked);
+    document.querySelector('.topics .course')?.addEventListener('click',()=>{find.value='';only.checked=false;show()});
+    linked();
+  }else find.addEventListener('keydown',e=>{ // the motorsport homepage sends a search to the full list
+    if(e.key==='Enter'&&find.value.trim())location.href=`projects/#find=${encodeURIComponent(find.value.trim())}`;
+  });
 }
+
+// On a wide screen there is room for the side lists of a project page to stay open.
+if(matchMedia('(min-width:821px)').matches)for(const list of document.querySelectorAll('.course,.contents'))list.open=true;
 
 // On a phone, the race and driver menus fold into one line that says what is chosen.
 for(const picker of document.querySelectorAll('.title form,.title .picks,#f1')){
