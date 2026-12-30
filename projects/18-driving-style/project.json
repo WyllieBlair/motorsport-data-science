@@ -3,7 +3,6 @@
   "order": 18,
   "stage": "Setting up the car",
   "row": {
-    "answer": "Rushing the first touch of the brake at Acque Minerali cost the most. ABS hardly mattered.",
     "figure": "0.15 s",
     "measure": "lost at Acque Minerali, on average",
     "basis": "30 of my simulator laps of Imola"

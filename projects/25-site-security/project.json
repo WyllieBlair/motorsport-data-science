@@ -7,7 +7,6 @@
   "status": "First results",
   "finding": "After the fixes, all 315 attacks on a copy of this site fail, up from 310. Publishing it now relies on 1 outside package instead of 26.",
   "row": {
-    "answer": "Not easily. A few attacks worked at first, and the biggest risk was in how the site is published.",
     "figure": "315 of 315",
     "measure": "attacks fail after the fixes, up from 310",
     "basis": "Tested on 14 pages of a local copy, in a real browser"

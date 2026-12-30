@@ -3,7 +3,6 @@
   "order": 3,
   "stage": "The race",
   "row": {
-    "answer": "Going one lap earlier gains about a second, and each extra lap the rival waits adds about 1.3.",
     "figure": "1.0 s",
     "measure": "gained by stopping one lap earlier",
     "basis": "Held up on 2025 and 2026 races it had not seen"

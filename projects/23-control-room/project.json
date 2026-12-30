@@ -3,7 +3,6 @@
   "order": 0.5,
   "stage": "The race",
   "row": {
-    "answer": "Take over a real race and find out. The model learns the tyres as the laps come in and races every option to the flag.",
     "figure": "1.4",
     "measure": "places out on average when it forecasts the finish",
     "basis": "40 dry races in 2025 and 2026"
@@ -14,12 +13,6 @@
   "finding": "Make the pit calls in a real Grand Prix with a tyre model that learns during the race and a simulation of what comes next. Over 40 races its forecasts of the finish were 1.4 places out on average, against 1.8 for the running order.",
   "image": "assets/control-room.png",
   "alt": "The control room during the 2025 Japanese Grand Prix, with Norris second and the model saying to stop next lap for hard tyres.",
-  "lead": {
-    "title": "You have the strategy call. Beat the team.",
-    "text": "Take over a driver in a real Grand Prix. A tyre model learns as the laps come in, every option is raced to the flag 300 times, and a debrief compares your race with theirs.",
-    "button": "Take the pit wall",
-    "phone": "assets/control-room-phone.png"
-  },
   "demo": "control-room/",
   "terms": [
     "Pit wall",

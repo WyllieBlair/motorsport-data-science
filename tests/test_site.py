@@ -9,7 +9,10 @@ import pytest
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_site import DOCS, SIDES, STAGES, about, build, load_glossary, load_projects, navigation, project_page, render_readme, security_list, site_link, tool_page  # noqa: E402
+from build_site import DOCS, SIDES, STAGES, about, build, load_glossary, load_projects, project_page, render_readme, security_list, site_link, tool_page  # noqa: E402
+
+
+BUILT = ("security", "projects")  # made by the build, unlike the other folders in docs/
 
 
 def both_sides():
@@ -38,7 +41,7 @@ def test_internal_links_and_images_exist(tmp_path):
                 if full.is_dir():
                     full /= "index.html"
             assert full.exists(), f"{page}: {target}"
-            if anchor:
+            if anchor and full.parent.name != "control-room":  # there it names a race and a driver
                 assert f'id="{anchor}"' in full.read_text(encoding="utf-8"), f"{page}: {target}"
 
 
@@ -87,22 +90,23 @@ def test_built_pages_load_nothing_from_other_sites(tmp_path):
         assert not [url for pair in loaded for url in pair if re.match(r"(https?:)?//", url)], page
 
 
-def test_homepage_draws_the_whole_lap(tmp_path):
+def test_the_lap_comparison_page_draws_a_whole_lap(tmp_path):
     build(tmp_path)
-    html = (tmp_path / "index.html").read_text(encoding="utf-8")
+    html = (tmp_path / "projects" / "lap-comparison" / "index.html").read_text(encoding="utf-8")
     lap = json.loads(re.search(r'id="lap-data">(.+?)</script>', html)[1])
     assert len(lap["ground"]) == len(lap["top"]) == len(lap["speed"]) == len(lap["gear"])
     assert html.count('class="edge"') == len(lap["speed"]) - 1
 
 
-def test_homepage_asks_every_question_once_in_order(tmp_path):
+def test_each_side_lists_every_project_once_in_order(tmp_path):
     build(tmp_path)
-    html = (tmp_path / "index.html").read_text(encoding="utf-8")
-    html = html.partition('id="projects"')[2]  # below the projects to start with
+    html = (tmp_path / "projects" / "index.html").read_text(encoding="utf-8")
     projects = load_projects()
     assert len({p["order"] for p in projects}) == len(projects)
     shown = [unescape(q) for q in re.findall(r"<h3><a [^>]*>([^<]+)", html)]
-    assert shown == [p["question"] for stage in STAGES for p in projects if p["stage"] == stage]
+    assert shown == [p["title"] for stage in STAGES for p in projects if p["stage"] == stage]
+    html = (tmp_path / "security" / "index.html").read_text(encoding="utf-8")
+    assert [unescape(q) for q in re.findall(r"<h3><a [^>]*>([^<]+)", html)] == [p["title"] for p in load_projects("security")]
 
 
 def test_key_numbers_match_the_project_page():
@@ -145,7 +149,7 @@ def test_linkedin_button_appears_only_with_a_link(tmp_path):
 
 def test_every_page_says_how_to_get_in_touch(tmp_path):
     link = json.loads((ROOT / "scripts" / "templates" / "about.json").read_text(encoding="utf-8"))["linkedin"]
-    for page in [*build(tmp_path), *(p for p in DOCS.glob("*/index.html") if p.parent.name != "security")]:
+    for page in [*build(tmp_path), *(p for p in DOCS.glob("*/index.html") if p.parent.name not in BUILT)]:
         footer = page.read_text(encoding="utf-8").partition("<footer>")[2]
         assert f'href="{link}"' in footer, page
 
@@ -165,22 +169,29 @@ def test_the_saved_race_has_everything_the_pages_ask_for():
         assert len({row["driver_number"] for row in table(f"{endpoint}-{first}")}) == 2
 
 
-def test_every_page_links_every_interactive_page(tmp_path):
+def test_the_lists_link_every_interactive_page(tmp_path):
     tools = json.loads((ROOT / "scripts" / "templates" / "tools.json").read_text(encoding="utf-8"))
-    motorsport = {p["slug"] for p in load_projects()}
-    folders = {name for name, about_tool in tools.items() if about_tool["project"] in motorsport}
     build(tmp_path)
-    for page in [tmp_path / "index.html", *(DOCS / name / "index.html" for name in folders)]:
-        menu = re.search(r"<summary>Try it yourself</summary>(.+?)</details>", page.read_text(encoding="utf-8"), re.S)[1]
-        linked = [(page.parent / link).resolve().name for link in re.findall(r'href="([^"]+)"', menu)]
-        assert sorted(linked) == sorted(folders), page
+    linked = [link for page in ("projects", "security") for link in re.findall(
+        r'class="try" href="\.\./([^"]+)/"', (tmp_path / page / "index.html").read_text(encoding="utf-8"))]
+    assert sorted(linked) == sorted(tools)
+
+
+def test_every_page_leads_back_to_the_list_of_projects(tmp_path):
+    pages = [*build(tmp_path), *(p for p in DOCS.glob("*/index.html") if p.parent.name not in BUILT)]
+    for page in pages:
+        html = page.read_text(encoding="utf-8")
+        listed = "security/#projects" if "assets/security.css" in html else "projects/"
+        assert re.search(rf'<nav aria-label="Main"><a href="[./]*{listed}"', html), page
+        if page.parent.name not in BUILT and page.parent != tmp_path:
+            assert re.search(rf'<p class="crumb"><a href="[./]*{listed}">All projects</a>', html), page
 
 
 def test_every_interactive_page_says_how_to_use_it():
     tools = json.loads((ROOT / "scripts" / "templates" / "tools.json").read_text(encoding="utf-8"))
     sides = [load_projects(side) for side in SIDES]
     for page in DOCS.glob("*/index.html"):
-        if page.parent.name != "security":  # built, and not a project
+        if page.parent.name not in BUILT:  # built, and not a project
             html = page.read_text(encoding="utf-8")
             assert 'class="how"' in html and 'class="behind"' in html, page
             slug = tools[page.parent.name]["project"]
@@ -206,7 +217,7 @@ def test_phone_charts_have_a_wide_one():
 
 
 def test_every_page_can_switch_portfolio(tmp_path):
-    pages = [*build(tmp_path), *(p for p in DOCS.glob("*/index.html") if p.parent.name != "security")]
+    pages = [*build(tmp_path), *(p for p in DOCS.glob("*/index.html") if p.parent.name not in BUILT)]
     for page in pages:
         html = page.read_text(encoding="utf-8")
         to, href = re.search(r'class="portfolio-switch" data-to="(\w+)" href="([^"]+)"', html).groups()
@@ -233,20 +244,18 @@ def test_security_projects_stay_on_their_own_side():
     folder = ROOT / "projects" / "01-results-database"
     project = {"title": "Example & co", "order": 1, "question": "Is it safe?", "status": "First results", "side": "security",
                "finding": "Yes.", "row": {"answer": "Yes.", "figure": "1", "measure": "test", "basis": "One"},
-               "plain": "An example.", "demo": "example/", "tool": "Try the example", "folder": folder, "slug": "example"}
+               "plain": "An example.", "demo": "example/", "folder": folder, "slug": "example"}
     html = security_list([project])
     assert 'href="../projects/example/"' in html and 'href="../example/"' in html
     assert "None yet" in security_list([])
     html = project_page([project], 0)
-    assert 'class="brand" href="../../security/"' in html and 'href="../../security/#projects"' in html
+    assert 'class="brand" href="../../security/"' in html and 'href="../../security/#projects">All projects' in html
     assert "assets/security.css" in html and "openf1.org\">OpenF1</a>. This" not in html
-    links = navigation([project], "../")
-    assert 'href="../projects/example/">Example &amp; co' in links and 'href="../example/">Try the example' in links
     assert not {p["slug"] for p in load_projects()} & {p["slug"] for p in load_projects("security")}
 
 
 def test_no_page_may_run_code_written_into_it(tmp_path):
-    for page in [*build(tmp_path), tmp_path / "404.html", *(p for p in DOCS.glob("*/index.html") if p.parent.name != "security")]:
+    for page in [*build(tmp_path), tmp_path / "404.html", *(p for p in DOCS.glob("*/index.html") if p.parent.name not in BUILT)]:
         html = page.read_text(encoding="utf-8")
         policy = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', html)[1]
         rules = {name: sources for name, *sources in (rule.split() for rule in policy.split(";"))}

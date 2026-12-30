@@ -3,7 +3,6 @@
   "order": 11,
   "stage": "Setting up the car",
   "row": {
-    "answer": "The shortest way round is by far the slowest of the three. The smoothest gives away 2.7 seconds.",
     "figure": "15.4 s",
     "measure": "a lap lost on the shortest line",
     "basis": "Simple car model, 12 circuits"

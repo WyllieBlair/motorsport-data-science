@@ -10,8 +10,8 @@ const DOCS = path.resolve(process.argv[2] ?? path.join(__dirname, '../../docs'))
 const EVIL = 'https://evil.test/'; // a reserved name that can never be a real site
 const MARKUP = '<img src=x onerror="window.pwned=1"><script>window.pwned=1</script>';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
-const TOOLS = fs.readdirSync(DOCS).filter(d => fs.existsSync(path.join(DOCS, d, 'index.html')) && d !== 'security').map(d => `${d}/`);
-const PAGES = ['', '404.html', 'security/', 'projects/pit-stop-prediction/', ...TOOLS];
+const TOOLS = fs.readdirSync(DOCS).filter(d => fs.existsSync(path.join(DOCS, d, 'index.html')) && !['security', 'projects'].includes(d)).map(d => `${d}/`);
+const PAGES = ['', '404.html', 'security/', 'projects/', 'projects/pit-stop-prediction/', ...TOOLS];
 const LIVE = TOOLS.filter(t => fs.readFileSync(path.join(DOCS, t, 'index.html'), 'utf8').includes('connect-src \'self\' https://api.openf1.org'));
 
 // What an attacker would add to a page if they found a way to write to it.

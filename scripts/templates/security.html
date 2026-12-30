@@ -1,7 +1,29 @@
 <section class="hero in">
 <div class="intro">
-<h1>The same lap, encrypted</h1>
-<p class="lead">I'm Wyllie Blair, and this is the cyber security side of my portfolio. The lap from the motorsport side is here too, but without the key it's only noise.</p>
+<h1>Break it, catch it, fix it</h1>
+<p class="lead">I'm Wyllie Blair, and this is the cyber security side of my work. Here is one alert from a simulated company. Make the call, then see what my model says.</p>
+</div>
+<div class="moment panel">
+<p class="when">Security alert, 09:48</p>
+<h2>A computer keeps calling the same address on a timer. Real, or a false alarm?</h2>
+<p>Malware checks in like this, and so do ordinary software updaters. The company had never seen this address before today.</p>
+<p class="calls" hidden><button class="button" type="button" data-call="real">It's real</button><button class="button" type="button" data-call="false">False alarm</button></p>
+<div class="verdict" tabindex="-1">
+<p><strong data-call="real" hidden>My model agrees with you.</strong><strong data-call="false" hidden>My model would look closer.</strong> It gives this alert a 98% chance of being real. The timer alone proves little, but an address first seen today is a bad sign.</p>
+</div>
+<p class="go"><a href="../operations-centre/">Work the whole shift yourself</a></p>
+</div>
+</section>
+<div class="in" id="projects">
+<section class="stage"><header><h2>All {{count}} projects</h2></header>
+{{finished}}
+</section>
+{{working_on}}
+</div>
+<section class="hero in">
+<div class="intro">
+<h2>The same lap, encrypted</h2>
+<p>This is a real Formula 1 lap. Without the key, it's only noise.</p>
 </div>
 <figure class="lap">
 <svg viewBox="{{lap_view_tall}}" role="img" aria-label="{{lap_name}}, drawn as a wall around the circuit. Encrypting it turns the wall into random heights.">
@@ -18,9 +40,4 @@
 <script type="application/json" id="cipher-data">{{lap_data}}</script>
 </figure>
 </section>
-<div class="in" id="projects">
-{{working_on}}
-<section class="stage"><header><h2>Finished projects</h2></header>
-{{finished}}
-</section>
-</div>
+{{about}}

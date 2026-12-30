@@ -4,7 +4,6 @@
   "order": 12,
   "stage": "The race",
   "row": {
-    "answer": "Gaps, roughly. Racing lines, not yet.",
     "figure": "7%",
     "measure": "typical error in the distance to the car ahead",
     "basis": "One onboard camera, checked against GPS"

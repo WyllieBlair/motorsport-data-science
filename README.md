@@ -71,17 +71,19 @@ OpenF1's data is licensed CC BY-NC-SA 4.0, for non-commercial use. One race and 
 
 Each project's page is made from its own folder, so projects can be worked on separately:
 
-- `project.json` holds the project's row on the homepage: `title`, `order`, `stage`, `question` and `status` (`Planned`, `In progress` or `First results`). `stage` is the part of a race weekend it belongs to: `Setting up the car`, `Qualifying`, `The race` or `After the flag`.
-- Once there is a result, add `finding` (a sentence or two, shown when the page is shared) and `row`: a short `answer`, one key `figure`, its `measure`, and its `basis`, which is what it was tested on. The numbers in `figure` must also be in the README's answer, the `finding` or the `alt` text. Add `image` (a file in `docs/`), `alt` (its description) and, if there is an interactive page in `docs/`, `demo`.
-- `order` is the project's place within its stage, strongest first. `lead` puts an interactive project in the band at the top of the homepage, with a `title`, a `text`, the words on its `button` and a `phone` picture.
-- `start` puts a project in the "Start here" row, with its `place`, the `skill` it shows and a `text`.
-- `side` set to `security` puts a project on the cyber security side. It then needs no `stage`, and `order` is its place in that side's list. If it has a `demo`, `tool` is the name in the "Try it yourself" menu, which is made for you on this side.
+- `project.json` holds the project's row in the list of projects: `title`, `order`, `stage`, `question` and `status` (`Planned`, `In progress` or `First results`). `stage` is the part of a race weekend it belongs to: `Setting up the car`, `Qualifying`, `The race` or `After the flag`.
+- Once there is a result, add `finding` (a sentence or two, shown when the page is shared) and `row`: one key `figure`, its `measure`, and its `basis`, which is what it was tested on. The numbers in `figure` must also be in the README's answer, the `finding` or the `alt` text. Add `image` (a file in `docs/`), `alt` (its description) and, if there is an interactive page in `docs/`, `demo`.
+- `order` is the project's place within its stage, strongest first.
+- `start` puts a project in the "Start with these three" row on the homepage, with its `place`, the `skill` it shows and a `text`.
+- `side` set to `security` puts a project on the cyber security side. It then needs no `stage`, and `order` is its place in that side's list.
 - `archived` set to `true` takes a project off the site and keeps its folder. Links to it then go to GitHub.
 - `plain` is two to four sentences in everyday words, for someone who knows neither racing nor data science. It opens the project's page.
 - `terms` lists words to explain at the top of the project's page. Their meanings are in `scripts/templates/glossary.json`.
 - `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. Include `How I built it` and `Problems I ran into`, using only problems that really happened. Relative links and images are adjusted for the site. `Why it matters`, `Results`, `Method` and `Limits` stay open on the page, with the first section of findings, and the others fold under their headings.
 
-The homepage draws a real qualifying lap, saved in `scripts/templates/hero-lap.json`. To show a different one, edit and run `scripts/fetch_hero_lap.py`.
+The motorsport side has a short homepage and one page listing every project, `/projects/`. The cyber security side does both on `/security/`. Each homepage opens with a decision for the visitor to make. Its numbers come from a real run of the control room or the operations centre, and are written by hand in `home.html` and `security.html`, so check them again if either model changes.
+
+The lap comparison page and the cyber security page draw a real qualifying lap, saved in `scripts/templates/hero-lap.json`. To show a different one, edit and run `scripts/fetch_hero_lap.py`.
 
 The About me section on the homepage comes from `scripts/templates/about.json`: `text` is a list of paragraphs and `linkedin` a profile address. The LinkedIn button appears once the address is filled in.
 
@@ -97,9 +99,9 @@ python -m http.server -d docs
 
 The site is published with only the packages in `requirements-site.txt`, and each file must match its hash there. Keep scripts in their own files, because the pages block code written into them. A README may not contain scripts or pictures from other sites, and the build stops if one does.
 
-Each interactive page has its own folder in `docs/`. When you add one, add it to the "Try it yourself" menu in `scripts/templates/nav.html` if it is a motorsport one, and describe how to use it in `scripts/templates/tools.json`. `build_site.py` writes the menus and those instructions into every interactive page, between the `links` and `help` comments. Commit the pages it changes, also after adding or renaming a project.
+Each interactive page has its own folder in `docs/`. When you add one, describe how to use it in `scripts/templates/tools.json`. A second page for the same project also needs a `name` there. `build_site.py` writes the header, the link back to the list and those instructions into every interactive page, between the `header`, `crumb` and `help` comments. Commit the pages it changes.
 
-The button in the header switches to the cyber security side, made from `scripts/templates/security.html`. Its two animations, a padlock on the way to cyber security and a race start on the way back, are in `docs/assets/switch.js`. Every interactive page needs the button and that script too.
+The button in the header switches to the cyber security side, made from `scripts/templates/security.html`. Its two animations, a padlock on the way to cyber security and a race start on the way back, are in `docs/assets/switch.js`. Every interactive page needs that script too.
 
 The built pages (`docs/index.html`, `docs/projects/` and `docs/security/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`.
 

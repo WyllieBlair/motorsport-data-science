@@ -3,7 +3,6 @@
   "order": 9,
   "stage": "The race",
   "row": {
-    "answer": "Compare pit plans for any driver over 1,000 simulated races each.",
     "figure": "27 of 40",
     "measure": "races where it got the usual number of stops right",
     "basis": "Real races from 2025 and 2026"

@@ -47,36 +47,21 @@ main{padding-bottom:64px}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<!-- header -->
 <header class="bar"><div class="in">
-<a class="brand" href="../">Wyllie Blair <span>Motorsport data science</span></a>
+<a class="brand" href="../">Wyllie Blair</a>
+<nav aria-label="Main"><a href="../projects/">Projects</a><a href="../#about">About</a></nav>
+<div class="sides" role="group" aria-label="The two sides of this site">
+<a class="this-side" aria-current="true" href="../"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 16V1h14v9H3M10 1v9M3 5.5h14"/></svg>Motorsport</a>
 <a class="portfolio-switch" data-to="security" href="../security/"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M5 7V5a5 4 0 0 1 10 0v2M3 8.2h14v6.6H3Z"/></svg>Cyber security</a>
-<nav aria-label="Main">
-<!-- links -->
-<details class="menu" name="menu"><summary>All projects</summary><div class="menu-panel">
-<div><strong>Setting up the car</strong><ul><li><a href="../projects/car-dynamics/">Car dynamics</a></li><li><a href="../projects/handling-balance/">Handling balance</a></li><li><a href="../projects/sensor-anomaly-detection/">Sensor anomaly detection</a></li><li><a href="../projects/racing-line/">Racing line optimisation</a></li><li><a href="../projects/lap-time-simulation/">Lap time simulation</a></li><li><a href="../projects/driving-style/">Driving style analysis</a></li></ul></div>
-<div><strong>Qualifying</strong><ul><li><a href="../projects/qualifying-telemetry/">Qualifying telemetry comparison</a></li><li><a href="../projects/lap-comparison/">Lap comparison tool</a></li></ul></div>
-<div><strong>The race</strong><ul><li><a href="../projects/control-room/">Strategy control room</a></li><li><a href="../projects/pit-wall-dashboard/">Pit wall dashboard</a></li><li><a href="../projects/undercut-analysis/">Pit stop and undercut analysis</a></li><li><a href="../projects/pit-stop-prediction/">Pit stop prediction with machine learning</a></li><li><a href="../projects/tyre-degradation/">Tyre degradation model</a></li><li><a href="../projects/strategy-simulator/">Race strategy simulator</a></li><li><a href="../projects/endurance-strategy/">Endurance strategy under uncertainty</a></li></ul></div>
-<div><strong>After the flag</strong><ul><li><a href="../projects/driver-vs-car/">Driver versus car performance</a></li><li><a href="../projects/results-database/">Motorsport results database</a></li><li><a href="../projects/race-pace/">Race pace report</a></li><li><a href="../projects/supercars-parity/">Supercars parity</a></li></ul></div>
-</div></details>
-<details class="menu" name="menu"><summary>Try it yourself</summary><div class="menu-panel"><ul>
-<li><a href="../control-room/">Strategy control room</a></li>
-<li><a href="../pit-wall/">Pit wall dashboard</a></li>
-<li><a href="./" aria-current="page">Race strategy simulator</a></li>
-<li><a href="../stops/">One stop or two?</a></li>
-<li><a href="../lap-comparison/">Lap comparison</a></li>
-<li><a href="../racing-line/">Racing line map</a></li>
-<li><a href="../car-dynamics/">What limits the car?</a></li>
-<li><a href="../driver-swap/">Driver swap</a></li>
-<li><a href="../sensor-check/">Break a sensor</a></li>
-<li><a href="../tyre-fit/">Fit the tyre wear</a></li>
-</ul></div></details>
-<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
-<a class="wide" href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a>
-<!-- /links -->
-</nav>
-</div></header>
+</div>
+</div><div class="progress" aria-hidden="true"></div></header>
+<!-- /header -->
 <main class="in" id="main">
 <div class="title">
+<!-- crumb -->
+<p class="crumb"><a href="../projects/">All projects</a></p>
+<!-- /crumb -->
 <h1>Race strategy simulator</h1>
 <p class="lead">Which pit plan gives a driver the best chance? Each one is raced 1,000 times, using only what was known before the real race.</p>
 <!-- help -->

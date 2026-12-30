@@ -7,7 +7,6 @@
   "status": "First results",
   "finding": "The decoy held off all 11 kinds of attack I tried on it. Records of 782,472 real visits to other honeypots showed that the most common attack program checks for a fake, and that my first version would have failed. It now passes.",
   "row": {
-    "answer": "It records every move and runs none of it. Real attack records showed me how to make it harder to spot.",
     "figure": "11 of 11",
     "measure": "kinds of attack held off",
     "basis": "My own attacks, not real ones yet"
@@ -15,7 +14,6 @@
   "image": "assets/honeypot.png",
   "alt": "The honeypot page. On the left, a visitor has guessed a password and typed commands. On the right, the decoy lists each password and command with what the visitor was after.",
   "demo": "honeypot/",
-  "tool": "Break into the honeypot",
   "terms": [
     "Honeypot",
     "SSH",

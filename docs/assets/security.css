@@ -2,10 +2,9 @@
 body{color-scheme:light;--soft:#4a636b;--line:#c3d5db;--rule:#025f73;background:var(--white);color:var(--navy)}
 .bar,footer{background:var(--white)}
 .bar{border-color:var(--line)}
-.bar nav a:hover{color:var(--teal)}
+.bar nav a:hover,.bar nav [aria-current],.browse span{color:var(--teal)}
 :focus-visible{outline-color:var(--teal)}
-.portfolio-switch{border:2px solid var(--sunset);font-weight:700}
-.portfolio-switch:hover,.button:hover{background:var(--navy);border-color:var(--navy);color:var(--white)}
+.sides .portfolio-switch:hover,.button:hover{background:var(--navy);border-color:var(--navy);color:var(--white)}
 .quiet{color:var(--navy)}
 .track{stroke:#c3d5db}
 .walls .edge{stroke:var(--navy)}
@@ -18,21 +17,18 @@ body{color-scheme:light;--soft:#4a636b;--line:#c3d5db;--rule:#025f73;background:
 .cipher-values b{display:block;font-size:22px;font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums}
 #cipher-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 #cipher-actions .button{font-family:inherit;font-size:16px;cursor:pointer;margin:0}
-.stage:last-child{padding-bottom:64px}
 .stage ol{border-color:var(--navy)}
+.work{border-color:var(--navy)}
 .reached b{color:var(--navy)}
+.moment.panel{background:#e6f0f4}
+.hero h2{width:auto;padding:0;border:0;margin:0;font-size:28px}
 .stage .empty{max-width:none;margin:0;padding-top:20px;border-top:2px solid var(--navy)}
 @media(max-width:640px){
-.bar:not(:has(.menu)) .in{flex-wrap:nowrap}
-.bar:not(:has(.menu)) :is(.brand,nav){width:auto}
 #cipher-status{min-height:4.8em}
 .cipher-values b{font-size:19px}
 #cipher-actions .button{padding:12px 14px;font-size:15px}
 }
-@media(max-width:359px){.portfolio-switch svg{display:none}}
-/* Project pages, menus and the list of finished projects. */
-.menu-panel{background:var(--white)}
-.menu-panel strong,.bar .menu summary:hover,.menu-panel [aria-current]{color:var(--teal)}
+/* Project pages and the list of finished projects. */
 header.title{color:var(--white)}
 header.title .pill:not(.interactive,.in-progress){color:var(--white)}
 header.title .interactive{color:var(--navy)}

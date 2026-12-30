@@ -29,6 +29,7 @@
   },
   "stops": {
     "project": "strategy-simulator",
+    "name": "One stop or two?",
     "steps": [
       "Choose a circuit and how fast the tyres wear.",
       "Set where you are in the race and how close the cars around you are.",

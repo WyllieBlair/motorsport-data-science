@@ -3,7 +3,6 @@
   "order": 21,
   "stage": "Qualifying",
   "row": {
-    "answer": "Lay any two laps over each other and the three costliest corners are marked. Works with F1 qualifying and your own iRacing laps.",
     "figure": "82%",
     "measure": "of the time it named the costliest corner in F1 laps",
     "basis": "475 pairs of real laps, measured again with added noise"

@@ -1,34 +1,33 @@
 <section class="hero in">
 <div class="intro">
-<h1>{{count}} motorsport questions, answered with data</h1>
-<p class="lead">I'm {{name}}. I use data to work out when to stop, how fast tyres fade and how much is down to the driver. Each answer says how it was tested and where it falls short.</p>
-{{contact}}
+<h1>Race data, turned into race decisions</h1>
+<p class="lead">I'm Wyllie Blair, a computer science and data science student. Here is one of those decisions. Make the call, then see what my model says.</p>
 </div>
-<figure class="lap" id="lap">
-<svg viewBox="{{lap_view}}" role="img" aria-label="{{lap_name}}, drawn as a wall around the circuit that is taller where the car is faster">
-<polyline class="track" points="{{lap_track}}"/>
-<g class="walls">
-{{lap_walls}}
-</g>
-<g class="car" hidden><polyline class="trail"/><line class="post"/><circle class="glow" r="15"/><circle class="dot" r="6"/></g>
+<div class="moment panel">
+<p class="when">Japanese Grand Prix 2025, lap 18 of 53</p>
+<h2>Norris is 2nd, and his tyres are 18 laps old. Stop now, or stay out?</h2>
+<svg viewBox="0 0 560 84" role="img" aria-label="Norris is 2.0 seconds behind Verstappen and 2.0 seconds ahead of Piastri. Leclerc and Russell are 4.6 and 6.8 seconds behind him.">
+<path d="M20 44H540"/>
+<circle cx="30" cy="44" r="8"/><circle class="mine" cx="144" cy="44" r="13"/><circle cx="258" cy="44" r="8"/><circle cx="406" cy="44" r="8"/><circle cx="530" cy="44" r="8"/>
+<text x="30" y="22">VER</text><text class="mine" x="144" y="20">NOR</text><text x="258" y="22">PIA</text><text x="406" y="22">LEC</text><text x="530" y="22">RUS</text>
+<text class="gap" x="30" y="76">Leader</text><text class="gap" x="144" y="80">+2.0 s</text><text class="gap" x="258" y="76">+4.0 s</text><text class="gap" x="406" y="76">+6.6 s</text><text class="gap" x="530" y="76">+8.8 s</text>
 </svg>
-<figcaption>
-<p>{{lap_name}}. The faster the car, the taller the wall. Drawn from <a href="https://openf1.org">OpenF1</a> timing data.</p>
-<div class="readout">
-<p><b id="lap-speed" hidden></b><span hidden>km/h</span></p>
-<p><b id="lap-gear" hidden></b><span hidden>gear</span></p>
-<p><b id="lap-time">{{lap_time}}</b><span>lap time</span></p>
-<button type="button" id="lap-play" hidden>Pause</button>
+<p class="calls" hidden><button class="button" type="button" data-call="stop">Stop for new tyres</button><button class="button" type="button" data-call="stay">Stay out</button></p>
+<div class="verdict" tabindex="-1">
+<p><strong data-call="stop" hidden>My model agrees with you, just.</strong><strong data-call="stay" hidden>My model would stop, but only just.</strong> It raced each option to the flag 300 times. Stopping for hard tyres finished 1.9 on average, and staying out finished 2.1.</p>
+<p>McLaren waited until lap 21. Norris finished 2nd, 1.4 seconds behind Verstappen.</p>
 </div>
-</figcaption>
-<script type="application/json" id="lap-data">{{lap_data}}</script>
-</figure>
+<p class="go"><a href="control-room/#10006-NOR">Run this whole race yourself</a></p>
+</div>
 </section>
-{{lead}}
 {{start}}
-<div class="in" id="projects">
-<nav class="jump" aria-label="On this page"><ul>{{jump}}</ul></nav>
-{{stages}}
+<section class="browse in" id="projects"><h2>Find a project</h2>
+<ul>
+{{browse}}
+</ul>
+<p><a class="button" href="projects/">See all {{count}} projects</a></p>
+</section>
+<div class="in">
 {{working_on}}
 </div>
 {{about}}
