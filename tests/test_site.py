@@ -38,12 +38,19 @@ def test_internal_links_and_images_exist(tmp_path):
 
 def test_interactive_pages_do_not_inherit_homepage_styles():
     def classes(path):
-        return set(re.findall(r"^\.([\w-]+)\{", path.read_text(encoding="utf-8"), re.M))
+        return set(re.findall(r"^(?:\.panel )?\.([\w-]+)(?:::\w+)?\{", path.read_text(encoding="utf-8"), re.M))
 
     shared = classes(DOCS / "assets" / "site.css") - {"panel", "button", "title"}  # meant to be adjusted
     for path in DOCS.glob("*/*.css"):
         if path.parent.name != "assets":
             assert not classes(path) & shared, f"{path}: rename the class, site.css already styles it"
+
+
+def test_wrong_addresses_get_a_page_that_works_at_any_depth(tmp_path):
+    build(tmp_path)
+    html = (tmp_path / "404.html").read_text(encoding="utf-8")
+    links = re.findall(r'(?:href|src)="([^"]+)"', html)
+    assert links and all(re.match(r"/motorsport-data-science/|https://|#main$", link) for link in links)
 
 
 def test_planned_projects_show_no_results():

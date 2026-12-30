@@ -8,6 +8,7 @@ import hashlib
 import json
 import math
 import re
+import struct
 from html import escape
 from pathlib import Path
 
@@ -87,6 +88,16 @@ def site_link(target: str, folder: Path) -> str:
     return f"{REPO}/{kind}/main/{local.as_posix()}{hash_}{anchor}"
 
 
+def image_link(match: re.Match) -> str:
+    """A chart that opens full size, with its shape given so the page does not jump as it loads."""
+    name = DOCS / "assets" / Path(match[1]).name
+    size = ""
+    if name.suffix == ".png" and name.exists():
+        width, height = struct.unpack(">II", name.read_bytes()[16:24])
+        size = f' width="{width}" height="{height}"'
+    return f'<a class="zoom" href="{match[1]}">{match[0].rstrip("/> ")}{size}></a>'
+
+
 def render_readme(folder: Path) -> tuple[str, list[dict]]:
     """The README as HTML without its title and question, plus its sections."""
     text = (folder / "README.md").read_text(encoding="utf-8")
@@ -97,7 +108,8 @@ def render_readme(folder: Path) -> tuple[str, list[dict]]:
         r'(<(?:a|img)\b[^>]*?\b(?:href|src)=")([^"]+)"',
         lambda match: f'{match[1]}{site_link(match[2], folder)}"', html,
     )
-    html = re.sub(r'<img [^>]*?src="([^"]+)"[^>]*>', r'<a class="zoom" href="\1">\g<0></a>', html)  # opens full size
+    html = re.sub(r'<img [^>]*?src="([^"]+)"[^>]*>', image_link, html)
+    html = html.replace("<pre>", '<pre tabindex="0">')  # long commands scroll sideways
     html = html.replace("<table>", '<div class="scroll" tabindex="0"><table>')
     html = html.replace("</table>", "</table></div>")
     html = re.sub(  # long cells wrap, short ones such as "0.04 to 0.08" stay whole
@@ -323,6 +335,14 @@ def project_page(projects: list[dict], index: int) -> str:
     )
 
 
+def missing_page(projects: list[dict]) -> str:
+    """What GitHub Pages shows for a wrong address, at any depth, so its links start from the site's own root."""
+    root = "/" + SITE_URL.split("/", 3)[3]
+    content = ('<section class="title in"><h1>That page isn\'t here</h1><p class="lead">It may have moved, or the address may have a typo.</p>'
+               f'<p class="actions"><a class="button" href="{root}">See all the projects</a></p></section>')
+    return page(projects, root, "404.html", "Page not found | Wyllie Blair", "This page does not exist.", content)
+
+
 def security_page() -> str:
     """The cyber security side of the portfolio, reached with the switch in the header."""
     version = asset_version()
@@ -346,6 +366,7 @@ def build(out: Path = DOCS) -> list[Path]:
     for path, html in pages.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(html, encoding="utf-8")
+    (out / "404.html").write_text(missing_page(projects), encoding="utf-8")
     return list(pages)
 
 

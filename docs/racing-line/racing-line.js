@@ -68,7 +68,7 @@ function drawSpeed() {
   for (let d = 0; d * 1000 < circuit.n * circuit.step; d++) {
     draw('text', { x: plot.x(d * 1000 / circuit.step), y: height - PAD.bottom + 20, 'text-anchor': 'middle' }, svg).textContent = d;
   }
-  draw('text', { x: (width + PAD.left) / 2, y: height - 4, 'text-anchor': 'middle' }, svg).textContent = 'Speed in km/h, by km from the start';
+  draw('text', { x: (width + PAD.left) / 2, y: height - 4, 'text-anchor': 'middle' }, svg).textContent = width < 400 ? 'km/h, by km from the start' : 'Speed in km/h, by km from the start';
   for (const name of [...LINES].reverse()) {
     paths[name][1] = draw('path', { class: `line ${name}`, d: path(circuit.lines[name].speed.map((v, i) => [plot.x(i), plot.y(v)]), false) }, svg);
   }

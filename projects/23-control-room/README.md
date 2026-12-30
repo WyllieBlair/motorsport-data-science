@@ -15,7 +15,7 @@ This is the job of a race strategist in one screen: decide with incomplete infor
 ## What you can do
 
 1. **Take over** any car that finished on the lead lap of a dry 2025 or 2026 Grand Prix, from lap 3.
-2. **Decide** each lap: stay out, or stop for softs, mediums or hards. "Run to the next decision" skips ahead until the flag changes, a car close by stops or the model wants a stop.
+2. **Decide** each lap: stay out, or stop for softs, mediums or hards. "Run to the next decision" skips ahead until the flag changes, a car close by stops or the model starts to want a stop, for ten laps at most.
 3. **Compare** at the flag: your stints against the team's, the gap between the two races lap by lap, and what each of your calls was expected to cost. The debrief can be downloaded.
 
 ## How it works

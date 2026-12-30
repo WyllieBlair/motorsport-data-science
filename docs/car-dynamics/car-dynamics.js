@@ -67,7 +67,7 @@ function drawSpeed() {
   for (let d = 0; d * 1000 < lap.n * lap.step; d++) {
     draw('text', { x: plot.x(d * 1000 / lap.step), y: height - PAD.bottom + 20, 'text-anchor': 'middle' }, svg).textContent = d;
   }
-  draw('text', { x: (width + PAD.left) / 2, y: height - 4, 'text-anchor': 'middle' }, svg).textContent = 'Speed in km/h, by km from the finish line';
+  draw('text', { x: (width + PAD.left) / 2, y: height - 4, 'text-anchor': 'middle' }, svg).textContent = width < 400 ? 'km/h, by km from the finish line' : 'Speed in km/h, by km from the finish line';
   const points = lap.speed.map((v, i) => [plot.x(i), plot.y(v)]);
   for (const [limit, a, b] of stretches(lap)) draw('path', { class: `stretch ${limit}`, d: path(points.slice(a, b + 1)) }, svg);
   cursor = draw('line', { class: 'cursor', y1: PAD.top, y2: height - PAD.bottom }, svg);
