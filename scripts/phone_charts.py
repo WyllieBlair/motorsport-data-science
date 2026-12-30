@@ -167,6 +167,9 @@ def from_results() -> None:
     run, read = project("31-phishing-detector")
     run.plot(read("development"), read("test"), run.SITE_FIGURE)
 
+    run, read = project("27-honeypot", "real.py")
+    run.plot(read("real-outcomes").to_dict("records"))
+
 
 def from_downloads() -> None:
     run, _ = project("03-qualifying-telemetry")

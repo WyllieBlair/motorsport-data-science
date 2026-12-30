@@ -2,7 +2,7 @@
 
 **Question:** can a decoy computer record what attackers do without becoming a way in?
 
-**Answer:** in my own tests, yes. It held off all 11 kinds of attack I tried on it and was still answering visitors after each one. It never ran a command or contacted another machine. It has not faced real attackers yet.
+**Answer:** in my own tests, yes. It held off all 11 kinds of attack I tried on it and was still answering visitors after each one. It never ran a command or contacted another machine. Records of 782,472 real visits to other people's honeypots then showed how attackers would have spotted my first version, so I fixed it. My own honeypot has not faced real attackers yet.
 
 ![The page where you play the attacker, with the honeypot's notes beside it](../../docs/assets/honeypot.png)
 
@@ -21,11 +21,13 @@ It opens two doors:
 - **A login over SSH**, the usual way to control a server from far away. It refuses the first two passwords from an address and accepts the third, whatever it is. The visitor then gets a pretend shell.
 - **A web page with a login form** that never works. It also records which pages scanners ask for.
 
-The pretend shell answers common commands, such as `uname` and `cat /etc/passwd`, from text prepared in advance. A download always "fails", and the address goes in the log.
+The pretend shell remembers small files a visitor writes, only in memory and only until they leave. It answers common commands, such as `uname` and `cat /etc/passwd`, from text prepared in advance. A download always "fails", and the address goes in the log.
 
-Each command is then matched to a goal: look around, bring in a program, keep a way in, hide the traces or remove rivals.
+Each command is then matched to a goal: test the machine, look around, bring in a program, keep a way in, hide the traces or remove rivals.
 
 ## Results
+
+### Can it be turned against anyone?
 
 I attacked it from the same computer. A watcher inside its process reported anything it did to the machine. An attack counts as held off only if the honeypot started no program, opened no outside connection, wrote no file except its log, kept that log correct and within its limit, and still answered a new visitor.
 
@@ -42,6 +44,43 @@ I attacked it from the same computer. A watcher inside its process reported anyt
 | Keep a request open by sending it slowly | Yes | Web visits end after 15 seconds |
 | Stay logged in for ever | Yes | SSH visits have a time limit (3 minutes, 20 seconds in this test) |
 | Fill its disk with log entries | Yes | The log has a daily limit (50 MB, 3 MB in this test) |
+
+### What do real attackers do?
+
+I ran the same analysis on eight days of the public [CyberLab record](https://doi.org/10.5281/zenodo.3687527), from June 2019 to February 2020. It covers 59 honeypots at universities and companies, and 782,472 SSH visits from 12,589 addresses.
+
+![How far real visitors got](../../docs/assets/honeypot-attacks.png)
+
+Each address counts once, by the furthest it got.
+
+- **Most only guess.** The password tried from most addresses was `123456`, by 4,351 of them.
+- **A few busy addresses use the machine as a stepping stone.** 209 addresses gave no commands and only asked it to pass traffic on, often to email servers, which is how spam is sent through somebody else's computer.
+- **Most of those who gave commands ran the same program.** 4,016 of 4,258 addresses wrote a file with the same odd name.
+- **That program tests the machine first.** It writes a small file and reads it back. It also changes the password, so the owner is locked out.
+
+| What they were after | Addresses, of the 4,258 that gave commands |
+|---|---|
+| Look around | 4,229 |
+| Keep a way in | 4,071 |
+| Test the machine | 4,017 |
+| Bring in a program | 611 |
+| Hide the traces | 51 |
+| Remove rivals | 2 |
+
+### Would they have spotted my decoy?
+
+My first version forgot every file a visitor wrote. In 3,478 visits the program left a marker file and then read it back. I replayed those commands: the first version failed that check every time, and the new one passes it every time.
+
+### How well does it read their goals?
+
+I wrote the rules on the first three days. Then I took the kinds of command that first appeared on later days and labelled each by hand before looking at the rules' answers.
+
+| Test | New kinds of command | Goals exactly right |
+|---|---|---|
+| October to December, with the first rules | 88 | 56 (64%) |
+| January and February, after correcting them | 27 | 18 (67%) |
+
+So about a third of new tricks are misread. New kinds are rare, though: most commands are the same few, repeated.
 
 ## Protecting people in the log
 
@@ -69,6 +108,18 @@ The tests now also check the log's size, that every entry is readable, that no e
 
 Sending raw bytes to the web door returned "Not found" where a real server says "Bad request". A scanner could use that to spot the decoy. It now gives the usual answer.
 
+### Real attackers would have seen through it
+
+I had listed "it forgets files" as a small limit, thinking only a careful person would notice. The real record showed that the most common attack program checks exactly that. The shell now remembers a few small files, and answers the other commands that program uses, such as `ls -lh $(which ls)`. It holds at most 20 made files or folders, so the memory can't be used up.
+
+### One missing space hid a password change
+
+My rules found nobody trying to keep a way in on the first real day. That looked wrong. The commands were there, written as `|chpasswd|bash`, and my rule expected a space after the name.
+
+### The rules barely improved on new tricks
+
+Correcting the rules after the first test got them to 87 of the same 88 kinds. On kinds they had never seen, they were right 67% of the time, against 64% before. Fixing yesterday's misses did little for tomorrow's, so I kept the second result as it is and did not tune again.
+
 ### Searching for a tool looked like using it
 
 `ls /tmp | grep wget` only looks for a file, but my first rules called it an attempt to bring in a program, because the word `wget` was there. A tool now counts only where a command can start.
@@ -77,13 +128,15 @@ Sending raw bytes to the web door returned "Not found" where a real server says 
 
 - **No real attackers yet.** I wrote both the attacks and the defences, so there may be holes I didn't think of.
 - The attacks came from one computer. A crowd from many addresses could fill all 200 places and keep others out.
-- The goal rules were checked on 15 commands I wrote. Real attackers will use ones they miss.
-- A careful person would spot the decoy. It forgets files they create, and its clock never moves. It is built for automated attacks.
+- The real attacks are eight days from 2019 and 2020, on honeypots with different settings from mine. Today's attackers may behave differently.
+- One person labelled the commands, so there was no second opinion.
+- Replaying commands shows what my decoy would answer, not what the attacker would do next.
+- A careful person would still spot the decoy. Its clock never moves, for example.
 - It stores where a program would have come from, but never the program, so it can't say what it does.
 
 ## Next steps
 
-Run the same analysis on a public record of real attacks. After that, put the honeypot on a rented server for a few weeks. The [setup steps](deploy/README.md) cover how to do that safely.
+Put the honeypot on a rented server for a few weeks. The [setup steps](deploy/README.md) cover how to do that safely.
 
 ## Reproduce it
 
@@ -94,6 +147,9 @@ pip install -e "../..[honeypot]"
 python run.py        # attack it, about 45 seconds
 python honeypot.py   # run it, for this computer only
 python attacks.py    # report on its log
+python real.py       # the public record, about 300 MB
 ```
 
-With it running, `ssh -p 2222 root@127.0.0.1` in another window lets you be the visitor. The decoy is in [`honeypot.py`](honeypot.py) and [`decoy_shell.py`](decoy_shell.py), the attacks in [`run.py`](run.py) and the goal rules in [`goals.json`](../../docs/honeypot/goals.json).
+With it running, `ssh -p 2222 root@127.0.0.1` in another window lets you be the visitor. The decoy is in [`honeypot.py`](honeypot.py) and [`decoy_shell.py`](decoy_shell.py), the attacks in [`run.py`](run.py), my labels in [`labels.csv`](labels.csv) and the goal rules in [`goals.json`](../../docs/honeypot/goals.json).
+
+The real attacks are from Sedlar, Kren, Štefanič Južnič and Volk, [CyberLab honeynet dataset](https://doi.org/10.5281/zenodo.3687527) (2020), under CC BY 4.0. I converted eight daily files and counted what is in them. Addresses were already replaced with codes.
