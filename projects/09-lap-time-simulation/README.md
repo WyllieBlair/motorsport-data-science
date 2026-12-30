@@ -82,6 +82,32 @@ The results above follow from how forces build on a car. The [car dynamics proje
 - **Letting the car choose its wing did not.** A car that picked its own best wing for each circuit chose far too much downforce, and its speed error rose to 13.9 km/h. The final car keeps one wing everywhere.
 - **Hills barely mattered.** Adding slopes from the height in the position data changed the speed error by only 0.1 km/h, so they were left out.
 
+## How I built it
+
+1. **Corners first.** The highest speed for each corner comes straight from grip, downforce and weight.
+2. **Two sweeps.** One pass forwards limits how quickly the car can speed up, and one backwards limits how late it can brake. Both start at the slowest corner, where the speed is most certain.
+3. **Fit what is not published.** Teams do not share grip, power or drag. I searched for the car whose speed best matches real pole laps, and measured the error as time per metre, so that it adds up to the lap time.
+4. **Check against formulas.** Tests compare a steady corner and the top speed with the textbook answers, and check that every improvement makes the lap quicker.
+5. **Hide a circuit.** Each circuit is predicted by a car that never saw it, which is the only fair test of a fitted model.
+
+## Problems I ran into
+
+### Too slow at Monza
+
+The first car was about 20 km/h too slow on Monza's longest straight. It had no DRS, the flap that opens on straights to cut drag. The telemetry records when the flap is open, so I added a lower drag for exactly those stretches. The speed error fell at all 12 circuits.
+
+### The drawn track was jagged
+
+The bend of a corner is worked out from neighbouring points, so a small wobble in the drawing looks like a sudden turn, and the simulated car slows for it. The curvature is now averaged over about eight metres.
+
+### Some circuits had changed
+
+Some published layouts no longer match the circuit. Comparing a pole lap with a corner that no longer exists would spoil the fit without any warning. Each layout is now laid over the real positions first, and is rejected if the two are typically more than 8 metres apart. That caught four circuits.
+
+### Wet qualifying
+
+Silverstone, Spa-Francorchamps and Interlagos had wet qualifying in 2024. The first version left them out, which cut the test to nine circuits. They now use dry sessions from 2025.
+
 ## Limits
 
 - **One car for every circuit:** real teams change wings, and track surfaces and tyre compounds differ. The test above suggests grip is the largest source of error.

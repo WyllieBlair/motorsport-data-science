@@ -57,6 +57,32 @@ Predicting each circuit's wear from the other ten, tyre work missed by 0.018 sec
 4. **Air:** downforce and drag come from the car fitted in the [lap time simulation](../09-lap-time-simulation), with the air density of each session.
 5. **By speed:** the chart shows the force exceeded only 5% of the time in each band. For slowing, only time on the brakes counts.
 
+## How I built it
+
+1. **Start from pieces that already worked.** The rebuilt pole laps come from the qualifying project and the car from the lap time simulation. This project joins them.
+2. **Name the limit first.** At every point the driver is flat out, braking, or neither. That comes almost entirely from the pedals, so the headline result does not depend on the fitted car.
+3. **Work out the forces.** Speed and the bend of the track give the sideways force, and changes in speed give the rest. A test drives a steady circle and compares the result with the textbook formula.
+4. **Write the prediction down first.** I chose the formula for tyre work before comparing it with measured wear, because trying several and keeping the best would have proved nothing.
+5. **Make it something to ride.** The interactive page shows the same forces moving round the lap.
+
+## Problems I ran into
+
+### Gear changes looked like corners
+
+The throttle drops for a moment at each gear change. By the simple rule, that counted as waiting for grip, even in the middle of a straight. A dip shorter than half a second, with little cornering, between two stretches flat out, now counts as flat out.
+
+### Four samples a second is not much
+
+At high speed the car covers 15 to 20 metres between samples, so the forces came out jagged and any single peak could be an error. I averaged them over about 15 metres. The chart by speed shows the force exceeded 5% of the time, not the highest one seen.
+
+### The data does not show the driver's line
+
+Positions in the feed are a few metres out, which is too rough to tell how tightly a driver turned. I used the published racing line instead. It is least reliable in quick changes of direction, and the page says so.
+
+### Sakhir did not fit
+
+Tyre work ranked the circuits fairly well, but predicted only half of the wear measured at Sakhir. I could have left it out for a better score. It stays in, with its rough asphalt as a likely reason that this data cannot test.
+
 ## Limits
 
 - **Sampling:** speed arrives about four times a second, so short peaks are blurred. Real peaks are higher than shown.

@@ -60,7 +60,7 @@ Each project's page is made from its own folder, so projects can be worked on se
 - `order` is the project's place within its stage, strongest first. `lead` puts an interactive project in the band at the top of the homepage, with a `title`, a `text` and the words on its `button`.
 - `archived` set to `true` takes a project off the site and keeps its folder. Links to it then go to GitHub.
 - `terms` lists words to explain at the top of the project's page. Their meanings are in `scripts/templates/glossary.json`.
-- `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. Relative links and images are adjusted for the site.
+- `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. Include `How I built it` and `Problems I ran into`, using only problems that really happened. Relative links and images are adjusted for the site.
 
 The homepage draws a real qualifying lap, saved in `scripts/templates/hero-lap.json`. To show a different one, edit and run `scripts/fetch_hero_lap.py`.
 

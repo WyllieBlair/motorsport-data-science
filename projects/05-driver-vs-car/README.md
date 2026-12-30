@@ -76,6 +76,32 @@ For each season from 2012, the model used only earlier seasons to predict the ga
 
 **A second measure.** The [race pace report](../02-race-pace) also adjusts for tyres and traffic, in dry races since 2023. For 42 pairs of teammates, its season gaps and these have a correlation of 0.94, so the simpler measure loses little.
 
+## How I built it
+
+1. **Qualifying first,** because it has the least noise: one lap, low fuel and little traffic. Finishing places came next, then race pace once the database held lap times.
+2. **One model for everyone.** Comparing teammates in pairs only ranks two drivers at a time. One model links them all, because drivers who change teams connect the cars.
+3. **Let the data set the sizes.** How much cars and drivers vary is estimated, not assumed. A driver with few races is pulled towards the average instead of topping the list by luck.
+4. **Make it fast enough to test.** Each weekend's two teammates are turned into a sum and a difference, which can be handled separately. That lets the model be refitted for every test season.
+5. **Test on simulated seasons,** where I know who the best driver is.
+
+## Problems I ran into
+
+### Laps from different moments are not comparable
+
+Tracks get quicker as qualifying goes on. A driver knocked out in Q1 looks slow next to a teammate's lap from Q3, even if both drove equally well. Teammates are now compared in the last part of qualifying that both took part in.
+
+### Race lap times are mostly not about pace
+
+Fuel, safety cars and rain change lap times by more than drivers do. Modelling each one would have added errors of its own. Instead, every lap is compared with the middle of the field on that same lap, and all of them cancel at once.
+
+### I had claimed too much
+
+An early version said that the driver has mattered more since 2022. It gave no ranges. When I added them for every era, they overlapped, so the claim was not proven. The page now says "probably", and explains why five seasons cannot settle it.
+
+### A better model that predicted no better
+
+Letting drivers improve and fade over a career described the past clearly better, so better predictions seemed likely. The error was the same to within 0.001. I kept the changing version for the chart only, and the result is reported as it came out.
+
 ## Limits
 
 - **Finishes count only when both cars are classified**, and race pace needs half the race, so many retirements are left out.

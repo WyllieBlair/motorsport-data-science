@@ -70,6 +70,34 @@ A fair measure of pace should give similar gaps in both halves of a race. For ea
 
 The times are the average change in a driver's gap between halves. The method was built on 2024 and then used unchanged on the other seasons, where it still helped, but by less. The tests also simulate a race with known driver pace and check that the model recovers it.
 
+## How I built it
+
+1. **Reuse before writing.** The lap cleaning and the regression come from the tyre project, so both projects agree on what a representative lap is.
+2. **Three measures, not one.** I kept the two simpler measures beside the adjusted one, to show how much each step changes the answer.
+3. **Build on one season.** The method was developed on 2024, then run unchanged on 2023, 2025 and 2026. That shows whether it only worked on the races it was built with.
+4. **Resample in blocks of ten laps.** Neighbouring laps are alike, so drawing single laps at random would have made the results look more certain than they are.
+5. **Test on made-up races,** where each driver's true pace is known.
+
+## Problems I ran into
+
+### Some races cannot be measured at all
+
+When everyone stops at about the same time, tyre age and fuel load rise and fall together, and the model cannot tell them apart. It still gives an answer, which is worse than giving none. I added a check on how much of the lap number is left once the other terms are known, and left out races below a cut-off. In 2024 that removed Jeddah and Lusail. The cut-off was set after seeing how the races compared, so the closest calls are listed under Limits.
+
+### Missing laps made slow drivers look quick
+
+The simplest measure, an average of every lap, went wrong in three ways:
+
+- A slow lap that was never recorded flattered that driver, so a lap missing for one driver is now left out for everyone.
+- Under a red flag, some drivers' lap times include the wait and others' do not, so those laps are dropped too.
+- Drivers who retired early missed the slow laps behind later safety cars, so they get no average.
+
+Each has a test now.
+
+### The race list was not reliable
+
+Going from one season to four brought in cancelled races, which the source still lists, and Miami in 2025, where only 55% of the laps exist. The script now checks for both before measuring anything.
+
 ## Limits
 
 - **Pace shown, not pace available:** a leader with a safe gap slows down to save tyres, so winners can look slower than they could have gone.

@@ -65,9 +65,35 @@ The target is about 5 false alarms in the 46 test car races:
 
 Setting the levels on more races helped most, because a rare false alarm is only learned from if it happens in the races used.
 
-An earlier fix was to stop trusting any gear without 200 good samples. Second gear is often used only out of slow corners, where wheelspin spoils its few samples. That cut the engine check's false alarms from 28 to 10 in four 2024 rounds. In the 2025 rounds it made no clear difference: 9 without it and 12 with it, both with levels from 8 rounds.
-
 Not every false alarm is a mistake. On lap 64 in Austria in 2024 the alarm went off for both Max Verstappen and Lando Norris, on the lap they collided.
+
+## How I built it
+
+1. **Find a second opinion.** One sensor alone cannot say that it reads 5% low. The engine can, because the gears tie its speed to the road speed.
+2. **Real laps, added faults.** Public data has no list of sensor failures. I took real telemetry and broke it with code, so the moment of failure is known to the sample.
+3. **Give every method the same budget.** Any check looks quick if it may cry wolf. Alarm levels were set so that each method was allowed the same number of false alarms, which makes the times comparable.
+4. **Never look ahead.** A test changes the later samples and checks that the earlier warnings stay the same.
+5. **Rebuild it for the browser.** The interactive page runs its own copy of the checks. A test compares it with the Python version, and they agree to within one sample.
+
+## Problems I ran into
+
+### Second gear set off false alarms
+
+On new races the engine check raised 12 false alarms where about 3 were allowed. I went through them one by one, and eight came on the lap out of the pits. My first guess was new tyres. The real cause was second gear, which many cars use only out of slow corners. Wheelspin spoiled the few samples there, so the gear was learned wrongly, and the error showed when the car held a steady speed in the pit lane.
+
+A gear now needs 200 good samples before it is trusted. That cut the engine check's false alarms from 28 to 10 in four other 2024 rounds. In the 2025 rounds it made no clear difference: 9 without it and 12 with it, both with levels from 8 rounds.
+
+### The gear arrives late
+
+The reported gear trails the real one by up to two samples, so an ordinary gear change can look like a fault. Each sample is now judged a moment later, against whichever nearby gear fits best. That costs about half a second of warning time.
+
+### One set of limits did not suit all running
+
+A frozen reading is normal at the pit lane speed limit and suspicious at racing speed. With one limit for both, it had to be loose enough for the pit lane, which made it slow everywhere else. Separate levels cut the time to catch a stuck sensor from 5.5 to 3.3 seconds, but they did not reduce the false alarms.
+
+### The page opened on a car that had retired
+
+With saved data the interactive page worked. On the live service it opened on a driver who had stopped on the first lap, so there was nothing to break. It now skips early retirements, and new pages are now tried on live data too.
 
 ## Limits
 

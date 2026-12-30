@@ -89,6 +89,28 @@ Cars get faster as fuel burns off and slower as tyres wear, and both happen ever
 
 The tests simulate races with known wear rates and check that the model recovers them.
 
+## How I built it
+
+1. **Simulated races first.** I wrote the model and tested it on made-up races with known wear before touching real data. If it could not find an answer I had put there, a real result would mean nothing.
+2. **Then three real races,** at Sakhir, Catalunya and the Hungaroring in 2024, and then all 74.
+3. **Hold out whole drivers.** Holding out random laps would have been too easy, because the model would already know that driver's pace.
+4. **Average with care.** Races differ for real, not only by luck. The pooled average allows for that, so its range is wider than a plain average would give.
+5. **Share the code.** The model sits in the shared package, and the race pace, simulator and car dynamics projects all use it.
+
+## Problems I ran into
+
+### The first data source closed
+
+The project was planned around Formula 1's own live timing archive, read with a popular Python library. By the time I needed real races, the archive asked for a login. I moved to OpenF1, which is free and open, and wrote a small reader that saves every answer, so nothing is downloaded twice. Every later F1 project uses that reader.
+
+### Three races proved almost nothing
+
+On the first three races the full model barely beat one shared trend. At Sakhir the errors were 0.337 and 0.342 seconds. With so few races, I could not tell a real gain from luck. Pooling 74 races settled it: the model is better by 0.023 seconds, and the range excludes zero.
+
+### Stints that never happened
+
+The source starts a new stint whenever a car drives through the pit lane, even if it keeps its tyres. When a whole field was sent through behind a safety car, every car seemed to fit new ones. Tyre age gives it away, because it carries on counting. Stints are now joined unless the tyres really changed. I reran everything, and only the last digits moved.
+
 ## Limits
 
 - 19 of the 93 races with timing were left out: 8 were wet, and in 11 nearly everyone stopped together, so fuel and wear could not be separated. OpenF1 has no timing for Imola 2023, or for Sakhir and Jeddah 2026.

@@ -46,7 +46,7 @@ Everything was learned from 36 dry races in 2023 and 2024. Each car was forecast
 
 The other strategy projects had already used these seasons, and this one reuses their pit stop costs and overtaking measure, both learned from earlier seasons. So the races are new to this model but not to me.
 
-**One change came after the first test.** At some circuits the longest stint in 2023 and 2024 was short, so the model ruled out one-stop plans that teams really used. I noticed this on the 2025 Suzuka race and raised the limit to a long stint anywhere. That moved the error from 1.39 to 1.36 places on the test races and from 1.41 to 1.42 on the earlier ones, so treat it as a repair rather than a proven gain.
+**One change came after the first test,** to the longest stint the model may plan. It moved the error from 1.39 to 1.36 places on the test races and from 1.41 to 1.42 on the earlier ones, so treat it as a repair rather than a proven gain. The reason is under [Problems I ran into](#problems-i-ran-into).
 
 ## How good is the stand-in?
 
@@ -57,6 +57,32 @@ That is a kind test, because most of its laps are real laps. A plan very differe
 ## Does it agree with the teams?
 
 Before 508 real green flag stops, the team's choice was within a quarter of a place of the model's best option 60% of the time. This doesn't show who was right. Teams know about damage, tyre temperatures and rivals' radio messages, and the model doesn't.
+
+## How I built it
+
+1. **Start from the job.** A race strategist decides during the race, keeps watch on rivals and explains the calls afterwards. The page was planned around those three things.
+2. **Build on what was tested.** The order, gaps and cost of a stop come from the pit wall dashboard. Overtaking and pit costs come from earlier projects too. New here are the tyre model that learns, the stand-in car and the debrief.
+3. **Choose a model that can learn in the browser.** A Bayesian regression can be refitted after every lap in a moment, and it says how unsure it is. That doubt then feeds the simulated races.
+4. **One engine, two uses.** The page and the test over 40 races run the same file.
+5. **Test the parts.** The tests check that the model finds a known wear rate, that heavier wear asks for more stops, and that copying the team's calls gives back the real race.
+
+## Problems I ran into
+
+### The stand-in car got stuck
+
+Once you make a different call, a stand-in has to drive your race. In the first version it could pass only if it was quicker by a fixed amount, so it sat behind slower cars and finished about 5 seconds too slow. A real driver gets a chance every lap. I now add up those chances lap by lap, and the car goes past once it would more likely than not have managed it. The typical error is 3.7 seconds, with no lean either way.
+
+### It ruled out what teams really did
+
+The model may not plan a stint longer than anyone has managed. At some circuits the longest stint in 2023 and 2024 was short, so one-stop plans were banned. I noticed when it would not consider one at Suzuka in 2025. The limit is now a long stint anywhere, if that is longer.
+
+### Closing a leak from the future
+
+The dashboard code I built on worked out the usual lap time from the whole race. There it mainly helps tell which cars are still running, but advice on lap 10 must not know about lap 50. Here it is worked out from the laps finished so far, and a test changes the rest of the race to check that the advice stays the same.
+
+### Late in the race it adds little
+
+A complicated model should beat a simple count everywhere. This one does not. With a quarter of the race left, counting who still has to stop does about as well. I left that comparison in the table, because it shows where the model is worth using.
 
 ## Limits
 

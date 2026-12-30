@@ -59,12 +59,29 @@ The car's own tyres matter most, but what rivals have just done matters nearly a
 
 Every setting was chosen on 2023 and 2024, and saved before any 2025 or 2026 race was scored.
 
-The stop records then needed correcting twice, because the source gets some of them wrong:
+The stop records then needed correcting twice, as described under [Problems I ran into](#problems-i-ran-into). Each time I ran the test again with the same settings. The first published version of this page said 36% against 16%. With every fix in place it is 34% against 19%, a smaller lead but a clear one.
 
-- **Stops that never happened:** when the field is sent through the pit lane behind the safety car, every car gets a new stop. Tyre changes during 2026 red flags were counted too.
-- **Real stops I missed:** at circuits with garages past the finish line, such as Montreal, Melbourne and Monaco, new tyres are listed a lap before the pit visit. My first correction dropped those stops, so nearly every car there looked as if it never stopped.
+## How I built it
 
-Each time I ran the test again with the same settings. The first published version of this page said 36% against 16%. With every fix in place it is 34% against 19%, a smaller lead but a clear one.
+1. **Choose a useful question.** "On which lap will they stop?" is nearly impossible to answer. "Within three laps?" is soon enough to act on.
+2. **Set the simple rule first.** Before any machine learning, I wrote the tyre age rule it had to beat. A plain regression with the same inputs then shows how much comes from the method and how much from the information.
+3. **Build inputs a pit wall could see,** in groups, so that each group could be taken away to measure its worth.
+4. **Average two different learners.** Trees and a neural network make different mistakes. Each is trained five times from different starting points, which evens out luck in the training.
+5. **Lock it, then test.** The inputs, settings and test plan were saved in the repository before any 2025 or 2026 race was scored.
+
+## Problems I ran into
+
+### Stops that never happened
+
+When I first ran the test on 2025 and 2026, some races had every car stopping at once. The source records a new stop whenever a car drives through the pit lane, even if the whole field is sent through behind the safety car. It also words red flags differently in 2026, so free tyre changes were counted. I now count a stop only when the tyres really change.
+
+### Then I missed real ones
+
+That fix went too far. At Montreal, Melbourne and Monaco the garages are past the finish line, so new tyres are listed a lap before the pit visit. The two no longer matched, and nearly every car there looked as if it never stopped. I had already published the result. I corrected the shared code that reads stops, ran the test again and replaced the numbers, which made the lead smaller. I now compare the labels with the number of tyre changes in every race before trusting a score.
+
+### An obvious clue that did not help
+
+When cars stopped at the same circuit in another season sounds like a useful clue. Adding it helped in one year and hurt in the other. That is no clear gain, so it is left out.
 
 ## Limits
 
@@ -73,7 +90,6 @@ Each time I ran the test again with the same settings. The first published versi
 - **Surprises stay surprises.** It cannot foresee a safety car. It did worse than the simple rule at Silverstone in 2026, where many cars stopped in the last few laps, and slightly worse at Melbourne in 2026 and at Monaco and Catalunya in 2025.
 - **Dry races only.** Eight races with more than 5% of laps on wet tyres are left out, three of them from the test seasons.
 - **Some tyre records are missing:** in a few races, above all Kuala Lumpur in 2026, a stop is known but the new tyres are not, so the tyre age the model sees afterwards is wrong.
-- **No clear gain:** adding when cars stopped at the same circuit in the other season helped in one year and hurt in the other, so it is left out.
 
 ## Next steps
 

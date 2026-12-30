@@ -130,6 +130,7 @@ header.title{background:var(--teal);margin-bottom:clamp(24px,3vw,40px)}
 .terms dd{margin:2px 0 0}
 article.panel>p:first-child{font-size:20px;line-height:1.5;padding:20px 24px;background:#dcebf0;border-radius:var(--radius);max-width:none}
 .panel h2{width:auto;padding:0;border:0;font-size:clamp(23px,2.6vw,29px);margin:44px 0 12px}
+article.panel h3{margin:28px 0 8px}
 .panel a{color:var(--teal);font-weight:600}
 .panel li{margin:8px 0;max-width:66ch}
 .panel ul,.panel ol{padding-left:24px}
