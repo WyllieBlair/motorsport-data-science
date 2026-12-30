@@ -1,0 +1,43 @@
+{
+  "motorsport": [
+    {
+      "title": "MoTeC telemetry from my own laps",
+      "about": "Race teams read their car data in MoTeC, so I want to analyse my iRacing laps in it too.",
+      "stage": "Planned",
+      "now": "Not started yet. The first job is getting one lap into MoTeC with every channel reading correctly.",
+      "goal": "A MoTeC workbook that shows where a session's lap time went and what the car was doing there, ready for an engineer to open."
+    },
+    {
+      "title": "Forecasting 2027 races before they happen",
+      "about": "Every race in my data has been used to build or test my strategy model, so the only fair test left is races nobody has seen.",
+      "stage": "Testing",
+      "now": "The model is built and tested on 40 past races. Next I lock its settings, then wait for the 2027 season.",
+      "goal": "Forecasts published before each race and scored afterwards, including the ones it gets wrong.",
+      "project": "23-control-room"
+    },
+    {
+      "title": "Fixing my slowest corner at Imola",
+      "about": "My driving style analysis says I lose the most time at Acque Minerali. This checks whether changing how I drive it wins the time back.",
+      "stage": "Testing",
+      "now": "The analysis is done. Next is one session with five normal laps, then five with a later lift and a lighter first touch of the brake.",
+      "goal": "A measured answer on how much of the 0.15 seconds comes back.",
+      "project": "18-driving-style"
+    }
+  ],
+  "security": [
+    {
+      "title": "Spotting attacks on a car's internal network",
+      "about": "The computers in a car talk over a shared network called the CAN bus, which has no built-in way to check who sent a message.",
+      "stage": "Idea",
+      "now": "Not started yet. The first job is choosing a public set of recorded attacks to learn from.",
+      "goal": "A detector that flags fake messages quickly, tested on attacks it has never seen, with its false alarms counted."
+    },
+    {
+      "title": "Testing the security of this website",
+      "about": "The site and its code are public, so it makes a real target to practise on.",
+      "stage": "Building",
+      "now": "The first protections are in: pages refuse scripts from other sites, and the publishing tools are locked to known versions. The write-up isn't started.",
+      "goal": "A write-up of how a site like this could be attacked, which protection stops each attack, and what is left."
+    }
+  ]
+}
