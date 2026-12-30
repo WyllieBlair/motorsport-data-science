@@ -33,6 +33,7 @@ These are on the [cyber security side](https://wyllieblair.github.io/motorsport-
 | Project | Question |
 |---|---|
 | [Security operations centre](projects/26-operations-centre) | Could you spot a break-in among the false alarms, and stop it in time? |
+| [Security test of this website](projects/25-site-security) | Could someone attack this website? |
 
 ### Earlier work
 
@@ -82,10 +83,12 @@ The Working on sections, one for each side of the site, come from `scripts/templ
 Images go in `docs/assets/`. Phones get a narrow copy from `docs/assets/phone/` if there is one with the same name. After a result changes, run `python scripts/phone_charts.py` to draw the copies again. Add `--download` for the two that need race data. The copies of the four interactive pages are screenshots. To build and view the site:
 
 ```bash
-pip install -e ".[site]"
+pip install -r requirements-site.txt
 python scripts/build_site.py
 python -m http.server -d docs
 ```
+
+The site is published with only the packages in `requirements-site.txt`, and each file must match its hash there. Keep scripts in their own files, because the pages block code written into them. A README may not contain scripts or pictures from other sites, and the build stops if one does.
 
 Each interactive page has its own folder in `docs/`. When you add one, add it to the "Try it yourself" menu in `scripts/templates/nav.html` if it is a motorsport one, and describe how to use it in `scripts/templates/tools.json`. `build_site.py` writes the menus and those instructions into every interactive page, between the `links` and `help` comments. Commit the pages it changes, also after adding or renaming a project.
 
