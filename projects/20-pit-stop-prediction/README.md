@@ -2,11 +2,11 @@
 
 **Question:** can machine learning see a rival's pit stop coming?
 
-**Answer:** often enough to be useful. When it warned that a car would stop within three laps, it was right 36% of the time on 2025 and 2026 races it had never seen. A rule based on tyre age was right 16% of the time with the same number of warnings, and guessing would manage 7%.
+**Answer:** often enough to be useful. When it warned that a car would stop within three laps, it was right 34% of the time on 2025 and 2026 races it had never seen. A rule based on tyre age was right 19% of the time with the same number of warnings, and guessing would manage 8%.
 
-![The chance of a pit stop for every car on every lap of the 2026 Hungarian Grand Prix, with the real stops marked](../../docs/assets/pit-stop-prediction.png)
+![The chance of a pit stop for every car on every lap of the 2026 Mexico City Grand Prix, with the real stops marked](../../docs/assets/pit-stop-prediction.png)
 
-Each row is a car, and darker means a stop looks more likely. This race was picked by a rule, not for looking good: the model's gain over the tyre age rule was the middle one of all 44 test races.
+Each row is a car, and darker means a stop looks more likely. This race was picked by a rule, not for looking good: the model's gain over the tyre age rule was the middle one of all 44 test races. The gap after lap 42 is a red flag, when tyres can be changed for free.
 
 ## Why it matters
 
@@ -20,18 +20,18 @@ Yes, and by more than luck. Every method was tested on the same 47,509 laps from
 
 | Method | Warnings right, 2025 | Warnings right, 2026 | Log loss, both |
 |---|---|---|---|
-| Tyre age rule | 18% | 15% | 0.242 |
-| Simple regression | 27% | 16% | 0.247 |
-| Regression, all inputs | 35% | 27% | 0.224 |
-| **Machine learning** | **39%** | **34%** | **0.201** |
+| Tyre age rule | 21% | 18% | 0.268 |
+| Simple regression | 29% | 22% | 0.267 |
+| Regression, all inputs | 32% | 28% | 0.259 |
+| **Machine learning** | **37%** | **32%** | **0.234** |
 
 - **Tyre age rule:** how often cars stopped at that tyre age, on that compound, in past races.
 - **Simple regression:** adds laps left, stops made and safety cars.
 - **Regression, all inputs:** sees everything the machine learning model sees, but can only add the effects up.
 
-Machine learning had the better log loss than the tyre age rule in 41 of the 44 races, and than the regression with all inputs in 40. So both parts helped: better information took the warnings from 16% right to 30%, and learning how the pieces combine took them to 36%.
+Machine learning had the better log loss than the tyre age rule in 40 of the 44 races, and than the regression with all inputs in 39. So both parts helped: better information took the warnings from 19% right to 30%, and learning how the pieces combine took them to 34%.
 
-**Two cars close together.** When only one of two cars within 3.5 seconds stopped in the next three laps, the model picked the right one 78% of the time. The tyre age rule managed 68%, and the simple regression 75%.
+**Two cars close together.** When only one of two cars within 3.5 seconds stopped in the next three laps, the model picked the right one 77% of the time. The tyre age rule managed 68%, and the simple regression 73%.
 
 ## What does it look at?
 
@@ -39,14 +39,14 @@ I trained it again without each group of inputs, on 2023 and 2024 races, to see 
 
 | Left out | Log loss gets worse by |
 |---|---|
-| Own tyres: age, compound, changes so far | 0.014 |
-| Rivals' stops: who has just come in | 0.011 |
-| Laps left | 0.010 |
+| Own tyres: age, compound, changes so far | 0.013 |
+| Laps left | 0.007 |
+| Rivals' stops: who has just come in | 0.006 |
 | Cars nearby: gaps, and places a stop would cost | 0.002 |
 | Pace | 0.002 |
 | Safety car | 0.000 |
 
-What rivals have just done matters almost as much as the car's own tyres. Pit stops spread: once one car comes in, others follow.
+The car's own tyres matter most, but what rivals have just done matters nearly as much as the laps left. Pit stops spread: once one car comes in, others follow.
 
 ## Method
 
@@ -59,14 +59,20 @@ What rivals have just done matters almost as much as the car's own tyres. Pit st
 
 Every setting was chosen on 2023 and 2024, and saved before any 2025 or 2026 race was scored.
 
-The first test run then exposed two faults in the data. When the field is sent through the pit lane behind the safety car, the source records a stop for every car. It also words red flags differently in 2026, so tyre changes during them were counted as stops. I corrected both in all four seasons and ran the test again, with the same settings. The result barely moved: 36% against 16% both times.
+The stop records then needed correcting twice, because the source gets some of them wrong:
+
+- **Stops that never happened:** when the field is sent through the pit lane behind the safety car, every car gets a new stop. Tyre changes during 2026 red flags were counted too.
+- **Real stops I missed:** at circuits with garages past the finish line, such as Montreal, Melbourne and Monaco, new tyres are listed a lap before the pit visit. My first correction dropped those stops, so nearly every car there looked as if it never stopped.
+
+Each time I ran the test again with the same settings. The first published version of this page said 36% against 16%. With every fix in place it is 34% against 19%, a smaller lead but a clear one.
 
 ## Limits
 
 - **Most warnings are still wrong.** Teams hide their plans, and a stop two laps later than expected counts as a miss.
-- **Too sure of itself at the top.** When it said 40% to 60%, cars stopped 38% of the time. Above 60%, they stopped 57% of the time.
-- **Surprises stay surprises.** It cannot foresee a safety car. It did worse than the simple rule at Silverstone in 2026, where many cars stopped in the last few laps, and slightly worse at Monza in 2026 and Catalunya in 2025.
+- **Too sure of itself at the top.** When it said 40% to 60%, cars stopped 39% of the time. Above 60%, they stopped 56% of the time.
+- **Surprises stay surprises.** It cannot foresee a safety car. It did worse than the simple rule at Silverstone in 2026, where many cars stopped in the last few laps, and slightly worse at Melbourne in 2026 and at Monaco and Catalunya in 2025.
 - **Dry races only.** Eight races with more than 5% of laps on wet tyres are left out, three of them from the test seasons.
+- **Some tyre records are missing:** in a few races, above all Kuala Lumpur in 2026, a stop is known but the new tyres are not, so the tyre age the model sees afterwards is wrong.
 - **No clear gain:** adding when cars stopped at the same circuit in the other season helped in one year and hurt in the other, so it is left out.
 
 ## Next steps
