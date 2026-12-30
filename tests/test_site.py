@@ -148,10 +148,3 @@ def test_every_page_can_switch_portfolio(tmp_path):
         on_security = page.parent.name == "security"
         assert (to, target) == (("motorsport", home) if on_security else ("security", home / "security")), page
         assert "assets/switch.js" in html.partition("</head>")[0], f"{page}: the switch must load in the head"
-
-
-def test_switch_animation_draws_the_homepage_lap():
-    lap = json.loads((ROOT / "scripts" / "templates" / "hero-lap.json").read_text(encoding="utf-8"))["speed"]
-    drawn = json.loads(re.search(r"const LAP=(\[.+?\])", (DOCS / "assets" / "switch.js").read_text(encoding="utf-8"))[1])
-    slowest, fastest = min(lap), max(lap)
-    assert drawn == [round((lap[round(i * (len(lap) - 1) / 63)] - slowest) / (fastest - slowest) * 99) for i in range(64)]

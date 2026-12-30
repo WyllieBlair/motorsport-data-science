@@ -154,6 +154,11 @@ def stages(projects: list[dict]) -> str:
     return "\n".join(groups)
 
 
+# Icons on the button that switches between the two sides of the portfolio.
+PADLOCK = '<path d="M5 7V5a5 4 0 0 1 10 0v2M3 8.2h14v6.6H3Z"/>'
+FLAG = '<path d="M3 16V1h14v9H3M10 1v9M3 5.5h14"/>'
+
+
 def wall_colour(speed: float, side_on: float) -> str:
     """Colour for a speed from 0 (slowest) to 1, darker where the wall turns away."""
     place = speed * (len(SPEED_COLOURS) - 1)
@@ -226,7 +231,7 @@ def page(projects: list[dict], root: str, path: str, title: str, description: st
     nav = fill("nav.html", root=root, menu=menu(projects, root), repo=REPO)
     return fill(
         "base.html", root=root, nav=nav, content=content, side="Motorsport data science",
-        other="security", other_path="security/", other_name="Cyber security", styles="", scripts="",
+        other="security", other_path="security/", other_name="Cyber security", other_icon=PADLOCK, styles="", scripts="",
         title=escape(title), description=escape(description),
         version=asset_version(), url=SITE_URL + path, image=SITE_URL + image,
     )
@@ -290,7 +295,7 @@ def security_page() -> str:
     version = asset_version()
     return fill(
         "base.html", root="../", nav=f'<a href="{REPO}">GitHub</a>', side="Cyber security",
-        other="motorsport", other_path="", other_name="Motorsport",
+        other="motorsport", other_path="", other_name="Motorsport", other_icon=FLAG,
         styles=f'<link rel="stylesheet" href="../assets/security.css?v={version}">\n',
         scripts=f'<script src="../assets/security.js?v={version}"></script>\n',
         content=fill("security.html", **hero_lap()), title="Wyllie Blair | Cyber security",
