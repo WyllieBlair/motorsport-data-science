@@ -128,7 +128,7 @@ def lead(project: dict) -> str:
     return f"""<section class="feature"><div class="in">
 <div><h2>{escape(project["lead"]["title"])}</h2>
 <p>{escape(project["lead"]["text"])}</p>
-<a class="button" href="{escape(project["demo"])}">Replay a race</a></div>
+<a class="button" href="{escape(project["demo"])}">{escape(project["lead"]["button"])}</a></div>
 <img src="{escape(project["image"])}" alt="{escape(project["alt"])}" loading="lazy">
 </div></section>"""
 

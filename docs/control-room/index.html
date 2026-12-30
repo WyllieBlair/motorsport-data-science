@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.openf1.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Race strategy control room | Wyllie Blair</title>
+<meta name="description" content="Run the strategy for a real Grand Prix. Make the calls lap by lap with a live tyre model and race simulation, then compare your race with the team's.">
+<meta property="og:title" content="Race strategy control room | Wyllie Blair">
+<meta property="og:description" content="Run the strategy for a real Grand Prix. Make the calls lap by lap with a live tyre model and race simulation, then compare your race with the team's.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/control-room/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/control-room.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="control-room.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="../">Wyllie Blair <span>Motorsport data science</span></a>
+<nav aria-label="Main">
+<a href="../#projects">All projects</a>
+<details class="menu" name="menu"><summary>Try it yourself</summary><div class="menu-panel"><ul>
+<li><a href="./" aria-current="page">Strategy control room</a></li>
+<li><a href="../pit-wall/">Pit wall dashboard</a></li>
+<li><a href="../simulator/">Race strategy simulator</a></li>
+<li><a href="../stops/">One stop or two?</a></li>
+<li><a href="../lap-comparison/">Lap comparison</a></li>
+<li><a href="../racing-line/">Racing line map</a></li>
+<li><a href="../car-dynamics/">What limits the car?</a></li>
+</ul></div></details>
+<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
+</nav>
+</div></header>
+<main class="in" id="main">
+<div class="title">
+<h1>Strategy control room</h1>
+<p class="lead">Take over a driver's strategy in a real Grand Prix. You decide when to stop and for which tyres, knowing only what had happened by then. At the flag, see how your race compares with theirs.</p>
+<form id="pick">
+<label for="year">Season<select id="year"></select></label>
+<label for="race">Race<select id="race"></select></label>
+<label for="driver">Driver<select id="driver"></select></label>
+</form>
+</div>
+<p id="message" class="panel" role="status">Loading the race from OpenF1…</p>
+<div id="room" hidden>
+<section class="panel" aria-label="Your car and your call">
+<div class="now-bar">
+<p><b id="n-lap"></b><span>lap</span></p>
+<p><b id="n-place"></b><span>position</span></p>
+<p><b id="n-tyre"></b><span id="n-age"></span></p>
+<p><b id="n-stops"></b><span>stops made</span></p>
+<span id="status" class="flag"></span>
+</div>
+<h2 id="headline" aria-live="polite"></h2>
+<p id="why"></p>
+<div class="controls">
+<button type="button" id="skip" class="button">Run to the next decision</button>
+<button type="button" id="stay" class="button plain">Stay out one lap</button>
+<span class="box"><span id="box-label">Stop next lap for</span>
+<button type="button" class="button plain" data-tyre="SOFT">Soft</button>
+<button type="button" class="button plain" data-tyre="MEDIUM">Medium</button>
+<button type="button" class="button plain" data-tyre="HARD">Hard</button></span>
+</div>
+<svg id="strip" role="img" aria-labelledby="stripname"><title id="stripname">Gaps to the leader</title></svg>
+</section>
+<section class="panel" id="options-panel">
+<h2>Your options</h2>
+<p>Each plan is raced to the flag 300 times against the same luck, from the gaps and tyres right now.</p>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>Next lap</th><th>Rest of the race</th><th>Average finish</th><th>Likely range</th><th>Podium</th><th>Points</th></tr></thead>
+<tbody id="options"></tbody>
+</table></div>
+</section>
+<div class="split">
+<section class="panel">
+<h2>Live tyre model</h2>
+<p id="tyre-text"></p>
+<svg id="tyres" role="img" aria-labelledby="tyresname"><title id="tyresname">Time lost with tyre age</title></svg>
+<p class="key"><i class="soft"></i>Soft <i class="medium"></i>Medium <i class="hard"></i>Hard <i class="before"></i>Expected before the race</p>
+</section>
+<section class="panel">
+<h2>Rivals close by</h2>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>Pos</th><th>Driver</th><th>Gap to you</th><th>Tyre</th><th>Stops within 3 laps</th></tr></thead>
+<tbody id="rivals"></tbody>
+</table></div>
+</section>
+</div>
+<section class="panel"><h2>Radio log</h2><ol id="log"></ol></section>
+</div>
+<div id="debrief" hidden>
+<section class="panel">
+<h2 id="d-title" tabindex="-1"></h2>
+<p id="d-text"></p>
+<h3>Tyres used, by lap</h3>
+<svg id="stints" role="img" aria-labelledby="stintsname"><title id="stintsname">Your stints and the team's</title></svg>
+<h3>Your race against the team's, lap by lap</h3>
+<svg id="trace" role="img" aria-labelledby="tracename"><title id="tracename">Seconds ahead of the team's real race</title></svg>
+<h3>Your calls</h3>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>Lap</th><th>Your call</th><th>Average finish expected</th><th>Best option then</th><th>Given up</th></tr></thead>
+<tbody id="d-calls"></tbody>
+</table></div>
+<p class="controls"><button type="button" id="again" class="button">Run it again</button> <button type="button" id="save" class="button plain">Download the debrief</button></p>
+</section>
+</div>
+<section class="panel">
+<h2>How far to trust it</h2>
+<p id="trust"></p>
+<p>Your car is a stand-in. Once your calls differ from the team's, its lap times come from the real laps with the tyre difference taken out. Rivals drive the race they really drove, so they never react to you. That makes the final comparison an estimate, not proof that a team got it wrong.</p>
+<p><a href="../projects/control-room/">Read the method, tests and limits</a></p>
+</section>
+</main>
+<footer><div class="in">
+<p>Your browser loads the timing data straight from <a href="https://openf1.org">OpenF1</a>. This is an independent student project, not associated with Formula 1 or any team.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script type="module" src="control-room.js"></script>
+</body>
+</html>

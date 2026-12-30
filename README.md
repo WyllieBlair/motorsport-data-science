@@ -6,6 +6,7 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 
 | Project | Question |
 |---|---|
+| [Strategy control room](projects/23-control-room) | Could you have run the race better than the team did? |
 | [Pit wall dashboard](projects/14-pit-wall-dashboard) | What would a strategist need to see, lap by lap, in a replayed race? |
 | [Driver versus car performance](projects/05-driver-vs-car) | How much of a result is the driver, and how much is the car? |
 | [Pit stop and undercut analysis](projects/06-undercut-analysis) | When does stopping before a rival (an undercut) work, and what is it worth? |
@@ -56,7 +57,7 @@ Each project's page is made from its own folder, so projects can be worked on se
 
 - `project.json` holds the project's row on the homepage: `title`, `order`, `stage`, `question` and `status` (`Planned`, `In progress` or `First results`). `stage` is the part of a race weekend it belongs to: `Setting up the car`, `Qualifying`, `The race` or `After the flag`.
 - Once there is a result, add `finding` (a sentence or two, shown when the page is shared) and `row`: a short `answer`, one key `figure`, its `measure`, and its `basis`, which is what it was tested on. The numbers in `figure` must also be in the README's answer, the `finding` or the `alt` text. Add `image` (a file in `docs/`), `alt` (its description) and, if there is an interactive page in `docs/`, `demo`.
-- `order` is the project's place within its stage, strongest first. `lead` puts an interactive project in the band at the top of the homepage.
+- `order` is the project's place within its stage, strongest first. `lead` puts an interactive project in the band at the top of the homepage, with a `title`, a `text` and the words on its `button`.
 - `archived` set to `true` takes a project off the site and keeps its folder. Links to it then go to GitHub.
 - `terms` lists words to explain at the top of the project's page. Their meanings are in `scripts/templates/glossary.json`.
 - `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. Relative links and images are adjusted for the site.
