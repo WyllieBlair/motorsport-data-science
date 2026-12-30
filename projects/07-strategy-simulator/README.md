@@ -6,7 +6,7 @@
 
 ![Three pit plans compared for one driver](../../docs/assets/strategy-simulator.png)
 
-[Try the interactive version](../../docs/simulator/index.html).
+[Try the interactive version](../../docs/simulator/index.html), or [set the tyre wear and gaps yourself](../../docs/stops/index.html) to compare one stop with two.
 
 ## Why it matters
 
@@ -61,6 +61,24 @@ No. In Friday and Saturday practice, teams run some longer stints at close to ra
 
 The likely reason is fuel. Teams do not say how much they carry in practice, and it changes lap time by more than most gaps between drivers.
 
+## One stop or two?
+
+The [one-stop or two-stop page](../../docs/stops/index.html) lets you choose the circuit, the tyre wear on the day, the lap, the tyres and the gaps to the cars either side. It simulates the rest of the race 1,000 times on each plan. It uses the same lap-by-lap rules as the simulator, but with three cars and the measured overtaking for each circuit.
+
+**Why you set tyre wear and not track temperature.** The [tyre project](../04-tyre-degradation) found no clear effect of track temperature on wear. Wear itself does change a lot between races at one circuit, by a typical 0.028 seconds a lap. The page draws each race's wear from that spread.
+
+I ran the page's own code on 39 of the 40 races, using only what was known before each one:
+
+| | Right call between one stop and more |
+|---|---|
+| The page | 26 of 39 |
+| Always one stop | 23 of 39 |
+
+- **When it favoured one stop strongly** (under a 20% chance for two), 10 of 12 races were one-stops. From 40% to 80%, 10 of 13 took two or more.
+- **Knowing the wear helps a little.** Of the 34 races with a wear measurement, it called 25 correctly with the wear measured on the day and 23 without. Always saying one stop gets 19. No team knows that number beforehand.
+- **Finish times are rough.** In the 18 races without a safety car or red flag, the projected time was typically 2% out, or nearly two minutes. Both plans share most of that error, so the difference between them is steadier.
+- **This is not a fresh test.** These races had already been used to build the simulator.
+
 ## What did not help
 
 These were tested on the ten usual circuits, with pace from qualifying only. They were designed on 2023 and 2024, then fixed before any 2025 result was downloaded.
@@ -104,9 +122,10 @@ Install the repo as described in the [main README](../../README.md), then from t
 python run.py
 python check_overtaking.py
 python check_practice.py
+python stops_model.py
 ```
 
-The first run downloads the data, and the whole backtest takes about 15 minutes. The practice check downloads every practice session, which takes about 20 minutes more. Use `--target 2025` for one season, and `--circuits other` for the 22 new races and the five from 2024 at those circuits. To see the interactive page locally, run this from the main folder and open `http://localhost:8000/simulator/`:
+The first run downloads the data, and the whole backtest takes about 15 minutes. The practice check downloads every practice session, which takes about 20 minutes more. Use `--target 2025` for one season, and `--circuits other` for the 22 new races and the five from 2024 at those circuits. The last script measures each circuit for the one-stop or two-stop page and tests it, which takes about a minute and needs Node. To see the interactive pages locally, run this from the main folder and open `http://localhost:8000/simulator/` or `http://localhost:8000/stops/`:
 
 ```bash
 python -m http.server -d docs

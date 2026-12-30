@@ -11,6 +11,8 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Pit stop and undercut analysis](projects/06-undercut-analysis) | When does stopping before a rival (an undercut) work, and what is it worth? |
 | [Qualifying telemetry comparison](projects/03-qualifying-telemetry) | Where on the lap does one driver gain time on another? |
 | [Tyre degradation model](projects/04-tyre-degradation) | How much time does each tyre compound lose per lap, once fuel burn is separated out? |
+| [Car dynamics](projects/19-car-dynamics) | What holds a Formula 1 car back at each point of a lap? |
+| [Handling balance](projects/22-handling-balance) | Does my Porsche push wide or slide, and where in the corner? |
 | [Sensor anomaly detection](projects/11-sensor-anomaly-detection) | How quickly can a failing sensor be caught without false alarms? |
 | [Motorsport results database](projects/01-results-database) | Can one tested SQL database answer questions across every F1 season? |
 | [Race pace report](projects/02-race-pace) | Who was really quickest once pit laps, safety cars and outliers are removed? |

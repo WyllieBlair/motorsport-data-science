@@ -68,6 +68,14 @@ The test takes the car fitted above, changes only its grip until it matches one 
 
 Tyres and circuits cannot be fully separated here. Pirelli picks hard tyres for circuits that are tough on them, so the tyre and the surface usually change together.
 
+## The car dynamics
+
+The results above follow from how forces build on a car. The [car dynamics project](../19-car-dynamics) checks them against things this fit never used.
+
+- **Grip and downforce work together.** A tyre pushes about as hard as it is pressed onto the road. The fitted car is pressed down by its own weight again at about 178 km/h, so its corners get easier as they get faster. That is why a wing pays at the Hungaroring, where 29% of the lap is spent waiting for grip.
+- **Drag grows with speed too.** Power matters most where drivers are flat out for longest. Ranked by time spent flat out, the 12 circuits line up with the gain from extra power (rank correlation 0.71).
+- **Weight is always there.** It has to be sped up, slowed and turned everywhere. Cars burn about 100 kg of fuel in a race, so this model says they should gain 0.039 seconds a lap as it goes. The [tyre project](../04-tyre-degradation) measured 0.055 in real races. The order of the circuits matches closely (0.89), and a track that gains grip during the race probably explains some of the difference.
+
 ## What helped and what did not
 
 - **DRS helped.** Lowering drag where the flap was open cut the speed error from 12.8 to 11.8 km/h, and it fell at all 12 circuits. Lap time error stayed about the same.
