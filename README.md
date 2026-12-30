@@ -74,9 +74,11 @@ python scripts/build_site.py
 python -m http.server -d docs
 ```
 
-Each interactive page has its own folder in `docs/`. When you add one, add it to the "Try it yourself" menu in `scripts/templates/base.html` and in the other interactive pages. A test checks that they match.
+Each interactive page has its own folder in `docs/`. When you add one, add it to the "Try it yourself" menu in `scripts/templates/nav.html` and in the other interactive pages. A test checks that they match.
 
-The built pages (`docs/index.html` and `docs/projects/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`.
+The button in the header switches to the cyber security side, made from `scripts/templates/security.html`. Its animation is in `docs/assets/switch.js` and draws the homepage lap, so update the `LAP` list there if the lap changes (a test checks). Every interactive page needs the button and that script too.
+
+The built pages (`docs/index.html`, `docs/projects/` and `docs/security/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`.
 
 ## Licence
 

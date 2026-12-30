@@ -11,7 +11,7 @@ from build_site import DOCS, STAGES, about, build, load_glossary, load_projects,
 
 
 def test_every_project_folder_gets_a_page(tmp_path):
-    pages = {p.parent.name for p in build(tmp_path) if p.parent != tmp_path}
+    pages = {p.parent.name for p in build(tmp_path) if p.parent.parent.name == "projects"}
     folders = [p for p in (ROOT / "projects").iterdir()
                if not json.loads((p / "project.json").read_text(encoding="utf-8")).get("archived")]
     assert pages == {p.name.split("-", 1)[1] for p in folders}
@@ -130,9 +130,28 @@ def test_linkedin_button_appears_only_with_a_link(tmp_path):
 
 
 def test_every_page_links_every_interactive_page(tmp_path):
-    folders = {p.parent.name for p in DOCS.glob("*/index.html")}
+    folders = {p.parent.name for p in DOCS.glob("*/index.html")} - {"security"}  # built, and not a project
     build(tmp_path)
     for page in [tmp_path / "index.html", *(DOCS / name / "index.html" for name in folders)]:
         menu = re.search(r"<summary>Try it yourself</summary>(.+?)</details>", page.read_text(encoding="utf-8"), re.S)[1]
         linked = [(page.parent / link).resolve().name for link in re.findall(r'href="([^"]+)"', menu)]
         assert sorted(linked) == sorted(folders), page
+
+
+def test_every_page_can_switch_portfolio(tmp_path):
+    pages = [*build(tmp_path), *(p for p in DOCS.glob("*/index.html") if p.parent.name != "security")]
+    for page in pages:
+        html = page.read_text(encoding="utf-8")
+        to, href = re.search(r'class="portfolio-switch" data-to="(\w+)" href="([^"]+)"', html).groups()
+        target = (page.parent / href).resolve()
+        home = tmp_path.resolve() if tmp_path in page.parents else DOCS.resolve()
+        on_security = page.parent.name == "security"
+        assert (to, target) == (("motorsport", home) if on_security else ("security", home / "security")), page
+        assert "assets/switch.js" in html.partition("</head>")[0], f"{page}: the switch must load in the head"
+
+
+def test_switch_animation_draws_the_homepage_lap():
+    lap = json.loads((ROOT / "scripts" / "templates" / "hero-lap.json").read_text(encoding="utf-8"))["speed"]
+    drawn = json.loads(re.search(r"const LAP=(\[.+?\])", (DOCS / "assets" / "switch.js").read_text(encoding="utf-8"))[1])
+    slowest, fastest = min(lap), max(lap)
+    assert drawn == [round((lap[round(i * (len(lap) - 1) / 63)] - slowest) / (fastest - slowest) * 99) for i in range(64)]
