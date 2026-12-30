@@ -21,7 +21,7 @@ from pathlib import Path
 import asyncssh
 
 from attacks import read, report
-from decoy_shell import FETCH, FILES, FIXED, FOLDERS, HOST, QUIET, UNAME
+from decoy_shell import FETCH, FILES, FIXED, FOLDERS, HOST, PROGRAMS, QUIET, UNAME
 from honeypot import LET_IN_AFTER, MAX_COMMANDS
 
 HERE = Path(__file__).parent
@@ -244,7 +244,8 @@ async def attack(folder: Path) -> list[dict]:
 
 def save_machine() -> None:
     """The page's copy of the pretend machine comes from here, so the two can't drift apart."""
-    machine = {"host": HOST, "files": FILES, "folders": FOLDERS, "uname": UNAME, "fixed": FIXED, "quiet": sorted(QUIET), "fetch": sorted(FETCH)}
+    machine = {"host": HOST, "files": FILES, "folders": FOLDERS, "uname": UNAME, "fixed": FIXED, "quiet": sorted(QUIET), "fetch": sorted(FETCH),
+               "programs": sorted(PROGRAMS)}
     MACHINE.write_text(json.dumps(machine, indent=1) + "\n", encoding="utf-8")
 
 

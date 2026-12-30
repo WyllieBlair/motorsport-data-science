@@ -1,0 +1,6 @@
+Outcome,Visits,VisitShare,Addresses,AddressShare
+Left without trying a password,87625,0.112,1887,0.1499
+Guessed and left,415522,0.531,6001,0.4767
+Got in and did nothing,232604,0.2973,234,0.0186
+Asked to pass traffic on,36466,0.0466,209,0.0166
+Gave commands,10255,0.0131,4258,0.3382
