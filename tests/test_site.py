@@ -12,7 +12,8 @@ from build_site import DOCS, STAGES, about, build, load_glossary, load_projects,
 
 def test_every_project_folder_gets_a_page(tmp_path):
     pages = {p.parent.name for p in build(tmp_path) if p.parent != tmp_path}
-    folders = [p for p in (ROOT / "projects").iterdir() if (p / "README.md").exists()]
+    folders = [p for p in (ROOT / "projects").iterdir()
+               if not json.loads((p / "project.json").read_text(encoding="utf-8")).get("archived")]
     assert pages == {p.name.split("-", 1)[1] for p in folders}
 
 
@@ -56,6 +57,7 @@ def test_readme_links_become_site_links():
     folder = ROOT / "projects" / "07-strategy-simulator"
     assert site_link("../04-tyre-degradation", folder) == "../tyre-degradation/"
     assert site_link("../../docs/simulator/index.html", folder) == "../../simulator/"
+    assert site_link("../08-safety-car-probability", folder).startswith("https://github.com/")  # archived
     assert site_link("results/order-2025.csv", folder).startswith("https://github.com/")
 
 
