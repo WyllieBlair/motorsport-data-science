@@ -1,0 +1,6 @@
+Method,invoice,leaver,mailbox,shop,update,mean
+Boosted trees,0.989,0.989,0.995,0.948,0.815,0.947
+Ranking model,0.937,0.954,0.993,0.882,0.776,0.908
+"Ranking model, break-in never seen",0.949,0.933,0.823,0.677,0.776,0.832
+Severity only,0.292,0.108,0.179,0.23,0.283,0.218
+"The same without fixed directions, break-in never seen",0.963,0.927,0.096,0.691,0.78,0.691

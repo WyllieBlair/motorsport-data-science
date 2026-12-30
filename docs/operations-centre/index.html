@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security operations centre | Wyllie Blair</title>
+<meta name="description" content="Work a shift as a security analyst at a made-up company. Sort the alerts, trace the break-in, shut the attacker out, then see what you missed.">
+<meta property="og:title" content="Security operations centre | Wyllie Blair">
+<meta property="og:description" content="Work a shift as a security analyst at a made-up company. Sort the alerts, trace the break-in, shut the attacker out, then see what you missed.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/operations-centre/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/operations-centre.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/security.css">
+<script src="../assets/switch.js"></script>
+<link rel="stylesheet" href="operations-centre.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="../security/">Wyllie Blair <span>Cyber security</span></a>
+<a class="portfolio-switch" data-to="motorsport" href="../"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 16V1h14v9H3M10 1v9M3 5.5h14"/></svg>Motorsport</a>
+<nav aria-label="Main">
+<!-- links -->
+<details class="menu" name="menu"><summary>All projects</summary><div class="menu-panel">
+<ul><li><a href="../projects/operations-centre/">Security operations centre</a></li></ul>
+</div></details>
+<details class="menu" name="menu"><summary>Try it yourself</summary><div class="menu-panel"><ul><li><a href="./" aria-current="page">Security operations centre</a></li></ul></div></details>
+<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
+<a class="wide" href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a>
+<!-- /links -->
+</nav>
+</div></header>
+<main class="in" id="main">
+<div class="title">
+<h1>Security operations centre</h1>
+<p class="lead">You are the only security analyst on shift at Marlowbrook Supply. Alerts keep coming, and most mean nothing. Somewhere in them, someone may be breaking in.</p>
+<!-- help -->
+<ol class="how" aria-label="How to use it"><li>Start a shift. Open an alert, read what happened and check it against the logs.</li><li>Close it as a false alarm, or add it to your case and switch off what the attacker is using.</li><li>End the shift to see what really happened, what you stopped and what you missed.</li></ol>
+<p class="rule"><strong>The rule:</strong> your time is limited. Reading an alert takes 8 minutes, a call 10, switching something off 5 and a search 2.</p>
+<p class="behind"><a href="../projects/operations-centre/">How it works, and how well it does</a></p>
+<details class="terms"><summary>Key terms explained</summary><dl><div><dt>False alarm</dt><dd>A warning when nothing is wrong.</dd></div><div><dt>Detection rule</dt><dd>A pattern that raises an alert when it appears in the logs.</dd></div><div><dt>Malware</dt><dd>A program that works for an attacker instead of the computer&#x27;s owner.</dd></div><div><dt>Phishing</dt><dd>A message that pretends to be from someone you trust, to get a password or to make you open something harmful.</dd></div></dl></details>
+<!-- /help -->
+<p class="oc-real"><strong>This is a simulation.</strong> The company, its people, the logs and the attackers are all made up. The detection rules and the alert ranking are real code, working on those made-up logs in your browser.</p>
+</div>
+<section id="start" aria-labelledby="start-title">
+<h2 id="start-title">Choose a shift</h2>
+<ul class="oc-shifts">
+<li><h3>First shift</h3><p>There is a break-in to find, and tips to help you. About ten minutes.</p><button class="button" type="button" data-shift="first">Start the first shift</button></li>
+<li><h3>Any shift</h3><p>One of five kinds of break-in, or on about one shift in six, none at all.</p><button class="button quiet" type="button" data-shift="any">Start a new shift</button></li>
+<li><h3>Busy shift</h3><p>The same, with twice as many false alarms.</p><button class="button quiet" type="button" data-shift="busy">Start a busy shift</button></li>
+</ul>
+<p id="resume" hidden><button class="button quiet" type="button" id="resume-button">Carry on with your last shift</button></p>
+<noscript><p>This page needs JavaScript to run the simulation.</p></noscript>
+</section>
+<div id="desk" hidden>
+<div class="oc-status">
+<p><span>Time</span><b id="clock"></b></p>
+<p><span>To check</span><b id="waiting"></b></p>
+<p><span>In your case</span><b id="cased"></b></p>
+<p><span>Staff stopped</span><b id="stopped"></b></p>
+<div class="oc-moves"><button class="button" type="button" id="wait">Wait for the next alert</button><button class="button quiet" type="button" id="finish">End the shift</button></div>
+</div>
+<p id="news" role="status"></p>
+<div class="oc-tip" id="tip"><div><strong>What to do now</strong><p id="tip-text"></p></div><button type="button" class="oc-small" id="tip-toggle"></button></div>
+<form id="wrap" hidden aria-labelledby="wrap-title">
+<h2 id="wrap-title" tabindex="-1">Before you go, what do you think happened?</h2>
+<div class="oc-fields"><label>How did they get in?<select id="guess-entry"></select></label>
+<label>Which machine or account was first?<select id="guess-first"></select></label></div>
+<p><button class="button" type="submit">Hand over and see the debrief</button> <button class="button quiet" type="button" id="back">Go back to the shift</button></p>
+</form>
+<div class="oc-desk">
+<section class="oc-box" aria-labelledby="queue-title">
+<div class="oc-head"><h2 id="queue-title">Alerts</h2><label>Order <select id="order"><option value="model">Most likely real first</option><option value="severity">Most serious rule first</option><option value="arrival">Oldest first</option></select></label></div>
+<ol id="queue"></ol>
+<p id="empty" hidden>Nothing left to check. Wait for the next alert.</p>
+<details id="done"><summary id="done-title"></summary><ol id="closed"></ol></details>
+</section>
+<section class="oc-box" id="alert" aria-labelledby="alert-title">
+<h2 id="alert-title" tabindex="-1">No alert open</h2>
+<div id="alert-body"></div>
+</section>
+</div>
+<section class="oc-box" aria-labelledby="case-title">
+<h2 id="case-title" tabindex="-1">Your case</h2>
+<div id="case"></div>
+</section>
+<section class="oc-box" aria-labelledby="logs-title">
+<h2 id="logs-title" tabindex="-1">Search the logs</h2>
+<p>Everything the company's computers recorded so far today. Try a name, a machine or an address. Each new search takes 2 minutes.</p>
+<form id="search"><label>Search for <input id="query" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="person:rosa.abbott type:login"></label><button class="button" type="submit">Search</button></form>
+<div id="results"></div>
+</section>
+<section class="oc-box" aria-labelledby="map-title">
+<h2 id="map-title">The company</h2>
+<p id="map-text"></p>
+<svg id="map" aria-hidden="true"></svg>
+<p class="oc-key"><span><i class="plain"></i>Working</span> <span><i class="waiting"></i>Alert to check</span> <span><i class="cased"></i>In your case</span> <span><i class="off"></i>Switched off</span></p>
+</section>
+</div>
+<div id="debrief" hidden>
+<h2 id="d-title" tabindex="-1"></h2>
+<p class="lead" id="d-text"></p>
+<div class="oc-numbers" id="d-numbers"></div>
+<h3>How far they got</h3>
+<div class="scroll" tabindex="0"><table id="d-ladder"></table></div>
+<h3>What really happened</h3>
+<p>The attacker's steps and yours, in order. The faded steps are the ones you prevented, at the time they would have happened.</p>
+<ol class="oc-story" id="d-story"></ol>
+<h3>Your answers</h3>
+<div id="d-guess"></div>
+<h3>Your calls on the alerts</h3>
+<div id="d-calls"></div>
+<h3>Would a different order have helped?</h3>
+<p>A stand-in analyst worked this same shift. It judges every alert it opens correctly, so only the order of its queue changes.</p>
+<div class="scroll" tabindex="0"><table id="d-orders"></table></div>
+<p><button class="button" type="button" id="again">Start another shift</button> <button class="button quiet" type="button" id="same">Try this shift again</button> <button class="button quiet" type="button" id="save">Download the debrief</button></p>
+</div>
+<section class="oc-about">
+<h2>What is real here</h2>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>Made up</th><th>Real</th></tr></thead>
+<tbody>
+<tr><td class="long">The company, its 90 staff and its 98 machines</td><td class="long">The 21 detection rules, which read the logs and know nothing about the attacker</td></tr>
+<tr><td class="long">Every log entry, web address and phone answer</td><td class="long">The ranking model, a logistic regression learned from 1,500 other simulated shifts</td></tr>
+<tr><td class="long">The five attackers and their timing</td><td class="long">The methods they use, each named in the public <a href="https://attack.mitre.org">MITRE ATT&amp;CK</a> list of real attacker methods</td></tr>
+</tbody></table></div>
+<p>Nothing here has been tested on a real company's alerts, so a good result on this page doesn't prove the ranking would work in one.</p>
+</section>
+</main>
+<footer><div class="in">
+<p class="reach"><strong>Wyllie Blair</strong> <a href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a> <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a></p>
+<p>This is an independent student project. Any likeness to a real company or person is an accident.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script type="module" src="operations-centre.js"></script>
+</body>
+</html>

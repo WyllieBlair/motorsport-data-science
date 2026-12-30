@@ -89,5 +89,11 @@
       "Press \"Show the model's answer\" to see whether you found the real tyre wear."
     ],
     "words": ["Clean lap", "Stint", "Tyre compound", "Tyre degradation"]
+  },
+  "operations-centre": {
+    "project": "operations-centre",
+    "steps": ["Start a shift. Open an alert, read what happened and check it against the logs.", "Close it as a false alarm, or add it to your case and switch off what the attacker is using.", "End the shift to see what really happened, what you stopped and what you missed."],
+    "rule": "your time is limited. Reading an alert takes 8 minutes, a call 10, switching something off 5 and a search 2.",
+    "words": ["False alarm", "Detection rule", "Malware", "Phishing"]
   }
 }

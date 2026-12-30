@@ -26,6 +26,14 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Driving style analysis](projects/18-driving-style) | Which driving habits cost lap time, and in which corners? |
 | [Lap comparison tool](projects/21-lap-comparison) | Which three corners cost the slower lap the most time? |
 
+### Cyber security
+
+These are on the [cyber security side](https://wyllieblair.github.io/motorsport-data-science/security/) of the site, and need not be about motorsport.
+
+| Project | Question |
+|---|---|
+| [Security operations centre](projects/26-operations-centre) | Could you spot a break-in among the false alarms, and stop it in time? |
+
 ### Earlier work
 
 These are no longer on the site. Their code and results are still here, and other projects use some of them.

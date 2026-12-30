@@ -157,6 +157,10 @@ def from_results() -> None:
     run, read = project("22-handling-balance")
     run.plot_corners(read("extra-steering", index_col=["Corner", "Session"]), run.ASSETS / "handling-balance.png")
 
+    run, read = project("26-operations-centre", "chart.py")
+    run.orders_chart(read("shifts"))
+    run.unseen_chart(read("ranking", index_col=0))
+
 
 def from_downloads() -> None:
     run, _ = project("03-qualifying-telemetry")
