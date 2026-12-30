@@ -33,9 +33,9 @@ p.panel{max-width:none}
 .range{display:block;position:relative;width:150px;height:18px}
 .range i{position:absolute;top:7px;height:4px;background:var(--teal)}
 .range b{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--navy)}
-.key{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:15px;max-width:none;margin:8px 0 0}
-.key i{width:18px;height:4px;margin-left:12px;background:var(--navy)}
-.key i:first-child{margin-left:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;font-size:15px;max-width:none;margin:8px 0 0}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{flex:none;width:18px;height:4px;background:var(--navy)}
 .key .soft{background:#c2410c}.key .medium{background:#b07d00}.key .hard{background:var(--teal)}
 .key .before{background:none;border-top:2px dashed var(--muted);height:0}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}

@@ -1,55 +1,22 @@
-import { DRY, buildRace, snapshot } from '../pit-wall/engine.js';
+import { CLOSED, canvas as blank, fullName, listRaces, loadRace, make, option } from '../assets/openf1.js';
+import { DRY, snapshot } from '../pit-wall/engine.js';
 import { advise, hindsight, isDry, legal, outlook, simulate, standIn } from './engine.js';
 
-const API = 'https://api.openf1.org/v1/';
-const SPACING = 350; // milliseconds: OpenF1 allows three requests a second
 const FIRST = 3; // the lap the visitor takes over after
 const STATUS = { GREEN: 'Green', SC: 'Safety car', VSC: 'Virtual safety car', RED: 'Red flag' };
 const COLOUR = { SOFT: '#c2410c', MEDIUM: '#b07d00', HARD: '#025f73' };
 
 const $ = id => document.getElementById(id);
-const make = (tag, cls, text) => {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-};
-const option = (value, text) => { const o = make('option', '', text); o.value = value; return o; };
 const wait = ms => new Promise(done => setTimeout(done, ms));
 const title = t => t ? t[0] + t.slice(1).toLowerCase() : 'Unknown';
 const place = n => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 const percent = p => p < 0.01 ? 'Under 1%' : p > 0.99 ? 'Over 99%' : `${Math.round(100 * p)}%`;
-const fullName = car => (car?.full ?? car?.name ?? '').replace(/\p{Lu}{2,}/gu, w => w[0] + w.slice(1).toLowerCase());
 const listed = words => words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
 
-const sessions = {}, cache = {};
-let model, race, circuit, chosen, know, free = 0, wanted = 0;
+let model, race, circuit, chosen, know, wanted = 0;
 let lap, stops, calls, log, advice, made, busy = false;
 
 // ---- Loading ----
-
-async function get(path) {
-  for (let attempt = 0; ; attempt++) {
-    const start = Math.max(Date.now(), free);
-    free = start + SPACING;
-    await wait(start - Date.now());
-    const response = await fetch(API + path);
-    if (response.ok) return response.json();
-    if (response.status !== 429 || attempt === 3) throw new Error(`OpenF1 answered ${response.status}`);
-    await wait(4000 * (attempt + 1));
-  }
-}
-
-async function listRaces(year) {
-  const all = sessions[year] ??= await get(`sessions?year=${year}&session_name=Race`);
-  return all.filter(s => !s.is_cancelled && Date.parse(s.date_end) < Date.now());
-}
-
-async function loadRace(key) {
-  const [laps, stints, drivers, pits, messages] = await Promise.all(
-    ['laps', 'stints', 'drivers', 'pit', 'race_control'].map(e => get(`${e}?session_key=${key}`)));
-  return buildRace({ laps, stints, drivers, pits, messages });
-}
 
 function say(text, retry) {
   $('room').hidden = $('debrief').hidden = true;
@@ -63,7 +30,7 @@ function say(text, retry) {
   }
 }
 function fail(error) {
-  say('The race could not be loaded. OpenF1 is closed to free users while an F1 session is running, so it may work later.', true);
+  say(CLOSED, true);
   console.error(error);
 }
 
@@ -71,11 +38,11 @@ async function openRace(key, driver) {
   const ticket = ++wanted;
   say('Loading the race from OpenF1…');
   try {
-    const loaded = cache[key] ??= await loadRace(key);
+    const loaded = await loadRace(key);
     if (ticket !== wanted) return; // another race was picked meanwhile
     race = loaded;
   } catch (error) { if (ticket === wanted) fail(error); return; }
-  circuit = sessions[$('year').value].find(s => s.session_key === +key).circuit_short_name;
+  circuit = (await listRaces($('year').value)).find(s => s.session_key === +key).circuit_short_name;
   if (!isDry(race)) return say('Rain tyres were used in this race. The tyre model only knows dry tyres, so please pick another race.');
   // Only cars that reached the flag on the lead lap have a whole race to compare with.
   const finishers = snapshot(race, race.total).rows.filter(r => !r.down).map(r => r.car);
@@ -154,20 +121,7 @@ async function run(many, tyre = null) {
 
 // ---- Drawing the room ----
 
-const NS = 'http://www.w3.org/2000/svg';
-const canvas = (id, height) => {
-  const svg = $(id), width = svg.clientWidth || 600;
-  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-  svg.replaceChildren(svg.querySelector('title'));
-  const add = (tag, attrs, text) => {
-    const e = document.createElementNS(NS, tag);
-    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-    if (text !== undefined) e.textContent = text;
-    svg.append(e);
-    return e;
-  };
-  return { svg, width, add };
-};
+const canvas = (id, height) => blank($(id), height);
 
 const planText = p => p.stops.length === (p.box ? 1 : 0) ? 'Run to the flag'
   : `Then ${listed(p.stops.slice(p.box ? 1 : 0).map((s, i) => `${title(p.tyres[i + (p.box ? 1 : 0)]).toLowerCase()}s about lap ${s}`))}`;

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.openf1.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fit the tyre wear | Wyllie Blair</title>
+<meta name="description" content="Separate fuel from tyre wear in a real race by hand, then see why one car's laps are not enough.">
+<meta property="og:title" content="Fit the tyre wear | Wyllie Blair">
+<meta property="og:description" content="Separate fuel from tyre wear in a real race by hand, then see why one car's laps are not enough.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/tyre-fit/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/tyre-degradation.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../control-room/control-room.css">
+<link rel="stylesheet" href="tyre-fit.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="../">Wyllie Blair <span>Motorsport data science</span></a>
+<nav aria-label="Main">
+<a href="../#projects">All projects</a>
+<details class="menu" name="menu"><summary>Try it yourself</summary><div class="menu-panel"><ul>
+<li><a href="../control-room/">Strategy control room</a></li>
+<li><a href="../pit-wall/">Pit wall dashboard</a></li>
+<li><a href="../simulator/">Race strategy simulator</a></li>
+<li><a href="../stops/">One stop or two?</a></li>
+<li><a href="../lap-comparison/">Lap comparison</a></li>
+<li><a href="../racing-line/">Racing line map</a></li>
+<li><a href="../car-dynamics/">What limits the car?</a></li>
+<li><a href="../driver-swap/">Driver swap</a></li>
+<li><a href="../sensor-check/">Break a sensor</a></li>
+<li><a href="./" aria-current="page">Fit the tyre wear</a></li>
+</ul></div></details>
+<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
+</nav>
+</div></header>
+<main class="in" id="main">
+<div class="title">
+<h1>Fit the tyre wear</h1>
+<p class="lead">A car gets quicker as it burns fuel and slower as its tyres age, both at once. Move the two dials until the line fits the laps. Then see whether you found the real tyre wear.</p>
+<form id="pick"><label for="year">Season<select id="year"></select></label><label for="race">Race<select id="race"></select></label><label for="driver">Driver<select id="driver"></select></label></form>
+</div>
+<p id="message" class="panel" role="status">Loading the race from OpenF1…</p>
+<div id="room" hidden>
+<section class="panel">
+<h2 id="headline" aria-live="polite"></h2>
+<svg id="laps" role="img" aria-labelledby="lapsname"><title id="lapsname">Lap times and your fit</title></svg>
+<p class="key"><span><i class="soft"></i>Soft</span> <span><i class="medium"></i>Medium</span> <span><i class="hard"></i>Hard</span> <span><i></i>Your fit</span></p>
+<form id="dials"><label for="fuel"><span id="fuel-text"></span><input type="range" id="fuel" min="-0.12" max="0.02" step="0.002"></label>
+<label for="wear"><span id="wear-text"></span><input type="range" id="wear" min="-0.02" max="0.2" step="0.002"></label></form>
+<div class="controls"><button type="button" id="show" class="button">Show the model's answer</button></div>
+</section>
+<section class="panel" id="answer" hidden>
+<h2 id="a-title" tabindex="-1"></h2>
+<p id="a-text"></p>
+<svg id="map" role="img" aria-labelledby="mapname"><title id="mapname">How well each pair of dials fits this car's laps</title></svg>
+<p class="key"><span><i class="dot-you"></i>Your fit</span> <span><i class="dot-model"></i>Every car's laps together</span> <span>Darker squares fit this car's laps better.</span></p>
+</section></div>
+<section class="panel"><h2>How far to trust it</h2>
+<p>The answer uses every car's clean laps, starting from what 2023 and 2024 showed at each circuit. It treats wear as a straight line. A driver who saves tyres or pushes hard changes the lap times too, and the model cannot see that.</p>
+<p><a href="../projects/tyre-degradation/">Read the method, tests and limits</a></p></section>
+</main>
+<footer><div class="in">
+<p>Your browser loads the data straight from <a href="https://openf1.org">OpenF1</a>. This is an independent student project, not associated with Formula 1 or any team.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script type="module" src="tyre-fit.js"></script>
+</body>
+</html>
