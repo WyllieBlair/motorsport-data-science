@@ -33,6 +33,7 @@ These are on the site's cyber security side.
 | Project | Question |
 |---|---|
 | [Security test of this website](projects/25-site-security) | Could someone attack this website? |
+| [Company network attack lab](projects/30-network-lab) | Could one SQL injection bug end with the whole customer list stolen? |
 
 ### Earlier work
 
@@ -46,14 +47,6 @@ These are no longer on the site. Their code and results are still here, and othe
 | [Supercars driver ratings](projects/17-supercars-driver-ratings) | Who are the best Supercars drivers once the car is taken out? |
 
 Every project has a folder in `projects/`. Its README says whether there are results yet.
-
-### Cyber security
-
-The site has a second side, reached with the switch in the header. These projects stand on their own, apart from the motorsport work.
-
-| Project | Question |
-|---|---|
-| [Company network attack lab](projects/30-network-lab) | Could one SQL injection bug end with the whole customer list stolen? |
 
 ## Run it
 
