@@ -36,6 +36,7 @@ These are on the site's cyber security side.
 | [Security test of this website](projects/25-site-security) | Could someone attack this website? |
 | [Security operations centre](projects/26-operations-centre) | Could you spot a break-in among the false alarms, and stop it in time? |
 | [Honeypot](projects/27-honeypot) | Can a decoy computer record what attackers do without becoming a way in? |
+| [Juice Shop security lab](projects/28-juice-shop-lab) | How many classic web weaknesses can a modern-looking shop still hide? |
 | [The Larkspur job](projects/29-larkspur-ctf) | Can you break into a vault that was built to be broken into? |
 | [Company network attack lab](projects/30-network-lab) | Could one SQL injection bug end with the whole customer list stolen? |
 | [Which vulnerabilities to fix first](projects/32-vulnerability-priority) | With tens of thousands of security holes waiting, which should be fixed first? |
