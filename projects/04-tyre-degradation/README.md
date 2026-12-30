@@ -38,7 +38,7 @@ Mediums wore faster than hards. For softs the data cannot say, perhaps because t
 |---|---|
 | Model | 0.521 |
 | One shared trend | 0.544 |
-| No change | 0.675 |
+| No change | 0.676 |
 
 The model beat the shared trend in 54 races, by 0.023 seconds on average (95% interval 0.013 to 0.034). With only three races this was too close to call. The gain is real but small.
 

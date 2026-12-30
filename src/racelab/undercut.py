@@ -41,7 +41,7 @@ def troubled_stops(laps: pd.DataFrame, lane: pd.Series) -> set[tuple[str, int]]:
     """
     laps = laps.sort_values(["Driver", "LapNumber"])
     out_lap = laps.groupby("Driver")["LapTime"].shift(-1)
-    stops = laps.assign(Pair=laps["LapTime"] + out_lap)[laps["PitIn"] & laps["Green"]]
+    stops = laps.assign(Pair=laps["LapTime"] + out_lap)[laps["NewTyres"] & laps["Green"]]
     keys = list(zip(stops["Driver"], stops["LapNumber"]))
     driving = pd.Series(stops["Pair"].to_numpy() - lane.reindex(keys).to_numpy(dtype=float), index=keys)
     return set(driving.index[driving > driving.median() + TROUBLE])
@@ -58,7 +58,7 @@ def exchanges(laps: pd.DataFrame, lane: pd.Series, penalties: pd.Series) -> pd.D
     ends = crossing_times(laps)
     trouble = troubled_stops(laps, lane)
     table = laps.set_index(["Driver", "LapNumber"]).sort_index()
-    stops = {d: sorted(rows["LapNumber"]) for d, rows in laps[laps["PitIn"]].groupby("Driver")}
+    stops = {d: sorted(rows["LapNumber"]) for d, rows in laps[laps["NewTyres"]].groupby("Driver")}
     green = laps.pivot(index="LapNumber", columns="Driver", values="Green").eq(True)
 
     found = []

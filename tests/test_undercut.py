@@ -26,7 +26,7 @@ def race(stops, start, laps=30, slow_lane=None, broken=None, caution=None, penal
             rows.append({
                 "Driver": driver, "LapNumber": lap, "Stint": 1 + (lap > stop),
                 "Compound": "HARD" if lap > stop else "MEDIUM", "TyreLife": lap - stop * (lap > stop),
-                "LapTime": time, "Time": clock, "PitIn": lap == stop, "PitOut": lap == stop + 1,
+                "LapTime": time, "Time": clock, "PitIn": lap == stop, "NewTyres": lap == stop, "PitOut": lap == stop + 1,
                 "Green": lap != caution,
             })
     return pd.DataFrame(rows), pd.Series(lane), pd.Series(served, dtype=float)

@@ -11,26 +11,26 @@
   "base": 97.612,
   "fuel": -0.0677,
   "offset": {
-   "SOFT": -0.176,
+   "SOFT": -0.174,
    "HARD": 0.0
   },
   "wear": {
    "SOFT": 0.1342,
-   "HARD": 0.1099
+   "HARD": 0.11
   },
   "maxStint": {
    "SOFT": 24,
    "HARD": 30
   },
-  "pitLoss": 25.42,
-  "pitSd": 2.61,
-  "lapSd": 0.339,
+  "pitLoss": 25.4,
+  "pitSd": 2.49,
+  "lapSd": 0.34,
   "passAdvantage": 1.4,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
-    "wear": 0.1222
+    "wear": 0.1224
    },
    {
     "year": 2024,
@@ -64,11 +64,11 @@
    "MEDIUM": 24,
    "HARD": 30
   },
-  "pitLoss": 22.66,
-  "pitSd": 2.22,
+  "pitLoss": 22.62,
+  "pitSd": 2.14,
   "lapSd": 0.459,
   "passAdvantage": 1.44,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
@@ -110,7 +110,7 @@
   "pitSd": 2.16,
   "lapSd": 0.406,
   "passAdvantage": 1.14,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
@@ -149,7 +149,7 @@
   "pitSd": 1.74,
   "lapSd": 0.306,
   "passAdvantage": 1.24,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
@@ -188,7 +188,7 @@
   "pitSd": 1.72,
   "lapSd": 0.44,
   "passAdvantage": 1.77,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
@@ -227,7 +227,7 @@
   "pitSd": 2.22,
   "lapSd": 0.394,
   "passAdvantage": 1.48,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
@@ -266,7 +266,7 @@
   "pitSd": 1.77,
   "lapSd": 0.443,
   "passAdvantage": 1.31,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
@@ -290,12 +290,12 @@
   "base": 83.157,
   "fuel": -0.0418,
   "offset": {
-   "MEDIUM": -0.259,
+   "MEDIUM": -0.262,
    "HARD": 0.0
   },
   "wear": {
-   "MEDIUM": 0.0529,
-   "HARD": 0.0358
+   "MEDIUM": 0.053,
+   "HARD": 0.0357
   },
   "maxStint": {
    "MEDIUM": 42,
@@ -304,12 +304,12 @@
   "pitLoss": 23.34,
   "pitSd": 1.48,
   "lapSd": 0.391,
-  "passAdvantage": 1.39,
-  "passSpread": 0.59,
+  "passAdvantage": 1.38,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
-    "wear": 0.0509
+    "wear": 0.0501
    },
    {
     "year": 2024,
@@ -326,25 +326,25 @@
   "safetyCar": 0.00678,
   "name": "Yas Marina",
   "laps": 58,
-  "base": 90.315,
+  "base": 90.318,
   "fuel": -0.0548,
   "offset": {
-   "MEDIUM": -0.292,
+   "MEDIUM": -0.294,
    "HARD": 0.0
   },
   "wear": {
-   "MEDIUM": 0.0838,
-   "HARD": 0.0576
+   "MEDIUM": 0.0837,
+   "HARD": 0.0575
   },
   "maxStint": {
    "MEDIUM": 28,
    "HARD": 45
   },
-  "pitLoss": 23.19,
-  "pitSd": 2.04,
-  "lapSd": 0.343,
-  "passAdvantage": 1.28,
-  "passSpread": 0.59,
+  "pitLoss": 23.15,
+  "pitSd": 2.05,
+  "lapSd": 0.342,
+  "passAdvantage": 1.27,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
@@ -352,7 +352,7 @@
    },
    {
     "year": 2024,
-    "wear": 0.0708
+    "wear": 0.0707
    }
   ]
  },
@@ -383,7 +383,7 @@
   "pitSd": 1.57,
   "lapSd": 0.341,
   "passAdvantage": 1.32,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2024,
@@ -417,8 +417,8 @@
   "pitLoss": 20.44,
   "pitSd": 2.54,
   "lapSd": 0.357,
-  "passAdvantage": 1.14,
-  "passSpread": 0.59,
+  "passAdvantage": 1.13,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
@@ -453,11 +453,11 @@
    "MEDIUM": 37,
    "HARD": 52
   },
-  "pitLoss": 27.99,
-  "pitSd": 1.15,
+  "pitLoss": 27.97,
+  "pitSd": 1.11,
   "lapSd": 0.365,
   "passAdvantage": 1.66,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2024,
@@ -492,7 +492,7 @@
   "pitSd": 0.85,
   "lapSd": 0.3,
   "passAdvantage": 1.77,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
@@ -530,7 +530,7 @@
   "pitSd": 2.18,
   "lapSd": 0.451,
   "passAdvantage": 1.53,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
@@ -572,7 +572,7 @@
   "pitSd": 1.47,
   "lapSd": 0.335,
   "passAdvantage": 1.55,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2024,
@@ -607,7 +607,7 @@
   "pitSd": 2.16,
   "lapSd": 0.541,
   "passAdvantage": 1.32,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2024,
@@ -645,7 +645,7 @@
   "pitSd": 3.11,
   "lapSd": 0.584,
   "passAdvantage": 1.73,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
@@ -684,7 +684,7 @@
   "pitSd": 1.46,
   "lapSd": 0.361,
   "passAdvantage": 1.09,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
@@ -715,11 +715,11 @@
    "MEDIUM": 26,
    "HARD": 35
   },
-  "pitLoss": 23.94,
-  "pitSd": 2.84,
+  "pitLoss": 23.95,
+  "pitSd": 3.02,
   "lapSd": 0.639,
   "passAdvantage": 1.0,
-  "passSpread": 0.59,
+  "passSpread": 0.58,
   "races": [
    {
     "year": 2023,
@@ -757,8 +757,8 @@
    "MEDIUM": 32,
    "HARD": 38
   },
-  "pitLoss": 22.93,
-  "pitSd": 2.43,
+  "pitLoss": 22.82,
+  "pitSd": 2.39,
   "lapSd": 0.418,
   "passAdvantage": 1.34,
   "passSpread": 0.52,
@@ -804,7 +804,7 @@
    "HARD": 50
   },
   "pitLoss": 23.46,
-  "pitSd": 2.25,
+  "pitSd": 2.23,
   "lapSd": 0.404,
   "passAdvantage": 1.16,
   "passSpread": 0.52,
@@ -914,7 +914,7 @@
  },
  {
   "race": "2026 Monza",
-  "actual": 1,
+  "actual": 0,
   "time": null,
   "wearOnDay": 0.0234,
   "wearSd": 0.0266,
@@ -1003,7 +1003,7 @@
  },
  {
   "race": "2026 Mexico City",
-  "actual": 2,
+  "actual": 1,
   "time": null,
   "wearOnDay": 0.0331,
   "wearSd": 0.0266,
@@ -1013,29 +1013,29 @@
   "base": 83.525,
   "fuel": -0.0441,
   "offset": {
-   "SOFT": -0.684,
-   "MEDIUM": -0.258,
+   "SOFT": -0.687,
+   "MEDIUM": -0.261,
    "HARD": 0.0
   },
   "wear": {
    "SOFT": 0.0637,
-   "MEDIUM": 0.053,
-   "HARD": 0.0359
+   "MEDIUM": 0.0531,
+   "HARD": 0.0358
   },
   "maxStint": {
    "SOFT": 37,
    "MEDIUM": 44,
    "HARD": 50
   },
-  "pitLoss": 23.15,
-  "pitSd": 1.93,
-  "lapSd": 0.359,
+  "pitLoss": 23.18,
+  "pitSd": 1.82,
+  "lapSd": 0.357,
   "passAdvantage": 1.31,
   "passSpread": 0.52,
   "races": [
    {
     "year": 2023,
-    "wear": 0.0509
+    "wear": 0.0501
    },
    {
     "year": 2024,
@@ -1059,19 +1059,19 @@
   "base": 90.279,
   "fuel": -0.0541,
   "offset": {
-   "MEDIUM": -0.397,
+   "MEDIUM": -0.398,
    "HARD": 0.0
   },
   "wear": {
    "MEDIUM": 0.0908,
-   "HARD": 0.0532
+   "HARD": 0.0531
   },
   "maxStint": {
    "MEDIUM": 28,
    "HARD": 45
   },
-  "pitLoss": 23.1,
-  "pitSd": 2.07,
+  "pitLoss": 23.09,
+  "pitSd": 2.06,
   "lapSd": 0.368,
   "passAdvantage": 1.21,
   "passSpread": 0.52,
@@ -1082,7 +1082,7 @@
    },
    {
     "year": 2024,
-    "wear": 0.0708
+    "wear": 0.0707
    },
    {
     "year": 2025,
@@ -1207,7 +1207,7 @@
   "race": "2026 Montreal",
   "actual": 1,
   "time": 5300.757500052452,
-  "wearOnDay": -0.0117,
+  "wearOnDay": -0.0113,
   "wearSd": 0.0266,
   "safetyCar": 0.00757,
   "name": "Montreal",
@@ -1244,9 +1244,9 @@
  },
  {
   "race": "2026 Monte Carlo",
-  "actual": 3,
+  "actual": 2,
   "time": null,
-  "wearOnDay": 0.0232,
+  "wearOnDay": 0.0233,
   "wearSd": 0.0266,
   "safetyCar": 0.00757,
   "name": "Monte Carlo",
@@ -1363,9 +1363,9 @@
  },
  {
   "race": "2026 Zandvoort",
-  "actual": 3,
+  "actual": 2,
   "time": null,
-  "wearOnDay": 0.0578,
+  "wearOnDay": 0.0579,
   "wearSd": 0.0266,
   "safetyCar": 0.00757,
   "name": "Zandvoort",
@@ -1511,8 +1511,8 @@
    "MEDIUM": 26,
    "HARD": 48
   },
-  "pitLoss": 23.49,
-  "pitSd": 2.72,
+  "pitLoss": 23.52,
+  "pitSd": 2.8,
   "lapSd": 0.537,
   "passAdvantage": 1.09,
   "passSpread": 0.52,
@@ -1554,8 +1554,8 @@
    "MEDIUM": 25,
    "HARD": 25
   },
-  "pitLoss": 27.89,
-  "pitSd": 3.65,
+  "pitLoss": 27.8,
+  "pitSd": 3.59,
   "lapSd": 0.371,
   "passAdvantage": 1.55,
   "passSpread": 0.52,

@@ -84,6 +84,27 @@ test('safety cars are read from race control', () => {
   assert.deepEqual(periods.map(p => [p.kind, p.end - p.start]), [['VSC', 100], ['SC', 50], ['RED', 550]]);
 });
 
+test('from 2026 a red flag is only in the text', () => {
+  const periods = trackPeriods([
+    { date: at(10), message: 'RED FLAG - RACE SUSPENDED', flag: null, scope: null },
+    { date: at(60), message: 'GREEN LIGHT - PIT EXIT OPEN', flag: 'GREEN', scope: 'Track' }]);
+  assert.deepEqual(periods.map(p => [p.kind, p.end - p.start]), [['RED', 50]]);
+});
+
+test('going through the pit lane behind a safety car on the same tyres is not a stop', () => {
+  const race = extra => {
+    const data = raw(extra), first = data.stints.find(s => s.driver_number === 1);
+    first.lap_end = 10;
+    data.stints.push({ ...first, lap_start: 11, lap_end: 20, tyre_age_at_start: 12 });
+    data.pits.push({ driver_number: 1, lap_number: 10 });
+    return snapshot(buildRace(data), 10).rows.find(r => r.name === 'BBB');
+  };
+  const caution = race({ messages: [{ date: at(700), message: 'SAFETY CAR DEPLOYED' }] });
+  assert.deepEqual([caution.stops, caution.inPit], [0, false]);
+  const green = race(); // a lone car, as for a penalty
+  assert.deepEqual([green.stops, green.inPit], [0, true]);
+});
+
 test('undercut chances fall with the gap and stop at the model range', () => {
   assert.equal(undercutChance(1, MODEL), 0.5);
   assert.ok(undercutChance(0.2, MODEL) > undercutChance(2.5, MODEL));

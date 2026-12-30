@@ -56,7 +56,7 @@ def pit_losses(raw: pd.DataFrame) -> pd.Series:
     raw = raw.sort_values(["Driver", "LapNumber"])
     normal = raw[~raw["PitIn"] & ~raw["PitOut"]].groupby("Driver")["LapTime"].median()
     following = raw.groupby("Driver")[["LapTime", "PitOut", "Green"]].shift(-1)
-    ok = raw["PitIn"] & raw["Green"] & following["PitOut"].eq(True) & following["Green"].eq(True)
+    ok = raw["NewTyres"] & raw["Green"] & following["PitOut"].eq(True) & following["Green"].eq(True)
     return (raw["LapTime"] + following["LapTime"] - 2 * raw["Driver"].map(normal))[ok].dropna()
 
 
