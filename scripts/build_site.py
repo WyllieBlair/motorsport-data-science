@@ -190,8 +190,11 @@ def hero_lap() -> dict[str, str]:
     data = {"seconds": lap["seconds"], "ground": ground, "top": walls,
             "speed": lap["speed"], "gear": lap["gear"]}
     minutes, seconds = divmod(lap["seconds"], 60)
+    bottom = math.ceil(max(y for _, y in ground)) + 30
+    above = math.ceil(max(0, max(fastest * height - y for _, y in ground)))  # room for any wall at full height
     return {
-        "lap_view": f"0 0 {HERO_WIDTH} {math.ceil(max(y for _, y in ground)) + 30}",
+        "lap_view": f"0 0 {HERO_WIDTH} {bottom}",
+        "lap_view_tall": f"0 {-above} {HERO_WIDTH} {bottom + above}",
         "lap_track": " ".join(f"{x},{y}" for x, y in ground),
         "lap_walls": "\n".join(piece for _, piece in sorted(pieces, key=lambda piece: piece[0])),
         "lap_data": json.dumps(data, separators=(",", ":")),
@@ -214,14 +217,16 @@ def menu(projects: list[dict], root: str) -> str:
 
 def asset_version() -> str:
     """Changes with the styles and scripts, so browsers never pair new pages with old ones."""
-    files = (DOCS / "assets" / name for name in ("site.css", "site.js"))
+    files = (DOCS / "assets" / name for name in ("site.css", "site.js", "switch.js", "security.css", "security.js"))
     return hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:8]
 
 
 def page(projects: list[dict], root: str, path: str, title: str, description: str,
          content: str, image: str = "assets/share.jpg") -> str:
+    nav = fill("nav.html", root=root, menu=menu(projects, root), repo=REPO)
     return fill(
-        "base.html", root=root, menu=menu(projects, root), content=content, repo=REPO,
+        "base.html", root=root, nav=nav, content=content, side="Motorsport data science",
+        other="security", other_path="security/", other_name="Cyber security", styles="", scripts="",
         title=escape(title), description=escape(description),
         version=asset_version(), url=SITE_URL + path, image=SITE_URL + image,
     )
@@ -280,10 +285,24 @@ def project_page(projects: list[dict], index: int) -> str:
     )
 
 
+def security_page() -> str:
+    """The cyber security side of the portfolio, reached with the switch in the header."""
+    version = asset_version()
+    return fill(
+        "base.html", root="../", nav=f'<a href="{REPO}">GitHub</a>', side="Cyber security",
+        other="motorsport", other_path="", other_name="Motorsport",
+        styles=f'<link rel="stylesheet" href="../assets/security.css?v={version}">\n',
+        scripts=f'<script src="../assets/security.js?v={version}"></script>\n',
+        content=fill("security.html", **hero_lap()), title="Wyllie Blair | Cyber security",
+        description="The cyber security side of Wyllie Blair's portfolio. Encrypt a real Formula 1 lap in your browser.",
+        version=version, url=SITE_URL + "security/", image=SITE_URL + "assets/share.jpg",
+    )
+
+
 def build(out: Path = DOCS) -> list[Path]:
     """Write every page under out and return their paths."""
     projects = load_projects()
-    pages = {out / "index.html": home_page(projects)}
+    pages = {out / "index.html": home_page(projects), out / "security" / "index.html": security_page()}
     for i, project in enumerate(projects):
         pages[out / "projects" / project["slug"] / "index.html"] = project_page(projects, i)
     for path, html in pages.items():
