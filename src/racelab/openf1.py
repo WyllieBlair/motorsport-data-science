@@ -80,7 +80,7 @@ def without_new_tyres(stints: pd.DataFrame, pit_laps: set[tuple[int, int]]) -> s
     joined = join_stints(stints)
     following = joined.groupby("driver_number")["stint_number"].shift(-1)
     kept = {(car, lap): number == after for car, lap, number, after in
-            zip(joined["driver_number"], joined["lap_end"], joined["stint_number"], following) if after == after}
+            zip(joined["driver_number"], joined["lap_end"], joined["stint_number"], following) if pd.notna(after)}
     usual = max((0, -1, 1), key=lambda k: sum((car, lap + k) in kept for car, lap in pit_laps))
     order = sorted((0, -1, 1), key=lambda k: k != usual)
     return {(car, lap) for car, lap in pit_laps
