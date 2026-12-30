@@ -34,6 +34,7 @@ These are on the site's cyber security side.
 |---|---|
 | [Car network attack detector](projects/24-car-network-attacks) | Can a car tell when someone is faking its messages? |
 | [Security test of this website](projects/25-site-security) | Could someone attack this website? |
+| [Security operations centre](projects/26-operations-centre) | Could you spot a break-in among the false alarms, and stop it in time? |
 | [The Larkspur job](projects/29-larkspur-ctf) | Can you break into a vault that was built to be broken into? |
 | [Company network attack lab](projects/30-network-lab) | Could one SQL injection bug end with the whole customer list stolen? |
 | [Which vulnerabilities to fix first](projects/32-vulnerability-priority) | With tens of thousands of security holes waiting, which should be fixed first? |

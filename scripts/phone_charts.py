@@ -160,6 +160,10 @@ def from_results() -> None:
     run, read = project("32-vulnerability-priority")
     run.plot(read("curve", index_col="Fixes"), int(read("methods")["Exploited"].iloc[0]))
 
+    run, read = project("26-operations-centre", "chart.py")
+    run.orders_chart(read("shifts"))
+    run.unseen_chart(read("ranking", index_col=0))
+
 
 def from_downloads() -> None:
     run, _ = project("03-qualifying-telemetry")
