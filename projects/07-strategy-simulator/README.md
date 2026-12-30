@@ -2,7 +2,7 @@
 
 **Question:** which pit stop plan gives a driver the best range of finishing positions?
 
-**Answer:** the simulator chose the usual number of stops in 27 of 40 races from 2025 and 2026. Adding each driver's recent race pace made its predicted finishing order better, by 0.22 places per car on 22 races it had never been run on. It now predicts the order slightly better than the starting grid does.
+**Answer:** the simulator chose the usual number of stops in 27 of 40 races from 2025 and 2026. Adding each driver's recent race pace made its predicted finishing order better, by 0.21 places per car on 22 races it had never been run on. It now predicts the order slightly better than the starting grid does.
 
 ![Three pit plans compared for one driver](../../docs/assets/strategy-simulator.png)
 
@@ -34,14 +34,14 @@ I then fixed the method and ran the simulator on dry 2025 and 2026 races at circ
 
 | Version | 22 new races | 18 races at the usual circuits | Usual number of stops, all 40 |
 |---|---|---|---|
-| Qualifying only | 2.47 | 1.92 | 27 |
-| **With recent form** | **2.25** | **1.76** | **27** |
-| Form and measured overtaking | 2.21 | 1.79 | 29 |
+| Qualifying only | 2.46 | 1.93 | 27 |
+| **With recent form** | **2.25** | **1.75** | **27** |
+| Form and measured overtaking | 2.21 | 1.77 | 29 |
 | Starting grid | 2.41 | 1.95 | |
-| Same stops as the last race there | | | 21 |
+| Same stops as the last race there | | | 23 |
 
-- **Against qualifying only:** recent form was better in 17 of the 22 new races and worse in 4. The average gain was 0.22 places (95% interval 0.10 to 0.34).
-- **Against the starting grid:** better in 12 of the 22 and worse in 5. The gain was 0.16 places, but the interval (-0.03 to 0.35) includes no gain. Over all 40 races it was 0.17 (0.04 to 0.31).
+- **Against qualifying only:** recent form was better in 17 of the 22 new races and worse in 4. The average gain was 0.21 places (95% interval 0.09 to 0.34).
+- **Against the starting grid:** better in 12 of the 22 and worse in 5. The gain was 0.16 places, but the interval (-0.03 to 0.34) includes no gain. Over all 40 races it was 0.17 (0.04 to 0.31).
 - **Stops:** the choice of plan did not change, because form changes who is quick, not how tyres wear.
 - **Ranges:** the 80% ranges held the real result 92% of the time, so the simulator is less certain than it should be.
 
@@ -71,11 +71,13 @@ I ran the page's own code on 39 of the 40 races, using only what was known befor
 
 | | Right call between one stop and more |
 |---|---|
-| The page | 26 of 39 |
-| Always one stop | 23 of 39 |
+| The page | 25 of 39 |
+| Always one stop | 24 of 39 |
 
-- **When it favoured one stop strongly** (under a 20% chance for two), 10 of 12 races were one-stops. From 40% to 80%, 10 of 13 took two or more.
-- **Knowing the wear helps a little.** Of the 34 races with a wear measurement, it called 25 correctly with the wear measured on the day and 23 without. Always saying one stop gets 19. No team knows that number beforehand.
+So as a yes or no answer, it barely beats always saying one stop. What it adds is how sure to be, and what would change the answer.
+
+- **When it favoured one stop strongly** (under a 20% chance for two), 10 of 12 races were one-stops. From 40% to 80%, 9 of 12 took two or more.
+- **Knowing the wear helps a little.** Of the 34 races with a wear measurement, it called 26 correctly with the wear measured on the day and 22 without. Always saying one stop gets 20. No team knows that number beforehand.
 - **Finish times are rough.** In the 18 races without a safety car or red flag, the projected time was typically 2% out, or nearly two minutes. Both plans share most of that error, so the difference between them is steadier.
 - **This is not a fresh test.** These races had already been used to build the simulator.
 
@@ -85,10 +87,10 @@ These were tested on the ten usual circuits, with pace from qualifying only. The
 
 | Version | 2024 (seen, 10 races) | 2025 (10 races) | 2026 (8 races) |
 |---|---|---|---|
-| First version, learning from the previous year | 2.19 | 2.09 | 1.81 |
-| + all past seasons | same | 2.03 | 1.79 |
-| + late drop in tyre grip | 2.25 | 2.06 | 1.78 |
-| + measured overtaking | 2.26 | 2.29 | 1.85 |
+| First version, learning from the previous year | 2.20 | 2.09 | 1.81 |
+| + all past seasons | same | 2.03 | 1.80 |
+| + late drop in tyre grip | 2.23 | 2.05 | 1.79 |
+| + measured overtaking | 2.26 | 2.27 | 1.86 |
 | Starting grid | 2.39 | 1.95 | 1.95 |
 
 - **All past seasons:** kept, because it fixes races such as Jeddah 2024, where nearly everyone stopped on the same lap and wear could not be separated from fuel burn.
@@ -106,7 +108,8 @@ These were tested on the ten usual circuits, with pace from qualifying only. The
 - **Assumed, not measured:** a safety car lasts four laps and halves the cost of a stop.
 - **Left out:** weather, red flags, virtual safety cars, team orders and penalties.
 - **Year to year:** the tyre compounds brought to a circuit can change between seasons.
-- **What counts as a stop:** tyre changes under a red flag do not. Nor do the extra stints OpenF1 lists when a race ends behind the safety car.
+- **What counts as a stop:** tyre changes under a red flag do not. Nor do trips through the pit lane on the same tyres, which OpenF1 also lists as stints.
+- **Corrected in December 2026:** OpenF1 words red flags differently in 2026, so tyre changes under four of them had counted as stops. Fixing this changed the real count for Monaco, Zandvoort, Monza and Mexico City. The simulator still gets 27 of 40, but copying the last race rose from 21 to 23.
 
 ## Next steps
 

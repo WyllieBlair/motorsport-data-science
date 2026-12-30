@@ -73,7 +73,7 @@ def describe(circuits: list[str], before: int, pool) -> dict:
 def winning_time(year: int, circuit: str) -> float | None:
     """Median race time of the finishers on the lead lap, or None after a safety car or red flag."""
     messages = openf1.get("race_control", session_key=openf1.session_key(year, circuit, "Race"))
-    if openf1.safety_cars(year, circuit) or messages["message"].str.startswith("RED FLAG").any():
+    if openf1.safety_cars(year, circuit) or openf1.red_flags(messages).any():
         return None
     laps, result = openf1.race_laps(year, circuit), openf1.race_result(year, circuit)
     full = result[result["Finished"] & (result["Laps"] == result["Laps"].max())]["Driver"]

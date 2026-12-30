@@ -21,7 +21,8 @@ export function trackPeriods(messages) {
   for (const m of [...messages].sort((a, b) => seconds(a.date) - seconds(b.date))) {
     const text = String(m.message).toUpperCase(), time = seconds(m.date);
     let kind = null;
-    if (m.flag === 'RED') kind = 'RED';
+    // From 2026 only the text says that a race is stopped, not the flag.
+    if (m.flag === 'RED' || text.startsWith('RED FLAG')) kind = 'RED';
     else if (text.includes('DEPLOYED') && /VIRTUAL SAFETY CAR|VSC/.test(text)) kind = 'VSC';
     else if (text.includes('DEPLOYED') && text.includes('SAFETY CAR')) kind = 'SC';
     if (kind) {
@@ -44,10 +45,26 @@ export function penalties(messages) {
   });
 }
 
+// Tells which pit lane trips kept the same tyres. OpenF1 starts a stint on every trip, but tyre age
+// carries on. Where the garages are past the finish line, that stint starts a lap before the trip,
+// so the usual difference in the race is found first. A trip with no matching stint is a stop.
+export function keptTyres(stints, pits) {
+  const ends = new Map(), last = new Map();
+  for (const s of [...stints].sort((a, b) => a.lap_start - b.lap_start)) {
+    const before = last.get(s.driver_number), fitted = s.lap_start - s.tyre_age_at_start;
+    if (before) ends.set(`${s.driver_number} ${before.lap_end}`, before.compound === s.compound && before.fitted === fitted);
+    last.set(s.driver_number, { ...s, fitted });
+  }
+  const at = (p, k) => ends.get(`${p.driver_number} ${p.lap_number + k}`);
+  const matches = k => pits.filter(p => at(p, k) !== undefined).length;
+  const order = [0, -1, 1].sort((a, b) => matches(b) - matches(a));
+  return p => order.map(k => at(p, k)).find(v => v !== undefined) ?? false;
+}
+
 export function buildRace({ laps, stints, drivers, pits, messages }) {
   const cars = new Map(drivers.map(d => [d.driver_number, {
     number: d.driver_number, name: d.name_acronym, full: d.full_name, team: d.team_name,
-    end: [], time: [], tyre: [], age: [], pit: [], penalties: [],
+    end: [], time: [], tyre: [], age: [], pit: [], visits: [], penalties: [],
   }]));
   const sorted = [...laps].sort((a, b) => a.lap_number - b.lap_number);
   for (const lap of sorted) {
@@ -69,13 +86,23 @@ export function buildRace({ laps, stints, drivers, pits, messages }) {
       car.age[n] = s.tyre_age_at_start + n - s.lap_start + 1;
     }
   }
-  for (const p of pits) cars.get(p.driver_number)?.pit.push(p.lap_number);
+  const periods = trackPeriods(messages);
+  const kept = keptTyres(stints, pits);
+  for (const p of pits) {
+    const car = cars.get(p.driver_number), n = p.lap_number;
+    if (!car) continue;
+    // Behind a safety car the whole field can be sent through the pit lane. That is not a stop.
+    // `visits` also has pit lane trips under green without new tyres, such as for a penalty.
+    const slow = periods.some(q => q.start <= car.end[n] && car.end[n] < q.end);
+    if (!kept(p)) car.pit.push(n);
+    if (!kept(p) || !slow) car.visits.push(n);
+  }
   for (const p of penalties(messages)) cars.get(p.number)?.penalties.push(p);
   const list = [...cars.values()].filter(c => c.end.some(Number.isFinite));
   const total = Math.max(...list.map(c => c.end.findLastIndex(Number.isFinite)));
   // When each lap was first completed, by whoever was leading.
   const first = Array.from({ length: total + 1 }, (_, n) => Math.min(...list.map(c => c.end[n]).filter(Number.isFinite)));
-  return { cars: list, total, first, periods: trackPeriods(messages), usual: median(list.flatMap(c => c.time)) };
+  return { cars: list, total, first, periods, usual: median(list.flatMap(c => c.time)) };
 }
 
 const statusAt = (race, time) => race.periods.find(p => p.start <= time && time < p.end)?.kind ?? 'GREEN';
@@ -83,7 +110,7 @@ const touched = (race, start, end) => race.periods.some(p => p.start < end && p.
 
 // Seconds of time penalty announced by then and not yet served. They are served at the next stop.
 const owed = (car, done, time) => car.penalties
-  .filter(p => p.time <= time && !car.pit.some(n => n <= done && car.end[n] > p.time))
+  .filter(p => p.time <= time && !car.visits.some(n => n <= done && car.end[n] > p.time))
   .reduce((sum, p) => sum + p.seconds, 0);
 
 // The order after a lap, from line crossings up to that point only.
@@ -105,7 +132,7 @@ export function snapshot(race, lap) {
       penalty: owed(car, done, lead),
       last: car.time[done], tyre: car.tyre[done], age: car.age[done],
       stops: car.pit.filter(n => n < done || (n === done && car.end[done] <= until)).length,
-      inPit: car.pit.includes(done),
+      inPit: car.visits.includes(done),
     });
   }
   rows.sort((a, b) => b.done - a.done || a.end - b.end);
@@ -124,7 +151,7 @@ export function stopLosses(race, upTo = race.total) {
     for (const lap of car.pit) {
       const two = c => c.time[lap] + c.time[lap + 1];
       if (lap < 2 || lap + 1 > upTo || !Number.isFinite(two(car))) continue;
-      const others = race.cars.filter(c => c !== car && !c.pit.some(n => Math.abs(n - lap) <= 1)).map(two);
+      const others = race.cars.filter(c => c !== car && !c.visits.some(n => Math.abs(n - lap) <= 1)).map(two);
       if (others.filter(Number.isFinite).length < 3) continue;
       const loss = two(car) - median(others), start = car.end[lap] - car.time[lap];
       if (loss > HALTED * race.usual || race.periods.some(p => p.kind === 'RED' && p.start < car.end[lap + 1] && p.end > start)) continue;
@@ -196,7 +223,7 @@ export const cautionChance = (rate, laps) => 1 - (1 - rate) ** laps;
 export function recentPace(race, name, lap, count = 3) {
   const car = race.cars.find(c => c.name === name), times = [];
   for (let n = lap; n > 1 && n > lap - 8 && times.length < count; n--) {
-    if (!Number.isFinite(car.time[n]) || car.pit.includes(n) || car.pit.includes(n - 1)) continue;
+    if (!Number.isFinite(car.time[n]) || car.visits.includes(n) || car.visits.includes(n - 1)) continue;
     if (!touched(race, car.end[n] - car.time[n], car.end[n])) times.push(car.time[n]);
   }
   return times.length === count ? times.reduce((a, b) => a + b) / count : NaN;

@@ -4,13 +4,13 @@
   "stage": "The race",
   "row": {
     "answer": "Mostly one thing: where the car comes out if it stops now.",
-    "figure": "0.99",
+    "figure": "1.02",
     "measure": "places out on average",
-    "basis": "907 real stops in 2025 and 2026"
+    "basis": "896 real stops in 2025 and 2026"
   },
   "question": "What would a strategist need to see, lap by lap, in a replayed race?",
   "status": "First results",
-  "finding": "Replay any 2025 or 2026 Grand Prix and see where each car would come out if it made a pit stop. On 907 real stops the forecast was about one place out on average, against 2.2 for assuming the usual drop.",
+  "finding": "Replay any 2025 or 2026 Grand Prix and see where each car would come out if it made a pit stop. On 896 real stops the forecast was about one place out on average, against 2.2 for assuming the usual drop.",
   "image": "assets/pit-wall.png",
   "alt": "The dashboard on lap 18 of the 2025 Japanese Grand Prix, forecasting that Norris would drop from second to ninth.",
   "lead": {

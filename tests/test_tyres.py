@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from racelab.openf1 import caution_periods
+from racelab.openf1 import caution_periods, join_stints, without_new_tyres
 from racelab.tyres import (
     DROP_LAPS, clean_laps, degradation, drop_rate, fit, fit_races, late_drop, pool, stint_table,
     typical_life, validate,
@@ -70,12 +70,26 @@ def test_caution_periods_close_on_the_matching_clear():
         (260, "CLEAR", "Track", None, "TRACK CLEAR"),
         (300, None, None, None, "VSC DEPLOYED"),
         (340, "GREEN", "Track", None, "GREEN LIGHT"),
+        (400, None, None, None, "RED FLAG - RACE SUSPENDED"),  # as worded from 2026
+        (900, "GREEN", "Track", None, "GREEN LIGHT - PIT EXIT OPEN"),
     ]
     messages = pd.DataFrame(rows, columns=["date", "flag", "scope", "sector", "message"])
     messages["date"] = [(base + pd.Timedelta(seconds=s)).isoformat() for s in messages["date"]]
     start = base.timestamp()
     periods = [(a - start, b - start) for a, b in caution_periods(messages)]
-    assert periods == [(0, 20), (100, 260), (300, 340)]
+    assert periods == [(0, 20), (100, 260), (300, 340), (400, 900)]
+
+
+def test_a_trip_through_the_pit_lane_on_the_same_tyres_is_not_a_new_stint():
+    stints = pd.DataFrame(
+        [(1, 1, 1, 9, "HARD", 0), (1, 2, 10, 20, "HARD", 9), (1, 3, 21, 30, "HARD", 0), (2, 1, 1, 9, "HARD", 0),
+         (2, 2, 10, 30, "SOFT", 9)],
+        columns=["driver_number", "stint_number", "lap_start", "lap_end", "compound", "tyre_age_at_start"])
+    assert join_stints(stints)["stint_number"].tolist() == [1, 1, 2, 1, 2]
+    assert without_new_tyres(stints, {(1, 9), (1, 20), (2, 9)}) == {(1, 9)}
+    # Garages past the finish line: the visit is recorded a lap after the stint ends.
+    assert without_new_tyres(stints, {(1, 10), (1, 21), (2, 10)}) == {(1, 10)}
+    assert without_new_tyres(stints, {(1, 15)}) == set()  # no stint recorded
 
 
 def test_a_race_that_cannot_separate_wear_from_fuel_does_no_harm(race):

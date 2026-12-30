@@ -51,14 +51,51 @@ def seconds(dates: pd.Series) -> pd.Series:
     return (pd.to_datetime(dates, format="ISO8601", utc=True) - pd.Timestamp(0, tz="UTC")).dt.total_seconds()
 
 
+def red_flags(messages: pd.DataFrame) -> pd.Series:
+    """Which messages stop the session. From 2026 only the text says so, not the flag column."""
+    return messages["flag"].eq("RED") | messages["message"].astype(str).str.upper().str.startswith("RED FLAG")
+
+
+def join_stints(stints: pd.DataFrame) -> pd.DataFrame:
+    """Join stints that carry on with the same tyres, so each new stint means new tyres.
+
+    OpenF1 starts a stint whenever a car passes through the pit lane, even when
+    the whole field is sent through it behind a safety car.
+    """
+    stints = stints.sort_values(["driver_number", "stint_number"])
+    # Lap number and tyre age rise together, so this only changes with the tyres.
+    fitted = stints["lap_start"] - stints["tyre_age_at_start"]
+    before = stints.assign(Fitted=fitted).groupby("driver_number")[["compound", "Fitted"]].shift()
+    changed = (stints["compound"] != before["compound"]) | (fitted != before["Fitted"])
+    return stints.assign(stint_number=changed.groupby(stints["driver_number"]).cumsum())
+
+
+def without_new_tyres(stints: pd.DataFrame, pit_laps: set[tuple[int, int]]) -> set[tuple[int, int]]:
+    """The trips into the pit lane, by car and lap, where the tyres stayed on.
+
+    Where the garages are past the finish line, OpenF1 starts the new stint a lap
+    before the pit visit, so the usual difference in each race is found first. A
+    visit with no matching stint counts as a stop, because some stints are missing.
+    """
+    joined = join_stints(stints)
+    following = joined.groupby("driver_number")["stint_number"].shift(-1)
+    kept = {(car, lap): number == after for car, lap, number, after in
+            zip(joined["driver_number"], joined["lap_end"], joined["stint_number"], following) if after == after}
+    usual = max((0, -1, 1), key=lambda k: sum((car, lap + k) in kept for car, lap in pit_laps))
+    order = sorted((0, -1, 1), key=lambda k: k != usual)
+    return {(car, lap) for car, lap in pit_laps
+            if next((kept[car, lap + k] for k in order if (car, lap + k) in kept), False)}
+
+
 def caution_periods(messages: pd.DataFrame) -> list[tuple[float, float]]:
     """Start and end times of yellow flags, safety cars and red flags."""
     open_since: dict = {}  # a yellow's sector number, or "track"
     periods = []
-    for row in messages.assign(Time=seconds(messages["date"])).sort_values("Time").itertuples():
+    timed = messages.assign(Time=seconds(messages["date"]), Red=red_flags(messages))
+    for row in timed.sort_values("Time").itertuples():
         text = str(row.message).upper()
         deployed = ("SAFETY CAR" in text or "VSC" in text) and "DEPLOYED" in text
-        if deployed or row.flag == "RED":
+        if deployed or row.Red:
             open_since.setdefault("track", row.Time)
         elif row.flag in ("YELLOW", "DOUBLE YELLOW"):
             open_since.setdefault("track" if row.scope == "Track" else row.sector, row.Time)
@@ -80,10 +117,15 @@ def session_key(year: int, circuit: str, name: str) -> int:
 
 
 def race_laps(year: int, circuit: str) -> pd.DataFrame:
-    """One row per driver per lap."""
+    """One row per driver per lap.
+
+    `PitIn` marks laps that end in the pit lane. `NewTyres` leaves out those where the
+    car is known to have kept its tyres, such as for a penalty.
+    """
     key = session_key(year, circuit, "Race")
     laps = get("laps", session_key=key)
-    stints = get("stints", session_key=key)
+    recorded = get("stints", session_key=key)
+    stints = join_stints(recorded)
     names = get("drivers", session_key=key).set_index("driver_number")["name_acronym"]
 
     laps["Start"] = seconds(laps["date_start"])
@@ -91,6 +133,7 @@ def race_laps(year: int, circuit: str) -> pd.DataFrame:
     laps = laps.merge(stints[["driver_number", "stint_number", "lap_start", "lap_end",
                               "compound", "tyre_age_at_start"]], on="driver_number")
     laps = laps[laps["lap_number"].between(laps["lap_start"], laps["lap_end"])]
+    laps = laps.drop_duplicates(["driver_number", "lap_number", "stint_number"])
     try:
         pits = get("pit", session_key=key)
         pit_laps = set(zip(pits["driver_number"], pits["lap_number"]))
@@ -101,6 +144,8 @@ def race_laps(year: int, circuit: str) -> pd.DataFrame:
         last = stints.groupby("driver_number")["stint_number"].transform("max")
         ended = stints[stints["stint_number"] < last]
         pit_laps = set(zip(ended["driver_number"], ended["lap_end"]))
+
+    changes = pit_laps - without_new_tyres(recorded, pit_laps)
 
     green = pd.Series(True, index=laps.index)
     for start, end in caution_periods(get("race_control", session_key=key)):
@@ -116,6 +161,7 @@ def race_laps(year: int, circuit: str) -> pd.DataFrame:
         "LapTime": laps["lap_duration"],
         "Time": laps["Time"],
         "PitIn": [pair in pit_laps for pair in zip(laps["driver_number"], laps["lap_number"])],
+        "NewTyres": [pair in changes for pair in zip(laps["driver_number"], laps["lap_number"])],
         "PitOut": laps["is_pit_out_lap"].astype(bool),
         "Green": green,
     })

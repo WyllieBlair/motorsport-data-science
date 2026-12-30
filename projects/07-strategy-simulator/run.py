@@ -87,18 +87,14 @@ def study(job):
 def actual_stops(year: int, circuit: str) -> int:
     """Most common number of stops among the top ten finishers.
 
-    Tyres changed while the race was stopped by a red flag do not count, nor do
-    stints that only continue the one before, which OpenF1 adds when a race
-    finishes behind the safety car.
+    Tyres changed while the race was stopped by a red flag do not count.
     """
     laps = openf1.race_laps(year, circuit)
     messages = openf1.get("race_control", session_key=openf1.session_key(year, circuit, "Race"))
-    red = messages.loc[messages["flag"] == "RED", "lap_number"]
+    red = messages.loc[openf1.red_flags(messages), "lap_number"]
     top = openf1.race_result(year, circuit).nsmallest(10, "Position")["Driver"]
-    laps = laps[laps["Driver"].isin(top)].sort_values(["Driver", "LapNumber"])
-    after = laps.groupby("Driver")[["Stint", "Compound", "TyreLife"]].shift(-1)
-    same_tyre = (after["Compound"] == laps["Compound"]) & (after["TyreLife"] == laps["TyreLife"] + 1)
-    ends = laps[after["Stint"].notna() & (after["Stint"] != laps["Stint"]) & ~same_tyre]
+    ends = laps[laps["Driver"].isin(top)].groupby(["Driver", "Stint"])["LapNumber"].max().reset_index()
+    ends = ends[ends["Stint"] < ends.groupby("Driver")["Stint"].transform("max")]
     ends = ends[[not any(abs(end - lap) <= 1 for lap in red) for end in ends["LapNumber"]]]
     return int(ends.groupby("Driver").size().reindex(top, fill_value=0).mode()[0])
 

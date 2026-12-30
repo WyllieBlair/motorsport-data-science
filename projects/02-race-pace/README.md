@@ -53,7 +53,7 @@ The driver with the best average pace was Verstappen in 2023, Norris in 2024 and
 ## Method
 
 1. **Choose races.** Of the 93 races held from 2023 to 2026, 19 are left out. Eight were wet. In ten, tyre wear cannot be told apart from fuel burn, usually because everyone stopped at about the same time. In one, Miami 2025, almost half the laps are missing from the data.
-2. **Clean:** use the rules from the [tyre degradation model](../04-tyre-degradation), which drop first laps, pit laps, laps not run under green and laps over 3% slower than the driver's median. This keeps 68,214 of 84,049 laps. A driver needs 15 clean laps to be ranked.
+2. **Clean:** use the rules from the [tyre degradation model](../04-tyre-degradation), which drop first laps, pit laps, laps not run under green and laps over 3% slower than the driver's median. This keeps 68,244 of 84,049 laps. A driver needs 15 clean laps to be ranked.
 3. **Adjust:** the tyre model gives each driver a pace level, comparing them on the same tyre, tyre age and race lap, and in clear air.
 4. **Measure the doubt:** refit the model 1,000 times on resampled ten-lap blocks. A gap is called clear when its 95% interval does not include zero.
 
