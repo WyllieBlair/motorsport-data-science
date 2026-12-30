@@ -107,6 +107,8 @@ The lab is plain Docker Compose. Each host is a small Python program, so the who
 - The SSH services use the `asyncssh` library rather than OpenSSH, only because the build environment cannot install system packages. They speak the real SSH protocol, and the weaknesses they carry — password authentication, password reuse, commands that drop to an unprivileged user who then finds a SUID escape — are exactly the ones a real server would have.
 - The **attacker** box carries a hand-written TCP port scanner (so the lab needs no `nmap`), `requests` for the web exploit, and `paramiko` for SSH. The whole chain is one script, `exploit.py`, which runs unchanged against both builds and reports how far it got.
 
+The libraries are pinned to current, patched versions. None of the lab's weaknesses come from an out-of-date dependency: they are all the deliberate, application-level mistakes above (the SQL injection, the weak hashing, the reused passwords, the flat path inward and the SUID interpreter).
+
 ## Problems I ran into
 
 ### The build environment blocks the OS package mirrors

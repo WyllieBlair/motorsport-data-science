@@ -16,7 +16,7 @@
 [4] pivoting through the portal to the internal server
     direct attacker -> intranet:22 : no route (segmented off from the edge)
     WHOAMI swebb
-    SUID -rwsr-xr-x 1 root root 14472 Dec 30 12:51 /opt/pitreport
+    SUID -rwsr-xr-x 1 root root 14472 Dec 30 21:47 /opt/pitreport
     TROPHY APEX{customer_database_reached_by_chaining_weak_controls}
     CUSTOMERS 8 records, total annual fee 324000
       - Northgate Motorsport Team Y1 48000
