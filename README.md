@@ -9,6 +9,7 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Pit wall dashboard](projects/14-pit-wall-dashboard) | What would a strategist need to see, lap by lap, in a replayed race? |
 | [Driver versus car performance](projects/05-driver-vs-car) | How much of a result is the driver, and how much is the car? |
 | [Pit stop and undercut analysis](projects/06-undercut-analysis) | When does stopping before a rival (an undercut) work, and what is it worth? |
+| [Pit stop prediction with machine learning](projects/20-pit-stop-prediction) | Can machine learning see a rival's pit stop coming? |
 | [Qualifying telemetry comparison](projects/03-qualifying-telemetry) | Where on the lap does one driver gain time on another? |
 | [Tyre degradation model](projects/04-tyre-degradation) | How much time does each tyre compound lose per lap, once fuel burn is separated out? |
 | [Sensor anomaly detection](projects/11-sensor-anomaly-detection) | How quickly can a failing sensor be caught without false alarms? |

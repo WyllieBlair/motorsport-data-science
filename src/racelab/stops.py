@@ -41,7 +41,7 @@ def track_periods(messages: pd.DataFrame) -> list[tuple[str, float, float]]:
     periods, kind_now, since = [], None, 0.0
     for row in messages.assign(Time=openf1.seconds(messages["date"])).sort_values("Time").itertuples():
         text, kind = str(row.message).upper(), None
-        if row.flag == "RED":
+        if row.flag == "RED" or text.startswith("RED FLAG"):  # in 2026 only the message says so
             kind = "RED"
         elif "DEPLOYED" in text and ("VIRTUAL SAFETY CAR" in text or "VSC" in text):
             kind = "VSC"
@@ -70,8 +70,12 @@ def race_rows(laps: pd.DataFrame, periods: list[tuple[str, float, float]], teams
     compound = grid("Compound")
     pit = grid("PitIn") == True  # noqa: E712  (missing laps are not stops)
     total = len(end)
-    changed = np.zeros_like(pit)
-    changed[:-1] = pit[:-1] & (stint[1:] > stint[:-1])
+    # Behind a safety car the whole field can be sent through the pit lane, and the source calls
+    # that a new stint. It is only a stop if the car comes out on different tyres.
+    fresh = np.zeros_like(pit)
+    fresh[:-1] = (stint[1:] > stint[:-1]) & ~((compound[1:] == compound[:-1]) & (age[1:] == age[:-1] + 1))
+    changed = pit & fresh
+    sets = np.vstack([np.zeros(len(names), dtype=int), fresh.cumsum(axis=0)[:-1]])  # tyre changes before each lap
     lap_of = np.arange(1, total + 1)[:, None]
 
     rows = []
@@ -103,14 +107,14 @@ def race_rows(laps: pd.DataFrame, periods: list[tuple[str, float, float]], teams
 
             used = {c for c in compound[: n + 1, d] if isinstance(c, str)}
             caution = next(((k, s) for k, s, e in periods if k != "RED" and s <= now < e), (None, now))
-            own = took[: n + 1, d][stint[: n + 1, d] == stint[n, d]]
+            own = took[: n + 1, d][sets[: n + 1, d] == sets[n, d]]
             field = took[latest[racing], np.flatnonzero(racing)]
             rows.append({
                 "Driver": name, "Lap": n + 1, "Stop": bool(changed[window, d].any()),
                 "NextLap": bool(changed[n + 1, d]),
                 "Age": age[n, d], "Compound": compound[n, d],
                 "Soft": compound[n, d] == "SOFT", "Medium": compound[n, d] == "MEDIUM", "Hard": compound[n, d] == "HARD",
-                "Changes": stint[n, d] - np.nanmin(stint[:, d]), "NeedsOther": len(used) == 1,
+                "Changes": sets[n, d], "NeedsOther": len(used) == 1,
                 "LapsLeft": total - n - 1, "RaceShare": (n + 1) / total, "AgeAtFlag": age[n, d] + total - n - 1,
                 "SafetyCar": caution[0] == "SC", "VirtualSafetyCar": caution[0] == "VSC",
                 "CautionLaps": (now - caution[1]) / usual if caution[0] else -1,

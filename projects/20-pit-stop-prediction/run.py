@@ -143,9 +143,10 @@ def plot_scores(scores: pd.DataFrame, rate: float) -> None:
     for i, value in enumerate(values):
         ax.text(value + 0.7, i, f"{value:.0f}%", va="center", color=NAVY, fontweight="bold")
     ax.axvline(100 * rate, color=NAVY, lw=1, ls=(0, (4, 3)))
-    ax.annotate("Guessing", (100 * rate, -0.5), xytext=(4, 2), textcoords="offset points", color=NAVY, fontsize=9)
+    ax.annotate("Guessing", (100 * rate, 1), xycoords=("data", "axes fraction"), xytext=(0, 3),
+                textcoords="offset points", ha="center", color=NAVY)
     ax.invert_yaxis()
-    ax.set_xticks([0, 10, 20, 30, 40, 50], ["0%", "10%", "20%", "30%", "40%", "50%"])
+    ax.set_xticks([0, 10, 20, 30, 40], ["0%", "10%", "20%", "30%", "40%"])
     ax.set_xlabel("Warnings that were right, with the same number of warnings each", color=NAVY)
     save(fig, "pit-stop-prediction-scores.png")
 

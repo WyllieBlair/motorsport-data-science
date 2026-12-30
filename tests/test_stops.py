@@ -73,6 +73,16 @@ def test_cautions_are_inputs_and_red_flags_are_left_out():
     assert not set(red.loc[red["Driver"] == "AAA", "Lap"]) & {3, 4, 5}  # a free tyre change was possible
 
 
+def test_driving_through_the_pit_lane_is_not_a_stop():
+    laps = race()
+    through = laps["LapNumber"] == 25  # everyone follows the safety car through, on the same tyres
+    laps.loc[through, "PitIn"] = True
+    laps.loc[laps["LapNumber"] > 25, "Stint"] = 3
+    table = race_rows(laps, [], TEAMS)
+    assert not table.loc[table["Lap"] >= 20, "Stop"].any()
+    assert row(table, "AAA", 28)["Changes"] == 1 and row(table, "AAA", 28)["StopsLast3"] == 0
+
+
 def test_track_periods_read_both_wordings():
     messages = pd.DataFrame({
         "date": [f"2026-05-01T13:0{i}:00+00:00" for i in range(5)],
@@ -80,6 +90,8 @@ def test_track_periods_read_both_wordings():
         "flag": [None, None, None, None, "RED"], "scope": [None] * 5,
     })
     assert [p[0] for p in track_periods(messages)] == ["SC", "VSC", "RED"]
+    without_flag = messages.assign(flag=None).replace("RED FLAG", "RED FLAG - RACE SUSPENDED")  # as in 2026
+    assert [p[0] for p in track_periods(without_flag)] == ["SC", "VSC", "RED"]
 
 
 def test_age_rule_learns_when_tyres_are_changed():
