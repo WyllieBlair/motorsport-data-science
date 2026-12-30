@@ -23,10 +23,24 @@ body{color-scheme:light;--soft:#4a636b;--line:#c3d5db;--rule:#025f73;background:
 .reached b{color:var(--navy)}
 .stage .empty{max-width:none;margin:0;padding-top:20px;border-top:2px solid var(--navy)}
 @media(max-width:640px){
-.bar .in{flex-wrap:nowrap}
-.brand,.bar nav{width:auto}
+.bar:not(:has(.menu)) .in{flex-wrap:nowrap}
+.bar:not(:has(.menu)) :is(.brand,nav){width:auto}
 #cipher-status{min-height:4.8em}
 .cipher-values b{font-size:19px}
 #cipher-actions .button{padding:12px 14px;font-size:15px}
 }
 @media(max-width:359px){.portfolio-switch svg{display:none}}
+/* Project pages, menus and the list of finished projects. */
+.menu-panel{background:var(--white)}
+.menu-panel strong,.bar .menu summary:hover,.menu-panel [aria-current]{color:var(--teal)}
+header.title{color:var(--white)}
+header.title .pill:not(.interactive,.in-progress){color:var(--white)}
+header.title .interactive{color:var(--navy)}
+header.title .quiet{color:var(--white)}
+header.title .button:hover{background:var(--white);border-color:var(--white);color:var(--navy)}
+header.title :focus-visible{outline-color:var(--white)}
+.contents a:hover,.contents a[aria-current]{color:var(--teal)}
+.stage li:hover{background:#e6f0f4}
+.stage .rows .figure{color:var(--navy)}
+.page .panel{padding:0}
+.how li::before{background:var(--navy);color:var(--white)}

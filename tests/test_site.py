@@ -7,7 +7,11 @@ from pathlib import Path
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_site import DOCS, STAGES, about, build, load_glossary, load_projects, site_link, tool_page  # noqa: E402
+from build_site import DOCS, SIDES, STAGES, about, build, load_glossary, load_projects, navigation, project_page, security_list, site_link, tool_page  # noqa: E402
+
+
+def both_sides():
+    return [project for side in SIDES for project in load_projects(side)]
 
 
 def test_every_project_folder_gets_a_page(tmp_path):
@@ -54,7 +58,7 @@ def test_wrong_addresses_get_a_page_that_works_at_any_depth(tmp_path):
 
 
 def test_planned_projects_show_no_results():
-    for project in load_projects():
+    for project in both_sides():
         if project["status"] == "Planned":
             assert "finding" not in project
             assert "**Answer:** none yet" in (project["folder"] / "README.md").read_text(encoding="utf-8")
@@ -70,7 +74,7 @@ def test_readme_links_become_site_links():
 
 def test_main_readme_lists_every_project():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert all(f"(projects/{p['folder'].name})" in text for p in load_projects())
+    assert all(f"(projects/{p['folder'].name})" in text for p in both_sides())
 
 
 def test_built_pages_load_nothing_from_other_sites(tmp_path):
@@ -101,7 +105,7 @@ def test_homepage_asks_every_question_once_in_order(tmp_path):
 
 def test_key_numbers_match_the_project_page():
     """A result that changes in the answer, finding or image text must change on the homepage too."""
-    for project in load_projects():
+    for project in both_sides():
         readme = (project["folder"] / "README.md").read_text(encoding="utf-8")
         text = re.search(r"\*\*Answer:\*\*.+", readme)[0] + project.get("finding", "") + project.get("alt", "")
         for number in re.findall(r"\d[\d,.]*", project.get("row", {}).get("figure", "")):
@@ -111,7 +115,7 @@ def test_key_numbers_match_the_project_page():
 def test_newcomers_get_every_term_explained(tmp_path):
     build(tmp_path)
     used = set()
-    for project in load_projects():
+    for project in both_sides():
         html = (tmp_path / "projects" / project["slug"] / "index.html").read_text(encoding="utf-8")
         assert project["terms"]
         assert all(f"<dt>{term}</dt>" in html for term in project["terms"])
@@ -160,7 +164,9 @@ def test_the_saved_race_has_everything_the_pages_ask_for():
 
 
 def test_every_page_links_every_interactive_page(tmp_path):
-    folders = {p.parent.name for p in DOCS.glob("*/index.html")} - {"security"}  # built, and not a project
+    tools = json.loads((ROOT / "scripts" / "templates" / "tools.json").read_text(encoding="utf-8"))
+    motorsport = {p["slug"] for p in load_projects()}
+    folders = {name for name, about_tool in tools.items() if about_tool["project"] in motorsport}
     build(tmp_path)
     for page in [tmp_path / "index.html", *(DOCS / name / "index.html" for name in folders)]:
         menu = re.search(r"<summary>Try it yourself</summary>(.+?)</details>", page.read_text(encoding="utf-8"), re.S)[1]
@@ -169,17 +175,20 @@ def test_every_page_links_every_interactive_page(tmp_path):
 
 
 def test_every_interactive_page_says_how_to_use_it():
-    projects = load_projects()
+    tools = json.loads((ROOT / "scripts" / "templates" / "tools.json").read_text(encoding="utf-8"))
+    sides = [load_projects(side) for side in SIDES]
     for page in DOCS.glob("*/index.html"):
         if page.parent.name != "security":  # built, and not a project
             html = page.read_text(encoding="utf-8")
             assert 'class="how"' in html and 'class="behind"' in html, page
+            slug = tools[page.parent.name]["project"]
+            projects = next(side for side in sides if any(p["slug"] == slug for p in side))
             assert html == tool_page(html, page.parent.name, projects), f"{page}: run scripts/build_site.py and commit it"
 
 
 def test_project_pages_start_plainly_and_fold_the_details(tmp_path):
     build(tmp_path)
-    for project in load_projects():
+    for project in both_sides():
         html = (tmp_path / "projects" / project["slug"] / "index.html").read_text(encoding="utf-8")
         article = html.partition('<article class="panel">')[2].partition("</article>")[0]
         assert article.strip().startswith('<p class="plain">'), project["title"]
@@ -201,7 +210,7 @@ def test_every_page_can_switch_portfolio(tmp_path):
         to, href = re.search(r'class="portfolio-switch" data-to="(\w+)" href="([^"]+)"', html).groups()
         target = (page.parent / href).resolve()
         home = tmp_path.resolve() if tmp_path in page.parents else DOCS.resolve()
-        on_security = page.parent.name == "security"
+        on_security = 'assets/security.css' in html.partition("</head>")[0]
         assert (to, target) == (("motorsport", home) if on_security else ("security", home / "security")), page
         assert "assets/switch.js" in html.partition("</head>")[0], f"{page}: the switch must load in the head"
 
@@ -215,3 +224,20 @@ def test_both_sides_say_what_is_being_worked_on(tmp_path):
         assert work[side]
         for entry in work[side]:
             assert all(entry[key] in section for key in ("title", "stage", "now", "goal"))
+
+
+def test_security_projects_stay_on_their_own_side():
+    """A made-up project, because this must hold before the first real one and after it."""
+    folder = ROOT / "projects" / "01-results-database"
+    project = {"title": "Example & co", "order": 1, "question": "Is it safe?", "status": "First results", "side": "security",
+               "finding": "Yes.", "row": {"answer": "Yes.", "figure": "1", "measure": "test", "basis": "One"},
+               "plain": "An example.", "demo": "example/", "tool": "Try the example", "folder": folder, "slug": "example"}
+    html = security_list([project])
+    assert 'href="../projects/example/"' in html and 'href="../example/"' in html
+    assert "None yet" in security_list([])
+    html = project_page([project], 0)
+    assert 'class="brand" href="../../security/"' in html and 'href="../../security/#projects"' in html
+    assert "assets/security.css" in html and "openf1.org\">OpenF1</a>. This" not in html
+    links = navigation([project], "../")
+    assert 'href="../projects/example/">Example &amp; co' in links and 'href="../example/">Try the example' in links
+    assert not {p["slug"] for p in load_projects()} & {p["slug"] for p in load_projects("security")}
