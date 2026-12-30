@@ -28,73 +28,9 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 
 ### Cyber security
 
+These are on the site's cyber security side.
+
 | Project | Question |
 |---|---|
+| [Security test of this website](projects/25-site-security) | Could someone attack this website? |
 | [Which vulnerabilities to fix first](projects/32-vulnerability-priority) | With tens of thousands of security holes waiting, which should be fixed first? |
-
-### Earlier work
-
-These are no longer on the site. Their code and results are still here, and other projects use some of them.
-
-| Project | Question |
-|---|---|
-| [Safety car probability model](projects/08-safety-car-probability) | How likely is a safety car on any given lap at each circuit? |
-| [Trackside computer vision](projects/13-trackside-vision) | Can gaps and racing lines be measured from video? |
-| [Bathurst 1000 starting place](projects/16-bathurst-grid) | How much does the starting place matter in the Bathurst 1000? |
-| [Supercars driver ratings](projects/17-supercars-driver-ratings) | Who are the best Supercars drivers once the car is taken out? |
-
-Every project has a folder in `projects/`. Its README says whether there are results yet.
-
-## Run it
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-pytest -q
-```
-
-Each project's README explains how to reproduce its results. Data is downloaded on first use and kept in `data/`. Code shared between projects is in `src/racelab/`.
-
-OpenF1's data is licensed CC BY-NC-SA 4.0, for non-commercial use. One race and two qualifying laps from it are kept in `docs/assets/saved/`, under the same licence, so the interactive pages still work while OpenF1 is closed. `scripts/fetch_saved_race.py` makes them. The track widths and lines in the lap time and racing line projects come from the TUM racetrack database. The shapes of five Australian circuits are © OpenStreetMap contributors, under the ODbL.
-
-## Update the portfolio site
-
-Each project's page is made from its own folder, so projects can be worked on separately:
-
-- `project.json` holds the project's row on the homepage: `title`, `order`, `stage`, `question` and `status` (`Planned`, `In progress` or `First results`). `stage` is the part of a race weekend it belongs to: `Setting up the car`, `Qualifying`, `The race` or `After the flag`.
-- Once there is a result, add `finding` (a sentence or two, shown when the page is shared) and `row`: a short `answer`, one key `figure`, its `measure`, and its `basis`, which is what it was tested on. The numbers in `figure` must also be in the README's answer, the `finding` or the `alt` text. Add `image` (a file in `docs/`), `alt` (its description) and, if there is an interactive page in `docs/`, `demo`.
-- `order` is the project's place within its stage, strongest first. `lead` puts an interactive project in the band at the top of the homepage, with a `title`, a `text`, the words on its `button` and a `phone` picture.
-- `start` puts a project in the "Start here" row, with its `place`, the `skill` it shows and a `text`.
-- `side` set to `security` puts a project on the cyber security side. It then needs no `stage`, and `order` is its place in that side's list. If it has a `demo`, `tool` is the name in the "Try it yourself" menu, which is made for you on this side.
-- `archived` set to `true` takes a project off the site and keeps its folder. Links to it then go to GitHub.
-- `plain` is two to four sentences in everyday words, for someone who knows neither racing nor data science. It opens the project's page.
-- `terms` lists words to explain at the top of the project's page. Their meanings are in `scripts/templates/glossary.json`.
-- `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. Include `How I built it` and `Problems I ran into`, using only problems that really happened. Relative links and images are adjusted for the site. `Why it matters`, `Results`, `Method` and `Limits` stay open on the page, with the first section of findings, and the others fold under their headings.
-
-The homepage draws a real qualifying lap, saved in `scripts/templates/hero-lap.json`. To show a different one, edit and run `scripts/fetch_hero_lap.py`.
-
-The About me section on the homepage comes from `scripts/templates/about.json`: `text` is a list of paragraphs and `linkedin` a profile address. The LinkedIn button appears once the address is filled in.
-
-The Working on sections, one for each side of the site, come from `scripts/templates/working-on.json`. Each entry has a `title`, what it is `about`, its `stage` (`Idea`, `Planned`, `Building`, `Testing` or `Finished`), what is happening `now`, its end `goal` and, if it continues a project, that `project`'s folder.
-
-Images go in `docs/assets/`. Phones get a narrow copy from `docs/assets/phone/` if there is one with the same name. After a result changes, run `python scripts/phone_charts.py` to draw the copies again. Add `--download` for the two that need race data. The copies of the four interactive pages are screenshots. To build and view the site:
-
-```bash
-pip install -e ".[site]"
-python scripts/build_site.py
-python -m http.server -d docs
-```
-
-Each interactive page has its own folder in `docs/`. When you add one, add it to the "Try it yourself" menu in `scripts/templates/nav.html` if it is a motorsport one, and describe how to use it in `scripts/templates/tools.json`. `build_site.py` writes the menus and those instructions into every interactive page, between the `links` and `help` comments. Commit the pages it changes, also after adding or renaming a project.
-
-The button in the header switches to the cyber security side, made from `scripts/templates/security.html`. Its two animations, a padlock on the way to cyber security and a race start on the way back, are in `docs/assets/switch.js`. Every interactive page needs the button and that script too.
-
-The built pages (`docs/index.html`, `docs/projects/` and `docs/security/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`.
-
-## Licence
-
-The code is under the [MIT licence](LICENSE), so you can reuse it if you keep the copyright notice. The licence doesn't cover the data, footage, track shapes or font, or files made from them, such as those in `results/` and the circuit files in `docs/`. Those keep their sources' terms, and some don't allow commercial use.
-
-## Credits
-
-Timing data comes through [OpenF1](https://openf1.org), and historical results from [Jolpica F1](https://github.com/jolpica/jolpica-f1) (CC BY-NC-SA 4.0). Supercars results come from [Wikipedia](https://en.wikipedia.org/wiki/Supercars_Championship) (CC BY-SA 4.0). The circuit outline on the site is drawn from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). Trackside footage is from the [RACECAR dataset](https://github.com/linklab-uva/RACECAR_DATA) (CC BY-NC 4.0). Vulnerability records come from the [CVE Program](https://www.cve.org) ([terms](https://www.cve.org/Legal/TermsOfUse)), © The MITRE Corporation, and the exploited list from [CISA](https://github.com/cisagov/kev-data) (CC0). Past attack predictions are [EPSS](https://www.first.org/epss) scores from FIRST. This is an independent student project, not associated with Formula 1, Supercars or any team.
