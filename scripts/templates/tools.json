@@ -89,5 +89,14 @@
       "Press \"Show the model's answer\" to see whether you found the real tyre wear."
     ],
     "words": ["Clean lap", "Stint", "Tyre compound", "Tyre degradation"]
+  },
+  "patch-first": {
+    "project": "vulnerability-priority",
+    "steps": [
+      "Read the eight security holes. This is all anyone knew that morning.",
+      "Choose the three you would fix, then press \"Fix these three\".",
+      "See which were attacked, and whether you beat the severity score and my model."
+    ],
+    "words": ["Vulnerability", "Exploit", "Patch", "CVSS", "KEV"]
   }
 }

@@ -157,6 +157,9 @@ def from_results() -> None:
     run, read = project("22-handling-balance")
     run.plot_corners(read("extra-steering", index_col=["Corner", "Session"]), run.ASSETS / "handling-balance.png")
 
+    run, read = project("32-vulnerability-priority")
+    run.plot(read("curve", index_col="Fixes"), int(read("methods")["Exploited"].iloc[0]))
+
 
 def from_downloads() -> None:
     run, _ = project("03-qualifying-telemetry")

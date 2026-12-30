@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patch day | Wyllie Blair</title>
+<meta name="description" content="Eight real security holes, and time to fix three. Pick the ones attackers will use, then see what happened.">
+<meta property="og:title" content="Patch day | Wyllie Blair">
+<meta property="og:description" content="Eight real security holes, and time to fix three. Pick the ones attackers will use, then see what happened.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/patch-first/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/vulnerability-priority.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/switch.js"></script>
+<link rel="stylesheet" href="../assets/security.css">
+<link rel="stylesheet" href="patch-first.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="../security/">Wyllie Blair <span>Cyber security</span></a>
+<a class="portfolio-switch" data-to="motorsport" href="../"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 16V1h14v9H3M10 1v9M3 5.5h14"/></svg>Motorsport</a>
+<nav aria-label="Main">
+<!-- links -->
+<details class="menu" name="menu"><summary>All projects</summary><div class="menu-panel">
+<ul><li><a href="../projects/vulnerability-priority/">Which vulnerabilities to fix first</a></li></ul>
+</div></details>
+<details class="menu" name="menu"><summary>Try it yourself</summary><div class="menu-panel"><ul><li><a href="./" aria-current="page">Patch day</a></li></ul></div></details>
+<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
+<a class="wide" href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a>
+<!-- /links -->
+</nav>
+</div></header>
+<main class="in" id="main">
+<div class="title">
+<h1>Patch day</h1>
+<p class="lead">Eight real security holes, and time to fix three. Attackers went on to use three of them within the month. Can you tell which?</p>
+<!-- help -->
+<ol class="how" aria-label="How to use it"><li>Read the eight security holes. This is all anyone knew that morning.</li><li>Choose the three you would fix, then press "Fix these three".</li><li>See which were attacked, and whether you beat the severity score and my model.</li></ol>
+<p class="behind"><a href="../projects/vulnerability-priority/">How it works, and how well it does</a></p>
+<details class="terms"><summary>Key terms explained</summary><dl><div><dt>Vulnerability</dt><dd>A flaw in software or a device that an attacker could use. Also called a security hole.</dd></div><div><dt>Exploit</dt><dd>Code or a method that uses a security hole to break in.</dd></div><div><dt>Patch</dt><dd>An update that closes a security hole.</dd></div><div><dt>CVSS</dt><dd>The standard severity score from 0 to 10. It says how bad a security hole could be, not how likely an attack is.</dd></div><div><dt>KEV</dt><dd>The Known Exploited Vulnerabilities list, kept by the US cyber security agency CISA. It names holes that attackers have really used.</dd></div></dl></details>
+<!-- /help -->
+</div>
+<p id="message" class="panel" role="status">Loading the security holes…</p>
+<div id="room" hidden>
+<section class="panel" id="game">
+<h2 id="headline" tabindex="-1" aria-live="polite"></h2>
+<p id="why"></p>
+<ul id="holes"></ul>
+<div class="controls"><button type="button" id="fix" class="button" disabled>Fix these three</button> <button type="button" id="next" class="button" hidden>Next month</button></div>
+<p id="tally" hidden></p>
+</section>
+<section class="panel">
+<h2>What if you could fix more?</h2>
+<p>The game is eight holes. The real queue held about <span id="queue"></span> at a time. Set how many your team can fix in a month to see how many of the attacked ones each way of ranking would have reached.</p>
+<form id="team"><label for="fixes"><span id="fixes-text"></span><input type="range" id="fixes" min="0" max="100" step="1" value="67"></label></form>
+<dl id="bars"></dl>
+<p class="note" id="bars-note"></p>
+</section></div>
+<section class="panel"><h2>How far to trust it</h2>
+<p>Every hole is shown as its public record stood on the first day of that month. "Attacked" means it joined the US government's list of holes known to be used by attackers, which misses some attacks and can lag behind others.</p>
+<p>The game's holes were drawn at random from those with a severity score of 7 or more, three from the attacked ones and five from the rest. In the real queue only about one in several thousand is attacked in a month, so the slider is the fair comparison and the game is not.</p>
+<p><a href="../projects/vulnerability-priority/">Read the method, tests and limits</a></p></section>
+</main>
+<footer><div class="in">
+<p class="reach"><strong>Wyllie Blair</strong> <a href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a> <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a></p>
+<p>Records from the <a href="https://www.cve.org/">CVE Program</a> (<a href="https://www.cve.org/Legal/TermsOfUse">terms</a>), © The MITRE Corporation. Exploited list from <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA</a>, which doesn't endorse this site. This is an independent student project.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script type="module" src="patch-first.js"></script>
+</body>
+</html>
