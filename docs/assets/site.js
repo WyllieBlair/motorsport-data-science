@@ -1,7 +1,6 @@
 {
 const still=matchMedia('(prefers-reduced-motion:reduce)');
-const menu=document.querySelector('.menu');
-if(menu){
+for(const menu of document.querySelectorAll('.menu')){
   document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}
@@ -22,7 +21,7 @@ if(links.length){
 }
 
 // Drive the car around the homepage lap in real time.
-const lap=document.getElementById('lap');
+const lap=document.getElementById('lap-data')?.closest('.lap'); // other pages use the id "lap" too
 if(lap){
   const data=JSON.parse(document.getElementById('lap-data').textContent);
   const $=id=>document.getElementById(id),part=name=>lap.querySelector(name);

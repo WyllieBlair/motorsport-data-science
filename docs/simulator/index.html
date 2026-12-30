@@ -50,8 +50,14 @@ main{padding-bottom:64px}
 <a class="brand" href="../">Wyllie Blair <span>Motorsport data science</span></a>
 <nav aria-label="Main">
 <a href="../#projects">All projects</a>
-<a href="./" aria-current="page">Simulator</a>
-<a href="../pit-wall/">Pit wall</a>
+<details class="menu" name="menu"><summary>Try it yourself</summary><div class="menu-panel"><ul>
+<li><a href="../pit-wall/">Pit wall dashboard</a></li>
+<li><a href="./" aria-current="page">Race strategy simulator</a></li>
+<li><a href="../stops/">One stop or two?</a></li>
+<li><a href="../lap-comparison/">Lap comparison</a></li>
+<li><a href="../racing-line/">Racing line map</a></li>
+<li><a href="../car-dynamics/">What limits the car?</a></li>
+</ul></div></details>
 <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
 </nav>
 </div></header>
@@ -73,11 +79,16 @@ main{padding-bottom:64px}
 <section class="panel">
 <h2>How far to trust it</h2>
 <p>Across these 40 races, the predicted order was 2.0 places out on average, against 2.2 for the starting grid. It got the usual number of stops right in 27 races.</p>
+<p>The spread of finishes is wider than it should be. Ranges meant to hold the real result 80% of the time held it 92% of the time, so a driver's likely finishes are probably closer together than these charts suggest.</p>
 <p>Average finishes within about 0.3 of each other are too close to call. The simulator leaves out weather, red flags and virtual safety cars. Its race pace comes from qualifying and each driver's earlier races that season.</p>
 <p><a href="../projects/strategy-simulator/">Read the method, backtest and limits</a></p>
 </section>
 </main>
+<footer><div class="in">
+<p>Built from <a href="https://openf1.org">OpenF1</a> timing data (CC BY-NC-SA 4.0). This is an independent student project, not associated with Formula 1 or any team.</p>
+</div></footer>
 <div id="tip" role="presentation" hidden></div>
+<script src="../assets/site.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);

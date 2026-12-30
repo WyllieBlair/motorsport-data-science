@@ -65,7 +65,13 @@ python scripts/build_site.py
 python -m http.server -d docs
 ```
 
+Each interactive page has its own folder in `docs/`. When you add one, add it to the "Try it yourself" menu in `scripts/templates/base.html` and in the other interactive pages. A test checks that they match.
+
 The built pages (`docs/index.html` and `docs/projects/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE), so you can reuse it if you keep the copyright notice. The licence doesn't cover the data, footage, track shapes or font, or files made from them, such as those in `results/` and the circuit files in `docs/`. Those keep their sources' terms, and some don't allow commercial use.
 
 ## Credits
 

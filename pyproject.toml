@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "racelab"
 version = "0.1.0"
 description = "Shared data and modelling code for the motorsport projects"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["lxml>=6.2.1", "matplotlib>=3.11.2", "numpy>=2.4.6", "pandas>=3.1.2", "scikit-learn>=1.10.0", "scipy>=1.17.1", "statsmodels>=0.15.0"]
 

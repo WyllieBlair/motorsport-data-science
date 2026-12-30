@@ -115,3 +115,12 @@ def test_linkedin_button_appears_only_with_a_link(tmp_path):
     assert "LinkedIn" not in section(text=["Hello"], linkedin="")
     html = section(text=["Cars & data"], linkedin=link)
     assert "Cars &amp; data" in html and f'href="{link}"' in html
+
+
+def test_every_page_links_every_interactive_page(tmp_path):
+    folders = {p.parent.name for p in DOCS.glob("*/index.html")}
+    build(tmp_path)
+    for page in [tmp_path / "index.html", *(DOCS / name / "index.html" for name in folders)]:
+        menu = re.search(r"<summary>Try it yourself</summary>(.+?)</details>", page.read_text(encoding="utf-8"), re.S)[1]
+        linked = [(page.parent / link).resolve().name for link in re.findall(r'href="([^"]+)"', menu)]
+        assert sorted(linked) == sorted(folders), page
