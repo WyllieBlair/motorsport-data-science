@@ -1,0 +1,93 @@
+{
+  "control-room": {
+    "project": "control-room",
+    "steps": [
+      "Pick a race and take over one of its drivers.",
+      "Press \"Run to the next decision\". When it pauses, choose to stop for tyres or stay out.",
+      "At the flag, see whether you finished higher than the real team did."
+    ],
+    "rule": "you must use at least two types of tyre, so plan at least one stop.",
+    "words": ["Stint", "Tyre compound", "Tyre degradation", "Safety car", "Virtual safety car", "Undercut"]
+  },
+  "pit-wall": {
+    "project": "pit-wall-dashboard",
+    "steps": [
+      "Pick a race and a driver.",
+      "Press Play, or drag the slider to any lap.",
+      "Read the headline to see where the driver would come out after a stop."
+    ],
+    "words": ["Pit wall", "Undercut", "Tyre degradation", "Safety car", "Virtual safety car"]
+  },
+  "simulator": {
+    "project": "strategy-simulator",
+    "steps": [
+      "Pick a race and a driver.",
+      "Each chart is one pit plan. The bars show how often it led to each finishing place, with first place on the left.",
+      "Compare the average finishes. A lower number is better."
+    ],
+    "words": ["Grid", "Stint", "Tyre compound", "Safety car"]
+  },
+  "stops": {
+    "project": "strategy-simulator",
+    "steps": [
+      "Choose a circuit and how fast the tyres wear.",
+      "Set where you are in the race and how close the cars around you are.",
+      "See which plan is quicker, and what would change the answer."
+    ],
+    "words": ["Stint", "Tyre compound", "Tyre degradation", "Safety car"]
+  },
+  "lap-comparison": {
+    "project": "lap-comparison",
+    "steps": [
+      "Pick a qualifying session and two drivers, or load your own iRacing laps.",
+      "Look at the map. It marks the three corners where the slower lap lost the most.",
+      "Drag along the charts to compare the two laps at any point."
+    ],
+    "words": ["Qualifying", "Telemetry", "Racing line"]
+  },
+  "racing-line": {
+    "project": "racing-line",
+    "steps": [
+      "Pick a circuit and a car.",
+      "Press Play to race the lines, or drag the slider to any point of the lap.",
+      "Zoom in to see how far apart the lines are, and read who is ahead in the table."
+    ],
+    "words": ["Racing line", "Grip", "Downforce"]
+  },
+  "car-dynamics": {
+    "project": "car-dynamics",
+    "steps": [
+      "Pick a circuit.",
+      "Press Play, or drag the slider to any point of the lap.",
+      "Watch the colour and the arrow. They show whether power, grip or the brakes are the limit there."
+    ],
+    "words": ["Pole", "Grip", "Downforce", "Drag", "g"]
+  },
+  "driver-swap": {
+    "project": "driver-vs-car",
+    "steps": [
+      "Choose a driver, and the driver whose seat they take.",
+      "Press \"Swap them\". The two change cars.",
+      "See who moves up or down the order. The highlighted rows are the drivers you moved."
+    ],
+    "words": ["Pace", "80% range"]
+  },
+  "sensor-check": {
+    "project": "sensor-anomaly-detection",
+    "steps": [
+      "Choose how the speed sensor should go wrong, and when.",
+      "Press \"Break it\".",
+      "See how long the fault stays hidden before the alarm sounds."
+    ],
+    "words": ["Telemetry", "False alarm"]
+  },
+  "tyre-fit": {
+    "project": "tyre-degradation",
+    "steps": [
+      "Each dot is one lap. Move the two dials until the line runs through the dots.",
+      "Watch the headline. It tells you how close your line is.",
+      "Press \"Show the model's answer\" to see whether you found the real tyre wear."
+    ],
+    "words": ["Clean lap", "Stint", "Tyre compound", "Tyre degradation"]
+  }
+}

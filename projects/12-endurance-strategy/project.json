@@ -9,6 +9,7 @@
     "basis": "Simulated races only"
   },
   "question": "How should a team in a 24-hour race plan fuel, tyres and drivers around safety car periods?",
+  "plain": "In a 24-hour race, a pit stop costs less while the safety car has slowed everyone down. The question is whether to stop every time. In my simulations, stopping whenever a fair part of the fuel has gone does almost as well as the best possible plan.",
   "status": "First results",
   "finding": "When the safety car slows a 24-hour race, should you stop for fuel? In simulated races, stopping whenever at least 30% of the fuel was used saved about 4 minutes, nearly as much as the best possible policy.",
   "image": "assets/endurance-strategy.png",

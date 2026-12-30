@@ -9,6 +9,7 @@
     "basis": "Real races from 2025 and 2026"
   },
   "question": "Which pit stop plan gives a driver the best range of finishing positions?",
+  "plain": "Before a race, a team has to choose how many times to stop and when. This simulator runs each plan 1,000 times to see where the driver tends to finish. It picks the usual number of stops in about two races out of three.",
   "status": "First results",
   "finding": "Compare pit plans for any driver over 1,000 simulated races each. Tested on 40 real races, it got the usual number of stops right in 27, and predicted the finishing order slightly better than the starting grid did.",
   "demo": "simulator/",

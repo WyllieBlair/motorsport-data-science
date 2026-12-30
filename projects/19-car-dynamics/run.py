@@ -157,8 +157,11 @@ def plot_wear(table: pd.DataFrame) -> None:
     ax.plot(ends, np.polyval(line, ends), color=GREY, lw=2, ls="--")
     ax.scatter(work, table["Wear"], s=90, color=TEAL, edgecolor=NAVY, zorder=3)
     for name, row in table.iterrows():
-        ax.annotate(name, (row["TyreWork"], row["Wear"]), xytext=(9, 0), textcoords="offset points", va="center",
-                    color=NAVY)
+        # Three circuits sit close together, so their names go round them.
+        place, side = {"Spielberg": ((-9, 0), "right"), "Hungaroring": ((0, 15), "center"),
+                       "Interlagos": ((0, -15), "center")}.get(name, ((9, 0), "left"))
+        ax.annotate(name, (row["TyreWork"], row["Wear"]), xytext=place, textcoords="offset points", va="center",
+                    ha=side, color=NAVY)
     ax.set_ylim(0)
     ax.set_xlim(work.min() - 6, work.max() + 18)
     ax.set_xlabel("Work done by the tyres on one lap (average circuit = 100)", color=NAVY)

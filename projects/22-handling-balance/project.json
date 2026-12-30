@@ -9,6 +9,7 @@
     "basis": "29 of my iRacing laps, 3 sessions"
   },
   "question": "Does my Porsche push wide or slide, and where in the corner?",
+  "plain": "A car can run wide because the front tyres slip, or slide because the rear ones do. I measured which happened in my own simulator laps. Under braking the rear slipped more in every corner, and on the throttle it depended on the corner.",
   "status": "First results",
   "finding": "In my iRacing laps of Imola, the Porsche 911 Cup needed less steering than usual under braking in 24 of 24 corner entries, a sign that the rear tyres slip more. Laps that used more grip in corners were quicker.",
   "image": "assets/handling-balance.png",

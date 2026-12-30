@@ -9,6 +9,7 @@
     "basis": "896 real stops in 2025 and 2026"
   },
   "question": "What would a strategist need to see, lap by lap, in a replayed race?",
+  "plain": "During a race, a strategist keeps asking where the car would come out if it stopped now. This dashboard answers that for any driver on any lap of a real race. Checked against real pit stops, it is usually within one place.",
   "status": "First results",
   "finding": "Replay any 2025 or 2026 Grand Prix and see where each car would come out if it made a pit stop. On 896 real stops the forecast was about one place out on average, against 2.2 for assuming the usual drop.",
   "image": "assets/pit-wall.png",

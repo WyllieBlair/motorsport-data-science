@@ -40,3 +40,4 @@ p.panel{max-width:none}
 @media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:640px){.lapbar input{order:9;flex-basis:100%}}
 @media(max-width:640px){label,label[for=race]{max-width:none;flex-basis:100%}}
+@media(max-width:640px){.split th:nth-child(4),.split td:nth-child(4),.split th:nth-child(8),.split td:nth-child(8){display:none}.split .scroll table{font-size:13px}.split .scroll th,.split .scroll td{padding:8px 5px 8px 2px}#order button{font-size:14px;min-height:28px}}

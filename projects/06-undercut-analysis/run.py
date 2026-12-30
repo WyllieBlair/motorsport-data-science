@@ -126,6 +126,15 @@ def plot_success(groups: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 
+def by_gap(known: pd.DataFrame, model) -> pd.DataFrame:
+    """How often undercuts worked in the test seasons, and the model's chance, by the gap beforehand."""
+    later = known[known["Year"].isin(TEST) & known["Undercut"]]
+    later = later.assign(Chance=model.chance(later["Needed"].to_numpy(), later["Wait"].to_numpy()))
+    bins = pd.cut(later["GapBefore"], [0, 1, 2, 3.5], labels=["Under 1 s", "1 to 2 s", "2 to 3.5 s"])
+    return later.groupby(bins, observed=True).agg(Tries=("Worked", "size"), Worked=("Worked", "mean"),
+                                                  Chance=("Chance", "mean"))
+
+
 def main() -> None:
     everything = pd.concat([season(y) for y in FIT + TEST], ignore_index=True)
     known = everything.dropna(subset=["TyreGain"]).reset_index(drop=True).astype({"Undercut": bool, "Worked": bool})
@@ -139,11 +148,7 @@ def main() -> None:
     scores = pd.DataFrame(rows).T.rename_axis("Season")
     print(scores.astype(float).round(3).T.to_string())
 
-    later = known[known["Year"].isin(TEST) & known["Undercut"]]
-    later = later.assign(Chance=model.chance(later["Needed"].to_numpy(), later["Wait"].to_numpy()))
-    bins = pd.cut(later["GapBefore"], [0, 1, 2, 3.5], labels=["Under 1 s", "1 to 2 s", "2 to 3.5 s"])
-    groups = later.groupby(bins, observed=True).agg(Tries=("Worked", "size"), Worked=("Worked", "mean"),
-                                                    Chance=("Chance", "mean"))
+    groups = by_gap(known, model)
     print(groups.round(3).to_string())
 
     by_year = pd.DataFrame({

@@ -9,6 +9,7 @@
     "basis": "12 pole laps, 2024 and 2025"
   },
   "question": "What holds a Formula 1 car back at each point of a lap?",
+  "plain": "At every point of a lap, something stops the car going faster. It may be engine power, tyre grip or braking. On the fastest qualifying laps it is mostly power, because drivers spend so much of the lap flat out.",
   "status": "First results",
   "finding": "Formula 1 drivers are flat out for 47% to 75% of a pole lap, held back only by power and drag. Circuits where a lap works the tyres harder also tend to wear them faster.",
   "image": "assets/car-dynamics.png",
