@@ -127,5 +127,14 @@
     "project": "honeypot",
     "steps": ["Try passwords until one works.", "Do what an attacker would. Use the buttons, or type your own commands.", "Leave, and read what the trap worked out about you."],
     "words": ["Honeypot", "SSH", "Shell"]
+  },
+  "phishing-check": {
+    "project": "phishing-detector",
+    "steps": [
+      "Paste a message, or pick a made-up one.",
+      "Press \"Check it\" and read the verdict.",
+      "See which words and links led to it, and what to do next."
+    ],
+    "words": ["Phishing", "False alarm", "Machine learning"]
   }
 }

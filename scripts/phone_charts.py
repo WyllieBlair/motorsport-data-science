@@ -164,6 +164,9 @@ def from_results() -> None:
     run.orders_chart(read("shifts"))
     run.unseen_chart(read("ranking", index_col=0))
 
+    run, read = project("31-phishing-detector")
+    run.plot(read("development"), read("test"), run.SITE_FIGURE)
+
 
 def from_downloads() -> None:
     run, _ = project("03-qualifying-telemetry")

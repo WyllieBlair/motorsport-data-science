@@ -1,0 +1,19 @@
+Addresses,Sign,Phishing,Ordinary
+"PhiUSIIL, held back",number,0.001,0.0
+"PhiUSIIL, held back",letters,0.0017,0.0
+"PhiUSIIL, held back",brand,0.0136,0.0003
+"PhiUSIIL, held back",short,0.0003,0.0
+"PhiUSIIL, held back",free,0.0562,0.0
+"PhiUSIIL, held back",deep,0.0279,0.0002
+ISCX 2016,number,0.0189,0.0
+ISCX 2016,letters,0.001,0.0
+ISCX 2016,brand,0.0655,0.0
+ISCX 2016,short,0.0003,0.0
+ISCX 2016,free,0.0282,0.0
+ISCX 2016,deep,0.1284,0.0
+PhishStorm 2014,number,0.0079,0.0002
+PhishStorm 2014,letters,0.0015,0.0
+PhishStorm 2014,brand,0.0221,0.0005
+PhishStorm 2014,short,0.0012,0.0
+PhishStorm 2014,free,0.0003,0.0016
+PhishStorm 2014,deep,0.0172,0.0033

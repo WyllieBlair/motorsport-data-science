@@ -66,6 +66,7 @@
   "Shell": "The text screen where commands are typed and answered.",
   "Side channel": "Something a device gives away by accident while it works, such as how long it takes or how much power it uses.",
   "Sideslip": "The angle between where the car points and where it is really going.",
+  "Spam": "Unwanted advertising sent in bulk. Annoying, but not always a scam.",
   "SQL injection": "Tricking a web app into running your own database commands by hiding them in a form field, because the app pastes your text straight into its query.",
   "SSH": "The usual way to log in to a server from far away and type commands on it.",
   "Stint": "The laps between two pit stops, on one set of tyres.",
