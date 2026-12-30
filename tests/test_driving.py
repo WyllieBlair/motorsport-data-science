@@ -218,3 +218,11 @@ def test_a_refused_request_does_not_show_the_token(monkeypatch):
     with pytest.raises(PermissionError) as error:
         garage61.request("me")
     assert "made-up" not in str(error.value)
+
+
+@pytest.mark.parametrize("lap", ["../../escaped", "/tmp/escaped", "a/b", ""])
+def test_a_lap_id_cannot_lead_to_another_folder(monkeypatch, tmp_path, lap):
+    monkeypatch.setattr(garage61, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(garage61, "request", lambda path: pytest.fail("asked for it"))
+    with pytest.raises(ValueError, match="unexpected lap id"):
+        garage61.download(lap)

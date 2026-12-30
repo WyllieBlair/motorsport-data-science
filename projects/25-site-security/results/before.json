@@ -1,0 +1,37 @@
+{
+  "pages": 14,
+  "tests": {
+    "Injection": {
+      "tried": 140,
+      "held": 137,
+      "failed": [
+        "simulator/ | Script in a link | code ran",
+        "simulator/ | Script in an event handler | code ran",
+        "simulator/ | Script written into the page | code ran"
+      ]
+    },
+    "Injection, policy removed": {
+      "tried": 140,
+      "held": 0,
+      "failed": []
+    },
+    "Link": {
+      "tried": 140,
+      "held": 138,
+      "failed": [
+        "projects/pit-stop-prediction/ | % | script stopped: URIError: URI malformed",
+        "projects/pit-stop-prediction/ | %E0%A4%A | script stopped: URIError: URI malformed"
+      ]
+    },
+    "Data service": {
+      "tried": 25,
+      "held": 25,
+      "failed": []
+    },
+    "Lap file": {
+      "tried": 10,
+      "held": 10,
+      "failed": []
+    }
+  }
+}

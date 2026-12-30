@@ -40,7 +40,9 @@ for(const picker of document.querySelectorAll('.title form,.title .picks,#f1')){
 const parts=[...document.querySelectorAll('.part')];
 if(parts.length){
   const reveal=()=>{
-    const target=document.getElementById(decodeURIComponent(location.hash.slice(1))),part=target?.closest('.part');
+    let id='';
+    try{id=decodeURIComponent(location.hash.slice(1))}catch{} // a broken link must not stop the rest of the page
+    const target=document.getElementById(id),part=target?.closest('.part');
     if(part&&!part.open){part.open=true;target.scrollIntoView()}
   };
   addEventListener('hashchange',reveal);
