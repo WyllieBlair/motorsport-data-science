@@ -59,6 +59,7 @@ Each project's page is made from its own folder, so projects can be worked on se
 - Once there is a result, add `finding` (a sentence or two, shown when the page is shared) and `row`: a short `answer`, one key `figure`, its `measure`, and its `basis`, which is what it was tested on. The numbers in `figure` must also be in the README's answer, the `finding` or the `alt` text. Add `image` (a file in `docs/`), `alt` (its description) and, if there is an interactive page in `docs/`, `demo`.
 - `order` is the project's place within its stage, strongest first. `lead` puts an interactive project in the band at the top of the homepage, with a `title`, a `text`, the words on its `button` and a `phone` picture.
 - `start` puts a project in the "Start here" row, with its `place`, the `skill` it shows and a `text`.
+- `side` set to `security` puts a project on the cyber security side. It then needs no `stage`, and `order` is its place in that side's list. If it has a `demo`, `tool` is the name in the "Try it yourself" menu, which is made for you on this side.
 - `archived` set to `true` takes a project off the site and keeps its folder. Links to it then go to GitHub.
 - `plain` is two to four sentences in everyday words, for someone who knows neither racing nor data science. It opens the project's page.
 - `terms` lists words to explain at the top of the project's page. Their meanings are in `scripts/templates/glossary.json`.
@@ -78,7 +79,7 @@ python scripts/build_site.py
 python -m http.server -d docs
 ```
 
-Each interactive page has its own folder in `docs/`. When you add one, add it to the "Try it yourself" menu in `scripts/templates/nav.html`, and describe how to use it in `scripts/templates/tools.json`. `build_site.py` writes the menus and those instructions into every interactive page, between the `links` and `help` comments. Commit the pages it changes, also after adding or renaming a project.
+Each interactive page has its own folder in `docs/`. When you add one, add it to the "Try it yourself" menu in `scripts/templates/nav.html` if it is a motorsport one, and describe how to use it in `scripts/templates/tools.json`. `build_site.py` writes the menus and those instructions into every interactive page, between the `links` and `help` comments. Commit the pages it changes, also after adding or renaming a project.
 
 The button in the header switches to the cyber security side, made from `scripts/templates/security.html`. Its two animations, a padlock on the way to cyber security and a race start on the way back, are in `docs/assets/switch.js`. Every interactive page needs the button and that script too.
 
