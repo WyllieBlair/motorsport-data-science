@@ -1,0 +1,17 @@
+{
+  "title": "Pit stop prediction with machine learning",
+  "order": 3.5,
+  "stage": "The race",
+  "row": {
+    "answer": "Often enough to be useful. A rule based on tyre age was right only 16% of the time.",
+    "figure": "36%",
+    "measure": "of its warnings came true within three laps",
+    "basis": "Tested on 44 races from 2025 and 2026 it had not seen"
+  },
+  "question": "Can machine learning see a rival's pit stop coming?",
+  "status": "First results",
+  "finding": "A machine learning model warned of pit stops within three laps, and was right 36% of the time on 44 races it had never seen. A rule based on tyre age was right 16% of the time with as many warnings.",
+  "image": "assets/pit-stop-prediction.png",
+  "alt": "The predicted chance of a pit stop for every car on every lap of the 2026 Hungarian Grand Prix. It usually rises in the laps before the real stops, which are marked.",
+  "terms": ["Machine learning", "Decision tree", "Neural network", "Undercut", "Safety car", "Tyre compound", "Logistic regression", "Log loss"]
+}

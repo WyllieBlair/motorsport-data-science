@@ -1,0 +1,18 @@
+{
+  "title": "Lap comparison tool",
+  "order": 21,
+  "stage": "Qualifying",
+  "row": {
+    "answer": "Lay any two laps over each other and the three costliest corners are marked. Works with F1 qualifying and your own iRacing laps.",
+    "figure": "82%",
+    "measure": "of the time it named the costliest corner in F1 laps",
+    "basis": "475 pairs of real laps, measured again with added noise"
+  },
+  "question": "Which three corners cost the slower lap the most time?",
+  "status": "First results",
+  "finding": "Lay two laps over each other, from F1 qualifying or your own iRacing sessions, and see the three corners where the slower one lost the most. For F1 it names the costliest corner 82% of the time, and one of the true top three 97% of the time.",
+  "image": "assets/lap-comparison.png",
+  "alt": "Speed, time lost, throttle and brake for Antonelli and Verstappen in qualifying at Miami in 2026. Verstappen was 0.166 seconds slower. The three corners that cost him most are shaded, led by corner 2.",
+  "demo": "lap-comparison/",
+  "terms": ["Telemetry", "Qualifying", "Clean lap"]
+}

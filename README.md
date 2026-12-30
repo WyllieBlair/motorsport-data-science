@@ -9,6 +9,7 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Pit wall dashboard](projects/14-pit-wall-dashboard) | What would a strategist need to see, lap by lap, in a replayed race? |
 | [Driver versus car performance](projects/05-driver-vs-car) | How much of a result is the driver, and how much is the car? |
 | [Pit stop and undercut analysis](projects/06-undercut-analysis) | When does stopping before a rival (an undercut) work, and what is it worth? |
+| [Pit stop prediction with machine learning](projects/20-pit-stop-prediction) | Can machine learning see a rival's pit stop coming? |
 | [Qualifying telemetry comparison](projects/03-qualifying-telemetry) | Where on the lap does one driver gain time on another? |
 | [Tyre degradation model](projects/04-tyre-degradation) | How much time does each tyre compound lose per lap, once fuel burn is separated out? |
 | [Car dynamics](projects/19-car-dynamics) | What holds a Formula 1 car back at each point of a lap? |
@@ -18,7 +19,7 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Race pace report](projects/02-race-pace) | Who was really quickest once pit laps, safety cars and outliers are removed? |
 | [Race strategy simulator](projects/07-strategy-simulator) | Which pit stop plan gives a driver the best range of finishing positions? |
 | [Endurance strategy under uncertainty](projects/12-endurance-strategy) | How should a team in a 24-hour race plan fuel, tyres and drivers around safety car periods? |
-| [Racing line optimisation](projects/10-racing-line) | How do the shortest, smoothest and fastest lines differ? |
+| [Racing line optimisation](projects/10-racing-line) | How do the shortest, smoothest and fastest lines differ, and do different cars need different lines? |
 | [Trackside computer vision](projects/13-trackside-vision) | Can gaps and racing lines be measured from video? |
 | [Lap time simulation](projects/09-lap-time-simulation) | How do grip, drag, downforce, weight and power change lap time at each circuit? |
 | [Safety car probability model](projects/08-safety-car-probability) | How likely is a safety car on any given lap at each circuit? |
@@ -26,6 +27,7 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Bathurst 1000 starting place](projects/16-bathurst-grid) | How much does the starting place matter in the Bathurst 1000? |
 | [Supercars driver ratings](projects/17-supercars-driver-ratings) | Who are the best Supercars drivers once the car is taken out? |
 | [Driving style analysis](projects/18-driving-style) | Which driving habits cost lap time, and in which corners? |
+| [Lap comparison tool](projects/21-lap-comparison) | Which three corners cost the slower lap the most time? |
 
 Every project has a folder in `projects/`. Its README says whether there are results yet.
 
@@ -39,7 +41,7 @@ pytest -q
 
 Each project's README explains how to reproduce its results. Data is downloaded on first use and kept in `data/`. Code shared between projects is in `src/racelab/`.
 
-OpenF1's data is licensed CC BY-NC-SA 4.0, for non-commercial use. The track widths and lines in the lap time and racing line projects come from the TUM racetrack database.
+OpenF1's data is licensed CC BY-NC-SA 4.0, for non-commercial use. The track widths and lines in the lap time and racing line projects come from the TUM racetrack database. The shapes of five Australian circuits are © OpenStreetMap contributors, under the ODbL.
 
 ## Update the portfolio site
 

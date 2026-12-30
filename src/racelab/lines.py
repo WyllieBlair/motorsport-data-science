@@ -38,8 +38,14 @@ class Track:
 
 
 def load(name: str) -> Track:
-    """The drawn centre line is a little jagged, so it is smoothed and the edges are kept in place."""
-    raw = tracks.read("tracks", name)
+    return prepare(name, tracks.read("tracks", name))
+
+
+def prepare(name: str, raw: np.ndarray) -> Track:
+    """A track from its centre line and widths: x, y, right, left, in metres.
+
+    The drawn centre line is a little jagged, so it is smoothed and the edges are kept in place.
+    """
     even = tracks.resample(raw, STEP)  # the widths are carried along as two more coordinates
     centre = tracks.smooth(even[:, :2], STEP, SMOOTH_CENTRE)
     right, left_width = tracks.smooth(even[:, 2:], STEP, SMOOTH_WIDTH).T

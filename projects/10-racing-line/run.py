@@ -2,7 +2,7 @@
 
 Starts from the car fitted by the lap time simulation (projects/09-lap-time-simulation)
 and adds a limit on how quickly it changes direction. Writes tables to results/, the
-figures to docs/assets/ and the interactive map's data to docs/racing-line/circuits/.
+figures to docs/assets/ and lines for the interactive map, which compare_cars.py finishes.
 
 Usage: python run.py [--example Hungaroring]
 """
@@ -90,23 +90,25 @@ def against_real(name: str, circuits: list[carfit.Circuit], offsets: list[dict])
     return {"Line": name, "SpeedError": speed_error, "LapTimeErrorPercent": time_error}
 
 
-def write_map(circuit: carfit.Circuit, offsets: dict, car: Car) -> dict:
-    """One file per circuit for the interactive map, and its line in the list of circuits."""
-    track = marked(circuit)
-    slug = circuit.name.lower().replace(" ", "-")
-    found = {}
-    for name in COLOURS:
-        step = lines.geometry(track, offsets[name][:, None])[0][:, 0]
-        speed = lines.speed(track, offsets[name], car, circuit.density)
-        passed = np.cumsum(2 * step / (speed + np.roll(speed, -1)))
-        found[name] = {"offset": offsets[name].round(2).tolist(), "speed": (3.6 * speed).round(1).tolist(),
-                       "time": [0.0, *passed.round(3).tolist()]}
+def slug_of(name: str) -> str:
+    return name.lower().replace(" ", "-")
+
+
+def timed(track: lines.Track, offset: np.ndarray, car: Car, density: float) -> dict:
+    """Speed in km/h at each point of a line, and seconds since the start."""
+    step = lines.geometry(track, offset[:, None])[0][:, 0]
+    speed = lines.speed(track, offset, car, density)
+    passed = np.cumsum(2 * step / (speed + np.roll(speed, -1)))
+    return {"speed": (3.6 * speed).round(1).tolist(), "time": [0.0, *passed.round(3).tolist()]}
+
+
+def write_map(circuit: carfit.Circuit, offsets: dict) -> None:
+    """What compare_cars.py needs to finish the interactive map's file for one circuit."""
     MAP.mkdir(parents=True, exist_ok=True)
-    data = {"name": circuit.name, "step": lines.STEP, "centre": (track.centre - track.centre.mean(axis=0)).round(2).tolist(),
-            "low": (track.low - lines.HALF_CAR).round(2).tolist(), "high": (track.high + lines.HALF_CAR).round(2).tolist(),
-            "lines": found}
-    (MAP / f"{slug}.json").write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
-    return {"slug": slug, "name": circuit.name}
+    data = {"name": circuit.name, "source": "tum", "density": circuit.density,
+            "flap": marked(circuit).flap.astype(int).tolist(),
+            "offsets": {"F1" if n == "Fastest" else n: offsets[n].round(2).tolist() for n in COLOURS}}
+    (MAP / f"{slug_of(circuit.name)}.json").write_text(json.dumps(data) + "\n", encoding="utf-8")
 
 
 def style(ax, axis: str) -> None:
@@ -195,8 +197,8 @@ def main() -> None:
     real.round(3).to_csv(results / "real.csv", index=False)
     pd.Series({n: getattr(car, n) for n in [*FITTED, "mass"]}).round(4).to_csv(
         results / "car.csv", header=["Value"], index_label="Property")
-    listed = [write_map(c, o, car) for c, o in zip(circuits, offsets)]
-    (MAP / "index.json").write_text(json.dumps(sorted(listed, key=lambda c: c["name"])) + "\n", encoding="utf-8")
+    for circuit, offset in zip(circuits, offsets):
+        write_map(circuit, offset)
     ASSETS.mkdir(parents=True, exist_ok=True)
     i = names.index(args.example)
     plot_corner(circuits[i], offsets[i], car, ASSETS / "racing-line.png")

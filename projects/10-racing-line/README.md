@@ -1,10 +1,10 @@
 # Racing line optimisation
 
-**Question:** how do the shortest, smoothest and fastest lines differ?
+**Question:** how do the shortest, smoothest and fastest lines differ, and do different cars need different lines?
 
-**Answer:** in a simple car model, the shortest line is by far the slowest of the three, 15.4 seconds a lap behind the fastest on average. The smoothest line looks much like the fastest but gives away 2.7 seconds. The fastest line also explains the speed of real pole laps best, though only narrowly.
+**Answer:** in a simple car model, the shortest line is by far the slowest of the three, 15.4 seconds a lap behind the fastest on average. The smoothest line looks much like the fastest but gives away 2.7 seconds. The fastest line also explains the speed of real pole laps best, though only narrowly. Different cars do need different lines: a Supercar loses 2.5 seconds a lap on average by following the fastest line for an F1 car.
 
-[Follow the lines round 12 circuits on the interactive map](../../docs/racing-line/index.html).
+[Follow the lines round 23 circuits, 11 of them Australian, in an F1 car or a Supercar on the interactive map](../../docs/racing-line/index.html).
 
 ![The three lines through a pair of corners at the Hungaroring, with their place across the track and speed](../../docs/assets/racing-line.png)
 
@@ -40,11 +40,45 @@ Lines cannot be compared directly, because positions in the public feed and the 
 
 Real cars clearly do not follow the centre or the shortest line. The fastest line matched real speeds slightly better than the smoothest, but lap time could not separate the two, so this is a hint and not proof.
 
+## Do different cars need different lines?
+
+Yes. I fitted a second car, a Supercar, and found its fastest line at 23 circuits. Then the two cars swapped lines.
+
+![Seconds a lap each car loses on the other's fastest line, at 23 circuits](../../docs/assets/racing-line-cars.png)
+
+| Car | Line | Average time lost | Range |
+|---|---|---|---|
+| Supercar | Fastest for an F1 car | 2.5 s | 0.8 to 6.6 s |
+| F1 car | Fastest for a Supercar | 1.5 s | 0.4 to 3.0 s |
+| Supercar | Smoothest | 1.7 s | 0.6 to 3.7 s |
+
+- **The lines are close, but the gap costs time.** On average they are 1.9 metres apart, and 8.5 metres at the furthest point of a lap.
+- **Copying the F1 line is often worse than ignoring the car.** At 16 of the 23 circuits a Supercar would do better on the smoothest line, which suits no car in particular.
+- **The cars differ in what limits them.** The F1 car is lighter, has more grip and gains more as it speeds up, because its downforce is over five times as large in this model.
+
+**Checks on the Supercar:**
+
+- **Lap records:** its laps were 2.9% away from the real Supercars race lap record on average at the 11 Australian circuits, from 5.7% too quick at Sandown to 5.0% too slow at Wanneroo. It was fitted at Bathurst only.
+- **Real driving:** in the corners at Bathurst, my own six iRacing laps in a Holden ZB Commodore ran 2.4 metres from the Supercar's line on average and 3.1 from the F1 car's. All six were closer to the Supercar's.
+- **Assumptions:** at Bathurst, Sandown and Winton I made the track two metres wider and narrower, and gave the Supercar less and more downforce. It still lost 1.0 to 4.8 seconds on the F1 line, against 1.4 to 4.2 before.
+
 ## Method
 
 1. **Track:** centre lines and widths from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database). Every line keeps one metre, half a car, inside the edges.
 2. **Shortest and smoothest:** solved directly, by moving each point across the track until distance or total squared curvature is as low as it can be.
 3. **Fastest:** measure how lap time changes as each point of the line moves, take a step, and repeat. Lap times come from the car in the [lap time simulation](../09-lap-time-simulation). The search starts from three different lines, joins the best stretches of each, and searches once more.
+
+### Australian circuits
+
+The TUM database has none of the circuits below, so [`add_circuits.py`](add_circuits.py) works them out.
+
+- **From my own iRacing laps:** Bathurst, Adelaide, Phillip Island, Sandown, Winton and The Bend. The simulator reports how far round the centre of the track a car is, so cars at the same distance sit on one line straight across it. That is enough to work out the centre. The width comes from how far out any lap went. On three Grand Prix circuits with known widths, this was wrong by 1.2 to 1.7 metres on average.
+- **From OpenStreetMap:** Hidden Valley, Queensland Raceway, Symmons Plains, Sydney Motorsport Park and Wanneroo. It has no widths, so 10 metres is assumed, the usual width of the other six.
+- **Left out:** Townsville, Surfers Paradise and Albert Park, because the drawings do not form a complete lap.
+
+### The Supercar
+
+It has a mass of 1,450 kg including driver and fuel. Power and drag were fitted to my three quickest laps in the ZB Commodore at Bathurst. Grip, traction and braking were then fitted on the smoothest computed line, much as the F1 car was. The laps could not show how much downforce it has, so that is assumed. They also could not show how quickly it can change direction, so it shares the F1 car's limit. It has no DRS.
 
 ### Limiting how quickly the car changes direction
 
@@ -66,7 +100,9 @@ The first search cheated. It wove from side to side in ways too quick for the ca
 - **Good, not perfect:** the three searches finished up to 0.9 seconds apart at 11 circuits and 2.3 at Austin. Joining them gained up to 0.6 seconds more, so a slightly faster line may still exist.
 - **Edges are strict:** real drivers use kerbs and run-off, and the widths were measured from satellite images.
 - **The car is simple:** it has no suspension or weight transfer, and small changes of line have a large effect in fast corners, so the gaps between lines are probably exaggerated.
-- **Flat circuits:** kerbs, bumps, camber and hills are not in the data.
+- **Flat circuits:** kerbs, bumps, camber and hills are not in the data. That matters most at Bathurst.
+- **Widths in Australia are estimates:** no open source gives them, so treat those lines as less certain than the Grand Prix ones.
+- **The Supercar comes from a simulator:** iRacing's ZB Commodore is close to the real car, but it is not the real car.
 
 ## Next steps
 
@@ -78,6 +114,10 @@ Run the [lap time simulation](../09-lap-time-simulation) first, then from this f
 
 ```bash
 python run.py
+python add_circuits.py  # only with your own iRacing laps on Garage 61
+python compare_cars.py  # this too
 ```
 
-It takes about ten minutes on four cores. Times for every circuit are in [`results/lines.csv`](results/lines.csv), the car is in [`results/car.csv`](results/car.csv), and the method is in [`src/racelab/lines.py`](../../src/racelab/lines.py).
+The first takes about ten minutes on four cores and the last about 25. The laps themselves are not in the repository, but the track shapes made from them are in [`tracks/`](tracks). Times for every circuit are in [`results/lines.csv`](results/lines.csv), the car is in [`results/car.csv`](results/car.csv), and the method is in [`src/racelab/lines.py`](../../src/racelab/lines.py). What each car loses on the other's line is in [`results/cars.csv`](results/cars.csv).
+
+Track shapes from OpenStreetMap are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the Open Database License. Lap records are from the circuits' Wikipedia pages, read on 30 December 2026.
