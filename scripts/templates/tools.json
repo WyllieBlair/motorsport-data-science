@@ -107,5 +107,14 @@
       "See which were attacked, and whether you beat the severity score and my model."
     ],
     "words": ["Vulnerability", "Exploit", "Patch", "CVSS", "KEV", "EPSS"]
+  },
+  "ctf": {
+    "project": "larkspur-ctf",
+    "steps": [
+      "Try the warm-up to see what a flag looks like.",
+      "Download the first file and find the flag hidden in it, using any tools you like.",
+      "Enter it to unlock the next stage. Hints are there if you get stuck."
+    ],
+    "words": ["Capture the flag", "Encryption", "Side channel"]
   }
 }
