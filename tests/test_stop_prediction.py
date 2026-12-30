@@ -12,17 +12,19 @@ START = {"AAA": 0.0, "BBB": 2.0, "CCC": 5.0, "DDD": 30.0}
 TEAMS = {"AAA": "Red", "BBB": "Blue", "CCC": "Red", "DDD": "Blue"}
 
 
-def race(stops=STOPS, laps=30):
+def race(stops=STOPS, laps=30, early=0):
+    """`early` is how many laps before the pit visit the source starts the new stint."""
     rows = []
     for driver, stop in stops.items():
         clock = START[driver]
         for lap in range(1, laps + 1):
             time = 90.0 + 20.0 * (lap == stop + 1)
             clock += time
+            new = lap > stop - early
             rows.append({
-                "Driver": driver, "LapNumber": lap, "Stint": 1 + (lap > stop),
-                "Compound": "HARD" if lap > stop else "MEDIUM", "TyreLife": lap - stop * (lap > stop),
-                "LapTime": time, "Time": clock, "PitIn": lap == stop, "PitOut": lap == stop + 1, "Green": True,
+                "Driver": driver, "LapNumber": lap, "Stint": 1 + new,
+                "Compound": "HARD" if new else "MEDIUM", "TyreLife": lap - (stop - early) * new,
+                "LapTime": time, "Time": clock, "PitIn": lap == stop, "NewTyres": lap == stop, "PitOut": lap == stop + 1, "Green": True,
             })
     return pd.DataFrame(rows)
 
@@ -56,7 +58,7 @@ def test_inputs_never_use_the_future():
     changed = laps.copy()
     later = changed["Time"] > now
     changed.loc[later, ["LapTime", "Time"]] += [7.0, 500.0]
-    changed.loc[later, "PitIn"] = False
+    changed.loc[later, ["PitIn", "NewTyres"]] = False
     # Lap 15 starts late now, but the lap before it had already ended.
     before, after = (row(race_rows(t, [], TEAMS), "BBB", 14) for t in (laps, changed))
     known = [name for name in INPUTS if name != "AgeShare"]
@@ -77,10 +79,23 @@ def test_driving_through_the_pit_lane_is_not_a_stop():
     laps = race()
     through = laps["LapNumber"] == 25  # everyone follows the safety car through, on the same tyres
     laps.loc[through, "PitIn"] = True
-    laps.loc[laps["LapNumber"] > 25, "Stint"] = 3
     table = race_rows(laps, [], TEAMS)
     assert not table.loc[table["Lap"] >= 20, "Stop"].any()
     assert row(table, "AAA", 28)["Changes"] == 1 and row(table, "AAA", 28)["StopsLast3"] == 0
+
+
+def test_stops_count_where_the_new_stint_starts_a_lap_early():
+    """Garages past the finish line, as in Montreal, Melbourne and Monaco."""
+    usual, early = (race_rows(race(early=n), [], TEAMS) for n in (0, 1))
+    pd.testing.assert_series_equal(usual["Stop"], early["Stop"])
+    pd.testing.assert_series_equal(usual["StopsLast3"], early["StopsLast3"])
+
+
+def test_retiring_in_the_pits_is_not_a_stop():
+    laps = race()
+    laps = laps[(laps["Driver"] != "AAA") | (laps["LapNumber"] <= 10)]
+    table = race_rows(laps, [], TEAMS)
+    assert not table.loc[table["Driver"] == "AAA", "Stop"].any()
 
 
 def test_track_periods_read_both_wordings():

@@ -39,9 +39,10 @@ SIMPLE = ["AgeShare", "FirstStint", "RaceShare", "LapsLeft", "AgeAtFlag", "Needs
 def track_periods(messages: pd.DataFrame) -> list[tuple[str, float, float]]:
     """Safety cars (SC), virtual ones (VSC) and red flags (RED), with start and end times."""
     periods, kind_now, since = [], None, 0.0
-    for row in messages.assign(Time=openf1.seconds(messages["date"])).sort_values("Time").itertuples():
+    timed = messages.assign(Time=openf1.seconds(messages["date"]), Red=openf1.red_flags(messages))
+    for row in timed.sort_values("Time").itertuples():
         text, kind = str(row.message).upper(), None
-        if row.flag == "RED" or text.startswith("RED FLAG"):  # in 2026 only the message says so
+        if row.Red:
             kind = "RED"
         elif "DEPLOYED" in text and ("VIRTUAL SAFETY CAR" in text or "VSC" in text):
             kind = "VSC"
@@ -70,13 +71,14 @@ def race_rows(laps: pd.DataFrame, periods: list[tuple[str, float, float]], teams
     compound = grid("Compound")
     pit = grid("PitIn") == True  # noqa: E712  (missing laps are not stops)
     total = len(end)
-    # Behind a safety car the whole field can be sent through the pit lane, and the source calls
-    # that a new stint. It is only a stop if the car comes out on different tyres.
-    fresh = np.zeros_like(pit)
-    fresh[:-1] = (stint[1:] > stint[:-1]) & ~((compound[1:] == compound[:-1]) & (age[1:] == age[:-1] + 1))
-    changed = pit & fresh
-    sets = np.vstack([np.zeros(len(names), dtype=int), fresh.cumsum(axis=0)[:-1]])  # tyre changes before each lap
     lap_of = np.arange(1, total + 1)[:, None]
+    # New tyres show in the stint table a lap before the pit visit at some circuits, so the visits
+    # come from openf1.race_laps. A car that never comes out again has retired, not stopped.
+    fresh = np.zeros_like(pit)
+    fresh[:-1] = stint[1:] > stint[:-1]
+    changed = grid("NewTyres") == True  # noqa: E712
+    changed &= lap_of < np.where(~np.isnan(stint), lap_of, 0).max(axis=0)
+    sets = np.vstack([np.zeros(len(names), dtype=int), fresh.cumsum(axis=0)[:-1]])  # tyre changes before each lap
 
     rows = []
     for d, name in enumerate(names):
