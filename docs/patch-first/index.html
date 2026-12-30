@@ -42,7 +42,7 @@
 <!-- help -->
 <ol class="how" aria-label="How to use it"><li>Read the eight security holes. This is all anyone knew that morning.</li><li>Choose the three you would fix, then press "Fix these three".</li><li>See which were attacked, and whether you beat the severity score and my model.</li></ol>
 <p class="behind"><a href="../projects/vulnerability-priority/">How it works, and how well it does</a></p>
-<details class="terms"><summary>Key terms explained</summary><dl><div><dt>Vulnerability</dt><dd>A flaw in software or a device that an attacker could use. Also called a security hole.</dd></div><div><dt>Exploit</dt><dd>Code or a method that uses a security hole to break in.</dd></div><div><dt>Patch</dt><dd>An update that closes a security hole.</dd></div><div><dt>CVSS</dt><dd>The standard severity score from 0 to 10. It says how bad a security hole could be, not how likely an attack is.</dd></div><div><dt>KEV</dt><dd>The Known Exploited Vulnerabilities list, kept by the US cyber security agency CISA. It names holes that attackers have really used.</dd></div></dl></details>
+<details class="terms"><summary>Key terms explained</summary><dl><div><dt>Vulnerability</dt><dd>A flaw in software or a device that an attacker could use. Also called a security hole.</dd></div><div><dt>Exploit</dt><dd>Code or a method that uses a security hole to break in.</dd></div><div><dt>Patch</dt><dd>An update that closes a security hole.</dd></div><div><dt>CVSS</dt><dd>The standard severity score from 0 to 10. It says how bad a security hole could be, not how likely an attack is.</dd></div><div><dt>KEV</dt><dd>The Known Exploited Vulnerabilities list, kept by the US cyber security agency CISA. It names holes that attackers have really used.</dd></div><div><dt>EPSS</dt><dd>Exploit Prediction Scoring System. A free daily estimate of the chance that each security hole will be attacked in the next 30 days.</dd></div></dl></details>
 <!-- /help -->
 </div>
 <p id="message" class="panel" role="status">Loading the security holes…</p>
@@ -64,11 +64,12 @@
 <section class="panel"><h2>How far to trust it</h2>
 <p>Every hole is shown as its public record stood on the first day of that month. "Attacked" means it joined the US government's list of holes known to be used by attackers, which misses some attacks and can lag behind others.</p>
 <p>The game's holes were drawn at random from those with a severity score of 7 or more, three from the attacked ones and five from the rest. In the real queue only about one in several thousand is attacked in a month, so the slider is the fair comparison and the game is not.</p>
+<p>My model learned from the same list it is marked on. EPSS, the industry's prediction, covers attacks of every kind, so the gap between those two is too close to call.</p>
 <p><a href="../projects/vulnerability-priority/">Read the method, tests and limits</a></p></section>
 </main>
 <footer><div class="in">
 <p class="reach"><strong>Wyllie Blair</strong> <a href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a> <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a></p>
-<p>Records from the <a href="https://www.cve.org/">CVE Program</a> (<a href="https://www.cve.org/Legal/TermsOfUse">terms</a>), © The MITRE Corporation. Exploited list from <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA</a>, which doesn't endorse this site. This is an independent student project.</p>
+<p>Records from the <a href="https://www.cve.org/">CVE Program</a> (<a href="https://www.cve.org/Legal/TermsOfUse">terms</a>), © The MITRE Corporation. Exploited list from <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA</a>, and <a href="https://www.first.org/epss">EPSS</a> scores from FIRST. None of them endorses this site. This is an independent student project.</p>
 </div></footer>
 <script src="../assets/site.js"></script>
 <script type="module" src="patch-first.js"></script>

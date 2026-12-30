@@ -97,6 +97,6 @@
       "Choose the three you would fix, then press \"Fix these three\".",
       "See which were attacked, and whether you beat the severity score and my model."
     ],
-    "words": ["Vulnerability", "Exploit", "Patch", "CVSS", "KEV"]
+    "words": ["Vulnerability", "Exploit", "Patch", "CVSS", "KEV", "EPSS"]
   }
 }

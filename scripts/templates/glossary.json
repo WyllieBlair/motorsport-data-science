@@ -16,6 +16,7 @@
   "Drag": "Air holding the car back, which costs speed on the straights.",
   "DRS": "A flap in the rear wing that opened on some straights to cut drag, used in F1 until 2025.",
   "Dynamic programming": "Finding the best decisions by working backwards from the end.",
+  "EPSS": "Exploit Prediction Scoring System. A free daily estimate of the chance that each security hole will be attacked in the next 30 days.",
   "Exploit": "Code or a method that uses a security hole to break in.",
   "False alarm": "A warning when nothing is wrong.",
   "g": "A force equal to the car's own weight. At 4 g in a corner, the tyres push sideways with four times its weight.",
