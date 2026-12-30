@@ -1,0 +1,1573 @@
+[
+ {
+  "race": "2025 Sakhir",
+  "actual": 2,
+  "time": null,
+  "wearOnDay": 0.1222,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Sakhir",
+  "laps": 57,
+  "base": 97.612,
+  "fuel": -0.0677,
+  "offset": {
+   "SOFT": -0.176,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.1342,
+   "HARD": 0.1099
+  },
+  "maxStint": {
+   "SOFT": 24,
+   "HARD": 30
+  },
+  "pitLoss": 25.42,
+  "pitSd": 2.61,
+  "lapSd": 0.339,
+  "passAdvantage": 1.4,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.1222
+   },
+   {
+    "year": 2024,
+    "wear": 0.1225
+   }
+  ]
+ },
+ {
+  "race": "2025 Suzuka",
+  "actual": 1,
+  "time": 4980.803000211716,
+  "wearOnDay": 0.0416,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Suzuka",
+  "laps": 53,
+  "base": 98.709,
+  "fuel": -0.091,
+  "offset": {
+   "SOFT": -0.919,
+   "MEDIUM": -0.056,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.2098,
+   "MEDIUM": 0.1191,
+   "HARD": 0.1147
+  },
+  "maxStint": {
+   "SOFT": 18,
+   "MEDIUM": 24,
+   "HARD": 30
+  },
+  "pitLoss": 22.66,
+  "pitSd": 2.22,
+  "lapSd": 0.459,
+  "passAdvantage": 1.44,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.1138
+   },
+   {
+    "year": 2024,
+    "wear": 0.1482
+   }
+  ]
+ },
+ {
+  "race": "2025 Catalunya",
+  "actual": 3,
+  "time": null,
+  "wearOnDay": 0.0837,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Catalunya",
+  "laps": 66,
+  "base": 81.538,
+  "fuel": -0.0564,
+  "offset": {
+   "SOFT": -0.152,
+   "MEDIUM": -0.1,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.0749,
+   "MEDIUM": 0.0702,
+   "HARD": 0.0584
+  },
+  "maxStint": {
+   "SOFT": 27,
+   "MEDIUM": 32,
+   "HARD": 50
+  },
+  "pitLoss": 23.63,
+  "pitSd": 2.16,
+  "lapSd": 0.406,
+  "passAdvantage": 1.14,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0536
+   },
+   {
+    "year": 2024,
+    "wear": 0.0849
+   }
+  ]
+ },
+ {
+  "race": "2025 Spielberg",
+  "actual": 2,
+  "time": null,
+  "wearOnDay": 0.0391,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Spielberg",
+  "laps": 71,
+  "base": 71.282,
+  "fuel": -0.0269,
+  "offset": {
+   "MEDIUM": -0.235,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.071,
+   "HARD": 0.0597
+  },
+  "maxStint": {
+   "MEDIUM": 33,
+   "HARD": 37
+  },
+  "pitLoss": 21.36,
+  "pitSd": 1.74,
+  "lapSd": 0.306,
+  "passAdvantage": 1.24,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.061
+   },
+   {
+    "year": 2024,
+    "wear": 0.0697
+   }
+  ]
+ },
+ {
+  "race": "2025 Hungaroring",
+  "actual": 1,
+  "time": 5775.780000209808,
+  "wearOnDay": 0.0558,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Hungaroring",
+  "laps": 70,
+  "base": 84.588,
+  "fuel": -0.0417,
+  "offset": {
+   "MEDIUM": 0.036,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0638,
+   "HARD": 0.0728
+  },
+  "maxStint": {
+   "MEDIUM": 42,
+   "HARD": 41
+  },
+  "pitLoss": 20.86,
+  "pitSd": 1.72,
+  "lapSd": 0.44,
+  "passAdvantage": 1.77,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0593
+   },
+   {
+    "year": 2024,
+    "wear": 0.0765
+   }
+  ]
+ },
+ {
+  "race": "2025 Monza",
+  "actual": 1,
+  "time": 4453.805499911308,
+  "wearOnDay": 0.0176,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Monza",
+  "laps": 53,
+  "base": 85.622,
+  "fuel": -0.0585,
+  "offset": {
+   "MEDIUM": 0.12,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0565,
+   "HARD": 0.0551
+  },
+  "maxStint": {
+   "MEDIUM": 28,
+   "HARD": 43
+  },
+  "pitLoss": 25.79,
+  "pitSd": 2.22,
+  "lapSd": 0.394,
+  "passAdvantage": 1.48,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0659
+   },
+   {
+    "year": 2024,
+    "wear": 0.045
+   }
+  ]
+ },
+ {
+  "race": "2025 Austin",
+  "actual": 1,
+  "time": 5701.186999797821,
+  "wearOnDay": 0.0539,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Austin",
+  "laps": 56,
+  "base": 101.635,
+  "fuel": -0.0665,
+  "offset": {
+   "MEDIUM": -0.404,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0604,
+   "HARD": 0.0478
+  },
+  "maxStint": {
+   "MEDIUM": 32,
+   "HARD": 40
+  },
+  "pitLoss": 21.57,
+  "pitSd": 1.77,
+  "lapSd": 0.443,
+  "passAdvantage": 1.31,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0811
+   },
+   {
+    "year": 2024,
+    "wear": 0.0425
+   }
+  ]
+ },
+ {
+  "race": "2025 Mexico City",
+  "actual": 1,
+  "time": 5924.930999755859,
+  "wearOnDay": 0.0584,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Mexico City",
+  "laps": 71,
+  "base": 83.157,
+  "fuel": -0.0418,
+  "offset": {
+   "MEDIUM": -0.259,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0529,
+   "HARD": 0.0358
+  },
+  "maxStint": {
+   "MEDIUM": 42,
+   "HARD": 50
+  },
+  "pitLoss": 23.34,
+  "pitSd": 1.48,
+  "lapSd": 0.391,
+  "passAdvantage": 1.39,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0509
+   },
+   {
+    "year": 2024,
+    "wear": 0.0493
+   }
+  ]
+ },
+ {
+  "race": "2025 Yas Marina Circuit",
+  "actual": 1,
+  "time": 5238.631000041962,
+  "wearOnDay": 0.0741,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Yas Marina",
+  "laps": 58,
+  "base": 90.315,
+  "fuel": -0.0548,
+  "offset": {
+   "MEDIUM": -0.292,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0838,
+   "HARD": 0.0576
+  },
+  "maxStint": {
+   "MEDIUM": 28,
+   "HARD": 45
+  },
+  "pitLoss": 23.19,
+  "pitSd": 2.04,
+  "lapSd": 0.343,
+  "passAdvantage": 1.28,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0793
+   },
+   {
+    "year": 2024,
+    "wear": 0.0708
+   }
+  ]
+ },
+ {
+  "race": "2025 Shanghai",
+  "actual": 1,
+  "time": 5510.584000110626,
+  "wearOnDay": 0.0559,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Shanghai",
+  "laps": 56,
+  "base": 102.14,
+  "fuel": -0.0822,
+  "offset": {
+   "MEDIUM": 0.202,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.1402,
+   "HARD": 0.1152
+  },
+  "maxStint": {
+   "MEDIUM": 29,
+   "HARD": 39
+  },
+  "pitLoss": 24.08,
+  "pitSd": 1.57,
+  "lapSd": 0.341,
+  "passAdvantage": 1.32,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2024,
+    "wear": 0.1277
+   }
+  ]
+ },
+ {
+  "race": "2025 Miami",
+  "actual": 1,
+  "time": null,
+  "wearOnDay": null,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Miami",
+  "laps": 57,
+  "base": 94.091,
+  "fuel": -0.0553,
+  "offset": {
+   "MEDIUM": 0.018,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0197,
+   "HARD": 0.0246
+  },
+  "maxStint": {
+   "MEDIUM": 36,
+   "HARD": 54
+  },
+  "pitLoss": 20.44,
+  "pitSd": 2.54,
+  "lapSd": 0.357,
+  "passAdvantage": 1.14,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0225
+   },
+   {
+    "year": 2024,
+    "wear": 0.0288
+   }
+  ]
+ },
+ {
+  "race": "2025 Imola",
+  "actual": 2,
+  "time": null,
+  "wearOnDay": 0.0515,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Imola",
+  "laps": 63,
+  "base": 82.067,
+  "fuel": -0.0308,
+  "offset": {
+   "MEDIUM": -0.363,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0689,
+   "HARD": 0.0454
+  },
+  "maxStint": {
+   "MEDIUM": 37,
+   "HARD": 52
+  },
+  "pitLoss": 27.99,
+  "pitSd": 1.15,
+  "lapSd": 0.365,
+  "passAdvantage": 1.66,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2024,
+    "wear": 0.0571
+   }
+  ]
+ },
+ {
+  "race": "2025 Montreal",
+  "actual": 2,
+  "time": null,
+  "wearOnDay": 0.0505,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Montreal",
+  "laps": 70,
+  "base": 78.453,
+  "fuel": -0.0377,
+  "offset": {
+   "MEDIUM": -0.203,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.032,
+   "HARD": 0.0219
+  },
+  "maxStint": {
+   "MEDIUM": 38,
+   "HARD": 68
+  },
+  "pitLoss": 19.34,
+  "pitSd": 0.85,
+  "lapSd": 0.3,
+  "passAdvantage": 1.77,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.027
+   }
+  ]
+ },
+ {
+  "race": "2025 Spa-Francorchamps",
+  "actual": 1,
+  "time": null,
+  "wearOnDay": null,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Spa-Francorchamps",
+  "laps": 44,
+  "base": 110.255,
+  "fuel": -0.0885,
+  "offset": {
+   "SOFT": -0.562,
+   "MEDIUM": -0.527,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.1453,
+   "MEDIUM": 0.1735,
+   "HARD": 0.0626
+  },
+  "maxStint": {
+   "SOFT": 26,
+   "MEDIUM": 24,
+   "HARD": 34
+  },
+  "pitLoss": 19.36,
+  "pitSd": 2.18,
+  "lapSd": 0.451,
+  "passAdvantage": 1.53,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.1795
+   },
+   {
+    "year": 2024,
+    "wear": 0.0811
+   }
+  ]
+ },
+ {
+  "race": "2025 Zandvoort",
+  "actual": 2,
+  "time": null,
+  "wearOnDay": 0.0448,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Zandvoort",
+  "laps": 72,
+  "base": 76.707,
+  "fuel": -0.0366,
+  "offset": {
+   "SOFT": -0.205,
+   "MEDIUM": 0.137,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.0609,
+   "MEDIUM": 0.0505,
+   "HARD": 0.0375
+  },
+  "maxStint": {
+   "SOFT": 24,
+   "MEDIUM": 32,
+   "HARD": 57
+  },
+  "pitLoss": 23.99,
+  "pitSd": 1.47,
+  "lapSd": 0.335,
+  "passAdvantage": 1.55,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2024,
+    "wear": 0.0496
+   }
+  ]
+ },
+ {
+  "race": "2025 Baku",
+  "actual": 1,
+  "time": null,
+  "wearOnDay": 0.0211,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Baku",
+  "laps": 51,
+  "base": 110.217,
+  "fuel": -0.0752,
+  "offset": {
+   "MEDIUM": -0.462,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.063,
+   "HARD": 0.0361
+  },
+  "maxStint": {
+   "MEDIUM": 17,
+   "HARD": 51
+  },
+  "pitLoss": 23.43,
+  "pitSd": 2.16,
+  "lapSd": 0.541,
+  "passAdvantage": 1.32,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2024,
+    "wear": 0.0496
+   }
+  ]
+ },
+ {
+  "race": "2025 Singapore",
+  "actual": 1,
+  "time": 6051.259999752045,
+  "wearOnDay": 0.045,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Singapore",
+  "laps": 62,
+  "base": 99.133,
+  "fuel": -0.0465,
+  "offset": {
+   "SOFT": -0.474,
+   "MEDIUM": -0.724,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.0271,
+   "MEDIUM": 0.0691,
+   "HARD": 0.0477
+  },
+  "maxStint": {
+   "SOFT": 31,
+   "MEDIUM": 40,
+   "HARD": 49
+  },
+  "pitLoss": 30.16,
+  "pitSd": 3.11,
+  "lapSd": 0.584,
+  "passAdvantage": 1.73,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0472
+   },
+   {
+    "year": 2024,
+    "wear": 0.0523
+   }
+  ]
+ },
+ {
+  "race": "2025 Interlagos",
+  "actual": 2,
+  "time": null,
+  "wearOnDay": 0.0683,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Interlagos",
+  "laps": 71,
+  "base": 76.962,
+  "fuel": -0.0402,
+  "offset": {
+   "SOFT": -0.179,
+   "MEDIUM": 0.0
+  },
+  "wear": {
+   "SOFT": 0.0548,
+   "MEDIUM": 0.0585
+  },
+  "maxStint": {
+   "SOFT": 30,
+   "MEDIUM": 31
+  },
+  "pitLoss": 22.18,
+  "pitSd": 1.46,
+  "lapSd": 0.361,
+  "passAdvantage": 1.09,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0566
+   }
+  ]
+ },
+ {
+  "race": "2025 Las Vegas",
+  "actual": 1,
+  "time": 4924.963000059128,
+  "wearOnDay": 0.0321,
+  "wearSd": 0.0288,
+  "safetyCar": 0.00678,
+  "name": "Las Vegas",
+  "laps": 50,
+  "base": 99.728,
+  "fuel": -0.0784,
+  "offset": {
+   "MEDIUM": -0.29,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0923,
+   "HARD": 0.0435
+  },
+  "maxStint": {
+   "MEDIUM": 26,
+   "HARD": 35
+  },
+  "pitLoss": 23.94,
+  "pitSd": 2.84,
+  "lapSd": 0.639,
+  "passAdvantage": 1.0,
+  "passSpread": 0.59,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0285
+   },
+   {
+    "year": 2024,
+    "wear": 0.1141
+   }
+  ]
+ },
+ {
+  "race": "2026 Suzuka",
+  "actual": 1,
+  "time": null,
+  "wearOnDay": null,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Suzuka",
+  "laps": 53,
+  "base": 94.79,
+  "fuel": -0.0755,
+  "offset": {
+   "SOFT": -1.225,
+   "MEDIUM": -0.016,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.1983,
+   "MEDIUM": 0.0787,
+   "HARD": 0.0744
+  },
+  "maxStint": {
+   "SOFT": 18,
+   "MEDIUM": 32,
+   "HARD": 38
+  },
+  "pitLoss": 22.93,
+  "pitSd": 2.43,
+  "lapSd": 0.418,
+  "passAdvantage": 1.34,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.1138
+   },
+   {
+    "year": 2024,
+    "wear": 0.1482
+   },
+   {
+    "year": 2025,
+    "wear": 0.0416
+   }
+  ]
+ },
+ {
+  "race": "2026 Catalunya",
+  "actual": 2,
+  "time": 5568.90299987793,
+  "wearOnDay": 0.1285,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Catalunya",
+  "laps": 66,
+  "base": 81.904,
+  "fuel": -0.0519,
+  "offset": {
+   "SOFT": -0.284,
+   "MEDIUM": -0.043,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.0846,
+   "MEDIUM": 0.0668,
+   "HARD": 0.0587
+  },
+  "maxStint": {
+   "SOFT": 27,
+   "MEDIUM": 35,
+   "HARD": 50
+  },
+  "pitLoss": 23.46,
+  "pitSd": 2.25,
+  "lapSd": 0.404,
+  "passAdvantage": 1.16,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0536
+   },
+   {
+    "year": 2024,
+    "wear": 0.0849
+   },
+   {
+    "year": 2025,
+    "wear": 0.0837
+   }
+  ]
+ },
+ {
+  "race": "2026 Spielberg",
+  "actual": 2,
+  "time": 5219.990000128746,
+  "wearOnDay": 0.075,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Spielberg",
+  "laps": 71,
+  "base": 70.983,
+  "fuel": -0.03,
+  "offset": {
+   "SOFT": 0.106,
+   "MEDIUM": -0.194,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.0121,
+   "MEDIUM": 0.0677,
+   "HARD": 0.0563
+  },
+  "maxStint": {
+   "SOFT": 16,
+   "MEDIUM": 33,
+   "HARD": 41
+  },
+  "pitLoss": 21.36,
+  "pitSd": 1.73,
+  "lapSd": 0.32,
+  "passAdvantage": 1.2,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.061
+   },
+   {
+    "year": 2024,
+    "wear": 0.0697
+   },
+   {
+    "year": 2025,
+    "wear": 0.0391
+   }
+  ]
+ },
+ {
+  "race": "2026 Hungaroring",
+  "actual": 2,
+  "time": 6011.411000013351,
+  "wearOnDay": 0.0674,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Hungaroring",
+  "laps": 70,
+  "base": 82.854,
+  "fuel": -0.0469,
+  "offset": {
+   "MEDIUM": -0.014,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0624,
+   "HARD": 0.0648
+  },
+  "maxStint": {
+   "MEDIUM": 42,
+   "HARD": 55
+  },
+  "pitLoss": 20.89,
+  "pitSd": 1.77,
+  "lapSd": 0.44,
+  "passAdvantage": 1.7,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0593
+   },
+   {
+    "year": 2024,
+    "wear": 0.0765
+   },
+   {
+    "year": 2025,
+    "wear": 0.0558
+   }
+  ]
+ },
+ {
+  "race": "2026 Monza",
+  "actual": 1,
+  "time": null,
+  "wearOnDay": 0.0234,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Monza",
+  "laps": 53,
+  "base": 84.76,
+  "fuel": -0.0594,
+  "offset": {
+   "MEDIUM": 0.094,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0311,
+   "HARD": 0.038
+  },
+  "maxStint": {
+   "MEDIUM": 45,
+   "HARD": 50
+  },
+  "pitLoss": 25.68,
+  "pitSd": 2.33,
+  "lapSd": 0.368,
+  "passAdvantage": 1.31,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0659
+   },
+   {
+    "year": 2024,
+    "wear": 0.045
+   },
+   {
+    "year": 2025,
+    "wear": 0.0176
+   }
+  ]
+ },
+ {
+  "race": "2026 Austin",
+  "actual": 1,
+  "time": 5759.444999694824,
+  "wearOnDay": 0.0692,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Austin",
+  "laps": 56,
+  "base": 100.637,
+  "fuel": -0.0529,
+  "offset": {
+   "SOFT": -0.151,
+   "MEDIUM": -0.378,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.0531,
+   "MEDIUM": 0.0583,
+   "HARD": 0.0477
+  },
+  "maxStint": {
+   "SOFT": 30,
+   "MEDIUM": 34,
+   "HARD": 40
+  },
+  "pitLoss": 21.31,
+  "pitSd": 1.62,
+  "lapSd": 0.42,
+  "passAdvantage": 1.29,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0811
+   },
+   {
+    "year": 2024,
+    "wear": 0.0425
+   },
+   {
+    "year": 2025,
+    "wear": 0.0539
+   }
+  ]
+ },
+ {
+  "race": "2026 Mexico City",
+  "actual": 2,
+  "time": null,
+  "wearOnDay": 0.0331,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Mexico City",
+  "laps": 71,
+  "base": 83.525,
+  "fuel": -0.0441,
+  "offset": {
+   "SOFT": -0.684,
+   "MEDIUM": -0.258,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.0637,
+   "MEDIUM": 0.053,
+   "HARD": 0.0359
+  },
+  "maxStint": {
+   "SOFT": 37,
+   "MEDIUM": 44,
+   "HARD": 50
+  },
+  "pitLoss": 23.15,
+  "pitSd": 1.93,
+  "lapSd": 0.359,
+  "passAdvantage": 1.31,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0509
+   },
+   {
+    "year": 2024,
+    "wear": 0.0493
+   },
+   {
+    "year": 2025,
+    "wear": 0.0584
+   }
+  ]
+ },
+ {
+  "race": "2026 Yas Marina Circuit",
+  "actual": 2,
+  "time": 5286.306999921799,
+  "wearOnDay": 0.0791,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Yas Marina",
+  "laps": 58,
+  "base": 90.279,
+  "fuel": -0.0541,
+  "offset": {
+   "MEDIUM": -0.397,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0908,
+   "HARD": 0.0532
+  },
+  "maxStint": {
+   "MEDIUM": 28,
+   "HARD": 45
+  },
+  "pitLoss": 23.1,
+  "pitSd": 2.07,
+  "lapSd": 0.368,
+  "passAdvantage": 1.21,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0793
+   },
+   {
+    "year": 2024,
+    "wear": 0.0708
+   },
+   {
+    "year": 2025,
+    "wear": 0.0741
+   }
+  ]
+ },
+ {
+  "race": "2026 Melbourne",
+  "actual": 1,
+  "time": 4995.430499911308,
+  "wearOnDay": 0.0294,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Melbourne",
+  "laps": 58,
+  "base": 83.325,
+  "fuel": -0.0507,
+  "offset": {
+   "MEDIUM": -0.075,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0649,
+   "HARD": 0.0432
+  },
+  "maxStint": {
+   "MEDIUM": 25,
+   "HARD": 37
+  },
+  "pitLoss": 20.56,
+  "pitSd": 1.83,
+  "lapSd": 0.384,
+  "passAdvantage": 1.41,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2024,
+    "wear": 0.0541
+   }
+  ]
+ },
+ {
+  "race": "2026 Shanghai",
+  "actual": 1,
+  "time": null,
+  "wearOnDay": 0.0755,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Shanghai",
+  "laps": 56,
+  "base": 99.239,
+  "fuel": -0.0731,
+  "offset": {
+   "MEDIUM": -0.265,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0954,
+   "HARD": 0.0545
+  },
+  "maxStint": {
+   "MEDIUM": 30,
+   "HARD": 46
+  },
+  "pitLoss": 24.08,
+  "pitSd": 1.55,
+  "lapSd": 0.462,
+  "passAdvantage": 1.24,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2024,
+    "wear": 0.1277
+   },
+   {
+    "year": 2025,
+    "wear": 0.0559
+   }
+  ]
+ },
+ {
+  "race": "2026 Miami",
+  "actual": 1,
+  "time": null,
+  "wearOnDay": null,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Miami",
+  "laps": 57,
+  "base": 94.091,
+  "fuel": -0.0553,
+  "offset": {
+   "MEDIUM": 0.018,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0197,
+   "HARD": 0.0246
+  },
+  "maxStint": {
+   "MEDIUM": 36,
+   "HARD": 54
+  },
+  "pitLoss": 20.44,
+  "pitSd": 2.54,
+  "lapSd": 0.357,
+  "passAdvantage": 1.06,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0225
+   },
+   {
+    "year": 2024,
+    "wear": 0.0288
+   }
+  ]
+ },
+ {
+  "race": "2026 Montreal",
+  "actual": 1,
+  "time": 5300.757500052452,
+  "wearOnDay": -0.0117,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Montreal",
+  "laps": 70,
+  "base": 77.506,
+  "fuel": -0.0394,
+  "offset": {
+   "MEDIUM": -0.284,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0409,
+   "HARD": 0.0223
+  },
+  "maxStint": {
+   "MEDIUM": 38,
+   "HARD": 68
+  },
+  "pitLoss": 19.58,
+  "pitSd": 1.55,
+  "lapSd": 0.352,
+  "passAdvantage": 1.44,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.027
+   },
+   {
+    "year": 2025,
+    "wear": 0.0505
+   }
+  ]
+ },
+ {
+  "race": "2026 Monte Carlo",
+  "actual": 3,
+  "time": null,
+  "wearOnDay": 0.0232,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Monte Carlo",
+  "laps": 78,
+  "base": 77.163,
+  "fuel": -0.0135,
+  "offset": {
+   "MEDIUM": 0.13,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0246,
+   "HARD": 0.0266
+  },
+  "maxStint": {
+   "MEDIUM": 78,
+   "HARD": 79
+  },
+  "pitLoss": 18.88,
+  "pitSd": 1.93,
+  "lapSd": 0.826,
+  "passAdvantage": 2.4,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2024,
+    "wear": 0.0341
+   },
+   {
+    "year": 2025,
+    "wear": 0.0105
+   }
+  ]
+ },
+ {
+  "race": "2026 Silverstone",
+  "actual": 2,
+  "time": null,
+  "wearOnDay": null,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Silverstone",
+  "laps": 52,
+  "base": 93.939,
+  "fuel": -0.0538,
+  "offset": {
+   "SOFT": 0.007,
+   "MEDIUM": 0.194,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.0222,
+   "MEDIUM": 0.0176,
+   "HARD": 0.0271
+  },
+  "maxStint": {
+   "SOFT": 30,
+   "MEDIUM": 32,
+   "HARD": 31
+  },
+  "pitLoss": 19.5,
+  "pitSd": 1.35,
+  "lapSd": 0.308,
+  "passAdvantage": 1.18,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0223
+   }
+  ]
+ },
+ {
+  "race": "2026 Spa-Francorchamps",
+  "actual": 1,
+  "time": null,
+  "wearOnDay": 0.0598,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Spa-Francorchamps",
+  "laps": 44,
+  "base": 110.255,
+  "fuel": -0.0885,
+  "offset": {
+   "SOFT": -0.562,
+   "MEDIUM": -0.527,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.1453,
+   "MEDIUM": 0.1735,
+   "HARD": 0.0626
+  },
+  "maxStint": {
+   "SOFT": 26,
+   "MEDIUM": 24,
+   "HARD": 34
+  },
+  "pitLoss": 19.36,
+  "pitSd": 2.18,
+  "lapSd": 0.451,
+  "passAdvantage": 1.46,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.1795
+   },
+   {
+    "year": 2024,
+    "wear": 0.0811
+   }
+  ]
+ },
+ {
+  "race": "2026 Zandvoort",
+  "actual": 3,
+  "time": null,
+  "wearOnDay": 0.0578,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Zandvoort",
+  "laps": 72,
+  "base": 76.475,
+  "fuel": -0.0378,
+  "offset": {
+   "SOFT": -0.319,
+   "MEDIUM": 0.076,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.0597,
+   "MEDIUM": 0.0491,
+   "HARD": 0.0362
+  },
+  "maxStint": {
+   "SOFT": 27,
+   "MEDIUM": 32,
+   "HARD": 57
+  },
+  "pitLoss": 23.42,
+  "pitSd": 2.47,
+  "lapSd": 0.379,
+  "passAdvantage": 1.5,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2024,
+    "wear": 0.0496
+   },
+   {
+    "year": 2025,
+    "wear": 0.0448
+   }
+  ]
+ },
+ {
+  "race": "2026 Baku",
+  "actual": 1,
+  "time": null,
+  "wearOnDay": 0.005,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Baku",
+  "laps": 51,
+  "base": 107.544,
+  "fuel": -0.0628,
+  "offset": {
+   "MEDIUM": -0.314,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0326,
+   "HARD": 0.022
+  },
+  "maxStint": {
+   "MEDIUM": 39,
+   "HARD": 51
+  },
+  "pitLoss": 21.53,
+  "pitSd": 2.74,
+  "lapSd": 0.434,
+  "passAdvantage": 1.37,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2024,
+    "wear": 0.0496
+   },
+   {
+    "year": 2025,
+    "wear": 0.0211
+   }
+  ]
+ },
+ {
+  "race": "2026 Singapore",
+  "actual": 1,
+  "time": 6168.640500068665,
+  "wearOnDay": 0.0316,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Singapore",
+  "laps": 62,
+  "base": 98.057,
+  "fuel": -0.0436,
+  "offset": {
+   "SOFT": -0.257,
+   "MEDIUM": -0.35,
+   "HARD": 0.0
+  },
+  "wear": {
+   "SOFT": 0.0345,
+   "MEDIUM": 0.0532,
+   "HARD": 0.0541
+  },
+  "maxStint": {
+   "SOFT": 37,
+   "MEDIUM": 49,
+   "HARD": 49
+  },
+  "pitLoss": 27.29,
+  "pitSd": 5.68,
+  "lapSd": 0.582,
+  "passAdvantage": 1.76,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0472
+   },
+   {
+    "year": 2024,
+    "wear": 0.0523
+   },
+   {
+    "year": 2025,
+    "wear": 0.045
+   }
+  ]
+ },
+ {
+  "race": "2026 Las Vegas",
+  "actual": 1,
+  "time": null,
+  "wearOnDay": -0.036,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Las Vegas",
+  "laps": 50,
+  "base": 97.622,
+  "fuel": -0.0723,
+  "offset": {
+   "MEDIUM": -0.058,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0528,
+   "HARD": 0.0365
+  },
+  "maxStint": {
+   "MEDIUM": 26,
+   "HARD": 48
+  },
+  "pitLoss": 23.49,
+  "pitSd": 2.72,
+  "lapSd": 0.537,
+  "passAdvantage": 1.09,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0285
+   },
+   {
+    "year": 2024,
+    "wear": 0.1141
+   },
+   {
+    "year": 2025,
+    "wear": 0.0321
+   }
+  ]
+ },
+ {
+  "race": "2026 Lusail",
+  "actual": 2,
+  "time": 5074.4800000190735,
+  "wearOnDay": 0.065,
+  "wearSd": 0.0266,
+  "safetyCar": 0.00757,
+  "name": "Lusail",
+  "laps": 57,
+  "base": 87.916,
+  "fuel": -0.0731,
+  "offset": {
+   "MEDIUM": 0.426,
+   "HARD": 0.0
+  },
+  "wear": {
+   "MEDIUM": 0.0302,
+   "HARD": 0.0377
+  },
+  "maxStint": {
+   "MEDIUM": 25,
+   "HARD": 25
+  },
+  "pitLoss": 27.89,
+  "pitSd": 3.65,
+  "lapSd": 0.371,
+  "passAdvantage": 1.55,
+  "passSpread": 0.52,
+  "races": [
+   {
+    "year": 2023,
+    "wear": 0.0402
+   },
+   {
+    "year": 2025,
+    "wear": 0.0312
+   }
+  ]
+ }
+]
