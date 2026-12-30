@@ -26,6 +26,14 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Driving style analysis](projects/18-driving-style) | Which driving habits cost lap time, and in which corners? |
 | [Lap comparison tool](projects/21-lap-comparison) | Which three corners cost the slower lap the most time? |
 
+### Cyber security
+
+A separate side of the portfolio, reached with the switch in the site header.
+
+| Project | Question |
+|---|---|
+| [Juice Shop security lab](projects/28-juice-shop-lab) | How many classic web weaknesses can a modern-looking shop still hide? |
+
 ### Earlier work
 
 These are no longer on the site. Their code and results are still here, and other projects use some of them.

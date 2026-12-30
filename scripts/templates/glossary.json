@@ -45,5 +45,10 @@
   "Tyre degradation": "How much slower a car gets as its tyres age.",
   "Undercut": "Stopping before a rival, to gain time on fresh tyres while they stay out on old ones.",
   "Understeer": "The front tyres slip more than the rear, so the car runs wide and needs more steering.",
-  "Virtual safety car": "Every driver must slow down, but no car is sent out."
+  "Virtual safety car": "Every driver must slow down, but no car is sent out.",
+  "SQL injection": "Slipping database commands into a form field or web address, so the app runs them instead of treating them as plain text.",
+  "Cross-site scripting": "Getting a website to run an attacker's script in another visitor's browser, usually because it shows text without cleaning it first.",
+  "JSON Web Token": "A signed ticket a site gives you after you log in, which your browser sends back to prove who you are.",
+  "Hash": "A one-way scramble of a password. The site stores the scramble, not the password, and checks a login by scrambling it the same way.",
+  "Poison null byte": "A hidden end-of-text character used to trick a security check and the file system into reading a web address differently."
 }
