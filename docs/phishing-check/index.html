@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check a message for phishing | Wyllie Blair</title>
+<meta name="description" content="Paste a suspicious message and see which words and links give it away. It is checked in your browser and never sent anywhere.">
+<meta property="og:title" content="Check a message for phishing | Wyllie Blair">
+<meta property="og:description" content="Paste a suspicious message and see which words and links give it away. It is checked in your browser and never sent anywhere.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/phishing-check/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/phishing-detector.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/security.css">
+<script src="../assets/switch.js"></script>
+<link rel="stylesheet" href="phishing-check.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="../security/">Wyllie Blair <span>Cyber security</span></a>
+<a class="portfolio-switch" data-to="motorsport" href="../"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 16V1h14v9H3M10 1v9M3 5.5h14"/></svg>Motorsport</a>
+<nav aria-label="Main">
+<!-- links -->
+<details class="menu" name="menu"><summary>All projects</summary><div class="menu-panel">
+<ul><li><a href="../projects/phishing-detector/">Phishing detector</a></li></ul>
+</div></details>
+<details class="menu" name="menu"><summary>Try it yourself</summary><div class="menu-panel"><ul><li><a href="./" aria-current="page">Check a message for phishing</a></li></ul></div></details>
+<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
+<a class="wide" href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a>
+<!-- /links -->
+</nav>
+</div></header>
+<main class="in" id="main">
+<div class="title">
+<h1>Is this message phishing?</h1>
+<p class="lead">Paste a message and see which words and links look suspicious, and why. It is checked inside your browser and never sent anywhere.</p>
+<!-- help -->
+<ol class="how" aria-label="How to use it"><li>Paste a message, or pick a made-up one.</li><li>Press "Check it" and read the verdict.</li><li>See which words and links led to it, and what to do next.</li></ol>
+<p class="behind"><a href="../projects/phishing-detector/">How it works, and how well it does</a></p>
+<details class="terms"><summary>Key terms explained</summary><dl><div><dt>Phishing</dt><dd>A message that pretends to be from someone you trust, to steal a password, money or information.</dd></div><div><dt>False alarm</dt><dd>A warning when nothing is wrong.</dd></div><div><dt>Machine learning</dt><dd>Letting a computer find the patterns in past examples, instead of writing the rules by hand.</dd></div></dl></details>
+<!-- /help -->
+</div>
+<section class="panel" id="entry">
+<label for="message">The message</label>
+<textarea id="message" rows="9" maxlength="20000" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste an email or text message here. Leave out anything private you don't need."></textarea>
+<div class="deeds"><button type="button" id="check" class="button">Check it</button> <button type="button" id="clear" class="button plain-one">Clear</button></div>
+<fieldset id="examples"><legend>Or try a made-up one</legend></fieldset>
+</section>
+<section class="panel" id="result" hidden>
+<h2 id="headline" tabindex="-1"></h2>
+<p id="meaning"></p>
+<div id="scale" role="img"><i class="zone calm"></i><i class="zone wary"></i><i class="zone loud"></i><b id="marker"></b></div>
+<p id="scale-words" aria-hidden="true"><span>Everyday wording</span><span>Phishing wording</span></p>
+<h3>What to do</h3>
+<p id="advice"></p>
+<h3 id="links-title">The links</h3>
+<ul id="found-links"></ul>
+<h3>The words that counted most</h3>
+<div id="reasons"><div><h4>Towards phishing</h4><ol id="towards"></ol></div><div><h4>Away from phishing</h4><ol id="away"></ol></div></div>
+<h3>Where they are</h3>
+<p id="legend"><mark class="hot">Towards phishing</mark> <mark class="cool">Away from it</mark> Links are broken up with [.] so they can't be opened by accident.</p>
+<div id="marked" tabindex="0" role="region" aria-label="Your message with the words marked"></div>
+</section>
+<section class="panel"><h2>How far to trust it</h2>
+<p>Treat this as a second opinion. On real emails from 2021 to 2026, it raised the alarm on 81 of 117 phishing emails, and also on 15 of 69 honest ones. Most of those were genuine account notices, such as password resets, which phishing copies word for word.</p>
+<p>It reads English only. It can't see who really sent a message or open a link to look, so "nothing stood out" never means safe.</p>
+<p>Your message stays here because this page has no permission to send data: its security policy blocks every outgoing connection. You can turn off your internet and it still works.</p>
+<p><a href="../projects/phishing-detector/">Read the method, tests and limits</a></p></section>
+</main>
+<footer><div class="in">
+<p class="reach"><strong>Wyllie Blair</strong> <a href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a> <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a></p>
+<p>The word weights were learned from public email collections, licensed CC BY 4.0. This is an independent student project.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script type="module" src="phishing-check.js"></script>
+</body>
+</html>

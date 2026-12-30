@@ -1,0 +1,14 @@
+Left out,Kind,Emails,Flagged by the model,Flagged by the keyword rule
+ceas,ordinary,5822,0.009,0.008
+ceas,spam,4389,0.01,0.006
+enron,ordinary,5250,0.033,0.01
+enron,spam,5544,0.103,0.051
+ling,ordinary,2378,0.002,0.014
+ling,spam,442,0.0,0.068
+spamassassin,ordinary,3933,0.001,0.008
+spamassassin,spam,1541,0.053,0.047
+trec06,ordinary,5872,0.003,0.005
+trec06,spam,3275,0.126,0.062
+trec07,ordinary,5731,0.012,0.005
+trec07,spam,5496,0.041,0.021
+nazario 2020 on,phishing,395,0.856,0.215

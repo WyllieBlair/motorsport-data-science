@@ -60,6 +60,9 @@ function borrowed(host) {
   return null;
 }
 
+/** An address that can be read but not opened by accident. */
+export const broken = text => text.replace(/^http/i, 'hxxp').replaceAll('.', '[.]');
+
 /** Everything worth knowing about one address, from its text alone. Strong signs are rare in honest links. */
 export function check(address, shown = '') {
   let url;
@@ -68,14 +71,14 @@ export function check(address, shown = '') {
   const add = (id, strong, text) => signs.push({ id, strong, text });
   const number = /^[\d.]+$/.test(host) || host.startsWith('['), name = !number && borrowed(host);
   if (number) add('number', true, 'It goes to a bare number instead of a name. Real companies almost never do this.');
-  if (url.username) add('at', true, `Everything before the @ is decoration. The link really goes to ${host}.`);
+  if (url.username) add('at', true, `Everything before the @ is decoration. The link really goes to ${broken(host)}.`);
   if (host.split('.').some(p => p.startsWith('xn--'))) add('letters', true, 'It uses letters from another alphabet, which can look just like ordinary ones.');
-  if (name) add('brand', true, name.disguised ? `It is spelled to look like "${name.brand}", but isn't.` : `It uses the name "${name.brand}", but the address belongs to ${owner}.`);
+  if (name) add('brand', true, name.disguised ? `It is spelled to look like "${name.brand}", but isn't.` : `It uses the name "${name.brand}", but the address belongs to ${broken(owner)}.`);
   const said = shown.trim().match(/^(?:https?:\/\/)?((?:[a-z\d-]+\.)+[a-z]{2,})(?:[/?#]|$)/i);
-  if (said && split(said[1].toLowerCase()).owner !== owner) add('mismatch', false, `The message shows ${said[1].toLowerCase()}, but the link goes to ${owner}. Newsletters do this to count clicks, and so do phishers.`);
+  if (said && split(said[1].toLowerCase()).owner !== owner) add('mismatch', false, `The message shows ${broken(said[1].toLowerCase())}, but the link goes to ${broken(owner)}. Newsletters do this to count clicks, and so do phishers.`);
   if (SHORTENERS.has(owner)) add('short', false, 'It is a shortened link, so you can\'t see where it ends up.');
   if (FREE.some(f => host === f || host.endsWith(`.${f}`))) add('free', false, 'It is on a free service where anyone can put up a page.');
-  if (before.length > 2) add('deep', false, `It has a long string of names in front. The part that matters is ${owner}.`);
+  if (before.length > 2) add('deep', false, `It has a long string of names in front. The part that matters is ${broken(owner)}.`);
   if (url.protocol === 'http:' && /^h/i.test(address)) add('open', false, 'It isn\'t encrypted (http, not https).');
   return { host, owner: number ? host : owner, signs };
 }

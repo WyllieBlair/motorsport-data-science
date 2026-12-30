@@ -26,6 +26,12 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Driving style analysis](projects/18-driving-style) | Which driving habits cost lap time, and in which corners? |
 | [Lap comparison tool](projects/21-lap-comparison) | Which three corners cost the slower lap the most time? |
 
+### Cyber security
+
+| Project | Question |
+|---|---|
+| [Phishing detector](projects/31-phishing-detector) | Can a model spot phishing it has never seen, and say why? |
+
 ### Earlier work
 
 These are no longer on the site. Their code and results are still here, and other projects use some of them.
@@ -91,4 +97,4 @@ The code is under the [MIT licence](LICENSE), so you can reuse it if you keep th
 
 ## Credits
 
-Timing data comes through [OpenF1](https://openf1.org), and historical results from [Jolpica F1](https://github.com/jolpica/jolpica-f1) (CC BY-NC-SA 4.0). Supercars results come from [Wikipedia](https://en.wikipedia.org/wiki/Supercars_Championship) (CC BY-SA 4.0). The circuit outline on the site is drawn from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). Trackside footage is from the [RACECAR dataset](https://github.com/linklab-uva/RACECAR_DATA) (CC BY-NC 4.0). This is an independent student project, not associated with Formula 1, Supercars or any team.
+Timing data comes through [OpenF1](https://openf1.org), and historical results from [Jolpica F1](https://github.com/jolpica/jolpica-f1) (CC BY-NC-SA 4.0). Supercars results come from [Wikipedia](https://en.wikipedia.org/wiki/Supercars_Championship) (CC BY-SA 4.0). The circuit outline on the site is drawn from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). The phishing detector learned from the [Phishing Email Curated Datasets](https://zenodo.org/records/8339691) (CC BY 4.0). Trackside footage is from the [RACECAR dataset](https://github.com/linklab-uva/RACECAR_DATA) (CC BY-NC 4.0). This is an independent student project, not associated with Formula 1, Supercars or any team.

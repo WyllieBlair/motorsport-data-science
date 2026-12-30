@@ -12,6 +12,10 @@ import re
 import subprocess
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy.stats import beta
@@ -26,6 +30,8 @@ DATA, RESULTS, DOCS = HERE / "data", HERE / "results", HERE.parents[1] / "docs"
 EACH = 6000  # messages taken from each kind in each collection, so no collection swamps the rest
 LATE = 2020  # phishing from this year on is held back while the settings are chosen
 ALARM, CAREFUL = 0.01, 0.05  # share of ordinary mail, from a collection the model never saw, that each level may flag
+NAVY, TEAL, WHITE, ACCENT, GRID = "#001F27", "#025F73", "#F8F8FF", "#F2A61A", "#DCE4EA"
+SITE_FIGURE = DOCS / "assets" / "phishing-detector.png"
 LEAST = 8  # known words needed before the wording is judged
 KEYWORDS = set("verify account password suspended urgent click login confirm security update bank expire limited unusual "
                "immediately payment invoice won prize transfer".split())  # the simple rule to beat: a typical warning list
@@ -127,6 +133,11 @@ def test(levels: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
                                     "Keyword rule": group["keywords"] > levels["keywords"]}.items():
                 low, high = interval(int(flagged.sum()), len(group))
                 rows.append((name, kind, method, len(group), int(flagged.sum()), flagged.mean(), low, high))
+        if (data["kind"] == "ordinary").any():  # the model held to as many false alarms as the keyword rule makes
+            honest, fraud = data[data["kind"] == "ordinary"], data[data["kind"] == "phishing"]
+            allowed = int((honest["keywords"] > levels["keywords"]).sum())
+            hits = int((fraud["total"] > honest["total"].nlargest(allowed + 1).iloc[-1]).sum())
+            rows.append((name, "phishing", "Model, with the keyword rule's false alarms", len(fraud), hits, hits / len(fraud), *interval(hits, len(fraud))))
     return pd.DataFrame(rows, columns=["Emails", "Kind", "Method", "Number", "Flagged", "Share", "Low", "High"]), pd.concat(every)
 
 
@@ -168,6 +179,37 @@ def test_links() -> tuple[pd.DataFrame, pd.DataFrame, float]:
             pd.DataFrame(signs, columns=["Addresses", "Sign", "Phishing", "Ordinary"]), rule)
 
 
+def plot(development: pd.DataFrame, results: pd.DataFrame, path: Path) -> None:
+    """How much phishing and how much honest mail each method flags, on every test."""
+    later = development[development["Left out"].str.startswith("nazario")].iloc[0]
+    old = development[(development["Kind"] == "ordinary")]
+    columns = ["Flagged by the model", "Flagged by the keyword rule"]
+    rows = {("phishing", "Real, 2020 to 2022"): later[columns].tolist(), ("ordinary", "Real, 1998 to 2008"): old[columns].mean().tolist()}
+    table = results.set_index(["Kind", "Emails", "Method"])["Share"]
+    for kind, sets in {"phishing": ("Real, 2021 to 2026", "Written by a program", "Written by an AI"),
+                       "ordinary": ("Real, 2021 to 2026", "Written by a program")}.items():
+        for name in sets:
+            rows[kind, name] = [table[kind, name, "Model"], table[kind, name, "Keyword rule"]]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.4), facecolor=WHITE, layout="constrained")
+    titles = {"phishing": "Phishing caught (more is better)", "ordinary": "Honest mail flagged (less is better)"}
+    for ax, (kind, title) in zip(axes, titles.items()):
+        names = [name for k, name in rows if k == kind]
+        for i, name in enumerate(names):
+            for value, shift, colour, label in zip(rows[kind, name], (-0.19, 0.19), (ACCENT, TEAL), ("The model", "Counting warning words")):
+                ax.barh(i + shift, 100 * value, 0.36, color=colour, label=label if i == 0 else None)
+                ax.text(100 * value + 1.5, i + shift, f"{100 * value:.0f}%", va="center", color=NAVY, fontsize=10)
+        ax.set(xlim=(0, 115), yticks=range(len(names)), yticklabels=names, xticks=[0, 50, 100], xticklabels=["0%", "50%", "100%"], facecolor=WHITE)
+        ax.set_ylim(3.6, -0.6)
+        ax.set_title(title, loc="left", fontsize=12, fontweight="bold", color=NAVY)
+        ax.tick_params(colors=NAVY, length=0, labelsize=10)
+        ax.grid(axis="x", color=GRID)
+        ax.set_axisbelow(True)
+        ax.spines[:].set_visible(False)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper left", ncols=2, frameon=False, fontsize=10)
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--develop", action="store_true")
@@ -185,6 +227,7 @@ def main() -> None:
         return
     table.round(3).to_csv(RESULTS / "development.csv", index=False)
     results, every = test(levels)
+    plot(table, results, SITE_FIGURE)
     links, signs, rule = test_links()
     results.round(3).to_csv(RESULTS / "test.csv", index=False)
     links.round(3).to_csv(RESULTS / "link-model.csv", index=False)

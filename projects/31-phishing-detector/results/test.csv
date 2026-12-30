@@ -1,0 +1,21 @@
+Emails,Kind,Method,Number,Flagged,Share,Low,High
+"Real, 2021 to 2026",ordinary,Model,69,15,0.217,0.127,0.333
+"Real, 2021 to 2026",ordinary,Model or careful,69,28,0.406,0.289,0.531
+"Real, 2021 to 2026",ordinary,Keyword rule,69,7,0.101,0.042,0.198
+"Real, 2021 to 2026",phishing,Model,117,81,0.692,0.6,0.774
+"Real, 2021 to 2026",phishing,Model or careful,117,97,0.829,0.748,0.892
+"Real, 2021 to 2026",phishing,Keyword rule,117,16,0.137,0.08,0.213
+"Real, 2021 to 2026",spam,Model,75,11,0.147,0.076,0.247
+"Real, 2021 to 2026",spam,Model or careful,75,24,0.32,0.217,0.438
+"Real, 2021 to 2026",spam,Keyword rule,75,1,0.013,0.0,0.072
+"Real, 2021 to 2026",phishing,"Model, with the keyword rule's false alarms",117,63,0.538,0.444,0.631
+Written by a program,ordinary,Model,1000,136,0.136,0.115,0.159
+Written by a program,ordinary,Model or careful,1000,370,0.37,0.34,0.401
+Written by a program,ordinary,Keyword rule,1000,0,0.0,0.0,0.004
+Written by a program,phishing,Model,1000,716,0.716,0.687,0.744
+Written by a program,phishing,Model or careful,1000,906,0.906,0.886,0.923
+Written by a program,phishing,Keyword rule,1000,41,0.041,0.03,0.055
+Written by a program,phishing,"Model, with the keyword rule's false alarms",1000,16,0.016,0.009,0.026
+Written by an AI,phishing,Model,1001,996,0.995,0.988,0.998
+Written by an AI,phishing,Model or careful,1001,1001,1.0,0.996,1.0
+Written by an AI,phishing,Keyword rule,1001,158,0.158,0.136,0.182
