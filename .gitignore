@@ -9,3 +9,4 @@ data/
 # Built by scripts/build_site.py
 docs/index.html
 docs/projects/
+docs/security/

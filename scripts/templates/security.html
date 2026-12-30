@@ -1,0 +1,25 @@
+<section class="hero in">
+<div class="intro">
+<h1>The same lap, encrypted</h1>
+<p class="lead">I'm Wyllie Blair, and this is the cyber security side of my portfolio. The lap from the motorsport side is here too, but without the key it's only noise.</p>
+</div>
+<figure class="lap">
+<svg viewBox="{{lap_view_tall}}" role="img" aria-label="{{lap_name}}, drawn as a wall around the circuit. Encrypting it turns the wall into random heights.">
+<polyline class="track" points="{{lap_track}}"/>
+<g class="walls">
+{{lap_walls}}
+</g>
+</svg>
+<figcaption>
+<p id="cipher-status" role="status">{{lap_name}}. The faster the car, the taller the wall.</p>
+<p class="cipher-values"><span id="cipher-label">Lap time</span><b id="cipher-values">{{lap_time}}</b></p>
+<div id="cipher-actions" hidden><button class="button" type="button" id="cipher-toggle">Decrypt the lap</button><button class="button quiet" type="button" id="cipher-wrong">Try a wrong key</button></div>
+</figcaption>
+<script type="application/json" id="cipher-data">{{lap_data}}</script>
+</figure>
+</section>
+<div class="in" id="projects">
+<section class="stage"><header><h2>Projects</h2></header>
+<p class="empty">None yet. Each one will get its own page here, with how it was tested and where it falls short.</p>
+</section>
+</div>
