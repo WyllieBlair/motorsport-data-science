@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Break into the honeypot | Wyllie Blair</title>
+<meta name="description" content="Play the attacker: guess your way into a decoy computer, then see everything it wrote down about you.">
+<meta property="og:title" content="Break into the honeypot | Wyllie Blair">
+<meta property="og:description" content="Play the attacker: guess your way into a decoy computer, then see everything it wrote down about you.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/honeypot/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/honeypot.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/security.css">
+<script src="../assets/switch.js"></script>
+<link rel="stylesheet" href="honeypot.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="../security/">Wyllie Blair <span>Cyber security</span></a>
+<a class="portfolio-switch" data-to="motorsport" href="../"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 16V1h14v9H3M10 1v9M3 5.5h14"/></svg>Motorsport</a>
+<nav aria-label="Main">
+<!-- links -->
+<details class="menu" name="menu"><summary>All projects</summary><div class="menu-panel">
+<ul><li><a href="../projects/honeypot/">Honeypot</a></li></ul>
+</div></details>
+<details class="menu" name="menu"><summary>Try it yourself</summary><div class="menu-panel"><ul><li><a href="./" aria-current="page">Break into the honeypot</a></li></ul></div></details>
+<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
+<a class="wide" href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a>
+<!-- /links -->
+</nav>
+</div></header>
+<main class="in" id="main">
+<div class="title">
+<h1>Break into the honeypot</h1>
+<p class="lead">This computer is a trap. You play the attacker, and the other panel shows what it secretly writes down.</p>
+<!-- help -->
+<ol class="how" aria-label="How to use it"><li>Try passwords until one works.</li><li>Do what an attacker would. Use the buttons, or type your own commands.</li><li>Leave, and read what the trap worked out about you.</li></ol>
+<p class="behind"><a href="../projects/honeypot/">How it works, and how well it does</a></p>
+<details class="terms"><summary>Key terms explained</summary><dl><div><dt>Honeypot</dt><dd>A decoy computer or service with no real use, so anyone who touches it is either lost or attacking.</dd></div><div><dt>SSH</dt><dd>The usual way to log in to a server from far away and type commands on it.</dd></div><div><dt>Shell</dt><dd>The text screen where commands are typed and answered.</dd></div></dl></details>
+<!-- /help -->
+</div>
+<div class="trap">
+<section class="attacker" aria-labelledby="attacker-name">
+<h2 id="attacker-name">What you see</h2>
+<div id="screen" role="log" aria-label="The decoy's screen" tabindex="0"></div>
+<form id="login"><label for="password">Password for root</label><div class="entry"><input id="password" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60"><button class="button">Log in</button></div>
+<p class="hint">Make one up. Never type a real password.</p></form>
+<form id="command" hidden><label for="line">Your command</label><div class="entry"><input id="line" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300"><button class="button">Run</button></div></form>
+<h3 id="ideas-name">Passwords attackers often try</h3>
+<div id="ideas" class="ideas"></div>
+<p class="leave"><button type="button" class="button quiet" id="leave" hidden>Leave, and see the verdict</button></p>
+</section>
+<section class="defender" aria-labelledby="defender-name">
+<h2 id="defender-name">What it writes down</h2>
+<ol id="record"><li class="none">Nothing yet. Try a password.</li></ol>
+</section>
+</div>
+<section class="verdict" id="verdict" hidden tabindex="-1"><h2>The verdict on you</h2><div id="verdict-text"></div>
+<p><button type="button" class="button" id="again">Start again</button></p></section>
+<section class="panel"><h2>What's real here</h2>
+<p>The screen gives the same answers as the real honeypot, which I built to run on a rented server. This copy runs only in your browser. Nothing you type is sent or saved.</p>
+<p>The real one never runs a command either. Every answer is text prepared in advance.</p>
+<p><a href="../projects/honeypot/">Read how I tested it, and its limits</a></p></section>
+</main>
+<footer><div class="in">
+<p class="reach"><strong>Wyllie Blair</strong> <a href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a> <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a></p>
+<p>This is an independent student project.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script type="module" src="honeypot.js"></script>
+</body>
+</html>
