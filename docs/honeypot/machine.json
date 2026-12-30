@@ -1,0 +1,77 @@
+{
+ "host": "web-02",
+ "files": {
+  "/etc/passwd": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:105:65534::/run/sshd:/usr/sbin/nologin\nbackup:x:1001:1001::/home/backup:/bin/bash\n",
+  "/etc/hostname": "web-02\n",
+  "/etc/issue": "Ubuntu 24.04.1 LTS \\n \\l\n\n",
+  "/etc/os-release": "PRETTY_NAME=\"Ubuntu 24.04.1 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nID=ubuntu\n",
+  "/proc/cpuinfo": "processor\t: 0\nvendor_id\t: GenuineIntel\nmodel name\t: Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz\ncpu MHz\t\t: 2399.998\ncpu cores\t: 1\n\nprocessor\t: 1\nvendor_id\t: GenuineIntel\nmodel name\t: Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz\ncpu MHz\t\t: 2399.998\ncpu cores\t: 1\n\n",
+  "/proc/meminfo": "MemTotal:        2014520 kB\nMemFree:          812344 kB\nMemAvailable:    1510220 kB\n",
+  "/proc/uptime": "3628801.44 7101223.10\n",
+  "/proc/version": "Linux version 6.8.0-45-generic (buildd@lcy02-amd64-075) (gcc 13.2.0) #45-Ubuntu SMP\n",
+  "/root/notes.txt": "move backups off this box before christmas\n"
+ },
+ "folders": {
+  "/": "bin boot dev etc home lib proc root run sbin srv tmp usr var",
+  "/root": "notes.txt",
+  "/tmp": "",
+  "/var": "log www",
+  "/home": "backup",
+  "/var/www": "html",
+  "/etc": "hostname issue os-release passwd ssh",
+  "/var/tmp": "",
+  "/dev/shm": ""
+ },
+ "uname": {
+  "s": "Linux",
+  "n": "web-02",
+  "r": "6.8.0-45-generic",
+  "v": "#45-Ubuntu SMP PREEMPT_DYNAMIC Fri Aug 30 12:02:04 UTC 2024",
+  "m": "x86_64",
+  "p": "x86_64",
+  "i": "x86_64",
+  "o": "GNU/Linux"
+ },
+ "fixed": {
+  "id": "uid=0(root) gid=0(root) groups=0(root)\n",
+  "nproc": "2\n",
+  "hostname": "web-02\n",
+  "arch": "x86_64\n",
+  "w": " 03:12:44 up 42 days,  0:00,  1 user,  load average: 0.03, 0.05, 0.01\nUSER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU WHAT\nroot     pts/0    -                03:12    0.00s  0.01s  0.00s w\n",
+  "uptime": " 03:12:44 up 42 days,  0:00,  1 user,  load average: 0.03, 0.05, 0.01\n",
+  "free": "               total        used        free      shared  buff/cache   available\nMem:         2014520      504300      812344        1184      697876     1510220\nSwap:              0           0           0\n",
+  "df": "Filesystem     1K-blocks    Used Available Use% Mounted on\n/dev/vda1       40581564 6120404  34444776  16% /\n",
+  "ps": "    PID TTY          TIME CMD\n   1204 pts/0    00:00:00 bash\n   1311 pts/0    00:00:00 ps\n",
+  "lscpu": "Architecture:             x86_64\nCPU(s):                   2\nModel name:               Intel(R) Xeon(R) CPU E5-2680 v4 @ 2.40GHz\n"
+ },
+ "quiet": [
+  "chattr",
+  "chmod",
+  "chown",
+  "cp",
+  "crontab",
+  "export",
+  "history",
+  "kill",
+  "killall",
+  "mkdir",
+  "mv",
+  "nohup",
+  "pkill",
+  "rm",
+  "set",
+  "sleep",
+  "sync",
+  "touch",
+  "true",
+  "ulimit",
+  "unset"
+ ],
+ "fetch": [
+  "curl",
+  "ftp",
+  "ftpget",
+  "tftp",
+  "wget"
+ ]
+}

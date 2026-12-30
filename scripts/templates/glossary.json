@@ -45,5 +45,8 @@
   "Tyre degradation": "How much slower a car gets as its tyres age.",
   "Undercut": "Stopping before a rival, to gain time on fresh tyres while they stay out on old ones.",
   "Understeer": "The front tyres slip more than the rear, so the car runs wide and needs more steering.",
-  "Virtual safety car": "Every driver must slow down, but no car is sent out."
+  "Virtual safety car": "Every driver must slow down, but no car is sent out.",
+  "Honeypot": "A decoy computer or service with no real use, so anyone who touches it is either lost or attacking.",
+  "SSH": "The usual way to log in to a server from far away and type commands on it.",
+  "Shell": "The text screen where commands are typed and answered."
 }

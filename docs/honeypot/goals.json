@@ -1,0 +1,12 @@
+[
+  {"name": "Look around", "why": "Finds out what kind of machine this is, and whether it is worth using.",
+   "signs": ["(^|[;|&(]\\s*|(sudo|busybox|then|do|xargs) )(/\\S*/)?(uname|nproc|lscpu|free|whoami|id|w|who|uptime|ps|df|ls|hostname|which|ifconfig|top|lspci|netstat|ss|last|dmidecode)(?=\\s|;|\\||&|$)", "/proc/(cpuinfo|meminfo|version|uptime|mounts)", "cat \\S*/(passwd|issue|os-release|hostname|notes\\.txt)"]},
+  {"name": "Bring in a program", "why": "Tries to download or build a program, usually to mine coins or to join a crowd of hijacked machines.",
+   "signs": ["(^|[;|&(]\\s*|(sudo|busybox|then|do|xargs) )(/\\S*/)?(wget|curl|tftp|ftpget|scp -t|rsync|git clone)(?=\\s|$)", "chmod\\s+(\\S*\\+x|[0-7]*7[0-7]*)", "base64\\s+(-d|--decode)", "(apt|apt-get|yum|pip3?)\\s+(-\\S+\\s+)*install", "echo\\s+-\\w*e\\w*\\s+\\S*\\\\x\\S*\\s*>"]},
+  {"name": "Keep a way in", "why": "Leaves a key, a new password or a timed job behind, so that closing the first hole doesn't help.",
+   "signs": ["authorized_keys", "(^|[;|&(]\\s*|(sudo|busybox|then|do|xargs) )(/\\S*/)?(chpasswd|useradd|adduser|usermod|crontab(?! -l))(?=\\s|;|$)", "(^|[;|&(]\\s*)passwd(?=\\s|;|$)", "/etc/(cron|rc\\.local|init\\.d|systemd)", "systemctl\\s+enable"]},
+  {"name": "Hide the traces", "why": "Wipes the record of what was done.",
+   "signs": ["history\\s+-c", "HISTFILE|HISTSIZE", "(rm|truncate|shred)\\s[^;|&]*(/var/log|history|\\.log)", ">\\s*(/var/log|\\S*history)"]},
+  {"name": "Remove rivals", "why": "Stops other programs, often ones left by an earlier attacker.",
+   "signs": ["(^|[;|&(]\\s*|(sudo|busybox|then|do|xargs) )(/\\S*/)?(pkill|killall|kill)(?=\\s)"]}
+]

@@ -89,5 +89,10 @@
       "Press \"Show the model's answer\" to see whether you found the real tyre wear."
     ],
     "words": ["Clean lap", "Stint", "Tyre compound", "Tyre degradation"]
+  },
+  "honeypot": {
+    "project": "honeypot",
+    "steps": ["Try passwords until one works.", "Do what an attacker would. Use the buttons, or type your own commands.", "Leave, and read what the trap worked out about you."],
+    "words": ["Honeypot", "SSH", "Shell"]
   }
 }
