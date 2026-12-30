@@ -27,6 +27,12 @@ These chances come from real attempts, so they include slow stops by either car.
 
 Staying out longer did not pay on average. When the car ahead stopped first, it also gained time on the car behind, by 1.1 seconds if the answer came a lap later.
 
+## The car dynamics: why not just overtake?
+
+A car close behind another drives through disturbed air, which presses it down less. F1 [expected its 2022 cars](https://www.formula1.com/en/latest/article/10-things-you-need-to-know-about-the-all-new-2022-f1-car.4OLg8DrXyzHzdoGrbqp6ye) to lose about 4% of their downforce 20 metres behind another car, and 18% at 10 metres. In the [lap time simulation](../09-lap-time-simulation), 4% less downforce costs 0.4 to 0.8 seconds a lap, depending on the circuit. That is a rough figure, because a car only follows that closely for part of a lap.
+
+So a quicker car can get stuck, and sliding around behind another car also works its tyres harder. Stopping first swaps that for clear air and fresh rubber.
+
 ## Does it hold up?
 
 The model was fitted on 2023 and 2024, then tested on 220 exchanges from 2025 and 2026.

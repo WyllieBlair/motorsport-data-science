@@ -1,0 +1,25 @@
+{
+  "title": "Car dynamics",
+  "order": 5.2,
+  "stage": "Setting up the car",
+  "row": {
+    "answer": "Mostly its own power. The rest is split between corners, where grip is the limit, and braking.",
+    "figure": "47% to 75%",
+    "measure": "of a pole lap is driven flat out, depending on the circuit",
+    "basis": "12 pole laps, 2024 and 2025"
+  },
+  "question": "What holds a Formula 1 car back at each point of a lap?",
+  "status": "First results",
+  "finding": "Formula 1 drivers are flat out for 47% to 75% of a pole lap, held back only by power and drag. Circuits where a lap works the tyres harder also tend to wear them faster.",
+  "image": "assets/car-dynamics.png",
+  "demo": "car-dynamics/",
+  "alt": "Share of pole lap time spent flat out, in corners and braking at 12 circuits. Flat out runs from 75% at Monza to 47% in Mexico City.",
+  "terms": [
+    "g",
+    "Grip",
+    "Downforce",
+    "Drag",
+    "Pole",
+    "Rank correlation"
+  ]
+}

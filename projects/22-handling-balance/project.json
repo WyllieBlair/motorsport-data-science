@@ -1,0 +1,24 @@
+{
+  "title": "Handling balance",
+  "order": 5.4,
+  "stage": "Setting up the car",
+  "row": {
+    "answer": "Its rear tyres slip more on the brakes at every corner of Imola. On the throttle it changes from corner to corner.",
+    "figure": "24 of 24",
+    "measure": "corner entries where the car needed less steering than the bend should",
+    "basis": "29 of my iRacing laps, 3 sessions"
+  },
+  "question": "Does my Porsche push wide or slide, and where in the corner?",
+  "status": "First results",
+  "finding": "In my iRacing laps of Imola, the Porsche 911 Cup needed less steering than usual under braking in 24 of 24 corner entries, a sign that the rear tyres slip more. Laps that used more grip in corners were quicker.",
+  "image": "assets/handling-balance.png",
+  "alt": "Extra steering in each corner of Imola, on the brakes, off the pedals and feeding in the throttle. On the brakes it is below zero in every corner and session.",
+  "terms": [
+    "Understeer",
+    "Oversteer",
+    "g",
+    "Grip",
+    "Sideslip",
+    "Trail braking"
+  ]
+}
