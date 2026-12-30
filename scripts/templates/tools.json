@@ -89,5 +89,14 @@
       "Press \"Show the model's answer\" to see whether you found the real tyre wear."
     ],
     "words": ["Clean lap", "Stint", "Tyre compound", "Tyre degradation"]
+  },
+  "fool-the-car": {
+    "project": "car-network-attacks",
+    "steps": [
+      "Choose the lie you want the car to believe.",
+      "Choose how to send it: beside the real messages, or in their place.",
+      "Press \"Launch the attack\" and see which checks catch you."
+    ],
+    "words": ["CAN bus", "Sender", "Decision tree"]
   }
 }

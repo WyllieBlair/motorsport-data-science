@@ -1,0 +1,34 @@
+Recording,Attack,Way in,Used,Seconds,Fakes,Timing,Timing on target,Timing before,Range,Range on target,Range before,Agreement,Agreement on target,Agreement before,Before
+accelerator_attack_drive_1,Accelerator takeover,Hidden,Development,86.463,,inf,False,0,5.087,False,0,4.0,False,0,0.0
+accelerator_attack_drive_2,Accelerator takeover,Hidden,Test,72.868,,0.039,False,0,2.623,False,0,10.0,False,0,0.0
+accelerator_attack_reverse_1,Accelerator takeover,Hidden,Development,86.134,,inf,False,0,72.149,False,0,6.6,False,0,0.0
+accelerator_attack_reverse_2,Accelerator takeover,Hidden,Test,105.438,,inf,False,0,15.535,False,0,16.3,False,0,0.0
+correlated_signal_attack_1,Fake wheel speeds,Adds,Development,20.858,2086.0,0.041,True,0,0.02,True,0,0.708,True,1,9.192
+correlated_signal_attack_1_masquerade,Fake wheel speeds,Replaces,Development,20.858,2086.0,inf,False,0,0.02,True,0,0.708,True,1,9.192
+correlated_signal_attack_2,Fake wheel speeds,Adds,Test,21.395,2139.0,0.045,True,0,0.021,True,0,0.77,True,1,6.83
+correlated_signal_attack_2_masquerade,Fake wheel speeds,Replaces,Test,21.395,2139.0,inf,False,0,0.021,True,0,0.77,True,1,6.83
+correlated_signal_attack_3,Fake wheel speeds,Adds,Test,12.639,1265.0,0.04,True,0,0.022,True,0,0.882,True,0,4.318
+correlated_signal_attack_3_masquerade,Fake wheel speeds,Replaces,Test,12.639,1263.0,inf,False,0,0.022,True,0,0.782,True,0,4.318
+fuzzing_attack_1,Random messages,Adds,Development,3.335,,0.01,False,0,inf,False,0,inf,False,0,4.623
+fuzzing_attack_2,Random messages,Adds,Test,1.979,,0.009,False,0,inf,False,0,inf,False,0,11.368
+fuzzing_attack_3,Random messages,Adds,Test,0.646,,0.011,False,0,inf,False,0,inf,False,0,4.824
+max_engine_coolant_temp_attack,Fake engine temperature,Adds,Development,4.191,43.0,0.406,True,0,0.229,True,0,inf,False,1,19.979
+max_engine_coolant_temp_attack_masquerade,Fake engine temperature,Replaces,Development,4.191,43.0,inf,False,0,0.229,True,0,0.821,True,1,19.979
+max_speedometer_attack_1,Fake top speed,Adds,Development,24.44,2443.0,0.041,True,0,0.02,True,0,12.791,False,0,42.009
+max_speedometer_attack_1_masquerade,Fake top speed,Replaces,Development,24.44,2443.0,1.985,False,0,0.02,True,0,0.791,True,0,42.009
+max_speedometer_attack_2,Fake top speed,Adds,Test,31.399,3139.0,0.041,True,0,0.02,True,0,0.791,True,0,16.009
+max_speedometer_attack_2_masquerade,Fake top speed,Replaces,Test,31.399,3139.0,inf,False,0,0.02,True,0,0.791,True,0,16.009
+max_speedometer_attack_3,Fake top speed,Adds,Test,61.071,6107.0,0.04,True,0,0.02,True,0,0.784,True,0,9.516
+max_speedometer_attack_3_masquerade,Fake top speed,Replaces,Test,61.071,6107.0,inf,False,0,0.02,True,0,0.784,True,0,9.516
+reverse_light_off_attack_1,Reverse light off,Adds,Development,6.719,672.0,0.039,True,0,inf,False,0,3.372,False,0,16.628
+reverse_light_off_attack_1_masquerade,Reverse light off,Replaces,Development,6.719,672.0,inf,False,0,inf,False,0,3.372,False,0,16.628
+reverse_light_off_attack_2,Reverse light off,Adds,Test,23.708,2370.0,0.039,True,0,inf,False,0,3.431,False,1,13.169
+reverse_light_off_attack_2_masquerade,Reverse light off,Replaces,Test,23.708,2370.0,inf,False,0,inf,False,0,3.431,False,1,13.169
+reverse_light_off_attack_3,Reverse light off,Adds,Test,24.338,2434.0,0.038,True,0,inf,False,0,0.976,True,0,16.524
+reverse_light_off_attack_3_masquerade,Reverse light off,Replaces,Test,24.338,2434.0,inf,False,0,inf,False,0,3.376,False,0,16.524
+reverse_light_on_attack_1,Reverse light on,Adds,Development,19.907,1992.0,0.038,True,0,inf,False,0,0.771,True,0,18.929
+reverse_light_on_attack_1_masquerade,Reverse light on,Replaces,Development,19.907,1992.0,inf,False,0,inf,False,0,0.771,True,0,18.929
+reverse_light_on_attack_2,Reverse light on,Adds,Test,36.89,3690.0,0.04,True,0,inf,False,0,3.693,False,1,20.407
+reverse_light_on_attack_2_masquerade,Reverse light on,Replaces,Test,36.89,3690.0,inf,False,0,inf,False,0,3.693,False,1,20.407
+reverse_light_on_attack_3,Reverse light on,Adds,Test,23.51,2350.0,0.041,True,0,inf,False,0,1.03,True,0,23.07
+reverse_light_on_attack_3_masquerade,Reverse light on,Replaces,Test,23.51,2350.0,inf,False,0,inf,False,0,3.63,False,0,23.07

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fool the car | Wyllie Blair</title>
+<meta name="description" content="Send fake messages into real car network traffic, and see whether three checks catch you.">
+<meta property="og:title" content="Fool the car | Wyllie Blair">
+<meta property="og:description" content="Send fake messages into real car network traffic, and see whether three checks catch you.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/fool-the-car/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/car-network-attacks.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/security.css">
+<script src="../assets/switch.js"></script>
+<link rel="stylesheet" href="../control-room/control-room.css">
+<link rel="stylesheet" href="fool-the-car.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="../security/">Wyllie Blair <span>Cyber security</span></a>
+<a class="portfolio-switch" data-to="motorsport" href="../"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 16V1h14v9H3M10 1v9M3 5.5h14"/></svg>Motorsport</a>
+<nav aria-label="Main">
+<!-- links -->
+<details class="menu" name="menu"><summary>All projects</summary><div class="menu-panel">
+<ul><li><a href="../projects/car-network-attacks/">Car network attack detector</a></li><li><a href="../projects/site-security/">Security test of this website</a></li></ul>
+</div></details>
+<details class="menu" name="menu"><summary>Try it yourself</summary><div class="menu-panel"><ul><li><a href="./" aria-current="page">Fool the car</a></li></ul></div></details>
+<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
+<a class="wide" href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a>
+<!-- /links -->
+</nav>
+</div></header>
+<main class="in" id="main">
+<div class="title">
+<h1>Fool the car</h1>
+<p class="lead">The computers in a car believe whatever arrives on their shared network. You are on that network. Send a lie, and see whether the detector notices.</p>
+<!-- help -->
+<ol class="how" aria-label="How to use it"><li>Choose the lie you want the car to believe.</li><li>Choose how to send it: beside the real messages, or in their place.</li><li>Press "Launch the attack" and see which checks catch you.</li></ol>
+<p class="behind"><a href="../projects/car-network-attacks/">How it works, and how well it does</a></p>
+<details class="terms"><summary>Key terms explained</summary><dl><div><dt>CAN bus</dt><dd>The shared network that a car&#x27;s computers use to talk to each other. Every message reaches every computer on it.</dd></div><div><dt>Sender</dt><dd>The kind of message, given by a number at its start. Normally one computer in the car sends each kind.</dd></div><div><dt>Decision tree</dt><dd>A chain of yes or no questions that ends in a prediction. Boosting adds many small ones together.</dd></div></dl></details>
+<!-- /help -->
+</div>
+<p id="message" class="panel" role="status">Loading half a minute of real traffic…</p>
+<div id="room" hidden>
+<section class="panel">
+<form id="plan">
+<fieldset id="lies"><legend>What should the car believe?</legend></fieldset>
+<fieldset id="ways"><legend>How will you do it?</legend></fieldset>
+</form>
+<div class="controls"><button type="button" id="launch" class="button">Launch the attack</button></div>
+<h2 id="verdict" aria-live="polite"></h2>
+<ul id="checks"></ul>
+<svg id="wire" role="img" aria-labelledby="wirename"><title id="wirename">Values on the network before and during the attack</title></svg>
+<p class="key"><span><i class="hard"></i>Real messages</span> <span><i class="medium"></i>Your fakes</span> <span><i class="before"></i>Attack starts</span></p>
+<p id="caption"></p>
+<h3>Your attempts</h3>
+<ol id="tries"></ol>
+</section></div>
+<section class="panel"><h2>How far to trust it</h2>
+<p>The traffic is real, recorded in a road car by Oak Ridge National Laboratory. Your attack is added by code, so the rest of the car doesn't react to it as a real one would. The detector is the full one from the project, running in your browser.</p>
+<p>This half-minute was chosen because the detector stays quiet on it. Most other half-minutes of the same drive set off at least one false alarm when the detector starts cold.</p>
+<p>A slow trickle of fakes can slip past, but the real messages keep correcting it, so it may not fool the car either. This page can't show that.</p>
+<p><a href="../projects/car-network-attacks/">Read the method, tests and limits</a></p></section>
+</main>
+<footer><div class="in">
+<p class="reach"><strong>Wyllie Blair</strong> <a href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a> <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a></p>
+<p>Traffic from the <a href="https://zenodo.org/records/10462796">ROAD dataset</a> (CC BY 4.0), cut to half a minute and repacked. This is an independent student project.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script type="module" src="fool-the-car.js"></script>
+</body>
+</html>

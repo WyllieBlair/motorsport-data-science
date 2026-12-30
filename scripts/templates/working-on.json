@@ -26,13 +26,6 @@
   ],
   "security": [
     {
-      "title": "Spotting attacks on a car's internal network",
-      "about": "The computers in a car talk over a shared network called the CAN bus, which has no built-in way to check who sent a message.",
-      "stage": "Building",
-      "now": "I've chosen two public sets of attacks recorded on real road cars. Next is a first detector, and a fair test for it.",
-      "goal": "A detector that flags fake messages quickly, tested on attacks it has never seen, with its false alarms counted."
-    },
-    {
       "title": "Testing the security of this website",
       "about": "The site and its code are public, so it makes a real target to practise on.",
       "stage": "Testing",
