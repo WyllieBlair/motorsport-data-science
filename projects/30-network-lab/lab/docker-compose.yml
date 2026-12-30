@@ -1,0 +1,42 @@
+# The Apex Pit Systems lab: a fictional company network in two server
+# containers, plus an attacker box. Set MODE=vuln (default) or MODE=hardened.
+#
+# Both networks are `internal`, so nothing in the lab can reach the internet.
+# All attack traffic stays between these containers.
+#
+#   attacker --[edge]-- portal --[corp]-- intranet
+#
+# The attacker sits on `edge` and can see only the portal. The intranet is on
+# `corp` and is reachable only by pivoting through the portal.
+
+services:
+  portal:
+    build:
+      context: .
+      dockerfile: portal/Dockerfile
+    environment:
+      MODE: ${MODE:-vuln}
+    networks: [edge, corp]
+
+  intranet:
+    build:
+      context: .
+      dockerfile: intranet/Dockerfile
+    environment:
+      MODE: ${MODE:-vuln}
+    networks: [corp]
+
+  attacker:
+    build:
+      context: .
+      dockerfile: attacker/Dockerfile
+    networks: [edge]
+    volumes:
+      - ./_out:/out
+    depends_on: [portal, intranet]
+
+networks:
+  edge:
+    internal: true
+  corp:
+    internal: true

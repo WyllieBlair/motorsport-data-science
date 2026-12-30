@@ -252,7 +252,7 @@ def test_no_page_may_run_code_written_into_it(tmp_path):
         rules = {name: sources for name, *sources in (rule.split() for rule in policy.split(";"))}
         assert rules["default-src"] == ["'self'"], page
         assert rules.get("script-src", ["'self'"]) == ["'self'"], page
-        assert set(rules.get("connect-src", [])) <= {"'self'", "https://api.openf1.org"}, page
+        assert set(rules.get("connect-src", [])) <= {"'none'", "'self'", "https://api.openf1.org"}, page
         assert rules["object-src"] == rules["base-uri"] == rules["form-action"] == ["'none'"], page
         assert html.index("Content-Security-Policy") < html.index("<script"), page
         assert not re.search(r"<[a-z][^>]*\son[a-z]+=", html), f"{page}: add event handlers from a script file"

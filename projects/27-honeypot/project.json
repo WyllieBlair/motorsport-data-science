@@ -1,0 +1,20 @@
+{
+  "title": "Honeypot",
+  "side": "security",
+  "order": 6,
+  "question": "Can a decoy computer record what attackers do without becoming a way in?",
+  "plain": "A honeypot is a fake computer left out as bait. Attackers think they have broken in, while it quietly writes down every password and command they try. The hard part is making sure it can't be turned against anyone, so I attacked it myself. It hasn't met real attackers yet.",
+  "status": "First results",
+  "finding": "The decoy held off all 11 kinds of attack I tried on it, and never ran a command or contacted another machine. It has only faced my own tests so far, not real attackers.",
+  "row": {
+    "answer": "It lets attackers think they are in, records every move and runs none of it.",
+    "figure": "11 of 11",
+    "measure": "kinds of attack held off",
+    "basis": "My own attacks, not real ones yet"
+  },
+  "image": "assets/honeypot.png",
+  "alt": "The honeypot page. On the left, a visitor has guessed a password and typed commands. On the right, the decoy lists each password and command with what the visitor was after.",
+  "demo": "honeypot/",
+  "tool": "Break into the honeypot",
+  "terms": ["Honeypot", "SSH", "Shell"]
+}

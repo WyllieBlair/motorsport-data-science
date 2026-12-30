@@ -1,0 +1,30 @@
+main{padding-bottom:64px}
+.trap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;margin-bottom:28px}
+.attacker,.defender,.verdict{border-radius:var(--radius);padding:clamp(18px,2.4vw,32px)}
+.attacker{background:var(--navy);color:var(--white)}
+.defender{border:2px solid var(--navy)}
+.verdict{background:var(--teal);color:var(--white);margin-bottom:28px}
+.attacker h2,.defender h2,.verdict h2{width:auto;border:0;padding:0;margin:0 0 14px;font-size:clamp(22px,2.4vw,28px)}
+.attacker h3{margin:20px 0 10px;font-size:16px}
+#screen{height:280px;overflow:auto;padding:14px;background:#00151b;border:1px solid #3d6b78;border-radius:var(--radius);font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#screen .typed{color:var(--sunset)}
+.attacker label{display:block;margin:16px 0 6px;font-size:16px;font-weight:600}
+.entry{display:flex;gap:8px}
+.entry input{flex:1;height:50px;padding:0 12px;font:16px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:2px solid var(--rule);border-radius:var(--radius);background:#00151b;color:var(--white)}
+.entry .button,.leave .button,.verdict .button{margin:0;font:700 16px Montserrat,system-ui,sans-serif;cursor:pointer}
+.hint{margin:6px 0 0;font-size:15px;color:#c9dde4}
+.ideas{display:flex;flex-wrap:wrap;gap:8px}
+.ideas button{min-height:44px;padding:8px 14px;font:600 15px Montserrat,system-ui,sans-serif;text-align:left;border:1px solid var(--rule);border-radius:var(--radius);background:none;color:var(--white);cursor:pointer}
+.ideas button:hover{background:var(--white);color:var(--navy)}
+.leave{margin:20px 0 0}
+.attacker .quiet{color:var(--white)}
+.attacker .button:hover,.verdict .button:hover{background:var(--white);border-color:var(--white);color:var(--navy)}
+.attacker :focus-visible,.verdict :focus-visible{outline-color:var(--sunset)}
+#record{list-style:none;margin:0;padding:0;max-height:620px;overflow:auto;font-size:16px;line-height:1.5}
+#record li{padding:12px 0;border-top:1px solid var(--line)}
+#record li:first-child{border:0;padding-top:0}
+#record code{display:block;margin:4px 0;padding:6px 8px}
+#record .goal{display:block;margin-top:6px;padding-left:10px;border-left:4px solid var(--sunset)}
+.verdict p{max-width:70ch}
+.verdict li{margin:8px 0;max-width:66ch}
+@media(max-width:820px){.trap{grid-template-columns:minmax(0,1fr);gap:20px}#screen{height:210px}#record{max-height:420px}}

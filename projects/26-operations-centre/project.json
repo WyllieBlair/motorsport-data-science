@@ -1,0 +1,20 @@
+{
+  "title": "Security operations centre",
+  "side": "security",
+  "order": 0.5,
+  "tool": "Security operations centre",
+  "row": {
+    "answer": "Take a shift and find out. Sort the alerts, trace the attacker and shut them out, then see what you missed.",
+    "figure": "0 of 500",
+    "measure": "busy shifts lost data with the ranking model, against 60 with the most serious alerts first",
+    "basis": "Simulated break-ins at a made-up company"
+  },
+  "question": "Could you spot a break-in among the false alarms, and stop it in time?",
+  "plain": "This is a playable version of a security analyst's job. Alerts arrive all day at a made-up company, and nearly all of them are harmless. You decide which are real, follow the attacker's trail and switch off what they are using. At the end you see what really happened.",
+  "status": "First results",
+  "finding": "Work a shift as the security analyst at a simulated company: sort the alerts, trace the break-in and shut the attacker out. On busy days, a ranking model stopped every one of 500 simulated break-ins before data was taken (0 of 500 lost data), against 60 lost when the most serious alerts came first.",
+  "image": "assets/operations-centre.png",
+  "alt": "The operations centre partway through a shift: a ranked list of alerts, one open with its evidence, and the time at the top.",
+  "demo": "operations-centre/",
+  "terms": ["False alarm", "Detection rule", "Malware", "Phishing", "Logistic regression"]
+}

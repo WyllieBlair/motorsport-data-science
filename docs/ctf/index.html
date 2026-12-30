@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Larkspur job | Wyllie Blair</title>
+<meta name="description" content="Five locked stages, from a network capture to a forged radio order. Each answer opens the next file. All it takes is your own computer.">
+<meta property="og:title" content="The Larkspur job | Wyllie Blair">
+<meta property="og:description" content="Five locked stages, from a network capture to a forged radio order. Each answer opens the next file. All it takes is your own computer.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/ctf/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/larkspur-ctf.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/security.css">
+<script src="../assets/switch.js"></script>
+<link rel="stylesheet" href="ctf.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="../security/">Wyllie Blair <span>Cyber security</span></a>
+<a class="portfolio-switch" data-to="motorsport" href="../"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 16V1h14v9H3M10 1v9M3 5.5h14"/></svg>Motorsport</a>
+<nav aria-label="Main">
+<!-- links -->
+<details class="menu" name="menu"><summary>All projects</summary><div class="menu-panel">
+<ul><li><a href="../projects/operations-centre/">Security operations centre</a></li><li><a href="../projects/car-network-attacks/">Car network attack detector</a></li><li><a href="../projects/site-security/">Security test of this website</a></li><li><a href="../projects/larkspur-ctf/">The Larkspur job</a></li><li><a href="../projects/network-lab/">Company network attack lab</a></li><li><a href="../projects/juice-shop-lab/">Juice Shop security lab</a></li><li><a href="../projects/honeypot/">Honeypot</a></li><li><a href="../projects/phishing-detector/">Phishing detector</a></li><li><a href="../projects/vulnerability-priority/">Which vulnerabilities to fix first</a></li></ul>
+</div></details>
+<details class="menu" name="menu"><summary>Try it yourself</summary><div class="menu-panel"><ul><li><a href="../operations-centre/">Security operations centre</a></li><li><a href="../fool-the-car/">Fool the car</a></li><li><a href="./" aria-current="page">Capture the flag</a></li><li><a href="../honeypot/">Break into the honeypot</a></li><li><a href="../phishing-check/">Check a message for phishing</a></li><li><a href="../patch-first/">Patch day</a></li></ul></div></details>
+<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
+<a class="wide" href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a>
+<!-- /links -->
+</nav>
+</div></header>
+<main class="in" id="main">
+<div class="title">
+<h1>The Larkspur job</h1>
+<p class="lead">Somebody broke into a frozen seed store. Work out how, one locked file at a time. This is a capture the flag challenge, and it's meant to be hard.</p>
+<!-- help -->
+<ol class="how" aria-label="How to use it"><li>Try the warm-up to see what a flag looks like.</li><li>Download the first file and find the flag hidden in it, using any tools you like.</li><li>Enter it to unlock the next stage. Hints are there if you get stuck.</li></ol>
+<p class="behind"><a href="../projects/larkspur-ctf/">How it works, and how well it does</a></p>
+<details class="terms"><summary>Key terms explained</summary><dl><div><dt>Capture the flag</dt><dd>A security puzzle. Break into something built to be broken, and find the secret text (the flag) inside.</dd></div><div><dt>Encryption</dt><dd>Scrambling data so only someone with the key can read it.</dd></div><div><dt>Side channel</dt><dd>Something a device gives away by accident while it works, such as how long it takes or how much power it uses.</dd></div></dl></details>
+<!-- /help -->
+</div>
+<section class="warm-up"><h2>Warm-up: what a flag looks like</h2>
+<p>A flag is a short secret that proves you solved something. This one has had every letter moved along the alphabet. Move the slider until it reads as words.</p>
+<p id="coded" data-text="iodj{brx_irxqg_rqh}">iodj{brx_irxqg_rqh}</p>
+<label for="dial"><span id="dial-text">Move back 0 letters</span><input type="range" id="dial" min="0" max="25" value="0"></label>
+<p id="warm-result" role="status"></p></section>
+<div class="lock-head"><p id="progress-note" role="status">0 of 5 stages solved.</p><button type="button" id="again" class="button plain" hidden>Start again</button></div>
+<ol class="lock-list">
+<li data-size="372700"><header><p class="lock-state">Locked</p><h2 tabindex="-1">Stage 1</h2><p>Network forensics</p></header>
+<div class="lock-body"><p>Loading…</p></div></li>
+<li><header><p class="lock-state">Locked</p><h2 tabindex="-1">Stage 2</h2><p>Reverse engineering</p></header>
+<div class="lock-body"><p>Encrypted. The answer to stage 1 opens it.</p></div></li>
+<li><header><p class="lock-state">Locked</p><h2 tabindex="-1">Stage 3</h2><p>Cryptography and timing</p></header>
+<div class="lock-body"><p>Encrypted. The answer to stage 2 opens it.</p></div></li>
+<li><header><p class="lock-state">Locked</p><h2 tabindex="-1">Stage 4</h2><p>Hardware side channel</p></header>
+<div class="lock-body"><p>Encrypted. The answer to stage 3 opens it.</p></div></li>
+<li><header><p class="lock-state">Locked</p><h2 tabindex="-1">Stage 5</h2><p>Cryptography and forgery</p></header>
+<div class="lock-body"><p>Encrypted. The answer to stage 4 opens it.</p></div></li>
+<li><header><p class="lock-state">Locked</p><h2 tabindex="-1">The end</h2><p>Official walkthrough</p></header>
+<div class="lock-body"><p>Encrypted. The answer to stage 5 opens it.</p></div></li>
+</ol>
+<section class="fair"><h2>Fair play</h2>
+<p>Everything you need is in the files you download here. Nothing needs you to scan, attack or log in to this website or anyone else's.</p>
+<p>Your answers are checked and kept in your own browser. Nothing is sent anywhere. Larkspur, its people and its lock maker are made up.</p></section>
+</main>
+<footer><div class="in">
+<p class="reach"><strong>Wyllie Blair</strong> <a href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a> <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a></p>
+<p>This is an independent student project.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script type="module" src="ctf.js"></script>
+</body>
+</html>

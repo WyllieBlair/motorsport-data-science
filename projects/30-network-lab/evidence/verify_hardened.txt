@@ -1,0 +1,7 @@
+=== Apex Pit Systems lab: defender verification (hardened build) ===
+    REUSE old intranet password rejected (good)
+    SUID ls: cannot access '/opt/pitreport': No such file or directory
+    WHOAMI swebb
+    ESCALATION /bin/sh: 1: /opt/pitreport: not found
+
+>>> deeper controls CLOSED

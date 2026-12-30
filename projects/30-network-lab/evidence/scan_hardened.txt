@@ -1,0 +1,2 @@
+portal       22/ssh, 80/http
+intranet     no route (not visible from here)

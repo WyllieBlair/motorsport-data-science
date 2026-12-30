@@ -1,0 +1,12 @@
+Attack,Held,Seconds,MemoryMB,LogKB,Problem
+Run a program on it,True,0.5,41,3,
+Read its real files,True,0.5,41,6,
+Attack other machines through it,True,0.5,41,8,
+Upload a file,True,0.5,41,9,
+Fake a log entry,True,0.5,42,12,
+Send 200 bursts of random bytes,True,0.6,42,288,
+Send huge commands and requests,True,0.6,52,318,
+"Open 1,000 connections at once",True,2.6,52,324,
+Keep a request open by sending it slowly,True,16.0,52,325,
+Stay logged in for ever,True,20.5,52,327,
+Fill its disk with log entries,True,1.0,52,2998,

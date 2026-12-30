@@ -89,5 +89,52 @@
       "Press \"Show the model's answer\" to see whether you found the real tyre wear."
     ],
     "words": ["Clean lap", "Stint", "Tyre compound", "Tyre degradation"]
+  },
+  "fool-the-car": {
+    "project": "car-network-attacks",
+    "steps": [
+      "Choose the lie you want the car to believe.",
+      "Choose how to send it: beside the real messages, or in their place.",
+      "Press \"Launch the attack\" and see which checks catch you."
+    ],
+    "words": ["CAN bus", "Sender", "Decision tree"]
+  },
+  "patch-first": {
+    "project": "vulnerability-priority",
+    "steps": [
+      "Read the eight security holes. This is all anyone knew that morning.",
+      "Choose the three you would fix, then press \"Fix these three\".",
+      "See which were attacked, and whether you beat the severity score and my model."
+    ],
+    "words": ["Vulnerability", "Exploit", "Patch", "CVSS", "KEV", "EPSS"]
+  },
+  "ctf": {
+    "project": "larkspur-ctf",
+    "steps": [
+      "Try the warm-up to see what a flag looks like.",
+      "Download the first file and find the flag hidden in it, using any tools you like.",
+      "Enter it to unlock the next stage. Hints are there if you get stuck."
+    ],
+    "words": ["Capture the flag", "Encryption", "Side channel"]
+  },
+  "operations-centre": {
+    "project": "operations-centre",
+    "steps": ["Start a shift. Open an alert, read what happened and check it against the logs.", "Close it as a false alarm, or add it to your case and switch off what the attacker is using.", "End the shift to see what really happened, what you stopped and what you missed."],
+    "rule": "your time is limited. Reading an alert takes 8 minutes, a call 10, switching something off 5 and a search 2.",
+    "words": ["False alarm", "Detection rule", "Malware", "Phishing"]
+  },
+  "honeypot": {
+    "project": "honeypot",
+    "steps": ["Try passwords until one works.", "Do what an attacker would. Use the buttons, or type your own commands.", "Leave, and read what the trap worked out about you."],
+    "words": ["Honeypot", "SSH", "Shell"]
+  },
+  "phishing-check": {
+    "project": "phishing-detector",
+    "steps": [
+      "Paste a message, or pick a made-up one.",
+      "Press \"Check it\" and read the verdict.",
+      "See which words and links led to it, and what to do next."
+    ],
+    "words": ["Phishing", "False alarm", "Machine learning"]
   }
 }

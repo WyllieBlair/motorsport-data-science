@@ -1,0 +1,5 @@
+Recording,Minutes,Timing,Range,Agreement,Any
+ambient_dyno_drive_basic_short,7.413,1,0,0,1
+ambient_dyno_drive_benign_anomaly,7.608,0,3,3,2
+ambient_highway_street_driving_diagnostics,7.832,1,1,4,4
+ambient_highway_street_driving_long,25.095,0,9,11,10

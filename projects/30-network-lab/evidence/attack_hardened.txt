@@ -1,0 +1,11 @@
+=== Apex Pit Systems lab: attack chain (hardened build) ===
+[1] SQL injection on the staff portal
+    login bypass BLOCKED (query is parameterised)
+    UNION dump BLOCKED (no hashes leaked)
+[2] cracking the hashes offline with a 16-word list
+    nothing cracked
+[3] reusing a cracked password for SSH on the portal
+    no hash cracked; trying the known old admin password directly
+    portal SSH BLOCKED (AuthenticationException: the password does not work)
+
+>>> OUTCOME: the chain was stopped before the customer database.
