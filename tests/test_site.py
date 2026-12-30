@@ -148,3 +148,14 @@ def test_every_page_can_switch_portfolio(tmp_path):
         on_security = page.parent.name == "security"
         assert (to, target) == (("motorsport", home) if on_security else ("security", home / "security")), page
         assert "assets/switch.js" in html.partition("</head>")[0], f"{page}: the switch must load in the head"
+
+
+def test_both_sides_say_what_is_being_worked_on(tmp_path):
+    build(tmp_path)
+    work = json.loads((ROOT / "scripts" / "templates" / "working-on.json").read_text(encoding="utf-8"))
+    for side, page in (("motorsport", "index.html"), ("security", "security/index.html")):
+        html = unescape((tmp_path / page).read_text(encoding="utf-8"))
+        section = html.partition('id="working-on"')[2].partition("</section>")[0]
+        assert work[side]
+        for entry in work[side]:
+            assert all(entry[key] in section for key in ("title", "stage", "now", "goal"))
