@@ -4,6 +4,7 @@ body{color-scheme:light;--soft:#4a636b;--line:#c3d5db;--rule:#025f73;background:
 .bar{border-color:var(--line)}
 .bar nav a:hover{color:var(--teal)}
 :focus-visible{outline-color:var(--teal)}
+.portfolio-switch{border:2px solid var(--sunset);font-weight:700}
 .portfolio-switch:hover,.button:hover{background:var(--navy);border-color:var(--navy);color:var(--white)}
 .quiet{color:var(--navy)}
 .track{stroke:#c3d5db}

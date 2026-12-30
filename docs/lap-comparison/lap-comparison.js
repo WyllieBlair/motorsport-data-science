@@ -1,9 +1,8 @@
+import { get } from '../assets/openf1.js';
 import { compare } from './engine.js';
 import { lineUp, readLap } from './garage61.js';
 import { MARGIN, readFeed, rebuild, shapeOf, shared } from './openf1.js';
 
-const API = 'https://api.openf1.org/v1/';
-const SPACING = 350; // milliseconds: OpenF1 allows three requests a second
 const DOUBT = 0.15; // seconds a lap may disagree with official timing before it is called doubtful
 const BIGGEST = 20e6; // bytes: a lap file is about one million
 const PAD = { left: 44, right: 6, top: 8, bottom: 6 };
@@ -24,31 +23,18 @@ const draw = (tag, attributes, parent) => {
   return e;
 };
 const option = (value, text) => { const o = make('option', '', text); o.value = value; return o; };
-const wait = ms => new Promise(done => setTimeout(done, ms));
 const lapTime = t => { const ms = Math.round(t * 1000); return `${Math.floor(ms / 60000)}:${(ms % 60000 / 1000).toFixed(3).padStart(6, '0')}`; };
 const signed = (v, digits = 3) => { const s = Math.abs(v).toFixed(digits); return +s === 0 ? s : `${v < 0 ? MINUS : '+'}${s}`; };
 const fullName = d => (d.full_name ?? d.name_acronym).replace(/\p{Lu}{2,}/gu, w => w[0] + w.slice(1).toLowerCase());
 const km = i => `${(view.grid[i] / 1000).toFixed(2)} km`;
 
 const own = [], asked = {}, stored = {};
-let sessions, session, view, charts = [], lens, cursor = 0, wanted = 0, free = 0, dot;
+let sessions, session, view, charts = [], lens, cursor = 0, wanted = 0, dot;
 
 // Loading
 
-async function get(path) {
-  for (let attempt = 0; ; attempt++) {
-    const start = Math.max(Date.now(), free);
-    free = start + SPACING;
-    await wait(start - Date.now());
-    const response = await fetch(API + path);
-    if (response.ok) return response.json();
-    if (response.status === 404) return []; // its answer when nothing was recorded
-    if (response.status !== 429 || attempt === 3) throw new Error(`OpenF1 answered ${response.status}`);
-    await wait(4000 * (attempt + 1));
-  }
-}
-
-const once = path => asked[path] ??= get(path).catch(error => { delete asked[path]; throw error; });
+const SAVED = { missing: [], what: 'saved laps from Miami in 2026' };
+const once = path => asked[path] ??= get(path, SAVED).catch(error => { delete asked[path]; throw error; });
 
 async function file(name) {
   const response = await fetch(`circuits/${name}.json`);
@@ -63,6 +49,15 @@ function say(text) {
   $('message').hidden = !text;
   $('result').classList.toggle('busy', loading);
   if (text && !loading) $('result').hidden = true;
+}
+
+// OpenF1 is closed. One pair of laps is kept on this site.
+function offerSaved(text) {
+  say(text);
+  const button = make('button', 'button', 'Show the saved laps');
+  button.type = 'button';
+  button.addEventListener('click', () => chooseSession(...FIRST));
+  $('message').append(' ', button);
 }
 
 function feed(lap) {
@@ -94,7 +89,7 @@ async function chooseSession(key, one, two) {
     $('two').value = has(two) && two !== +$('one').value ? two : order.find(r => r.driver_number !== +$('one').value).driver_number;
     await compareDrivers();
   } catch {
-    if (mine === wanted) say('The timing data could not be loaded. OpenF1 closes its free access while an F1 session is running. Check your connection, or choose the circuit again in a minute.');
+    if (mine === wanted) offerSaved('The timing data could not be loaded. OpenF1 closes its free access while an F1 session is running. Check your connection, or choose the circuit again in a minute.');
   }
 }
 
@@ -120,7 +115,7 @@ async function compareDrivers() {
       error: best.check > DOUBT ? best.check : session.error, loser: names[+(laps[1].time.at(-1) >= laps[0].time.at(-1))], context: `${best.part} at ${session.name} in ${session.year}${session.reference.wet ? ', with some laps on wet tyres' : ''}.`,
       warning: best.check > DOUBT ? `The feed disagrees with official timing by ${best.check.toFixed(1)} s on one of these laps, so treat the corners as a rough guide.` : '' });
   } catch {
-    if (mine === wanted) say('These laps could not be loaded. OpenF1 closes its free access while an F1 session is running. Check your connection and choose again in a minute.');
+    if (mine === wanted) offerSaved('These laps could not be loaded. OpenF1 closes its free access while an F1 session is running. Check your connection and choose again in a minute.');
   }
 }
 

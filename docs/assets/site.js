@@ -7,6 +7,16 @@ for(const menu of document.querySelectorAll('.menu')){
   });
 }
 
+// On a phone, long lists on the homepage start with one project and a button for the rest.
+for(const list of document.querySelectorAll('.rows')){
+  const count=list.querySelectorAll('li').length;
+  if(count<2)continue;
+  const more=document.createElement('button');
+  more.type='button';more.className='more';more.textContent=count===2?'Show both projects':`Show all ${count} projects`;
+  more.addEventListener('click',()=>{list.classList.remove('folded');list.querySelector('li:nth-child(2) a')?.focus({preventScroll:true})});
+  list.classList.add('folded');list.append(more);
+}
+
 // Mark the section being read in the project page's contents list.
 const links=[...document.querySelectorAll('.contents a')];
 if(links.length){

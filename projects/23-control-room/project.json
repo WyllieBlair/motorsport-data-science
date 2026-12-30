@@ -16,7 +16,8 @@
   "lead": {
     "title": "You have the strategy call. Beat the team.",
     "text": "Take over a driver in a real Grand Prix. A tyre model learns as the laps come in, every option is raced to the flag 300 times, and a debrief compares your race with theirs.",
-    "button": "Take the pit wall"
+    "button": "Take the pit wall",
+    "phone": "assets/control-room-phone.png"
   },
   "demo": "control-room/",
   "terms": [

@@ -307,6 +307,7 @@ function drawTrace(real, mine) {
 
 async function setYear(year, key, driver) {
   const races = await listRaces(year);
+  $('year').value = races.at(-1).year; // a saved race may be from another season
   $('race').replaceChildren(...races.map(s => option(s.session_key, `${s.circuit_short_name}, ${s.country_name}`)));
   $('race').value = races.some(s => s.session_key === +key) ? key : races.at(-1).session_key;
   await openRace($('race').value, driver);
@@ -319,7 +320,7 @@ async function start() {
     const [key, driver] = location.hash.slice(1).split('-');
     let year = $('year').value;
     if (/^\d+$/.test(key)) {
-      for (const y of ['2026', '2025']) if ((await listRaces(y)).some(s => s.session_key === +key)) year = y;
+      for (const y of ['2026', '2025']) if ((await listRaces(y)).some(s => s.session_key === +key)) { year = y; break; }
     }
     $('year').value = year;
     await setYear(year, key, driver);
