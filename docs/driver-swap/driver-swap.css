@@ -1,0 +1,7 @@
+.panel select{background:var(--white);color:var(--navy);border-color:var(--teal)}
+#pick{align-items:end;margin:0 0 28px}
+#pick .button{margin:0;height:50px;font:700 17px Montserrat,system-ui,sans-serif;cursor:pointer}
+#headline{min-height:0}
+#why{min-height:0}
+#order tr.moved{background:#fbe3b3}
+@media(max-width:640px){#pick .button{width:100%}}

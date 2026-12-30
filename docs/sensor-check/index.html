@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.openf1.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Break a sensor | Wyllie Blair</title>
+<meta name="description" content="Break the speed sensor on a real Formula 1 car and see how quickly the engine gives it away.">
+<meta property="og:title" content="Break a sensor | Wyllie Blair">
+<meta property="og:description" content="Break the speed sensor on a real Formula 1 car and see how quickly the engine gives it away.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/sensor-check/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/sensor-anomaly.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/switch.js"></script>
+<link rel="stylesheet" href="../control-room/control-room.css">
+<link rel="stylesheet" href="sensor-check.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="../">Wyllie Blair <span>Motorsport data science</span></a>
+<a class="portfolio-switch" data-to="security" href="../security/"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 16V9M6 16V3M10 16V6M14 16V1M18 16V11"/></svg>Cyber security</a>
+<nav aria-label="Main">
+<a href="../#projects">All projects</a>
+<details class="menu" name="menu"><summary>Try it yourself</summary><div class="menu-panel"><ul>
+<li><a href="../control-room/">Strategy control room</a></li>
+<li><a href="../pit-wall/">Pit wall dashboard</a></li>
+<li><a href="../simulator/">Race strategy simulator</a></li>
+<li><a href="../stops/">One stop or two?</a></li>
+<li><a href="../lap-comparison/">Lap comparison</a></li>
+<li><a href="../racing-line/">Racing line map</a></li>
+<li><a href="../car-dynamics/">What limits the car?</a></li>
+<li><a href="../driver-swap/">Driver swap</a></li>
+<li><a href="./" aria-current="page">Break a sensor</a></li>
+<li><a href="../tyre-fit/">Fit the tyre wear</a></li>
+</ul></div></details>
+<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
+</nav>
+</div></header>
+<main class="in" id="main">
+<div class="title">
+<h1>Break a sensor</h1>
+<p class="lead">In each gear, road speed is a fixed multiple of engine speed. That lets the engine check the speed sensor. Pick a real car, break its sensor and see how long the fault stays hidden.</p>
+<form id="pick"><label for="year">Season<select id="year"></select></label><label for="race">Race<select id="race"></select></label><label for="driver">Driver<select id="driver"></select></label></form>
+</div>
+<p id="message" class="panel" role="status">Loading the car's telemetry from OpenF1…</p>
+<div id="room" hidden>
+<section class="panel">
+<fieldset id="faults"><legend>What should the sensor do?</legend></fieldset>
+<form id="dials"><label for="size" id="size-label"><span id="size-text"></span><input type="range" id="size"></label>
+<label for="when"><span id="when-text"></span><input type="range" id="when" min="0" max="1000" value="350"></label></form>
+<div class="controls"><button type="button" id="break" class="button">Break it</button> <button type="button" id="many" class="button plain">Try 40 random moments</button></div>
+<h2 id="headline" aria-live="polite"></h2>
+<p id="why"></p>
+<svg id="trace" role="img" aria-labelledby="tracename"><title id="tracename">Speed from the sensor and from the engine</title></svg>
+<p class="key"><span><i class="medium"></i>Speed sensor</span> <span><i class="hard"></i>Speed worked out from the engine</span> <span><i class="before"></i>Sensor breaks</span></p>
+<p id="tally" hidden></p>
+</section></div>
+<section class="panel"><h2>How far to trust it</h2>
+<p>The telemetry is real and the faults are added by code. The alarm levels were set on 2024 races. In tests on 2025 races, the full set of checks raised about one false alarm per car every five races.</p>
+<p>Public telemetry has about four samples a second. A team sees far more, so it could react faster.</p>
+<p><a href="../projects/sensor-anomaly-detection/">Read the method, tests and limits</a></p></section>
+</main>
+<footer><div class="in">
+<p>Your browser loads the data straight from <a href="https://openf1.org">OpenF1</a>. This is an independent student project, not associated with Formula 1 or any team.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script type="module" src="sensor-check.js"></script>
+</body>
+</html>

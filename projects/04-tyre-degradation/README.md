@@ -6,6 +6,8 @@
 
 ![Seconds lost per lap of tyre age at each circuit](../../docs/assets/tyre-degradation.png)
 
+[Fit a real race by hand](../../docs/tyre-fit/index.html).
+
 ## Why it matters
 
 New tyres are faster, but a stop to fit them takes about 20 seconds or more. How quickly tyres fade decides when that is worth paying.

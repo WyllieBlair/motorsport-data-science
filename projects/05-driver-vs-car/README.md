@@ -6,6 +6,8 @@
 
 ![Estimated pace of the 2026 drivers in equal cars](../../docs/assets/driver-vs-car.png)
 
+[Put any driver in any car](../../docs/driver-swap/index.html).
+
 ## Why it matters
 
 Results mix the driver with the car, and drivers rarely swap cars. Teammates are the best comparison available, because they share the same machinery.
@@ -84,6 +86,10 @@ For each season from 2012, the model used only earlier seasons to predict the ga
 - **The tables treat a driver's level as fixed within each period**, apart from form that varies from season to season. Only the chart uses changing careers, and age itself is not modelled.
 - A teammate who suits the car better looks quicker than they would elsewhere.
 
+## Putting a driver in another car
+
+The driver swap page adds a driver's level to a different car's level and runs 4,000 weekends. It draws from the model's shared doubt, because a car and its two drivers can't be fully separated. It has not been tested against real mid-season moves, and it assumes a driver is worth the same in every car.
+
 ## Next steps
 
 Use a driver's age and experience to predict the direction of the next step in their career, not just its size.
@@ -95,5 +101,7 @@ Install the repo as described in the [main README](../../README.md). This projec
 ```bash
 python run.py
 ```
+
+`python swap_model.py` then saves this season's race pace of each car and driver, with how unsure they are together, for the driver swap page.
 
 The model is in [`src/racelab/drivers.py`](../../src/racelab/drivers.py). It takes about two minutes. Data: [Jolpica F1](https://github.com/jolpica/jolpica-f1), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

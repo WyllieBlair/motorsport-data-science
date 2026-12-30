@@ -6,6 +6,8 @@
 
 ![Share of faults caught within a minute](../../docs/assets/sensor-anomaly.png)
 
+[Break a sensor yourself](../../docs/sensor-check/index.html).
+
 ## Why it matters
 
 A failing sensor can end a race or hide a real fault. Too many false alarms are just as harmful, because engineers stop listening.

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Driver swap | Wyllie Blair</title>
+<meta name="description" content="Put any driver in any car and see where the model expects them to be in a race.">
+<meta property="og:title" content="Driver swap | Wyllie Blair">
+<meta property="og:description" content="Put any driver in any car and see where the model expects them to be in a race.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/driver-swap/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/driver-vs-car.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/switch.js"></script>
+<link rel="stylesheet" href="../control-room/control-room.css">
+<link rel="stylesheet" href="driver-swap.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="../">Wyllie Blair <span>Motorsport data science</span></a>
+<a class="portfolio-switch" data-to="security" href="../security/"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 16V9M6 16V3M10 16V6M14 16V1M18 16V11"/></svg>Cyber security</a>
+<nav aria-label="Main">
+<a href="../#projects">All projects</a>
+<details class="menu" name="menu"><summary>Try it yourself</summary><div class="menu-panel"><ul>
+<li><a href="../control-room/">Strategy control room</a></li>
+<li><a href="../pit-wall/">Pit wall dashboard</a></li>
+<li><a href="../simulator/">Race strategy simulator</a></li>
+<li><a href="../stops/">One stop or two?</a></li>
+<li><a href="../lap-comparison/">Lap comparison</a></li>
+<li><a href="../racing-line/">Racing line map</a></li>
+<li><a href="../car-dynamics/">What limits the car?</a></li>
+<li><a href="./" aria-current="page">Driver swap</a></li>
+<li><a href="../sensor-check/">Break a sensor</a></li>
+<li><a href="../tyre-fit/">Fit the tyre wear</a></li>
+</ul></div></details>
+<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
+</nav>
+</div></header>
+<main class="in" id="main">
+<div class="title">
+<h1>Driver swap</h1>
+<p class="lead">Put any 2026 driver in any car. The model separates what each car was worth from what each driver was worth, then runs 4,000 race weekends with your line-up.</p>
+</div>
+<section class="panel" id="swap">
+<form id="pick"><label for="driver">Put<select id="driver"></select></label><label for="other">in the seat of<select id="other"></select></label>
+<button type="submit" class="button">Swap them</button></form>
+<h2 id="headline" aria-live="polite"></h2>
+<p id="why"></p>
+<div class="controls"><button type="button" id="shuffle" class="button plain">Shuffle the grid</button> <button type="button" id="reset" class="button plain">Back to the real line-up</button></div>
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>Expected</th><th>Driver</th><th>Car</th><th>Average place on pace</th><th>Likely range</th><th>Chance of being quickest</th><th>Against the real line-up</th></tr></thead>
+<tbody id="order"></tbody></table></div>
+</section>
+<section class="panel"><h2>How far to trust it</h2>
+<p>This is race pace, not finishing places. It leaves out crashes, strategy and grid position. The range covers doubt about each car and driver as well as good and bad weekends.</p>
+<p>It assumes that a driver is worth the same in every car. Real drivers suit some cars better than others. It also cannot fully separate a car from its two drivers unless somebody has raced elsewhere, so new drivers are the least certain.</p>
+<p><a href="../projects/driver-vs-car/">Read the method, tests and limits</a></p></section>
+</main>
+<footer><div class="in">
+<p>Results data: <a href="https://github.com/jolpica/jolpica-f1">Jolpica F1</a>, CC BY-NC-SA 4.0. This is an independent student project, not associated with Formula 1 or any team.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script type="module" src="driver-swap.js"></script>
+</body>
+</html>
