@@ -1,0 +1,26 @@
+=== Apex Pit Systems lab: attack chain (vuln build) ===
+[1] SQL injection on the staff portal
+    login bypassed -> signed in as t.hughes (viewer)
+    UNION dump returned 4 password hashes:
+        a.khan     dc2c3896d0001c59bdc78a2209371de0
+        m.rossi    a98eee8d6656fce47002313a6d4785d5
+        s.webb     bc86232a3cb611a10c08507dc697811a
+        t.hughes   21ca4318f03e978629157d88ef647031
+[2] cracking the hashes offline with a 16-word list
+    a.khan     -> Falcon99
+    m.rossi    -> pitwall
+    s.webb     -> redbull01
+    t.hughes   -> summer2023
+[3] reusing a cracked password for SSH on the portal
+    shell on portal as mrossi (password reuse: web admin = SSH)
+[4] pivoting through the portal to the internal server
+    direct attacker -> intranet:22 : no route (segmented off from the edge)
+    WHOAMI swebb
+    SUID -rwsr-xr-x 1 root root 14472 Dec 30 12:51 /opt/pitreport
+    TROPHY APEX{customer_database_reached_by_chaining_weak_controls}
+    CUSTOMERS 8 records, total annual fee 324000
+      - Northgate Motorsport Team Y1 48000
+      - Vellora Racing Team Y1 48000
+      - Crestline Autosport Pit Lite 12000
+
+>>> OUTCOME: customer database reached from the outside by chaining the weaknesses.

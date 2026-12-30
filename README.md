@@ -39,6 +39,14 @@ These are no longer on the site. Their code and results are still here, and othe
 
 Every project has a folder in `projects/`. Its README says whether there are results yet.
 
+### Cyber security
+
+The site has a second side, reached with the switch in the header. These projects stand on their own, apart from the motorsport work.
+
+| Project | Question |
+|---|---|
+| [Company network attack lab](projects/30-network-lab) | Could one SQL injection bug end with the whole customer list stolen? |
+
 ## Run it
 
 ```bash
