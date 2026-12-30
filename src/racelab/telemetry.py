@@ -86,7 +86,7 @@ def qualifying_times(year: int, circuit: str) -> pd.DataFrame:
     table = pd.DataFrame(times, index=result.index, columns=["Q1", "Q2", "Q3"], dtype=float)
     table.insert(0, "Driver", drivers["name_acronym"].reindex(table.index))
     table.insert(1, "Team", drivers["team_name"].reindex(table.index))
-    table.insert(2, "Position", result["position"])
+    table.insert(2, "Position", pd.to_numeric(result["position"], errors="coerce"))  # "RT" for a car that set no time
     return table.sort_values("Position").rename_axis("Number").reset_index()
 
 

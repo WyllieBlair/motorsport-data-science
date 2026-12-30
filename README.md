@@ -2,7 +2,7 @@
 
 A portfolio of motorsport data projects by Wyllie Blair: race strategy, car performance and the data engineering behind them.
 
-**[See the portfolio site](https://wyllieblair.github.io/motorsport-data-science/)**, with two projects you can try in the browser. The strongest projects come first below.
+**[See the portfolio site](https://wyllieblair.github.io/motorsport-data-science/)**, with several projects you can try in the browser. The strongest projects come first below.
 
 | Project | Question |
 |---|---|
@@ -24,6 +24,7 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Bathurst 1000 starting place](projects/16-bathurst-grid) | How much does the starting place matter in the Bathurst 1000? |
 | [Supercars driver ratings](projects/17-supercars-driver-ratings) | Who are the best Supercars drivers once the car is taken out? |
 | [Driving style analysis](projects/18-driving-style) | Which driving habits cost lap time, and in which corners? |
+| [Lap comparison tool](projects/21-lap-comparison) | Which three corners cost the slower lap the most time? |
 
 Every project has a folder in `projects/`. Its README says whether there are results yet.
 

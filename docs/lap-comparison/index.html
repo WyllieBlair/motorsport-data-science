@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.openf1.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lap comparison | Wyllie Blair</title>
+<meta name="description" content="Lay two laps over each other and see the three corners where the slower one lost the most time. Works with F1 qualifying and your own iRacing laps.">
+<meta property="og:title" content="Lap comparison | Wyllie Blair">
+<meta property="og:description" content="Lay two laps over each other and see the three corners where the slower one lost the most time. Works with F1 qualifying and your own iRacing laps.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/lap-comparison/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/lap-comparison.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="lap-comparison.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="in">
+<a class="brand" href="../">Wyllie Blair <span>Motorsport data science</span></a>
+<nav aria-label="Main">
+<a href="../#projects">All projects</a>
+<a href="../simulator/">Simulator</a>
+<a href="../pit-wall/">Pit wall</a>
+<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
+</nav>
+</div></header>
+<main class="in" id="main">
+<div class="title">
+<h1>Lap comparison</h1>
+<p class="lead">Lay two laps over each other and see the three corners where the slower one lost the most time.</p>
+<fieldset class="source">
+<legend>Laps to compare</legend>
+<label><input type="radio" name="source" value="f1" checked><span>F1 qualifying</span></label>
+<label><input type="radio" name="source" value="own"><span>Your iRacing laps</span></label>
+</fieldset>
+<div id="f1" class="pick">
+<label for="year">Season<select id="year"></select></label>
+<label for="race">Circuit<select id="race"></select></label>
+<label for="one">Driver<select id="one"></select></label>
+<label for="two">Against<select id="two"></select></label>
+</div>
+<div id="own" hidden>
+<div class="drop" id="drop">
+<label class="button" for="files">Choose lap files</label>
+<input type="file" id="files" accept=".csv,text/csv" multiple>
+<p>Or drop them here. Export two or more laps of the same car and circuit from <a href="https://garage61.net">Garage 61</a> as CSV files. They are read on your device and never uploaded.</p>
+</div>
+<div class="pick" id="chosen" hidden>
+<label for="lapone">Lap<select id="lapone"></select></label>
+<label for="laptwo">Against<select id="laptwo"></select></label>
+</div>
+</div>
+</div>
+<p id="message" role="status">Loading the laps…</p>
+<div id="result" hidden>
+<section aria-label="Where the time went">
+<h2 id="answer"></h2>
+<p id="context"></p>
+<p id="warning" class="warning" hidden></p>
+<div class="summary">
+<svg id="map" role="img" aria-labelledby="mapname"><title id="mapname">The circuit, with the three biggest losses marked</title></svg>
+<ol id="losses"></ol>
+</div>
+</section>
+<section class="scope" aria-label="Both laps by distance">
+<div class="tools">
+<div class="lens" id="lens" role="group" aria-label="Part of the lap shown"></div>
+<p class="key"><span class="fast"><i></i><b id="fastname"></b></span><span class="slow"><i></i><b id="slowname"></b></span></p>
+</div>
+<div class="charts" id="charts"></div>
+<input type="range" id="place" min="0" value="0" aria-label="Place on the lap">
+</section>
+<section class="panel">
+<h2>Every corner</h2>
+<p id="tablenote"></p>
+<div class="scroll" tabindex="0"><table><thead id="heads"></thead><tbody id="corners"></tbody></table></div>
+</section>
+</div>
+<section class="panel">
+<h2>How far to trust it</h2>
+<p><strong>F1 laps:</strong> the public feed samples only about four times a second, so brake is just on or off and braking points cannot be compared. <span id="trust"></span></p>
+<p><strong>iRacing laps:</strong> these have 60 samples a second, so the times are far more exact. Compare laps from one session with a similar fuel load, or the conditions may explain the gap instead of the driving.</p>
+<p>Two laps show what happened once, not a habit. <a href="../projects/lap-comparison/">Read the method, tests and limits</a></p>
+</section>
+</main>
+<footer><div class="in">
+<p>Your browser loads F1 timing data straight from <a href="https://openf1.org">OpenF1</a>. This is an independent student project, not associated with Formula 1, iRacing, Garage 61 or any team.</p>
+</div></footer>
+<script type="module" src="lap-comparison.js"></script>
+</body>
+</html>
