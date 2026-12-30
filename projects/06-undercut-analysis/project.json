@@ -9,6 +9,7 @@
     "basis": "Held up on 2025 and 2026 races it had not seen"
   },
   "question": "When does stopping before a rival (an undercut) work, and what is it worth?",
+  "plain": "Fresh tyres are quicker, so stopping just before a rival can put you ahead when they stop too. This is called an undercut. It gains about a second straight away, and more for each lap the rival waits.",
   "status": "First results",
   "finding": "An undercut is stopping for fresh tyres before a rival does. Going one lap earlier is worth about a second, and each extra lap the rival waits adds about 1.3. That held up on 2025 and 2026 races the model had not seen.",
   "image": "assets/undercut-gain.png",

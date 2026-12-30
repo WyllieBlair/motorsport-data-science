@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_site import DOCS, STAGES, about, build, load_glossary, load_projects, site_link  # noqa: E402
+from build_site import DOCS, STAGES, about, build, load_glossary, load_projects, site_link, tool_page  # noqa: E402
 
 
 def test_every_project_folder_gets_a_page(tmp_path):
@@ -166,6 +166,32 @@ def test_every_page_links_every_interactive_page(tmp_path):
         menu = re.search(r"<summary>Try it yourself</summary>(.+?)</details>", page.read_text(encoding="utf-8"), re.S)[1]
         linked = [(page.parent / link).resolve().name for link in re.findall(r'href="([^"]+)"', menu)]
         assert sorted(linked) == sorted(folders), page
+
+
+def test_every_interactive_page_says_how_to_use_it():
+    projects = load_projects()
+    for page in DOCS.glob("*/index.html"):
+        if page.parent.name != "security":  # built, and not a project
+            html = page.read_text(encoding="utf-8")
+            assert 'class="how"' in html and 'class="behind"' in html, page
+            assert html == tool_page(html, page.parent.name, projects), f"{page}: run scripts/build_site.py and commit it"
+
+
+def test_project_pages_start_plainly_and_fold_the_details(tmp_path):
+    build(tmp_path)
+    for project in load_projects():
+        html = (tmp_path / "projects" / project["slug"] / "index.html").read_text(encoding="utf-8")
+        article = html.partition('<article class="panel">')[2].partition("</article>")[0]
+        assert article.strip().startswith('<p class="plain">'), project["title"]
+        folded = "".join(re.findall(r'<details class="part">.+?</summary>', article, re.S))
+        assert "How I built it" in folded and "Problems I ran into" in folded
+        assert not re.search(r">(Why it matters|Results|Method|Limits)</h2>", folded)
+        assert article.count("<details") == article.count("</details>")
+
+
+def test_phone_charts_have_a_wide_one():
+    for phone in (DOCS / "assets" / "phone").glob("*.png"):
+        assert (DOCS / "assets" / phone.name).exists(), phone
 
 
 def test_every_page_can_switch_portfolio(tmp_path):

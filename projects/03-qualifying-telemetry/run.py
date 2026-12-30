@@ -80,12 +80,16 @@ def style(ax, axis: str = "y") -> None:
     ax.tick_params(length=0, colors=NAVY)
 
 
-def plot_example(session: tm.Session, row: dict, circuit: str, year: int, path: Path) -> None:
+def plot_example(session: tm.Session, row: dict, circuit: str, year: int, path: Path,
+                 narrow: bool = False) -> None:
     a, b = session.traces[row["i"]], session.traces[row["j"]]
     km, gap = session.grid / 1000, b.time - a.time
-    fig = plt.figure(figsize=(10, 7), layout="constrained", facecolor=WHITE)
-    grid = fig.add_gridspec(2, 2, width_ratios=[1.7, 1], height_ratios=[1.25, 1])
-    top, low, side = fig.add_subplot(grid[0, 0]), fig.add_subplot(grid[1, 0]), fig.add_subplot(grid[:, 1])
+    fig = plt.figure(figsize=(10, 9.5 if narrow else 7), layout="constrained", facecolor=WHITE)
+    if narrow:  # one above another, for phones
+        top, low, side = (fig.add_subplot(part) for part in fig.add_gridspec(3, 1, height_ratios=[1, 1, 1.2]))
+    else:
+        grid = fig.add_gridspec(2, 2, width_ratios=[1.7, 1], height_ratios=[1.25, 1])
+        top, low, side = fig.add_subplot(grid[0, 0]), fig.add_subplot(grid[1, 0]), fig.add_subplot(grid[:, 1])
     for ax in (top, low):
         style(ax)
         ax.set_xlim(0, km[-1])

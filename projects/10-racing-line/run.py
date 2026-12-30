@@ -119,7 +119,7 @@ def style(ax, axis: str) -> None:
     ax.tick_params(length=0, colors=NAVY)
 
 
-def plot_corner(circuit: carfit.Circuit, offsets: dict, car: Car, path: Path) -> None:
+def plot_corner(circuit: carfit.Circuit, offsets: dict, car: Car, path: Path, narrow: bool = False) -> None:
     track = marked(circuit)
     speeds = {n: 3.6 * lines.speed(track, offsets[n], car, circuit.density) for n in COLOURS}
     # Centre the drawing where the fastest line gains most on the smoothest within 200 m.
@@ -128,9 +128,12 @@ def plot_corner(circuit: carfit.Circuit, offsets: dict, car: Car, path: Path) ->
     n, reach = len(track.centre), int(WINDOW / lines.STEP)
     near = np.arange(middle - reach, middle + reach + 1) % n
 
-    fig = plt.figure(figsize=(10, 5.4), layout="constrained", facecolor=WHITE)
-    grid = fig.add_gridspec(2, 2, width_ratios=[1, 1.9])
-    left, place, right = fig.add_subplot(grid[:, 0]), fig.add_subplot(grid[0, 1]), fig.add_subplot(grid[1, 1])
+    fig = plt.figure(figsize=(10, 9 if narrow else 5.4), layout="constrained", facecolor=WHITE)
+    if narrow:  # one above another, for phones
+        left, place, right = (fig.add_subplot(part) for part in fig.add_gridspec(3, 1, height_ratios=[1.7, 1, 1]))
+    else:
+        grid = fig.add_gridspec(2, 2, width_ratios=[1, 1.9])
+        left, place, right = fig.add_subplot(grid[:, 0]), fig.add_subplot(grid[0, 1]), fig.add_subplot(grid[1, 1])
     outer, inner = (track.points(edge)[near] for edge in (track.high + lines.HALF_CAR, track.low - lines.HALF_CAR))
     left.fill(*np.vstack([outer, inner[::-1]]).T, color="#E4E9ED", lw=0)
     along = (np.arange(len(near)) - reach) * lines.STEP
@@ -167,7 +170,8 @@ def plot_losses(table: pd.DataFrame, path: Path) -> None:
         ax.scatter(loss[f"Time {name}"], y, s=60, color=COLOURS[name], marker=marker, edgecolor=NAVY,
                    linewidth=0.8, zorder=3, label=f"{name} line")
         for at, value in zip(y, loss[f"Time {name}"]):
-            ax.text(value + 0.35, at, f"{value:.1f}", va="center", fontsize=9, color=NAVY)
+            ax.annotate(f"{value:.1f}", (value, at), xytext=(7, 0), textcoords="offset points", va="center",
+                        fontsize=9, color=NAVY)
     ax.axvline(0, color=TEAL, lw=3, label="Fastest line")
     ax.set_yticks(y, loss.index)
     ax.set_xlabel("Seconds a lap slower than the fastest line", color=NAVY)

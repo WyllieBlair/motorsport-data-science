@@ -9,7 +9,7 @@ import json
 import math
 import re
 import struct
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 
 import markdown
@@ -23,6 +23,8 @@ STATUSES = ["First results", "In progress", "Planned"]
 HERO_WIDTH = 1200
 SPEED_COLOURS = [(15, 90, 108), (95, 167, 181), (239, 220, 174), (242, 166, 26)]  # slow to fast
 WORK_STAGES = ["Idea", "Planned", "Building", "Testing", "Finished"]  # for the Working on sections
+ALWAYS_OPEN = {"Why it matters", "Results", "Method", "How it works", "Limits"}  # sections of a project page
+LAST = {"How I built it", "Problems I ran into", "Next steps", "Reproduce it"}
 REQUIRED = {"title", "order", "stage", "question", "status"}
 STAGES = {  # the homepage and menu follow a race weekend
     "Setting up the car": "What makes a lap fast, and what a driver or a sensor is getting wrong.",
@@ -56,8 +58,8 @@ def load_projects() -> list[dict]:
             raise ValueError(f"{name}: status must be one of {', '.join(STATUSES)}")
         if project["stage"] not in STAGES:
             raise ValueError(f"{name}: stage must be one of {', '.join(STAGES)}")
-        if project["status"] == "First results" and not {"finding", "row"} <= project.keys():
-            raise ValueError(f"{name} has results, so it needs a finding and a row")
+        if project["status"] == "First results" and not {"finding", "row", "plain"} <= project.keys():
+            raise ValueError(f"{name} has results, so it needs a finding, a row and a plain summary")
         if "image" in project and "alt" not in project:
             raise ValueError(f"{name}: the image needs alt text")
         if unknown := set(project.get("terms", [])) - glossary.keys():
@@ -95,7 +97,12 @@ def image_link(match: re.Match) -> str:
     if name.suffix == ".png" and name.exists():
         width, height = struct.unpack(">II", name.read_bytes()[16:24])
         size = f' width="{width}" height="{height}"'
-    return f'<a class="zoom" href="{match[1]}">{match[0].rstrip("/> ")}{size}></a>'
+    image = f'{match[0].rstrip("/> ")}{size}>'
+    if (DOCS / "assets" / "phone" / name.name).exists():  # drawn again for a narrow screen
+        phone = match[1].replace("assets/", "assets/phone/")
+        return (f'<a class="zoom redrawn" href="{match[1]}"><picture><source media="(max-width:640px)" srcset="{phone}">'
+                f'{image}</picture></a>')
+    return f'<a class="zoom" href="{match[1]}">{image}</a>'
 
 
 def render_readme(folder: Path) -> tuple[str, list[dict]]:
@@ -119,6 +126,20 @@ def render_readme(folder: Path) -> tuple[str, list[dict]]:
     return html, converter.toc_tokens
 
 
+def fold(html: str) -> str:
+    """Leave the sections most people want open, and fold the rest under their headings."""
+    start, *parts = re.split(r"(?=<h2 )", html)
+    names = [unescape(re.sub("<.+?>", "", part.partition("</h2>")[0])) for part in parts]
+    first = next((i for i, name in enumerate(names) if name not in ALWAYS_OPEN), -1)  # what was found
+    if "Results" in names or names[first] in LAST:
+        first = -1
+    for i, (name, part) in enumerate(zip(names, parts)):
+        if name not in ALWAYS_OPEN and i != first:
+            heading, _, rest = part.partition("</h2>")
+            parts[i] = f'<details class="part"><summary>{heading}</h2></summary>{rest}</details>\n'
+    return start + "".join(parts)
+
+
 def pill(project: dict) -> str:
     """A label for a project that can be tried, or that has no results yet."""
     label = "Interactive" if "demo" in project else project["status"]
@@ -127,12 +148,12 @@ def pill(project: dict) -> str:
     return f'<span class="pill {label.lower().replace(" ", "-")}">{label}</span>'
 
 
-def terms(project: dict) -> str:
-    """The words a newcomer may not know, folded away under the answer."""
-    if not project.get("terms"):
+def terms(words: list[str]) -> str:
+    """The words a newcomer may not know, folded away."""
+    if not words:
         return ""
     glossary = load_glossary()
-    entries = "".join(f"<div><dt>{escape(t)}</dt><dd>{escape(glossary[t])}</dd></div>" for t in project["terms"])
+    entries = "".join(f"<div><dt>{escape(t)}</dt><dd>{escape(glossary[t])}</dd></div>" for t in words)
     return f'<details class="terms"><summary>Key terms explained</summary><dl>{entries}</dl></details>'
 
 
@@ -339,7 +360,9 @@ def home_page(projects: list[dict]) -> str:
 def project_page(projects: list[dict], index: int) -> str:
     project, root = projects[index], "../../"
     body, sections = render_readme(project["folder"])
-    body = body.replace("</p>", "</p>\n" + terms(project), 1)  # after the answer
+    body = fold(body.replace("</p>", "</p>\n" + terms(project.get("terms", [])), 1))  # after the answer
+    if "plain" in project:
+        body = f'<p class="plain"><strong>In plain words</strong> {escape(project["plain"])}</p>\n{body}'
     actions = ""
     if "demo" in project:
         actions = f'<a class="button" href="{root}{escape(project["demo"])}">Try it</a> '
@@ -371,6 +394,32 @@ def missing_page(projects: list[dict]) -> str:
     return page(projects, root, "404.html", "Page not found | Wyllie Blair", "This page does not exist.", content)
 
 
+def tool_page(html: str, tool: str, projects: list[dict]) -> str:
+    """An interactive page with its menus and its "how to use it" brought up to date. The rest is written by hand."""
+    links = fill("nav.html", root="../", menu=menu(projects, "../"), repo=REPO, contact=header_link())
+    links = links.replace(f'href="../{tool}/"', 'href="./" aria-current="page"').strip()
+    about_tool = json.loads((TEMPLATES / "tools.json").read_text(encoding="utf-8"))[tool]
+    project = next(p for p in projects if p["slug"] == about_tool["project"])
+    steps = "".join(f"<li>{escape(step, quote=False)}</li>" for step in about_tool["steps"])
+    rule = f'<p class="rule"><strong>The rule:</strong> {escape(about_tool["rule"])}</p>\n' if "rule" in about_tool else ""
+    help_text = (f'<ol class="how" aria-label="How to use it">{steps}</ol>\n{rule}'
+                 f'<p class="behind"><a href="../projects/{project["slug"]}/">How it works, and how well it does</a></p>\n{terms(about_tool["words"])}')
+    for name, block in {"links": links, "help": help_text}.items():
+        html, found = re.subn(rf"(<!-- {name} -->\n).*?(<!-- /{name} -->)", lambda m, block=block: f"{m[1]}{block}\n{m[2]}", html, flags=re.DOTALL)
+        if not found:
+            raise ValueError(f"docs/{tool}/index.html needs <!-- {name} --> and <!-- /{name} -->")
+    return html
+
+
+def update_tools() -> int:
+    """Rewrite the shared parts of every interactive page in place."""
+    projects, tools = load_projects(), json.loads((TEMPLATES / "tools.json").read_text(encoding="utf-8"))
+    for tool in tools:
+        path = DOCS / tool / "index.html"
+        path.write_text(tool_page(path.read_text(encoding="utf-8"), tool, projects), encoding="utf-8")
+    return len(tools)
+
+
 def security_page() -> str:
     """The cyber security side of the portfolio, reached with the switch in the header."""
     version = asset_version()
@@ -399,4 +448,4 @@ def build(out: Path = DOCS) -> list[Path]:
 
 
 if __name__ == "__main__":
-    print(f"Built {len(build())} pages in {DOCS.relative_to(ROOT)}/")
+    print(f"Built {len(build())} pages in {DOCS.relative_to(ROOT)}/ and updated {update_tools()} interactive ones")

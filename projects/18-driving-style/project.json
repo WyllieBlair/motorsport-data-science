@@ -9,6 +9,7 @@
     "basis": "30 of my simulator laps of Imola"
   },
   "question": "Which driving habits cost lap time, and in which corners?",
+  "plain": "I compared 30 of my own simulator laps with the quickest lap of each session, corner by corner, to find where the time went. Most of it went in one corner that I rushed into. My quickest laps came from braking more lightly there.",
   "status": "First results",
   "finding": "Thirty of my simulator laps of Imola, each compared with the quickest of its own session. Acque Minerali cost the most in total: braking too early, then late to full throttle. ABS hardly mattered.",
   "image": "assets/driving-style-causes.png",

@@ -24,7 +24,13 @@
 <a class="brand" href="../">Wyllie Blair <span>Motorsport data science</span></a>
 <a class="portfolio-switch" data-to="security" href="../security/"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M5 7V5a5 4 0 0 1 10 0v2M3 8.2h14v6.6H3Z"/></svg>Cyber security</a>
 <nav aria-label="Main">
-<a href="../#projects">All projects</a>
+<!-- links -->
+<details class="menu" name="menu"><summary>All projects</summary><div class="menu-panel">
+<div><strong>Setting up the car</strong><ul><li><a href="../projects/car-dynamics/">Car dynamics</a></li><li><a href="../projects/handling-balance/">Handling balance</a></li><li><a href="../projects/sensor-anomaly-detection/">Sensor anomaly detection</a></li><li><a href="../projects/racing-line/">Racing line optimisation</a></li><li><a href="../projects/lap-time-simulation/">Lap time simulation</a></li><li><a href="../projects/driving-style/">Driving style analysis</a></li></ul></div>
+<div><strong>Qualifying</strong><ul><li><a href="../projects/qualifying-telemetry/">Qualifying telemetry comparison</a></li><li><a href="../projects/lap-comparison/">Lap comparison tool</a></li></ul></div>
+<div><strong>The race</strong><ul><li><a href="../projects/control-room/">Strategy control room</a></li><li><a href="../projects/pit-wall-dashboard/">Pit wall dashboard</a></li><li><a href="../projects/undercut-analysis/">Pit stop and undercut analysis</a></li><li><a href="../projects/pit-stop-prediction/">Pit stop prediction with machine learning</a></li><li><a href="../projects/tyre-degradation/">Tyre degradation model</a></li><li><a href="../projects/strategy-simulator/">Race strategy simulator</a></li><li><a href="../projects/endurance-strategy/">Endurance strategy under uncertainty</a></li></ul></div>
+<div><strong>After the flag</strong><ul><li><a href="../projects/driver-vs-car/">Driver versus car performance</a></li><li><a href="../projects/results-database/">Motorsport results database</a></li><li><a href="../projects/race-pace/">Race pace report</a></li><li><a href="../projects/supercars-parity/">Supercars parity</a></li></ul></div>
+</div></details>
 <details class="menu" name="menu"><summary>Try it yourself</summary><div class="menu-panel"><ul>
 <li><a href="../control-room/">Strategy control room</a></li>
 <li><a href="../pit-wall/">Pit wall dashboard</a></li>
@@ -39,12 +45,18 @@
 </ul></div></details>
 <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
 <a class="wide" href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a>
+<!-- /links -->
 </nav>
 </div></header>
 <main class="in" id="main">
 <div class="title">
 <h1>One stop or two?</h1>
-<p class="lead">Set how hard the track is on tyres and who is around you. The page simulates the rest of the race 1,000 times on each plan and compares the finish times.</p>
+<p class="lead">Stopping costs time, but fresh tyres win it back. Set up the race and see which plan pays off over 1,000 simulated races.</p>
+<!-- help -->
+<ol class="how" aria-label="How to use it"><li>Choose a circuit and how fast the tyres wear.</li><li>Set where you are in the race and how close the cars around you are.</li><li>See which plan is quicker, and what would change the answer.</li></ol>
+<p class="behind"><a href="../projects/strategy-simulator/">How it works, and how well it does</a></p>
+<details class="terms"><summary>Key terms explained</summary><dl><div><dt>Stint</dt><dd>The laps between two pit stops, on one set of tyres.</dd></div><div><dt>Tyre compound</dt><dd>The type of rubber. Soft tyres grip more and hard tyres are built to last longer.</dd></div><div><dt>Tyre degradation</dt><dd>How much slower a car gets as its tyres age.</dd></div><div><dt>Safety car</dt><dd>A car sent out to slow the field after an incident. Pit stops cost less time while it is out.</dd></div></dl></details>
+<!-- /help -->
 </div>
 <div class="desk">
 <form id="inputs" class="panel" aria-label="Race situation">

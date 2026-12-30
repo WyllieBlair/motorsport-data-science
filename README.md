@@ -60,8 +60,9 @@ Each project's page is made from its own folder, so projects can be worked on se
 - `order` is the project's place within its stage, strongest first. `lead` puts an interactive project in the band at the top of the homepage, with a `title`, a `text`, the words on its `button` and a `phone` picture.
 - `start` puts a project in the "Start here" row, with its `place`, the `skill` it shows and a `text`.
 - `archived` set to `true` takes a project off the site and keeps its folder. Links to it then go to GitHub.
+- `plain` is two to four sentences in everyday words, for someone who knows neither racing nor data science. It opens the project's page.
 - `terms` lists words to explain at the top of the project's page. Their meanings are in `scripts/templates/glossary.json`.
-- `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. Include `How I built it` and `Problems I ran into`, using only problems that really happened. Relative links and images are adjusted for the site.
+- `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. Include `How I built it` and `Problems I ran into`, using only problems that really happened. Relative links and images are adjusted for the site. `Why it matters`, `Results`, `Method` and `Limits` stay open on the page, with the first section of findings, and the others fold under their headings.
 
 The homepage draws a real qualifying lap, saved in `scripts/templates/hero-lap.json`. To show a different one, edit and run `scripts/fetch_hero_lap.py`.
 
@@ -69,7 +70,7 @@ The About me section on the homepage comes from `scripts/templates/about.json`: 
 
 The Working on sections, one for each side of the site, come from `scripts/templates/working-on.json`. Each entry has a `title`, what it is `about`, its `stage` (`Idea`, `Planned`, `Building`, `Testing` or `Finished`), what is happening `now`, its end `goal` and, if it continues a project, that `project`'s folder.
 
-Images go in `docs/assets/`. To build and view the site:
+Images go in `docs/assets/`. Phones get a narrow copy from `docs/assets/phone/` if there is one with the same name. After a result changes, run `python scripts/phone_charts.py` to draw the copies again. Add `--download` for the two that need race data. The copies of the four interactive pages are screenshots. To build and view the site:
 
 ```bash
 pip install -e ".[site]"
@@ -77,7 +78,7 @@ python scripts/build_site.py
 python -m http.server -d docs
 ```
 
-Each interactive page has its own folder in `docs/`. When you add one, add it to the "Try it yourself" menu in `scripts/templates/nav.html` and in the other interactive pages. A test checks that they match.
+Each interactive page has its own folder in `docs/`. When you add one, add it to the "Try it yourself" menu in `scripts/templates/nav.html`, and describe how to use it in `scripts/templates/tools.json`. `build_site.py` writes the menus and those instructions into every interactive page, between the `links` and `help` comments. Commit the pages it changes, also after adding or renaming a project.
 
 The button in the header switches to the cyber security side, made from `scripts/templates/security.html`. Its two animations, a padlock on the way to cyber security and a race start on the way back, are in `docs/assets/switch.js`. Every interactive page needs the button and that script too.
 

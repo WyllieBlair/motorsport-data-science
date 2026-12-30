@@ -17,6 +17,43 @@ for(const list of document.querySelectorAll('.rows')){
   list.classList.add('folded');list.append(more);
 }
 
+// On a phone, the race and driver menus fold into one line that says what is chosen.
+for(const picker of document.querySelectorAll('.title form,.title .picks,#f1')){
+  const menus=[...picker.querySelectorAll('select')];
+  if(menus.length<2)continue;
+  const button=document.createElement('button'),text=document.createElement('span'),change=document.createElement('b');
+  button.type='button';button.className='choice';button.append(text,change);
+  const show=()=>{
+    const open=picker.classList.contains('open'),names=menus.map(m=>m.selectedOptions[0]?.textContent).filter(Boolean);
+    text.textContent=names.join(', ')||'Loading the choices…';change.textContent=open?'Done':'Change';
+    button.hidden=picker.hidden;button.setAttribute('aria-expanded',open);
+  };
+  button.addEventListener('click',()=>{picker.classList.toggle('open');show()});
+  picker.addEventListener('change',()=>setTimeout(show));
+  // The menus are filled, and a race appears, some time after the page opens.
+  new MutationObserver(show).observe(picker,{childList:true,subtree:true,attributeFilter:['hidden']});
+  new MutationObserver(show).observe(document.querySelector('main'),{subtree:true,attributeFilter:['hidden']});
+  picker.classList.add('picker');picker.before(button);show();
+}
+
+// Links to a folded section of a project page open it first.
+const parts=[...document.querySelectorAll('.part')];
+if(parts.length){
+  const reveal=()=>{
+    const target=document.getElementById(decodeURIComponent(location.hash.slice(1))),part=target?.closest('.part');
+    if(part&&!part.open){part.open=true;target.scrollIntoView()}
+  };
+  addEventListener('hashchange',reveal);
+  document.querySelector('.contents').addEventListener('click',()=>setTimeout(reveal));
+  addEventListener('beforeprint',()=>parts.forEach(p=>{p.open=true}));
+  const all=document.createElement('button');
+  all.type='button';all.className='unfold';
+  const label=()=>{all.textContent=parts.every(p=>p.open)?'Close the extra sections':'Open every section'};
+  all.addEventListener('click',()=>{const open=!parts.every(p=>p.open);parts.forEach(p=>{p.open=open});label()});
+  parts.forEach(p=>p.addEventListener('toggle',label));
+  document.querySelector('.contents').append(all);label();reveal();
+}
+
 // Mark the section being read in the project page's contents list.
 const links=[...document.querySelectorAll('.contents a')];
 if(links.length){

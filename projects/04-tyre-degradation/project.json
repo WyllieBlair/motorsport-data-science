@@ -9,6 +9,7 @@
     "basis": "74 dry races, 2023 to 2026"
   },
   "question": "How much time does each tyre compound lose per lap, once fuel burn is separated out?",
+  "plain": "Tyres get slower as they age, while the car gets quicker as it burns fuel, and the two hide each other in the lap times. I separated them. Tyres lose a little time every lap, and which track you are at matters more than which tyre you chose.",
   "status": "First results",
   "finding": "Tyres get about 0.05 to 0.06 seconds slower with every lap they age, on average over 74 dry races. The circuit matters far more than the type of tyre.",
   "image": "assets/tyre-degradation.png",

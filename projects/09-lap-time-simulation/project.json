@@ -9,6 +9,7 @@
     "basis": "Simple car model, 12 circuits"
   },
   "question": "How do grip, drag, downforce, weight and power change lap time at each circuit?",
+  "plain": "Teams cannot test every setup on every track, so they simulate it. My simulated car shows what each change is worth. More grip helps almost everywhere, but how much wing to run depends on the circuit.",
   "status": "First results",
   "finding": "The best wing depends on the track. In a simple car model, 10% more downforce is worth up to 41% more drag at the Hungaroring, but only 11% at Monza.",
   "image": "assets/lap-time-simulation.png",
