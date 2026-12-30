@@ -102,7 +102,7 @@ async function setRace() {
     const key = $('race').value, held = $('driver').value;
     const [all, laps] = await Promise.all([get(`drivers?session_key=${key}`), get(`laps?session_key=${key}&lap_number=30`)]);
     if (key !== $('race').value) return;
-    const ran = all.filter(d => laps.some(l => l.driver_number === d.driver_number)), drivers = ran.length ? ran : all; // skip early retirements
+    const ran = all.filter(d => (!all.saved || d.driver_number === 16) && laps.some(l => l.driver_number === d.driver_number)), drivers = ran.length ? ran : all; // skip early retirements, and cars whose telemetry is not saved
     $('driver').replaceChildren(...drivers.map(d => ({ n: d.driver_number, name: fullName({ full: d.full_name }) })).sort((a, b) => a.name.localeCompare(b.name)).map(d => option(d.n, d.name)));
     if (drivers.some(d => d.driver_number === +held)) $('driver').value = held;
     else if (drivers.some(d => d.driver_number === 16)) $('driver').value = 16;
@@ -113,6 +113,7 @@ async function setYear() {
   say('Loading the races…');
   try {
     const list = await listRaces($('year').value);
+    $('year').value = list.at(-1).year; // a saved race may be from another season
     $('race').replaceChildren(...list.map(s => option(s.session_key, `${s.circuit_short_name}, ${s.country_name}`)));
     $('race').value = (list.find(s => s.circuit_short_name === 'Monza') ?? list.at(-1)).session_key;
     await setRace();

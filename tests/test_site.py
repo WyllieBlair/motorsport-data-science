@@ -92,6 +92,7 @@ def test_homepage_draws_the_whole_lap(tmp_path):
 def test_homepage_asks_every_question_once_in_order(tmp_path):
     build(tmp_path)
     html = (tmp_path / "index.html").read_text(encoding="utf-8")
+    html = html.partition('id="projects"')[2]  # below the projects to start with
     projects = load_projects()
     assert len({p["order"] for p in projects}) == len(projects)
     shown = [unescape(q) for q in re.findall(r"<h3><a [^>]*>([^<]+)", html)]
@@ -134,6 +135,28 @@ def test_linkedin_button_appears_only_with_a_link(tmp_path):
     assert "LinkedIn" not in section(text=["Hello"], linkedin="")
     html = section(text=["Cars & data"], linkedin=link)
     assert "Cars &amp; data" in html and f'href="{link}"' in html
+
+
+def test_every_page_says_how_to_get_in_touch(tmp_path):
+    link = json.loads((ROOT / "scripts" / "templates" / "about.json").read_text(encoding="utf-8"))["linkedin"]
+    for page in [*build(tmp_path), *(p for p in DOCS.glob("*/index.html") if p.parent.name != "security")]:
+        footer = page.read_text(encoding="utf-8").partition("<footer>")[2]
+        assert f'href="{link}"' in footer, page
+
+
+def test_the_saved_race_has_everything_the_pages_ask_for():
+    """The interactive pages use these files while OpenF1 is closed."""
+    def table(name):
+        data = json.loads((DOCS / "assets" / "saved" / f"{name}.json").read_text(encoding="utf-8"))
+        assert data["rows"] and all(len(row) == len(data["fields"]) for row in data["rows"]), name
+        return [dict(zip(data["fields"], row)) for row in data["rows"]]
+
+    race = table("sessions")[0]["session_key"]
+    for endpoint in ("laps", "stints", "drivers", "pit", "race_control", "car_data"):
+        table(f"{endpoint}-{race}")
+    first = re.search(r"FIRST = \[(\d+)\]", (DOCS / "lap-comparison" / "lap-comparison.js").read_text(encoding="utf-8"))[1]
+    for endpoint in ("laps", "drivers", "session_result", "car_data", "location"):
+        assert len({row["driver_number"] for row in table(f"{endpoint}-{first}")}) == 2
 
 
 def test_every_page_links_every_interactive_page(tmp_path):

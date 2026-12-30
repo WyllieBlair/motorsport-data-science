@@ -13,9 +13,10 @@
   "finding": "Thirty of my simulator laps of Imola, each compared with the quickest of its own session. Acque Minerali cost the most in total: braking too early, then late to full throttle. ABS hardly mattered.",
   "image": "assets/driving-style-causes.png",
   "alt": "Seconds lost in each corner of Imola, split into eight causes. Acque Minerali lost most at 0.15 seconds, mainly from lifting and braking early and from the throttle. Tamburello lost 0.14, Villeneuve 0.10 and Tosa 0.08, with Villeneuve and Tosa mostly arriving slowly.",
-  "terms": [
-    "Telemetry",
-    "Clean lap",
-    "Trail braking"
-  ]
+  "terms": ["Telemetry", "Clean lap", "Trail braking"],
+  "start": {
+    "place": 3,
+    "skill": "Telemetry",
+    "text": "My own laps of Imola, with the cause of the time lost in each corner."
+  }
 }

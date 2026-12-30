@@ -14,5 +14,10 @@
   "image": "assets/driver-vs-car.png",
   "alt": "Estimated qualifying and race pace of the 2026 drivers in equal cars, with 95% ranges. Max Verstappen is quickest on both, by 0.72% of lap time against the group's average in races and 0.38% in qualifying. Most other drivers' ranges overlap.",
   "demo": "driver-swap/",
-  "terms": ["Qualifying", "Classified", "80% range"]
+  "terms": ["Qualifying", "Classified", "80% range"],
+  "start": {
+    "place": 2,
+    "skill": "Statistics",
+    "text": "Every season since 2006, split into what the driver did and what the car did."
+  }
 }

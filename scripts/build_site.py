@@ -142,7 +142,8 @@ def lead(project: dict) -> str:
 <div><h2>{escape(project["lead"]["title"])}</h2>
 <p>{escape(project["lead"]["text"])}</p>
 <a class="button" href="{escape(project["demo"])}">{escape(project["lead"]["button"])}</a></div>
-<img src="{escape(project["image"])}" alt="{escape(project["alt"])}" loading="lazy">
+<picture><source media="(max-width:640px)" srcset="{escape(project["lead"]["phone"])}">
+<img src="{escape(project["image"])}" alt="{escape(project["alt"])}" loading="lazy"></picture>
 </div></section>"""
 
 
@@ -173,7 +174,7 @@ def stages(projects: list[dict]) -> str:
         rows = "\n".join(row(p) for p in projects if p["stage"] == stage)
         if rows:
             groups.append(f'<section class="stage" id="{stage_id(stage)}"><header><h2>{stage}</h2><p>{intro}</p></header>\n'
-                          f'<ol>{rows}</ol></section>')
+                          f'<div class="rows"><ol>{rows}</ol></div></section>')
     return "\n".join(groups)
 
 
@@ -271,11 +272,15 @@ def asset_version() -> str:
     return hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:8]
 
 
+def header_link() -> str:
+    return f'<a class="wide" href="{escape(linkedin())}" rel="me">LinkedIn</a>' if linkedin() else ""
+
+
 def page(projects: list[dict], root: str, path: str, title: str, description: str,
          content: str, image: str = "assets/share.jpg") -> str:
-    nav = fill("nav.html", root=root, menu=menu(projects, root), repo=REPO)
+    nav = fill("nav.html", root=root, menu=menu(projects, root), repo=REPO, contact=header_link())
     return fill(
-        "base.html", root=root, nav=nav, content=content, side="Motorsport data science",
+        "base.html", root=root, nav=nav, reach=reach(), content=content, side="Motorsport data science",
         other="security", other_path="security/", other_name="Cyber security", other_icon=PADLOCK, styles="", scripts="",
         title=escape(title), description=escape(description),
         version=asset_version(), url=SITE_URL + path, image=SITE_URL + image,
@@ -294,12 +299,35 @@ def about(folder: Path = TEMPLATES) -> str:
                 text="\n".join(f'<p class="lead">{escape(p)}</p>' for p in details["text"]))
 
 
+def linkedin() -> str:
+    return json.loads((TEMPLATES / "about.json").read_text(encoding="utf-8"))["linkedin"]
+
+
+def reach() -> str:
+    """How to get in touch, at the foot of every page."""
+    link = f'<a href="{escape(linkedin())}" rel="me">LinkedIn</a>' if linkedin() else ""
+    return f'<p class="reach"><strong>Wyllie Blair</strong> {link} <a href="{REPO}">GitHub</a></p>'
+
+
+def start_here(projects: list[dict]) -> str:
+    """The few projects to read first, one for each kind of work."""
+    picks = sorted((p for p in projects if "start" in p), key=lambda p: p["start"]["place"])
+    items = "".join(
+        f'<li><p class="skill">{escape(p["start"]["skill"])}</p>'
+        f'<h3><a href="projects/{p["slug"]}/" aria-label="{escape(p["title"])}">{escape(p["title"])}</a></h3>'
+        f'<p>{escape(p["start"]["text"])}</p>'
+        f'<p class="figure"><b>{escape(p["row"]["figure"])}</b> {escape(p["row"]["measure"])}</p></li>' for p in picks)
+    return f'<section class="start in"><h2>Start here</h2><ol>{items}</ol></section>' if picks else ""
+
+
 def home_page(projects: list[dict]) -> str:
     section = about()
     content = fill(
         "home.html", about=section, name='<a href="#about">Wyllie Blair</a>' if section else "Wyllie Blair",
         count=str(len(projects)), lead="\n".join(lead(p) for p in projects if "lead" in p),
-        stages=stages(projects), jump=jump_links(projects), working_on=working_on("motorsport", "./"), **hero_lap(),
+        stages=stages(projects), jump=jump_links(projects), working_on=working_on("motorsport", "./"), start=start_here(projects),
+        contact=f'<p class="actions"><a class="button quiet" href="{escape(linkedin())}" rel="me">Find me on LinkedIn</a></p>' if linkedin() else "",
+        **hero_lap(),
     )
     return page(
         projects, "./", "", "Wyllie Blair | Motorsport data science",
@@ -347,7 +375,7 @@ def security_page() -> str:
     """The cyber security side of the portfolio, reached with the switch in the header."""
     version = asset_version()
     return fill(
-        "base.html", root="../", nav=f'<a href="{REPO}">GitHub</a>', side="Cyber security",
+        "base.html", root="../", nav=f'<a href="{REPO}">GitHub</a>{header_link()}', reach=reach(), side="Cyber security",
         other="motorsport", other_path="", other_name="Motorsport", other_icon=FLAG,
         styles=f'<link rel="stylesheet" href="../assets/security.css?v={version}">\n',
         scripts=f'<script src="../assets/security.js?v={version}"></script>\n',

@@ -13,5 +13,10 @@
   "finding": "A machine learning model warned of pit stops within three laps, and was right 34% of the time on 44 races it had never seen. A rule based on tyre age was right 19% of the time with as many warnings.",
   "image": "assets/pit-stop-prediction.png",
   "alt": "The predicted chance of a pit stop for every car on every lap of the 2026 Mexico City Grand Prix. It usually rises in the laps before the real stops, which are marked.",
-  "terms": ["Machine learning", "Decision tree", "Neural network", "Undercut", "Safety car", "Tyre compound", "Logistic regression", "Log loss"]
+  "terms": ["Machine learning", "Decision tree", "Neural network", "Undercut", "Safety car", "Tyre compound", "Logistic regression", "Log loss"],
+  "start": {
+    "place": 1,
+    "skill": "Machine learning",
+    "text": "A model that sees a rival's pit stop coming, tested on 44 races it had never seen."
+  }
 }

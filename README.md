@@ -49,7 +49,7 @@ pytest -q
 
 Each project's README explains how to reproduce its results. Data is downloaded on first use and kept in `data/`. Code shared between projects is in `src/racelab/`.
 
-OpenF1's data is licensed CC BY-NC-SA 4.0, for non-commercial use. The track widths and lines in the lap time and racing line projects come from the TUM racetrack database. The shapes of five Australian circuits are © OpenStreetMap contributors, under the ODbL.
+OpenF1's data is licensed CC BY-NC-SA 4.0, for non-commercial use. One race and two qualifying laps from it are kept in `docs/assets/saved/`, under the same licence, so the interactive pages still work while OpenF1 is closed. `scripts/fetch_saved_race.py` makes them. The track widths and lines in the lap time and racing line projects come from the TUM racetrack database. The shapes of five Australian circuits are © OpenStreetMap contributors, under the ODbL.
 
 ## Update the portfolio site
 
@@ -57,7 +57,8 @@ Each project's page is made from its own folder, so projects can be worked on se
 
 - `project.json` holds the project's row on the homepage: `title`, `order`, `stage`, `question` and `status` (`Planned`, `In progress` or `First results`). `stage` is the part of a race weekend it belongs to: `Setting up the car`, `Qualifying`, `The race` or `After the flag`.
 - Once there is a result, add `finding` (a sentence or two, shown when the page is shared) and `row`: a short `answer`, one key `figure`, its `measure`, and its `basis`, which is what it was tested on. The numbers in `figure` must also be in the README's answer, the `finding` or the `alt` text. Add `image` (a file in `docs/`), `alt` (its description) and, if there is an interactive page in `docs/`, `demo`.
-- `order` is the project's place within its stage, strongest first. `lead` puts an interactive project in the band at the top of the homepage, with a `title`, a `text` and the words on its `button`.
+- `order` is the project's place within its stage, strongest first. `lead` puts an interactive project in the band at the top of the homepage, with a `title`, a `text`, the words on its `button` and a `phone` picture.
+- `start` puts a project in the "Start here" row, with its `place`, the `skill` it shows and a `text`.
 - `archived` set to `true` takes a project off the site and keeps its folder. Links to it then go to GitHub.
 - `terms` lists words to explain at the top of the project's page. Their meanings are in `scripts/templates/glossary.json`.
 - `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. Include `How I built it` and `Problems I ran into`, using only problems that really happened. Relative links and images are adjusted for the site.

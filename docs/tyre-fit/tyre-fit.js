@@ -88,6 +88,7 @@ async function setYear() {
   say('Loading the races…');
   try {
     const list = await listRaces($('year').value);
+    $('year').value = list.at(-1).year; // a saved race may be from another season
     $('race').replaceChildren(...list.map(s => option(s.session_key, `${s.circuit_short_name}, ${s.country_name}`)));
     $('race').value = (list.find(s => s.circuit_short_name === 'Sakhir') ?? list.at(-1)).session_key;
     await openRace();
