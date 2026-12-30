@@ -24,7 +24,7 @@ SPEED_COLOURS = [(15, 90, 108), (95, 167, 181), (239, 220, 174), (242, 166, 26)]
 REQUIRED = {"title", "order", "stage", "question", "status"}
 STAGES = {  # the homepage and menu follow a race weekend
     "Setting up the car": "What makes a lap fast, and what a driver or a sensor is getting wrong.",
-    "Qualifying": "Where drivers find time, and how much the grid matters.",
+    "Qualifying": "Where drivers find time, and where they lose it.",
     "The race": "When to stop, and what could change the plan.",
     "After the flag": "What the results say about the cars and the drivers.",
 }
@@ -40,11 +40,13 @@ def load_glossary() -> dict[str, str]:
 
 
 def load_projects() -> list[dict]:
-    """All projects: results first, then as on the homepage, by stage and order."""
+    """Every project shown on the site: results first, then as on the homepage, by stage and order."""
     glossary = load_glossary()
     projects = []
     for path in sorted((ROOT / "projects").glob("*/project.json")):
         project = json.loads(path.read_text(encoding="utf-8"))
+        if project.get("archived"):  # kept in the repository, not shown on the site
+            continue
         name = path.relative_to(ROOT)
         if missing := REQUIRED - project.keys():
             raise ValueError(f"{name} is missing {', '.join(sorted(missing))}")
@@ -77,7 +79,8 @@ def site_link(target: str, folder: Path) -> str:
         url = "../../" + local.relative_to("docs").as_posix() + ("/" if full.is_dir() else "")
         return url.removesuffix("index.html") + hash_ + anchor
     home = full.parent if full.name == "README.md" else full
-    if (home / "project.json").exists():
+    card = home / "project.json"
+    if card.exists() and not json.loads(card.read_text(encoding="utf-8")).get("archived"):
         return f"../{home.name.split('-', 1)[1]}/{hash_}{anchor}"
     kind = "tree" if full.is_dir() else "blob"
     return f"{REPO}/{kind}/main/{local.as_posix()}{hash_}{anchor}"
@@ -125,7 +128,7 @@ def lead(project: dict) -> str:
     return f"""<section class="feature"><div class="in">
 <div><h2>{escape(project["lead"]["title"])}</h2>
 <p>{escape(project["lead"]["text"])}</p>
-<a class="button" href="{escape(project["demo"])}">Replay a race</a></div>
+<a class="button" href="{escape(project["demo"])}">{escape(project["lead"]["button"])}</a></div>
 <img src="{escape(project["image"])}" alt="{escape(project["alt"])}" loading="lazy">
 </div></section>"""
 

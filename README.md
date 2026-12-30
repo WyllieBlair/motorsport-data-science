@@ -6,6 +6,7 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 
 | Project | Question |
 |---|---|
+| [Strategy control room](projects/23-control-room) | Could you have run the race better than the team did? |
 | [Pit wall dashboard](projects/14-pit-wall-dashboard) | What would a strategist need to see, lap by lap, in a replayed race? |
 | [Driver versus car performance](projects/05-driver-vs-car) | How much of a result is the driver, and how much is the car? |
 | [Pit stop and undercut analysis](projects/06-undercut-analysis) | When does stopping before a rival (an undercut) work, and what is it worth? |
@@ -20,14 +21,21 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Race strategy simulator](projects/07-strategy-simulator) | Which pit stop plan gives a driver the best range of finishing positions? |
 | [Endurance strategy under uncertainty](projects/12-endurance-strategy) | How should a team in a 24-hour race plan fuel, tyres and drivers around safety car periods? |
 | [Racing line optimisation](projects/10-racing-line) | How do the shortest, smoothest and fastest lines differ, and do different cars need different lines? |
-| [Trackside computer vision](projects/13-trackside-vision) | Can gaps and racing lines be measured from video? |
 | [Lap time simulation](projects/09-lap-time-simulation) | How do grip, drag, downforce, weight and power change lap time at each circuit? |
-| [Safety car probability model](projects/08-safety-car-probability) | How likely is a safety car on any given lap at each circuit? |
 | [Supercars parity](projects/15-supercars-parity) | Is Ford against Holden and Chevrolet a fair fight in Supercars? |
-| [Bathurst 1000 starting place](projects/16-bathurst-grid) | How much does the starting place matter in the Bathurst 1000? |
-| [Supercars driver ratings](projects/17-supercars-driver-ratings) | Who are the best Supercars drivers once the car is taken out? |
 | [Driving style analysis](projects/18-driving-style) | Which driving habits cost lap time, and in which corners? |
 | [Lap comparison tool](projects/21-lap-comparison) | Which three corners cost the slower lap the most time? |
+
+### Earlier work
+
+These are no longer on the site. Their code and results are still here, and other projects use some of them.
+
+| Project | Question |
+|---|---|
+| [Safety car probability model](projects/08-safety-car-probability) | How likely is a safety car on any given lap at each circuit? |
+| [Trackside computer vision](projects/13-trackside-vision) | Can gaps and racing lines be measured from video? |
+| [Bathurst 1000 starting place](projects/16-bathurst-grid) | How much does the starting place matter in the Bathurst 1000? |
+| [Supercars driver ratings](projects/17-supercars-driver-ratings) | Who are the best Supercars drivers once the car is taken out? |
 
 Every project has a folder in `projects/`. Its README says whether there are results yet.
 
@@ -49,7 +57,8 @@ Each project's page is made from its own folder, so projects can be worked on se
 
 - `project.json` holds the project's row on the homepage: `title`, `order`, `stage`, `question` and `status` (`Planned`, `In progress` or `First results`). `stage` is the part of a race weekend it belongs to: `Setting up the car`, `Qualifying`, `The race` or `After the flag`.
 - Once there is a result, add `finding` (a sentence or two, shown when the page is shared) and `row`: a short `answer`, one key `figure`, its `measure`, and its `basis`, which is what it was tested on. The numbers in `figure` must also be in the README's answer, the `finding` or the `alt` text. Add `image` (a file in `docs/`), `alt` (its description) and, if there is an interactive page in `docs/`, `demo`.
-- `order` is the project's place within its stage, strongest first. `lead` puts an interactive project in the band at the top of the homepage.
+- `order` is the project's place within its stage, strongest first. `lead` puts an interactive project in the band at the top of the homepage, with a `title`, a `text` and the words on its `button`.
+- `archived` set to `true` takes a project off the site and keeps its folder. Links to it then go to GitHub.
 - `terms` lists words to explain at the top of the project's page. Their meanings are in `scripts/templates/glossary.json`.
 - `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. Relative links and images are adjusted for the site.
 
