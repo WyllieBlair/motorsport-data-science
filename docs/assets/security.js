@@ -71,6 +71,6 @@ if(crypto.subtle){
   $('cipher-wrong').addEventListener('click',wrong);
   // Let visitors see the real lap first, once the switch animation has cleared.
   setTimeout(async()=>{await encrypt();$('cipher-actions').hidden=false},
-    still.matches?0:document.documentElement.classList.contains('switching')?1000:700);
+    still.matches?0:document.documentElement.classList.contains('switching')?1900:700);
 }
 }
