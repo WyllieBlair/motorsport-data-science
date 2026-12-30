@@ -45,5 +45,7 @@
   "Tyre degradation": "How much slower a car gets as its tyres age.",
   "Undercut": "Stopping before a rival, to gain time on fresh tyres while they stay out on old ones.",
   "Understeer": "The front tyres slip more than the rear, so the car runs wide and needs more steering.",
-  "Virtual safety car": "Every driver must slow down, but no car is sent out."
+  "Virtual safety car": "Every driver must slow down, but no car is sent out.",
+  "CAN bus": "The shared network that a car's computers use to talk to each other. Every message reaches every computer on it.",
+  "Sender": "The kind of message, given by a number at its start. Normally one computer in the car sends each kind."
 }
