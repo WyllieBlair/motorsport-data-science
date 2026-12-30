@@ -1,10 +1,10 @@
 main{--fast:#a9d3e8;--slow:var(--sunset);padding-bottom:64px}
 section h2{width:auto;padding:0;border:0;margin:0 0 8px}
-.source{display:flex;flex-wrap:wrap;border:0;margin:28px 0 0;padding:0}
+.source{display:flex;border:0;margin:28px 0 0;padding:0}
 .source legend{font-weight:600;font-size:16px;padding:0;margin-bottom:6px}
 .source label{position:relative;cursor:pointer}
 .source input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.source span{display:block;padding:11px 20px;border:2px solid var(--rule);font-weight:700}
+.source span{display:block;padding:11px clamp(10px,3vw,20px);white-space:nowrap;border:2px solid var(--rule);font-weight:700}
 .source label:first-of-type span{border-radius:var(--radius) 0 0 var(--radius)}
 .source label:last-of-type span{border-left:0;border-radius:0 var(--radius) var(--radius) 0}
 .source :checked+span{background:var(--white);color:var(--navy)}

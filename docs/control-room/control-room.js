@@ -93,10 +93,12 @@ function go(tyre) {
   return !advice;
 }
 
-// Something worth stopping for: a change of flag, a rival's stop close by, or advice to stop.
-function worthAsking(status, near) {
+// Something worth stopping for: a change of flag, a rival's stop close by, new advice to stop,
+// or the last chance to fit the second type of tyre. `told` is whether the advice was already to stop.
+function worthAsking(status, near, told) {
   if (!advice || advice.status !== status) return true;
-  if (advice.plans[0]?.box) return true;
+  if (advice.plans[0]?.box && !told) return true;
+  if (race.total - lap === 2 && !legal(advice.view.rows.find(r => r.name === chosen).car, lap)) return true;
   const stopped = advice.view.rows.filter(r => near.includes(r.name) && r.inPit);
   if (stopped.length) note(lap, `${listed(stopped.map(r => r.name))} stopped, close to you.`);
   return stopped.length > 0;
@@ -109,10 +111,10 @@ async function run(many, tyre = null) {
   await wait(20); // let the page show it is working
   let over = false;
   for (let i = 0; i < (many ? 10 : 1) && !over; i++) {
-    const { status, view } = advice, at = view.rows.findIndex(r => r.name === chosen);
+    const { status, view, plans } = advice, at = view.rows.findIndex(r => r.name === chosen);
     const near = view.rows.filter((r, k) => Math.abs(k - at) <= 2 && k !== at).map(r => r.name);
     over = go(tyre);
-    if (over || worthAsking(status, near)) break;
+    if (over || worthAsking(status, near, plans[0]?.box)) break;
     if (many) { draw(); await wait(120); }
   }
   busy = false;

@@ -1,4 +1,4 @@
-import { CLOSED, canvas, fullName, listRaces, loadRace, option } from '../assets/openf1.js';
+import { CLOSED, canvas, fullName, listRaces, loadRace, make, option } from '../assets/openf1.js';
 import { isDry } from '../control-room/engine.js';
 import { FUEL, WEAR, alone, driverLaps, errorMap, everyone, explain } from './engine.js';
 
@@ -7,6 +7,14 @@ const signed = v => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(3)} s`;
 let model, race, circuit, rows, wanted = 0;
 
 function say(text) { $('room').hidden = true; $('message').hidden = false; $('message').textContent = text; }
+function fail(error) {
+  say(CLOSED);
+  const button = make('button', 'button', 'Try again');
+  button.type = 'button';
+  button.addEventListener('click', () => ($('race').value ? openRace : setYear)());
+  $('message').append(' ', button);
+  console.error(error);
+}
 
 async function openRace() {
   const ticket = ++wanted, key = $('race').value;
@@ -17,7 +25,7 @@ async function openRace() {
     if (ticket !== wanted) return;
     race = loaded;
     circuit = (await listRaces($('year').value)).find(s => s.session_key === +key).circuit_short_name;
-  } catch (error) { if (ticket === wanted) say(CLOSED); console.error(error); return; }
+  } catch (error) { if (ticket === wanted) fail(error); return; }
   if (!isDry(race)) return say('Rain tyres were used in this race, so please pick another one.');
   const cars = race.cars.filter(c => driverLaps(race, c.name).length >= 25).sort((a, b) => a.name.localeCompare(b.name)), held = $('driver').value;
   $('driver').replaceChildren(...cars.map(c => option(c.name, fullName(c))));
@@ -83,7 +91,7 @@ async function setYear() {
     $('race').replaceChildren(...list.map(s => option(s.session_key, `${s.circuit_short_name}, ${s.country_name}`)));
     $('race').value = (list.find(s => s.circuit_short_name === 'Sakhir') ?? list.at(-1)).session_key;
     await openRace();
-  } catch (error) { say(CLOSED); console.error(error); }
+  } catch (error) { fail(error); }
 }
 $('year').replaceChildren(option('2025', '2025'), option('2026', '2026'));
 for (const id of ['pick', 'dials']) $(id).addEventListener('submit', e => e.preventDefault());

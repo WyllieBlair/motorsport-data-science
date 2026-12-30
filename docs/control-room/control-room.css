@@ -18,7 +18,6 @@ p.panel{max-width:none}
 #why{max-width:75ch;min-height:3.2em}
 .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
 .controls .button{margin:0;font:700 17px Montserrat,system-ui,sans-serif;cursor:pointer}
-.controls .button:hover{background:var(--navy);border-color:var(--navy);color:var(--white)}
 .controls .plain{background:none;border-color:var(--teal);color:var(--navy)}
 .controls .button:disabled{opacity:.45;pointer-events:none}
 .box{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600}
@@ -45,4 +44,4 @@ p.panel{max-width:none}
 #log li:first-child{border:0}
 #log b{display:inline-block;min-width:70px}
 @media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr);gap:0}}
-@media(max-width:640px){label,label[for=race]{max-width:none;flex-basis:100%}.flag{margin-left:0}.now-bar{gap:12px 24px}.now-bar b{font-size:24px}#skip,#stay{width:100%}}
+@media(max-width:640px){label,label[for=race]{max-width:none;flex-basis:100%}.flag{margin-left:0}.now-bar{gap:12px 24px}.now-bar b{font-size:24px}#skip,#stay,.box{width:100%}#box-label{width:100%}.box .button{flex:1;padding:12px 4px;font-size:16px}}

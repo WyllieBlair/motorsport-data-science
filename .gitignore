@@ -8,5 +8,6 @@ data/
 *.egg-info/
 # Built by scripts/build_site.py
 docs/index.html
+docs/404.html
 docs/projects/
 docs/security/

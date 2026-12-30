@@ -13,6 +13,14 @@ const size = () => +$('size').value;
 const seconds = s => s < 1 ? 'under a second' : s < 10 ? `${s.toFixed(1)} seconds` : `${Math.round(s)} seconds`;
 
 function say(text) { $('room').hidden = true; $('message').hidden = false; $('message').textContent = text; }
+function fail(error) {
+  say(CLOSED);
+  const button = make('button', 'button', 'Try again');
+  button.type = 'button';
+  button.addEventListener('click', () => ($('race').value ? setRace : setYear)());
+  $('message').append(' ', button);
+  console.error(error);
+}
 
 async function openCar() {
   const ticket = ++wanted, key = $('race').value, number = $('driver').value;
@@ -21,7 +29,7 @@ async function openCar() {
     const [samples, laps] = await (cache[`${key} ${number}`] ??= Promise.all([get(`car_data?session_key=${key}&driver_number=${number}`), get(`laps?session_key=${key}&driver_number=${number}`)]));
     if (ticket !== wanted) return;
     car = telemetry(samples, laps);
-  } catch (error) { delete cache[`${key} ${number}`]; if (ticket === wanted) say(CLOSED); console.error(error); return; }
+  } catch (error) { delete cache[`${key} ${number}`]; if (ticket === wanted) fail(error); return; }
   known = learn(car);
   free = moments(car, known);
   if (free.length < 500) return say('This car did not run for long enough to check. Please pick another driver.');
@@ -99,7 +107,7 @@ async function setRace() {
     if (drivers.some(d => d.driver_number === +held)) $('driver').value = held;
     else if (drivers.some(d => d.driver_number === 16)) $('driver').value = 16;
     await openCar();
-  } catch (error) { say(CLOSED); console.error(error); }
+  } catch (error) { fail(error); }
 }
 async function setYear() {
   say('Loading the races…');
@@ -108,7 +116,7 @@ async function setYear() {
     $('race').replaceChildren(...list.map(s => option(s.session_key, `${s.circuit_short_name}, ${s.country_name}`)));
     $('race').value = (list.find(s => s.circuit_short_name === 'Monza') ?? list.at(-1)).session_key;
     await setRace();
-  } catch (error) { say(CLOSED); console.error(error); }
+  } catch (error) { fail(error); }
 }
 
 for (const [id, f] of Object.entries(FAULTS)) {
