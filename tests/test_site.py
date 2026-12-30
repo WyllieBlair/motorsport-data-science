@@ -4,10 +4,12 @@ import sys
 from html import unescape
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_site import DOCS, SIDES, STAGES, about, build, load_glossary, load_projects, navigation, project_page, security_list, site_link, tool_page  # noqa: E402
+from build_site import DOCS, SIDES, STAGES, about, build, load_glossary, load_projects, navigation, project_page, render_readme, security_list, site_link, tool_page  # noqa: E402
 
 
 def both_sides():
@@ -241,3 +243,40 @@ def test_security_projects_stay_on_their_own_side():
     links = navigation([project], "../")
     assert 'href="../projects/example/">Example &amp; co' in links and 'href="../example/">Try the example' in links
     assert not {p["slug"] for p in load_projects()} & {p["slug"] for p in load_projects("security")}
+
+
+def test_no_page_may_run_code_written_into_it(tmp_path):
+    for page in [*build(tmp_path), tmp_path / "404.html", *(p for p in DOCS.glob("*/index.html") if p.parent.name != "security")]:
+        html = page.read_text(encoding="utf-8")
+        policy = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', html)[1]
+        rules = {name: sources for name, *sources in (rule.split() for rule in policy.split(";"))}
+        assert rules["default-src"] == ["'self'"], page
+        assert rules.get("script-src", ["'self'"]) == ["'self'"], page
+        assert set(rules.get("connect-src", [])) <= {"'none'", "'self'", "https://api.openf1.org"}, page
+        assert rules["object-src"] == rules["base-uri"] == rules["form-action"] == ["'none'"], page
+        assert html.index("Content-Security-Policy") < html.index("<script"), page
+        assert not re.search(r"<[a-z][^>]*\son[a-z]+=", html), f"{page}: add event handlers from a script file"
+        for attributes in re.findall(r"<script\b([^>]*)>", html):
+            assert "src=" in attributes or 'type="application/json"' in attributes, f"{page}: move this script to a file"
+
+
+@pytest.mark.parametrize("attack", [
+    "<script>x</script>", "<svg onload=x>", "<img src=x onerror=x>", "<iframe src=x></iframe>", '<p style="color:red">x</p>',
+    "[a](javascript:x)", "[a](data:text/html,x)", '<a href="java&#10;script:x">a</a>', "![a](https://evil.test/x.png)",
+])
+def test_a_readme_cannot_put_code_on_a_page(tmp_path, attack):
+    folder = tmp_path / "99-example"
+    folder.mkdir()
+    (folder / "README.md").write_text(f"# Title\n\n{attack}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="may not use"):
+        render_readme(folder)
+
+
+def test_publishing_installs_only_checked_files():
+    """Anything installed before the build could change every page."""
+    workflow = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    assert not re.search(r"run: [^\"'|\n]*: ", workflow), "a command containing a colon and a space needs quotes"
+    assert re.findall(r'pip install ([^"\n]+)', workflow) == ["--require-hashes --only-binary :all: -r requirements-site.txt"]
+    assert "cache:" not in workflow
+    for action in re.findall(r"uses: (\S+)", workflow):
+        assert re.fullmatch(r"[\w/-]+@[0-9a-f]{40}", action), action

@@ -4,6 +4,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown: # a bad release is usually found and pulled within days
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
@@ -11,6 +13,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown: # a bad release is usually found and pulled within days
+      default-days: 7
     groups:
       python:
         patterns: ["*"]

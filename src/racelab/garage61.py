@@ -9,6 +9,7 @@ Laps are only ever requested for the token's own user, never for teammates.
 
 import json
 import os
+import re
 import time
 from pathlib import Path
 from urllib.error import HTTPError
@@ -86,6 +87,8 @@ def fetch(track: str, car: str, sessions: int = 3) -> list[dict]:
 
 def download(lap: str) -> Path:
     """The telemetry file of one lap, fetched once and then kept."""
+    if not re.fullmatch(r"[\w-]+", str(lap)):  # it becomes a file name, so it must not lead to another folder
+        raise ValueError(f"Garage 61 sent an unexpected lap id: {lap!r}")
     path = CACHE / f"{lap}.csv"
     if not path.exists():
         body = request(f"laps/{lap}/csv")
