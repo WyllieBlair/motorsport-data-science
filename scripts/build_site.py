@@ -10,6 +10,7 @@ import math
 import re
 import struct
 from html import escape, unescape
+from html.parser import HTMLParser
 from pathlib import Path
 
 import markdown
@@ -25,6 +26,7 @@ SPEED_COLOURS = [(15, 90, 108), (95, 167, 181), (239, 220, 174), (242, 166, 26)]
 WORK_STAGES = ["Idea", "Planned", "Building", "Testing", "Finished"]  # for the Working on sections
 ALWAYS_OPEN = {"Why it matters", "Results", "Method", "How it works", "Limits"}  # sections of a project page
 LAST = {"How I built it", "Problems I ran into", "Next steps", "Reproduce it"}
+ACTIVE_TAGS = {"script", "style", "iframe", "object", "embed", "form", "base", "meta", "link", "svg", "math"}
 REQUIRED = {"title", "order", "question", "status"}
 SIDES = ("motorsport", "security")
 STAGES = {  # the homepage and menu follow a race weekend
@@ -110,12 +112,34 @@ def image_link(match: re.Match) -> str:
     return f'<a class="zoom" href="{match[1]}">{image}</a>'
 
 
+class SafetyCheck(HTMLParser):
+    """Stops the build if a README would put running code, or a picture from another site, on a page."""
+
+    def __init__(self, name: str):
+        super().__init__()
+        self.name = name
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in ACTIVE_TAGS:
+            raise ValueError(f"{self.name} may not use <{tag}>")
+        for key, value in attrs:
+            address = re.sub(r"[\s\x00-\x1f]", "", value or "").lower()  # browsers ignore these inside an address
+            scheme = re.match(r"[^/?#]*?:|//", address)
+            if key.startswith("on") or key in ("style", "srcset", "srcdoc", "formaction"):
+                raise ValueError(f"{self.name} may not use {key} on <{tag}>")
+            if scheme and (key == "src" or key == "href" and scheme[0] not in ("https:", "http:", "mailto:")):
+                raise ValueError(f"{self.name} may not use the address {value} in {key}")
+
+
 def render_readme(folder: Path) -> tuple[str, list[dict]]:
     """The README as HTML without its title and question, plus its sections."""
     text = (folder / "README.md").read_text(encoding="utf-8")
     text = re.sub(r"\A# .+\n+(\*\*Question:\*\*.+\n+)?", "", text)
     converter = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc"])
     html = converter.convert(text)
+    check = SafetyCheck(f"{folder.name}/README.md")
+    check.feed(html)
+    check.close()
     html = re.sub(
         r'(<(?:a|img)\b[^>]*?\b(?:href|src)=")([^"]+)"',
         lambda match: f'{match[1]}{site_link(match[2], folder)}"', html,

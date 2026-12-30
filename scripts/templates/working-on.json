@@ -35,9 +35,10 @@
     {
       "title": "Testing the security of this website",
       "about": "The site and its code are public, so it makes a real target to practise on.",
-      "stage": "Building",
-      "now": "The first protections are in: pages refuse scripts from other sites, and the publishing tools are locked to known versions. The write-up isn't started.",
-      "goal": "A write-up of how a site like this could be attacked, which protection stops each attack, and what is left."
+      "stage": "Testing",
+      "now": "The first round is done: 315 attacks on a copy of the site, and six weaknesses fixed. Next is attacking each new interactive page as it is added.",
+      "goal": "A write-up of how a site like this could be attacked, which protection stops each attack, and what is left.",
+      "project": "25-site-security"
     }
   ]
 }
