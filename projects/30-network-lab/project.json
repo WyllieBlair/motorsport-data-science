@@ -1,0 +1,24 @@
+{
+  "title": "Company network attack lab",
+  "side": "security",
+  "order": 4,
+  "question": "Could one SQL injection bug end with the whole customer list stolen?",
+  "status": "First results",
+  "plain": "I built a small fake company network inside isolated containers, broke into it the way an attacker would, then fixed the holes and ran the same attack again to prove it no longer works. It shows how small, common mistakes add up to a real breach.",
+  "finding": "A staff portal with a SQL injection bug, md5 password hashes, a reused password, a flat path to the internal server and a SUID interpreter chained into a full breach: 5 weak settings took an outside attacker all the way to the customer database. After the fixes, the same scripted attack was stopped at the first step.",
+  "row": {
+    "answer": "Yes. In an isolated lab, 5 ordinary misconfigurations chained from a login box to the customer database. Fixing them stopped the same attack at the first step.",
+    "figure": "5",
+    "measure": "weak settings were enough to chain from the web login to the customer database",
+    "basis": "a two-server company network, built and attacked in local Docker containers"
+  },
+  "terms": [
+    "SQL injection",
+    "Hash",
+    "Password reuse",
+    "Lateral movement",
+    "Privilege escalation",
+    "SUID",
+    "Network segmentation"
+  ]
+}
