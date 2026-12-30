@@ -1,0 +1,15 @@
+{
+ "title": "The leak",
+ "kind": "Network forensics",
+ "story": [
+  "Larkspur keeps seeds frozen for the day somebody needs them. On the night of the break-in, a desk computer in the office sent something out that it shouldn't have.",
+  "This is 40 minutes of the office network from that night. Find what left, and read it."
+ ],
+ "submit": "A flag, written flag{like_this}. Not every flag in the file is the right one.",
+ "tools": "Wireshark or tshark to look around, then a short script.",
+ "hints": [
+  "Web traffic is noisy and the obvious file in it is bait. Which other protocol lets a computer send a few bytes at a time to somebody outside, without looking odd?",
+  "Two families of long, random-looking names go to the same company. One is harmless. In the other, a few messages were sent twice. Compare the two copies of the same piece.",
+  "The first byte of each decoded name says where the piece belongs. The rest is scrambled with something else in the same packet, two bytes long, that changes every time. Put together, the pieces make a common compressed file."
+ ]
+}

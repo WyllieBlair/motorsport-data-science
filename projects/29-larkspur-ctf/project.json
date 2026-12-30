@@ -1,0 +1,24 @@
+{
+  "title": "The Larkspur job",
+  "order": 3,
+  "side": "security",
+  "tool": "Capture the flag",
+  "question": "Can you break into a vault that was built to be broken into?",
+  "row": {
+    "answer": "Try it. A capture the flag challenge with a story, where each answer is the key to the next file.",
+    "figure": "5",
+    "measure": "locked stages, from network forensics to a forged radio order",
+    "basis": "Each one solved by a script that only had the public files"
+  },
+  "plain": "A capture the flag is a puzzle for people who like security: something is built to be broken, and you prove you broke it by finding a secret. This one tells the story of a break-in, and you follow the thief through five locked files. It starts with a warm-up anyone can do and gets very hard.",
+  "status": "First results",
+  "finding": "An original capture the flag challenge with 5 stages: network forensics, reverse engineering, two kinds of side channel and a forgery. The answers appear nowhere on the site or in its public code.",
+  "image": "assets/larkspur-ctf.png",
+  "alt": "The challenge page, with stage 1 open and 4 more stages locked below it, then the sealed walkthrough.",
+  "demo": "ctf/",
+  "terms": [
+    "Capture the flag",
+    "Encryption",
+    "Side channel"
+  ]
+}

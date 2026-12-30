@@ -26,6 +26,12 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Driving style analysis](projects/18-driving-style) | Which driving habits cost lap time, and in which corners? |
 | [Lap comparison tool](projects/21-lap-comparison) | Which three corners cost the slower lap the most time? |
 
+### Cyber security
+
+| Project | Question |
+|---|---|
+| [The Larkspur job](projects/29-larkspur-ctf) | Can you break into a vault that was built to be broken into? |
+
 ### Earlier work
 
 These are no longer on the site. Their code and results are still here, and other projects use some of them.
