@@ -1,6 +1,7 @@
 main{padding-bottom:64px}
 form{display:flex;flex-wrap:wrap;gap:16px;margin-top:24px}
 label{display:grid;gap:6px;font-weight:600;font-size:16px;flex:1 1 200px;max-width:300px}
+label[for=race]{flex:2 1 300px;max-width:460px}
 select{font:600 17px Montserrat,system-ui,sans-serif;height:50px;padding:0 12px;border:2px solid var(--rule);border-radius:var(--radius);background:var(--navy);color:var(--white);width:100%}
 .panel{margin:0 0 28px}
 p.panel{max-width:none}
@@ -39,4 +40,4 @@ p.panel{max-width:none}
 .split .panel{padding:clamp(18px,2.4vw,32px)}
 @media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:640px){.lapbar input{order:9;flex-basis:100%}}
-@media(max-width:640px){label{max-width:none;flex-basis:100%}}
+@media(max-width:640px){label,label[for=race]{max-width:none;flex-basis:100%}}

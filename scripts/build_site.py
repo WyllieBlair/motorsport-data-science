@@ -40,7 +40,7 @@ def load_glossary() -> dict[str, str]:
 
 
 def load_projects() -> list[dict]:
-    """All projects: results first, then in the order the project cards give."""
+    """All projects: results first, then as on the homepage, by stage and order."""
     glossary = load_glossary()
     projects = []
     for path in sorted((ROOT / "projects").glob("*/project.json")):
@@ -61,7 +61,7 @@ def load_projects() -> list[dict]:
         project["folder"] = path.parent
         project["slug"] = path.parent.name.split("-", 1)[1]
         projects.append(project)
-    return sorted(projects, key=lambda p: (STATUSES.index(p["status"]), p["order"], p["folder"]))
+    return sorted(projects, key=lambda p: (STATUSES.index(p["status"]), list(STAGES).index(p["stage"]), p["order"], p["folder"]))
 
 
 def site_link(target: str, folder: Path) -> str:
@@ -122,7 +122,7 @@ def terms(project: dict) -> str:
 
 def lead(project: dict) -> str:
     """The band under the top of the homepage: one real answer from an interactive project."""
-    return f"""<section class="call"><div class="in">
+    return f"""<section class="feature"><div class="in">
 <div><h2>{escape(project["lead"]["title"])}</h2>
 <p>{escape(project["lead"]["text"])}</p>
 <a class="button" href="{escape(project["demo"])}">Replay a race</a></div>

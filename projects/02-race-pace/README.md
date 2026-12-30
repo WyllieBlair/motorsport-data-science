@@ -84,7 +84,7 @@ The times are the average change in a driver's gap between halves. The method wa
 
 - **Earlier seasons cannot be added.** This needs each lap's tyre, pit and flag records, and OpenF1 starts in 2023.
 - **Measure traffic all the way round the lap**, from the cars' positions on track, instead of only at the finish line.
-- **Split the pace into driver and car.** The pace levels here are ready for the [driver versus car project](../05-driver-vs-car) to use.
+- **Split the pace into driver and car.** The [driver versus car project](../05-driver-vs-car) uses a simpler measure of pace, which agrees closely with this one. Using these levels instead would also allow for tyres and traffic.
 
 ## Reproduce it
 
