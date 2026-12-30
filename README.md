@@ -66,6 +66,8 @@ The homepage draws a real qualifying lap, saved in `scripts/templates/hero-lap.j
 
 The About me section on the homepage comes from `scripts/templates/about.json`: `text` is a list of paragraphs and `linkedin` a profile address. The LinkedIn button appears once the address is filled in.
 
+The Working on sections, one for each side of the site, come from `scripts/templates/working-on.json`. Each entry has a `title`, what it is `about`, its `stage` (`Idea`, `Planned`, `Building`, `Testing` or `Finished`), what is happening `now`, its end `goal` and, if it continues a project, that `project`'s folder.
+
 Images go in `docs/assets/`. To build and view the site:
 
 ```bash

@@ -21,6 +21,7 @@ SITE_URL = "https://wyllieblair.github.io/motorsport-data-science/"
 STATUSES = ["First results", "In progress", "Planned"]
 HERO_WIDTH = 1200
 SPEED_COLOURS = [(15, 90, 108), (95, 167, 181), (239, 220, 174), (242, 166, 26)]  # slow to fast
+WORK_STAGES = ["Idea", "Planned", "Building", "Testing", "Finished"]  # for the Working on sections
 REQUIRED = {"title", "order", "stage", "question", "status"}
 STAGES = {  # the homepage and menu follow a race weekend
     "Setting up the car": "What makes a lap fast, and what a driver or a sensor is getting wrong.",
@@ -144,14 +145,46 @@ def row(project: dict) -> str:
             f'{answer}{demo}</div>{evidence}</li>')
 
 
+def stage_id(stage: str) -> str:
+    return stage.lower().replace(" ", "-")
+
+
+def jump_links(projects: list[dict]) -> str:
+    """Links down the homepage, which is long on a phone."""
+    used = [s for s in STAGES if any(p["stage"] == s for p in projects)]
+    return "".join(f'<li><a href="#{stage_id(s)}">{s}</a></li>' for s in [*used, "Working on"])
+
+
 def stages(projects: list[dict]) -> str:
     groups = []
     for stage, intro in STAGES.items():
         rows = "\n".join(row(p) for p in projects if p["stage"] == stage)
         if rows:
-            groups.append(f'<section class="stage"><header><h2>{stage}</h2><p>{intro}</p></header>\n'
+            groups.append(f'<section class="stage" id="{stage_id(stage)}"><header><h2>{stage}</h2><p>{intro}</p></header>\n'
                           f'<ol>{rows}</ol></section>')
     return "\n".join(groups)
+
+
+def working_on(side: str, root: str, folder: Path = TEMPLATES) -> str:
+    """Work under way on one side of the portfolio: the stage each piece has reached and its end goal."""
+    rows = []
+    for work in json.loads((folder / "working-on.json").read_text(encoding="utf-8"))[side]:
+        if work["stage"] not in WORK_STAGES:
+            raise ValueError(f"working-on.json: stage must be one of {', '.join(WORK_STAGES)}")
+        reached = WORK_STAGES.index(work["stage"]) + 1
+        steps = '<i class="on"></i>' * reached + "<i></i>" * (len(WORK_STAGES) - reached)
+        link = ""
+        if "project" in work:
+            project = json.loads((ROOT / "projects" / work["project"] / "project.json").read_text(encoding="utf-8"))
+            link = (f'<a href="{root}projects/{work["project"].split("-", 1)[1]}/">'
+                    f'Builds on: {escape(project["title"])}</a>')
+        rows.append(f"""<li><div><h3>{escape(work["title"])}</h3>
+<p>{escape(work["about"])}</p>{link}</div>
+<div><p class="reached"><b>{work["stage"]}</b> Stage {reached} of {len(WORK_STAGES)}</p>
+<div class="steps" aria-hidden="true">{steps}</div>
+<p>{escape(work["now"])}</p></div>
+<div><h4>End goal</h4><p>{escape(work["goal"])}</p></div></li>""")
+    return fill("working-on.html", rows="\n".join(rows))
 
 
 # Icons on the button that switches between the two sides of the portfolio.
@@ -254,7 +287,7 @@ def home_page(projects: list[dict]) -> str:
     content = fill(
         "home.html", about=section, name='<a href="#about">Wyllie Blair</a>' if section else "Wyllie Blair",
         count=str(len(projects)), lead="\n".join(lead(p) for p in projects if "lead" in p),
-        stages=stages(projects), **hero_lap(),
+        stages=stages(projects), jump=jump_links(projects), working_on=working_on("motorsport", "./"), **hero_lap(),
     )
     return page(
         projects, "./", "", "Wyllie Blair | Motorsport data science",
@@ -298,7 +331,7 @@ def security_page() -> str:
         other="motorsport", other_path="", other_name="Motorsport", other_icon=FLAG,
         styles=f'<link rel="stylesheet" href="../assets/security.css?v={version}">\n',
         scripts=f'<script src="../assets/security.js?v={version}"></script>\n',
-        content=fill("security.html", **hero_lap()), title="Wyllie Blair | Cyber security",
+        content=fill("security.html", working_on=working_on("security", "../"), **hero_lap()), title="Wyllie Blair | Cyber security",
         description="The cyber security side of Wyllie Blair's portfolio. Encrypt a real Formula 1 lap in your browser.",
         version=version, url=SITE_URL + "security/", image=SITE_URL + "assets/share.jpg",
     )
