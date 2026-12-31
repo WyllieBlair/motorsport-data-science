@@ -1,0 +1,22 @@
+title: Admin login from an unfamiliar address
+id: bd6150fc-362d-576e-8fa1-33f2f7dad6be
+name: admin_login_new_address
+status: experimental
+description: A working SSH login to the portal from an address the admin does not normally use.
+author: Apex Pit Systems lab
+date: 2026-12-31
+tags:
+    - attack.t1078
+logsource:
+    product: linux
+    service: sshd
+detection:
+    selection:
+        host: portal
+        outcome: success
+    known:
+        src_ip|expand: '%admin_addresses%'
+    condition: selection and not known
+falsepositives:
+    - The admin working from somewhere new, such as a hotel
+level: medium

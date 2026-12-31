@@ -23,6 +23,15 @@ chown root:root /opt/apex/customers.db && chmod 600 /opt/apex/customers.db
 echo 'APEX{customer_database_reached_by_chaining_weak_controls}' > /root/trophy.txt
 chown root:root /root/trophy.txt && chmod 600 /root/trophy.txt
 
+# Sara's fee report needs the root-only database, which is why someone once gave
+# the interpreter root's powers. The nightly backup reads the same file as root.
+cp /opt/report.py /opt/backup.py /opt/apex/
+if [ -n "$LOG_HOST" ]; then
+    (while sleep "${BACKUP_EVERY:-240}"; do
+        python3 /opt/watch.py "" backup "python3 /opt/apex/backup.py"
+    done) &
+fi
+
 # The privilege-escalation hole: a SUID-root copy of the interpreter.
 rm -f /opt/pitreport
 if [ "$MODE" != "hardened" ]; then

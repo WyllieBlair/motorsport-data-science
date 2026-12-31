@@ -1,0 +1,22 @@
+title: Inline code run with root powers
+id: 5217e4c7-c911-57ea-a178-9cc91050f19e
+name: suid_inline_code
+status: experimental
+description: An ordinary user ran a program as root and handed it code on the command line.
+author: Apex Pit Systems lab
+date: 2026-12-31
+tags:
+    - attack.t1548.001
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        EffectiveUser: root
+        CommandLine|contains: ' -c '
+    ordinary_root:
+        User: root
+    condition: selection and not ordinary_root
+falsepositives:
+    - An engineer using the report tool as a calculator
+level: high

@@ -16,4 +16,7 @@ id mrossi >/dev/null 2>&1 || {
 }
 export SSH_USER=mrossi SSH_PASS RUN_AS=mrossi HOST_KEY=/opt/portal_host_key
 python3 /opt/sshsrv.py &
+if [ -n "$LOG_HOST" ]; then
+    exec python3 /opt/logged.py    # the same app, with an access log
+fi
 exec python3 /opt/app.py

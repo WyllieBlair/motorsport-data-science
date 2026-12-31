@@ -87,6 +87,33 @@ Stopping the first step hides whether the later fixes work. So a separate check 
 
 [Full notes, both logs and the lab itself](company-network).
 
+## Would we see it happen?
+
+Fixing the holes answers "could this happen". A security team asks the next
+question too: if it did, would anyone notice? So I added logging to the company
+network, wrote detection rules in the standard [Sigma](https://sigmahq.io/)
+format, and played ordinary working days with the attack hidden inside some of
+them. The rules were judged on two things that always pull against each other:
+how much of the attack they catch, and how often they cry wolf on a normal day.
+
+On five attack days the rules caught **every step of the chain that leaves a
+trace** — the scan, the login bypass, the hash dump, the foothold, the lateral
+move, the rise to root and the database theft itself, which was flagged critical
+every time. Two steps are invisible by nature and I say so: the cracking happens
+on the attacker's own laptop, and the quiet look around the internal server is
+identical to the engineer's own work.
+
+The honest cost is the false alarms. On the vulnerable build the rules raised
+about **three a day** on ordinary activity, and the worst — a *critical* "the
+customer database was opened" alert — fired on a quiet day because an engineer
+used an over-privileged tool as a calculator against that database, which is
+indistinguishable from the real theft. On the **hardened** build, where that tool
+is gone, those high and critical false alarms disappeared entirely. Removing the
+dangerous tool both closes the hole and removes the thing a rule could never tell
+apart from an attack: hardening and detection help each other.
+
+[The rules, the measurements and how the logging works](company-network/detection).
+
 ## How I built it
 
 1. **Isolate first.** The shop was bound to `127.0.0.1` and the company's networks cannot reach the internet. A practice target is still a live target.
@@ -113,9 +140,14 @@ I first checked it on a page that returned an empty user, so I assumed it had fa
 
 One step shows that the attacker cannot reach the internal server directly. Its network cannot even find the name, which raised an error the script did not expect. I had to catch that case, or "working as intended" looked like a bug.
 
+### Watching the attack quietly stopped it
+
+Adding the detection logging broke the company attack in a way that looked like the fix was working. The watcher that records which programs a user runs follows them with `ptrace`; my first version let the program ask to be watched, and that made the kernel strip the root powers from the SUID tool, so the attacker's escalation silently failed. Attaching the watcher from its own side, with full rights, let the escape behave exactly as it does unwatched. Observing a system can change it.
+
 ## Limits
 
-- **Both targets are teaching models.** Juice Shop's flaws are deliberate and clean, and real networks have many more machines, logging and intrusion detection.
+- **Both targets are teaching models.** Juice Shop's flaws are deliberate and clean, and real networks have many more machines than this one; the lab's logging and rules stand in for an access log, `auditd` and a firewall log.
+- **The false-alarm rate rests on my guess** at how often ordinary slips happen. The rules are frozen after three days and measured on twelve more they were never tuned against, but the mix of normal behaviour is invented, not a real company's.
 - **I fixed the company but not the shop.** The shop's fixes are the standard ones, written up and not applied as patches.
 - **The network's SSH servers are small Python stand-ins,** chosen so the lab builds anywhere.
 - **Cracking used a tiny list against weak passwords.** It shows that weak passwords and MD5 fall quickly, not how real cracking scales.
@@ -123,7 +155,7 @@ One step shows that the attacker cannot reach the internal server directly. Its 
 
 ## Next steps
 
-Build a small, deliberately vulnerable API of my own and fix it commit by commit, so each change can be read next to the flaw it closes.
+Tune the noisiest rules down against a held-out set of quiet days, so the false-alarm rate can be cut without quietly fitting it to the days already measured. Then build a small, deliberately vulnerable API of my own and fix it commit by commit, so each change can be read next to the flaw it closes.
 
 ## Reproduce it
 
@@ -133,8 +165,9 @@ You need Docker with the Compose plugin. Attack only copies you run yourself.
 docker run -d -p 127.0.0.1:3000:3000 bkimminich/juice-shop:v18.0.0   # then follow the notes
 
 cd company-network/lab
-./run.sh vuln        # build the network and run the attack, which succeeds
-./run.sh hardened    # apply the fixes and run it again, which is stopped
+./run.sh vuln              # build the network and run the attack, which succeeds
+./run.sh hardened          # apply the fixes and run it again, which is stopped
+./run_watched.sh dev 1 exploit.py vuln   # record a full day with the attack and the logging
 ```
 
-Each company run builds the images, saves its log and removes everything. OWASP Juice Shop is MIT licensed.
+Each `run.sh` pass builds the images, saves its log and removes everything. The detection rules and measurements live in [`company-network/detection`](company-network/detection) and run offline. OWASP Juice Shop is MIT licensed.
