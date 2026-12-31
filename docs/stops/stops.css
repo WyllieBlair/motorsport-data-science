@@ -1,6 +1,6 @@
 .desk{display:grid;grid-template-columns:340px minmax(0,1fr);gap:40px;align-items:start;margin-top:4px}
 .panel{margin:0 0 40px}
-.panel h2{margin:0 0 12px;width:auto;padding:0;border:0;font-size:24px}
+.panel h2{margin:0 0 12px;width:auto;padding:0;border:0;font-size:20px}
 fieldset{border:0;margin:0 0 20px;padding:14px 0 0;display:grid;gap:14px}
 fieldset:first-child{border:0;padding-top:0}
 legend{font-size:15px;font-weight:500;float:left;width:100%;padding:0}

@@ -334,8 +334,8 @@ def test_the_homepage_circuit_is_interlagos():
     assert abs((len(track["lap"]) - 1) * track["every"] - track["time"]) < track["every"]
 
 
-def test_colours_and_type_of_the_brutalist_look(tmp_path):
-    """Pages to read are paper; tools and the cyber security front page are dark. Text passes WCAG AA on both."""
+def test_the_two_grounds_and_their_contrast(tmp_path):
+    """Pages to read are light; tools and the cyber security front page are dark. Text passes WCAG AA on both."""
     css = (DOCS / "assets/site.css").read_text(encoding="utf-8")
 
     def light(colour):
@@ -352,6 +352,7 @@ def test_colours_and_type_of_the_brutalist_look(tmp_path):
         for text in ("ink", "muted", "action"):
             for behind in ("bg", "surface"):
                 assert contrast(colour[text], colour[behind]) >= 4.5, (ground, text, behind)
+    assert contrast(re.search(r"--mark:(#[0-9a-f]{6})", css)[1], "#ffffff") >= 4.5
     build(tmp_path)
     ground = {p: re.search(r'<body class="([^"]*)"', (tmp_path / p / "index.html").read_text(encoding="utf-8"))[1]
               for p in ("", "security", "projects/comparing-laps", "projects/honeypot")}

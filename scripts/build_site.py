@@ -274,7 +274,7 @@ def page(side: str, root: str, path: str, title: str, description: str,
                   "This is an independent student project, not associated with Formula 1 or any team.")
     ground = " ".join(["paper"] * (path != "security/") + ["cyber"] * (side == "security"))
     return fill(
-        "base.html", ground=ground, shade="#f1efe9" if "paper" in ground else "#0a0a0a", root=root, header=header(side, root, path), reach=reach(), content=content, credit=credit,
+        "base.html", ground=ground, shade="#000000", root=root, header=header(side, root, path), reach=reach(), content=content, credit=credit,
         title=escape(title), description=escape(description),
         version=asset_version(), url=SITE_URL + path, image=SITE_URL + image,
     )
@@ -317,7 +317,7 @@ def home_page(side: str, projects: list[dict]) -> str:
     else:
         heading, title = "Cyber security", "Wyllie Blair | Cyber security"
         description = f"{len(projects)} cyber security projects by Wyllie Blair, on detecting attacks, testing systems and fixing them. {tools} tools run in your browser."
-        listed = f'<h1>{"".join(f"<span>{word}</span> " for word in heading.split()).strip()}</h1>\n<section id="projects" aria-label="Projects">{capture(projects, root, links)}</section>'
+        listed = f'<h1>{heading}</h1>\n<section id="projects" aria-label="Projects">{capture(projects, root, links)}</section>'
     content = fill("home.html", projects=listed, working_on=working_on(side, root), about=about())
     return page(side, root, HOMES[side], title, description, content)
 
@@ -361,7 +361,7 @@ def project_page(projects: list[dict], index: int) -> str:
             pager.append(f'<a class="{label.lower()}" href="../{other["slug"]}/">'
                          f'<small>{label}</small>{escape(other["title"])}</a>')
     content = fill(
-        "project.html", root=root, ground=' class="dark"' if project["side"] == "security" else "", name=escape(project["title"]),
+        "project.html", root=root, name=escape(project["title"]),
         question=escape(project["question"]), body=body, actions=actions, pager="\n".join(pager),
         reading=reading, list=root + LISTS[project["side"]],
         crumb=f' / <a href="{root}#{stage_id(stage)}">{stage}</a>' if stage else "",

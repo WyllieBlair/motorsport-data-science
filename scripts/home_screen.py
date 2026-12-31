@@ -6,7 +6,7 @@ from html import escape
 from pathlib import Path
 
 TRACK = Path(__file__).parent / "templates" / "interlagos.json"  # measured by home_circuit.mjs, in metres with north up
-EDGE, AWAY = 70, 44  # metres of space round the drawing, and from the track to the middle of a number
+EDGE, AWAY = 72, 47  # metres of space round the drawing, and from the track to the middle of a number
 NEAR = 24  # how much of the centre line lights up on each side of a corner, in points
 INNER = {2, 7, 8}  # corners numbered inside the bend, where the pit lane or another part of the track is outside
 
@@ -58,36 +58,32 @@ def circuit(listed: list[dict]) -> str:
         if n > len(listed):
             marks.append(f'<g class="open">{words}</g>')
             continue
-        e, at = listed[n - 1], f'cx="{x:.1f}" cy="{y:.1f}"'
-        marks.append(f'<a href="{e["href"]}" tabindex="-1"{' class="new"' if "new" in e else ""}><circle class="touch" {at} r="36"/><circle {at} r="22"/>{words}</a>')
+        e = listed[n - 1]
+        marks.append(f'<a href="{e["href"]}" tabindex="-1"><rect class="touch" x="{x - 36:.1f}" y="{y - 36:.1f}" width="72" height="72"/><rect x="{x - 21:.1f}" y="{y - 21:.1f}" width="42" height="42"/>{words}</a>')
         readings.append(f'<div{"" if n == 1 else " hidden"}><small>Turn {n}, {escape(turn["name"])}</small><b>{escape(e["figure"])}</b><p>{escape(e["text"])}</p>'
                         f'<a href="{e["href"]}">{escape(e["title"])}</a></div>')
-    start = track["line"]
-    (ax, ay), (bx, by) = middle[int(start)], middle[int(start) + 1]
-    turned = math.degrees(math.atan2(by - ay, bx - ax))
     passed = [round(min(range(len(track["lap"])), key=lambda i: math.dist(track["lap"][i][:2], track["middle"][at])) * track["every"], 1)
               for at in corners]  # when the car reaches each corner, in seconds
     data = {"every": track["every"], "time": track["time"], "turns": passed,
-            "lap": [[round(x - left, 1), round(top - y, 1), speed, brake] for x, y, speed, brake in track["lap"]]}
+            "lap": [[round(x - left, 1), round(top - y, 1)] for x, y, *_ in track["lap"]]}
     return f"""<div class="at-corner">{"".join(readings)}</div>
-<figure class="lap dark"><svg viewBox="0 0 {wide:.0f} {tall:.0f}" aria-hidden="true">
-<path class="pit" d="{path(flip(track["pit"]))}"/><path class="track" fill-rule="evenodd" d="{band}"/>{"".join(legs)}
-<path class="line" d="M0 -12V12" transform="translate({ax:.1f} {ay:.1f}) rotate({turned:.0f})"/><g id="driven"></g><circle id="car" r="13" cx="{data["lap"][0][0]}" cy="{data["lap"][0][1]}"/>{"".join(marks)}
-<g id="live" transform="translate({wide * 0.52:.0f} {tall * 0.72:.0f})"><text id="speed"></text><text id="clock" y="66"></text></g></svg>
+<figure class="lap"><svg viewBox="0 0 {wide:.0f} {tall:.0f}" aria-hidden="true">
+<path class="track" fill-rule="evenodd" d="{band}"/>{"".join(legs)}
+{"".join(marks)}<path id="car" d="M-19 -9H19V9H-19Z" transform="translate({data["lap"][0][0]} {data["lap"][0][1]})"/></svg>
 <figcaption>{escape(track["driver"])}, {escape(track["session"])} <button type="button" id="drive" hidden>Pause</button></figcaption>
 <script type="application/json" id="lap-data">{json.dumps(data, separators=(",", ":"), ensure_ascii=False)}</script></figure>"""
 
 
 def standings(listed: list[dict]) -> str:
-    """The same projects as a plain list, with the stage of any work under way."""
+    """The same projects as a plain list, each with its result or, for work under way, its stage."""
     seen: set[str] = set()
     rows = []
     for e in listed:
         stage, tag = e.get("stage", ""), "p" if "new" in e else "h3"
-        rows.append(f'<li{f' id="{stage}"' if stage and stage not in seen else ""}><{tag}><a href="{e["href"]}">{escape(e["title"])}</a></{tag}>'
-                    f'{f"<small>{escape(e["figure"])}</small>" if "new" in e else ""}</li>')
+        rows.append(f'<li value="{len(rows) + 1}"{f' id="{stage}"' if stage and stage not in seen else ""}><{tag}><a href="{e["href"]}">{escape(e["title"])}</a></{tag}>'
+                    f'<p class="result"><b>{escape(e["figure"])}</b>{"" if "new" in e else escape(e["text"])}</p></li>')
         seen.add(stage)
-    return f'<ol class="standings">{"".join(rows)}</ol>'
+    return f'<ol class="standings" role="list">{"".join(rows)}</ol>'
 
 
 def capture(projects: list[dict], root: str, links: list[list[tuple[str, str]]]) -> str:
@@ -104,7 +100,7 @@ def capture(projects: list[dict], root: str, links: list[list[tuple[str, str]]])
 <details open><summary>Tested on</summary><p>{escape(result["basis"])}</p></details>
 <details><summary>Summary</summary><p>{escape(p["plain"])}</p></details>
 <p class="opens"><a href="{root}projects/{p["slug"]}/">Read the project</a>{opens}</p></article>""")
-    return f"""<div class="capture paper">
+    return f"""<div class="capture">
 <div class="filter" role="search" hidden><label for="find" class="unseen">Filter projects</label>
 <input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Filter, such as phishing or logs"></div>
 <div class="packets"><p class="heads" aria-hidden="true"><span>No.</span><span>Project</span><span>Type</span><span>Question</span></p>

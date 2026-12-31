@@ -1,7 +1,7 @@
 .trap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;margin-bottom:28px}
 .attacker{padding:20px;background:var(--surface)}
 .verdict{margin-bottom:56px}
-.attacker h2,.defender h2,.verdict h2{width:auto;border:0;padding:0;margin:0 0 14px;font-size:24px}
+.attacker h2,.defender h2,.verdict h2{width:auto;border:0;padding:0;margin:0 0 14px;font-size:20px}
 .attacker h3{margin:20px 0 10px;font-size:15px}
 #screen{height:280px;overflow:auto;padding:14px;background:#000;border:1px solid var(--line);border-radius:var(--radius);font:15px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 #screen .typed{font-weight:500}
