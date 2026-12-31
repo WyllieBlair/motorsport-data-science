@@ -15,12 +15,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from racelab.charts import BLUE, DARK, GRID, INK, MUTED, PAPER, WHITE
 from racelab.endurance import (CLOSED, GREEN, OPEN, Race, draw_cautions, fixed_rule, longest_drive, optimal,
                                simulate, solve)
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[2] / "docs" / "assets" / "endurance-strategy.png"
-INK, MUTED, DARK, RED = "#111111", "#666666", "#404040", "#ed2024"
 
 # Rolex 24 at Daytona: cautions, laps under caution and laps completed by the winner.
 # Source: racing-reference.info race results pages. 2025 and 2026 list no caution totals.
@@ -135,10 +135,10 @@ def plot(table: pd.DataFrame, path: Path) -> None:
     best = table.set_index("Plan").loc["Best policy", "SecondsSaved"]
     top = int(rules["SecondsSaved"].to_numpy().argmax())
     fig, ax = plt.subplots(figsize=(8, 4.6), layout="constrained")
-    colours = [RED if i == top else DARK for i in range(len(rules))]
-    bars = ax.bar([f"{s:.0%}" for s in SHARES], rules["SecondsSaved"], color=colours, width=0.72)
-    for i, label in enumerate(ax.bar_label(bars, fmt="%.0f", padding=-16, fontsize=11, fontweight="bold")):
-        label.set_color(INK if i == top else "white")
+    colours = [BLUE if i == top else DARK for i in range(len(rules))]
+    bars = ax.bar([f"{s:.0%}" for s in SHARES], rules["SecondsSaved"], color=colours, width=0.84)
+    for i, label in enumerate(ax.bar_label(bars, fmt="%.0f", padding=-16, fontsize=9.5, fontweight="bold")):
+        label.set_color(WHITE)
     ax.axhline(best, color=INK, lw=1.5, ls=(0, (4, 3)))
     ax.annotate(f"Best possible policy: {best:.0f}", (len(rules) - 0.6, best), xytext=(0, 5),
                 textcoords="offset points", ha="right", color=INK, fontsize=10)
@@ -146,10 +146,10 @@ def plot(table: pd.DataFrame, path: Path) -> None:
     ax.set_xlabel("Stop under caution once this much of the tank is used", color=MUTED)
     ax.set_ylabel("Seconds saved over 24 hours", color=MUTED)
     ax.spines[:].set_visible(False)
-    ax.grid(axis="y", color="#e5e2ee", lw=0.8)
+    ax.grid(axis="y", color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.tick_params(length=0, colors=INK)
-    fig.savefig(path, dpi=200, facecolor="white")
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 

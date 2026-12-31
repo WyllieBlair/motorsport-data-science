@@ -15,14 +15,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from racelab.charts import BLUE, DARK, GREY, GRID, INK, PAPER
 from racelab import balance, driving, garage61
 
 HERE = Path(__file__).parent
 ASSETS = HERE.parents[2] / "docs" / "assets"
-NAVY, DARK, WHITE, ACCENT, GRID, GREY = "#111111", "#404040", "#ffffff", "#ed2024", "#dedede", "#8c8c8c"
 CORNERS = ["Tamburello", "Villeneuve", "Tosa", "Piratella", "Acque Minerali", "Variante Alta", "Rivazza 1", "Rivazza 2"]
 SHOWN = balance.PHASES[:3]
-COLOURS = dict(zip(balance.PHASES, (ACCENT, GREY, DARK, NAVY)))
+COLOURS = dict(zip(balance.PHASES, (BLUE, GREY, DARK, INK)))
 BANDS = np.array([80, 120, 150, 180, 220, 270]) / 3.6
 EXAMPLE = "Piratella"
 MISREAD = 0.10  # how wrong the gentle steering could be in the check
@@ -32,11 +32,11 @@ DIRECTIONS = ["Braking", "Mostly braking", "Half and half", "Mostly cornering", 
 
 
 def style(ax, axis: str = "both") -> None:
-    ax.set_facecolor(WHITE)
+    ax.set_facecolor(PAPER)
     ax.grid(axis=axis, color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
-    ax.tick_params(length=0, colors=NAVY)
+    ax.tick_params(length=0, colors=INK)
 
 
 def read(sessions: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -87,26 +87,26 @@ def by_direction(samples: pd.DataFrame) -> pd.DataFrame:
 
 
 def plot_corners(table: pd.DataFrame, path: Path) -> None:
-    fig, ax = plt.subplots(figsize=(9.5, 6.4), layout="constrained", facecolor=WHITE)
+    fig, ax = plt.subplots(figsize=(9.5, 6.4), layout="constrained", facecolor=PAPER)
     style(ax, "x")
-    ax.axvline(0, color=NAVY, lw=1.4)
+    ax.axvline(0, color=INK, lw=1.4)
     average = table.groupby("Corner").mean()
     for i, (corner, row) in enumerate(average.iterrows()):
         for j, phase in enumerate(SHOWN):
             y = i + 0.25 * (j - 1)
             ax.plot([0, row[phase]], [y, y], color=COLOURS[phase], lw=5, solid_capstyle="butt")
             ax.scatter(table.loc[corner, phase], [y] * table.loc[corner].shape[0], s=26, color=COLOURS[phase],
-                       edgecolor=NAVY, linewidth=0.7, zorder=3)
+                       edgecolor=INK, linewidth=0.7, zorder=3)
     ax.set_yticks(range(len(average)), [f"{c} {CORNERS[c - 1]}" for c in average.index])
     ax.invert_yaxis()
     ax.set_xlabel("Extra steering against a gentle drive, degrees at the wheel (bar: average, dots: each session)",
-                  color=NAVY)
-    ax.text(0.005, 1.01, "◀ less steering: the rear is slipping more", transform=ax.transAxes, color=NAVY)
-    ax.text(0.995, 1.01, "more steering: the front is slipping more ▶", transform=ax.transAxes, color=NAVY, ha="right")
+                  color=INK)
+    ax.text(0.005, 1.01, "◀ less steering: the rear is slipping more", transform=ax.transAxes, color=INK)
+    ax.text(0.995, 1.01, "more steering: the front is slipping more ▶", transform=ax.transAxes, color=INK, ha="right")
     names = {"Braking": "On the brakes", "Off the pedals": "Off the pedals", "Part throttle": "Feeding in the throttle"}
     fig.legend(handles=[plt.Line2D([], [], color=COLOURS[p], lw=6, label=names[p]) for p in SHOWN],
-               loc="outside upper left", ncols=3, frameon=False, labelcolor=NAVY)
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+               loc="outside upper left", ncols=3, frameon=False, labelcolor=INK)
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 
@@ -119,36 +119,36 @@ def plot_example(samples: pd.DataFrame, places: pd.DataFrame, slope: float, stra
     x, way = lap["Distance"] - place["Slowest"], lap.loc[lap["Side"].abs().idxmax(), "Way"]
     turned = np.degrees(lap["Wheel"] - straight) * way
     needed = np.degrees(slope * lap["Bend"]) * way
-    fig, axes = plt.subplots(3, 1, figsize=(9.5, 7.6), sharex=True, layout="constrained", facecolor=WHITE,
+    fig, axes = plt.subplots(3, 1, figsize=(9.5, 7.6), sharex=True, layout="constrained", facecolor=PAPER,
                              height_ratios=[2.2, 1, 1])
     for ax in axes:
         style(ax)
     top, pedals, grip = axes
-    top.plot(x, needed, color=NAVY, lw=2, ls="--", label="What the bend needs, driven gently")
+    top.plot(x, needed, color=INK, lw=2, ls="--", label="What the bend needs, driven gently")
     top.plot(x, turned, color=DARK, lw=2.6, label="Where the wheel was")
     top.fill_between(x, needed, turned, where=turned >= needed, color=DARK, alpha=0.25, interpolate=True, lw=0,
                      label="Extra: front slipping more")
-    top.fill_between(x, needed, turned, where=turned < needed, color=ACCENT, alpha=0.45, interpolate=True, lw=0,
+    top.fill_between(x, needed, turned, where=turned < needed, color=BLUE, alpha=0.45, interpolate=True, lw=0,
                      label="Less: rear slipping more")
-    top.set_title("Steering wheel, degrees", loc="left", color=NAVY, fontsize=11)
+    top.set_title("Steering wheel, degrees", loc="left", color=INK, fontsize=11)
     pedals.plot(x, 100 * lap["Throttle"], color=DARK, lw=2, label="Throttle")
-    pedals.plot(x, 100 * lap["Brake"], color=ACCENT, lw=2, label="Brake")
-    pedals.set_title("Pedals, percent", loc="left", color=NAVY, fontsize=11)
-    grip.plot(x, lap["Side"].abs(), color=NAVY, lw=2, label="Cornering")
+    pedals.plot(x, 100 * lap["Brake"], color=BLUE, lw=2, label="Brake")
+    pedals.set_title("Pedals, percent", loc="left", color=INK, fontsize=11)
+    grip.plot(x, lap["Side"].abs(), color=INK, lw=2, label="Cornering")
     grip.plot(x, lap["Ahead"], color=GREY, lw=2, label="Speeding up or slowing")
-    grip.set_title("Force, g", loc="left", color=NAVY, fontsize=11)
-    grip.set_xlabel(f"Metres from the slowest point of {EXAMPLE}", color=NAVY)
+    grip.set_title("Force, g", loc="left", color=INK, fontsize=11)
+    grip.set_xlabel(f"Metres from the slowest point of {EXAMPLE}", color=INK)
     grip.set_xlim(x.min(), x.max())
     for ax in axes:
-        ax.legend(frameon=False, labelcolor=NAVY, loc="upper left" if ax is top else "center left",
+        ax.legend(frameon=False, labelcolor=INK, loc="upper left" if ax is top else "center left",
                   bbox_to_anchor=None if ax is top else (1, 0.5), fontsize=9.5)
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 
 def plot_grip(samples: pd.DataFrame, path: Path) -> None:
     """Every sample as a point of sideways and lengthways force."""
-    fig, ax = plt.subplots(figsize=(7.6, 6.6), layout="constrained", facecolor=WHITE)
+    fig, ax = plt.subplots(figsize=(7.6, 6.6), layout="constrained", facecolor=PAPER)
     style(ax)
     shown = samples[samples["OnTrack"]].iloc[::3]
     ax.scatter(shown["Side"], shown["Ahead"], s=3, color=GRID, lw=0)
@@ -157,16 +157,16 @@ def plot_grip(samples: pd.DataFrame, path: Path) -> None:
         ax.scatter(rows["Side"], rows["Ahead"], s=3, color=COLOURS[phase], lw=0, alpha=0.5)
     angle = np.linspace(0, 2 * np.pi, 200)
     for g in (1, 2):
-        ax.plot(g * np.cos(angle), g * np.sin(angle), color=NAVY, lw=1, ls=":")
-        ax.text(0, -g - 0.02, f"{g} g", color=NAVY, fontsize=11, fontweight="bold", ha="center", va="top")
+        ax.plot(g * np.cos(angle), g * np.sin(angle), color=INK, lw=1, ls=":")
+        ax.text(0, -g - 0.02, f"{g} g", color=INK, fontsize=11, fontweight="bold", ha="center", va="top")
     ax.set_aspect("equal")
     ax.set_xlim(-2.4, 2.4)
     ax.set_ylim(-2.2, 1.3)
-    ax.set_xlabel("Turning right          Sideways force, g          Turning left", color=NAVY)
-    ax.set_ylabel("Slowing          Lengthways force, g          Speeding up", color=NAVY)
+    ax.set_xlabel("Turning right          Sideways force, g          Turning left", color=INK)
+    ax.set_ylabel("Slowing          Lengthways force, g          Speeding up", color=INK)
     handles = [plt.Line2D([], [], marker="o", ls="", ms=8, color=COLOURS[p], label=p) for p in balance.PHASES]
-    fig.legend(handles=handles, loc="outside upper left", ncols=4, frameon=False, labelcolor=NAVY)
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+    fig.legend(handles=handles, loc="outside upper left", ncols=4, frameon=False, labelcolor=INK)
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 

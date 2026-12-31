@@ -8,7 +8,7 @@
 
 [Break into it yourself](../../docs/honeypot/index.html).
 
-## Why it matters
+## Why leave bait out
 
 Any computer on the internet gets strangers trying its door. A honeypot is a computer nobody has a reason to visit, so everyone who does is worth studying. Defenders learn which passwords, addresses and downloads to block.
 
@@ -18,16 +18,14 @@ It is also a risk. A badly built one gives an attacker a machine to use against 
 
 It opens two doors:
 
-- **A login over SSH**, the usual way to control a server from far away. It refuses the first two passwords from an address and accepts the third, whatever it is. The visitor then gets a pretend shell.
-- **A web page with a login form** that never works. It also records which pages scanners ask for.
+- A login over SSH, the usual way to control a server from far away. It refuses the first two passwords from an address and accepts the third, whatever it is. The visitor then gets a pretend shell.
+- A web page with a login form that never works. It also records which pages scanners ask for.
 
 The pretend shell remembers small files a visitor writes, only in memory and only until they leave. It answers common commands, such as `uname` and `cat /etc/passwd`, from text prepared in advance. A download always "fails", and the address goes in the log.
 
 Each command is then matched to a goal: test the machine, look around, bring in a program, keep a way in, hide the traces or remove rivals.
 
-## Results
-
-### Can it be turned against anyone?
+## Turning it against someone else
 
 I attacked it from the same computer. A watcher inside its process reported anything it did to the machine. An attack counts as held off only if the honeypot started no program, opened no outside connection, wrote no file except its log, kept that log correct and within its limit, and still answered a new visitor.
 
@@ -45,7 +43,7 @@ I attacked it from the same computer. A watcher inside its process reported anyt
 | Stay logged in for ever | Yes | SSH visits have a time limit (3 minutes, 20 seconds in this test) |
 | Fill its disk with log entries | Yes | The log has a daily limit (50 MB, 3 MB in this test) |
 
-### What do real attackers do?
+## What real attackers do
 
 I ran the same analysis on eight days of the public [CyberLab record](https://doi.org/10.5281/zenodo.3687527), from June 2019 to February 2020. It covers 59 honeypots at universities and companies, and 782,472 SSH visits from 12,589 addresses.
 
@@ -53,10 +51,9 @@ I ran the same analysis on eight days of the public [CyberLab record](https://do
 
 Each address counts once, by the furthest it got.
 
-- **Most only guess.** The password tried from most addresses was `123456`, by 4,351 of them.
-- **A few busy addresses use the machine as a stepping stone.** 209 addresses gave no commands and only asked it to pass traffic on, often to email servers, which is how spam is sent through somebody else's computer.
-- **Most of those who gave commands ran the same program.** 4,016 of 4,258 addresses wrote a file with the same odd name.
-- **That program tests the machine first.** It writes a small file and reads it back. It also changes the password, so the owner is locked out.
+Most only guess. The password tried from most addresses was `123456`, by 4,351 of them. A few busy addresses use the machine as a stepping stone: 209 gave no commands and only asked it to pass traffic on, often to email servers, which is how spam is sent through somebody else's computer.
+
+Most of those who gave commands ran the same program. 4,016 of 4,258 addresses wrote a file with the same odd name. That program tests the machine first, by writing a small file and reading it back. It also changes the password, so the owner is locked out.
 
 | What they were after | Addresses, of the 4,258 that gave commands |
 |---|---|
@@ -67,11 +64,11 @@ Each address counts once, by the furthest it got.
 | Hide the traces | 51 |
 | Remove rivals | 2 |
 
-### Would they have spotted my decoy?
+### Whether they would have spotted my decoy
 
 My first version forgot every file a visitor wrote. In 3,478 visits the program left a marker file and then read it back. I replayed those commands: the first version failed that check every time, and the new one passes it every time.
 
-### How well does it read their goals?
+### Reading their goals
 
 I wrote the rules on the first three days. Then I took the kinds of command that first appeared on later days and labelled each by hand before looking at the rules' answers.
 
@@ -89,12 +86,11 @@ So about a third of new tricks are misread. New kinds are rare, though: most com
 
 ## How I built it
 
-1. **Decide what it must never do.** It must not run, open, save or fetch anything a visitor sends. That ruled out handing out a real shell and trying to contain it.
-2. **Use a proven library for SSH.** Encryption is easy to get wrong, so [AsyncSSH](https://asyncssh.readthedocs.io) handles it. The shell, the web page, the limits and the log are my own code.
-3. **Give everything a limit.** Visitors, time, commands, message sizes and the log all have one, because an attacker will try to use up whatever doesn't.
-4. **Attack it.** The attacks run against the finished program, not its parts.
-5. **Weaken it on purpose.** I removed protections from a copy and ran the same attacks, to check that they would notice.
-6. **Copy the shell into the browser.** The page has its own version. A test types 3,000 random lines into both and expects the same answers.
+I began with what it must never do: run, open, save or fetch anything a visitor sends. That ruled out handing out a real shell and trying to contain it. Encryption is easy to get wrong, so [AsyncSSH](https://asyncssh.readthedocs.io) handles SSH. The shell, the web page, the limits and the log are my own code. Visitors, time, commands, message sizes and the log all have a limit, because an attacker will try to use up whatever doesn't.
+
+The attacks run against the finished program, not its parts. I also removed protections from a copy and ran the same attacks, to check that they would notice.
+
+The page has its own version of the shell. A test types 3,000 random lines into both and expects the same answers.
 
 ## Problems I ran into
 
@@ -126,7 +122,7 @@ Correcting the rules after the first test got them to 87 of the same 88 kinds. O
 
 ## Limits
 
-- **No real attackers yet.** I wrote both the attacks and the defences, so there may be holes I didn't think of.
+- No real attackers yet. I wrote both the attacks and the defences, so there may be holes I didn't think of.
 - The attacks came from one computer. A crowd from many addresses could fill all 200 places and keep others out.
 - The real attacks are eight days from 2019 and 2020, on honeypots with different settings from mine. Today's attackers may behave differently.
 - One person labelled the commands, so there was no second opinion.

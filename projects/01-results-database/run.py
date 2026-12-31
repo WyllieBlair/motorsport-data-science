@@ -11,12 +11,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from racelab.charts import BLUE, DARK, GRID, INK, MUTED, PAPER, WHITE
 from racelab.openf1 import get
 from racelab.results_db import build
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "results-database.png"
-INK, MUTED, DARK, RED = "#111111", "#666666", "#404040", "#ed2024"
 
 COMPARE = """
 SELECT s.year, d.name, s.position, s.points AS official, COALESCE(p.counted_points, 0) AS calculated
@@ -83,20 +83,20 @@ def plot(titles: pd.DataFrame, path: Path) -> None:
         total = [row.champion_total, row.their_total]
         ax.bar(names, counted, color=DARK, width=0.6, label="Counted")
         dropped = [t - c for t, c in zip(total, counted)]
-        ax.bar(names, dropped, bottom=counted, color=RED, width=0.6, label="Dropped")
+        ax.bar(names, dropped, bottom=counted, color=BLUE, width=0.6, label="Dropped")
         for i, (c, t, lost) in enumerate(zip(counted, total, dropped)):
-            ax.text(i, c / 2, f"{c:.0f}", ha="center", va="center", color="white", fontweight="bold")
+            ax.text(i, c / 2, f"{c:.0f}", ha="center", va="center", color=WHITE, fontweight="bold")
             if lost:
                 ax.text(i, t, f"{lost:.0f} dropped", ha="center", va="bottom", color=INK)
         ax.set_title(f"{row.year}: {row.champion.split()[-1]} champion", loc="left", fontsize=12,
                      fontweight="bold", color=INK)
         ax.set_ylim(0, max(total) * 1.12)
         ax.spines[:].set_visible(False)
-        ax.grid(axis="y", color="#e5e2ee", lw=0.8)
+        ax.grid(axis="y", color=GRID, lw=0.8)
         ax.set_axisbelow(True)
         ax.tick_params(length=0, colors=INK)
     axes[0].set_ylabel("Championship points", color=MUTED)
-    fig.savefig(path, dpi=200, facecolor="white")
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 

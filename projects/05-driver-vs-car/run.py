@@ -17,6 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from racelab.charts import BLUE, DARK, GRID, INK, MUTED, PAPER
 from racelab.drivers import (against_group, car_share, fit, qualifying_gaps, race_pace, race_places,
                              share_ranges, single_race_shares, teammate_gaps, validate)
 from racelab.jolpica import dump
@@ -25,7 +26,6 @@ from racelab.results_db import DATABASE, build
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "driver-vs-car.png"
 OTHER_PACE = HERE.parent / "04-tyres-and-race-pace" / "race-pace" / "results" / "pace.csv"
-INK, MUTED, DARK, RED = "#111111", "#666666", "#404040", "#ed2024"
 FIRST, LAST = 2006, 2026  # knockout qualifying began in 2006
 FIRST_TEST = 2012
 ERAS = [(FIRST, LAST), (2006, 2013), (2014, 2021), (2022, 2026)]
@@ -40,7 +40,7 @@ def plot(table: pd.DataFrame, path: Path) -> None:
     order = table.groupby("Name")["Gap"].mean().sort_values(ascending=False).index
     fig, ax = plt.subplots(figsize=(8, 9), layout="constrained")
     for (measure, label), shift, colour in zip((("Race pace", "Race"), ("Qualifying gap", "Qualifying")),
-                                               (0.16, -0.16), (DARK, RED)):
+                                               (0.16, -0.16), (DARK, BLUE)):
         rows = table[table["Measure"] == measure].set_index("Name").loc[order]
         at = np.arange(len(rows)) + shift
         ax.hlines(at, rows["Low"], rows["High"], color=colour, lw=2, alpha=0.6)
@@ -50,12 +50,12 @@ def plot(table: pd.DataFrame, path: Path) -> None:
     ax.set_ylim(-0.7, len(order) - 0.3)
     ax.set_xlabel("Percent of lap time against this group's average (left is quicker, bars show 95% ranges)",
                   color=MUTED)
-    ax.grid(axis="x", color="#e5e2ee", lw=0.8)
+    ax.grid(axis="x", color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
     ax.tick_params(length=0, colors=INK)
     ax.legend(loc="lower center", bbox_to_anchor=(0.45, 1), ncols=2, frameon=False, labelcolor=INK)
-    fig.savefig(path, dpi=200, facecolor="white")
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 

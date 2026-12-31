@@ -1,14 +1,14 @@
 # My own driving
 
-**Question:** where do I lose time on a lap, and what is the car doing there?
+Acque Minerali costs me 0.15 seconds a lap, more than any other corner at Imola.
 
-**Answer:** at Imola, mostly in a rushed Acque Minerali, the fifth of the eight corners I split the lap into, which cost 0.15 seconds on average. On my quickest laps I came off the throttle later there, touched the brake more lightly the first time and got back to full throttle sooner. The car has a pattern too: under braking its rear tyres slipped more than its front ones in 24 of 24 corner entries.
+**In short:** I split 30 of my own laps of Imola into eight corners. The fifth, Acque Minerali, cost the most: 0.15 seconds on average, because I rush into it. On my quickest laps I came off the throttle later there, touched the brake more lightly the first time and got back to full throttle sooner. The car has a pattern too: under braking its rear tyres slipped more than its front ones in 24 of 24 corner entries.
 
 ![Seconds lost or gained in each corner of Imola, split by cause](../../docs/assets/driving-style-causes.png)
 
 These are my own laps in a Porsche 911 Cup, in the iRacing simulator. Each is compared only with the quickest lap of its own session.
 
-## Why it matters
+## Reading the driver and the car together
 
 A lap time says how fast a driver was, but not why. A race engineer looks at two things together: what the driver did with the pedals and steering, and how the car answered. If the front tyres run out of grip first, the car pushes wide (understeer). If the rear ones do, it turns too much (oversteer). A simulator is a good place to practise this, because it records everything.
 
@@ -25,7 +25,7 @@ A lap time says how fast a driver was, but not why. A race engineer looks at two
 | 7 Rivazza 1 | 0.04 s | 63% | Arriving slower, in all three | Slides |
 | 8 Rivazza 2 | 0.05 s | 63% | Mixed, and quicker than the best lap in October | Close to balanced |
 
-**Reading the two together.** Acque Minerali costs me most, partly because I am late to full throttle. It is also a corner where the rear keeps slipping as the throttle goes on. That may be what makes me wait, but these laps cannot prove it.
+Acque Minerali costs me most, partly because I am late to full throttle. It is also a corner where the rear keeps slipping as the throttle goes on. That may be what makes me wait, but these laps cannot prove it.
 
 ## Where does the time go?
 
@@ -33,7 +33,7 @@ I used my three quickest sessions with at least five good laps, 30 laps in all. 
 
 ![Average time lost in each corner, for each of the three sessions](../../docs/assets/driving-style.png)
 
-**What went wrong at Acque Minerali?** The corner is braked for twice. In every session, the quickest lap started the first touch later and pressed more lightly:
+**What went wrong at Acque Minerali.** The corner is braked for twice. In every session, the quickest lap started the first touch later and pressed more lightly:
 
 | Session | Came off the throttle | First brake peak | Full throttle |
 |---|---|---|---|
@@ -41,14 +41,13 @@ I used my three quickest sessions with at least five good laps, 30 laps in all. 
 | 5 February, no. 2 | 2 m too early | 35% against 30% | 8 m later |
 | 1 October | 2 m too early | 27% against 22% | 4 m later |
 
-The quickest laps were 1 to 2 km/h *slower* in the middle of the corner, but got the car pointed at the exit sooner.
+The quickest laps were 1 to 2 km/h slower in the middle of the corner, but got the car pointed at the exit sooner.
 
 ![Speed, pedals, steering, time lost and line through Acque Minerali](../../docs/assets/driving-style-corner.png)
 
-- **Was it ABS?** Hardly. The quickest laps used it for 6.1 seconds a lap, against 6.0 for the others. It cost 3% to 6% of the car's slowing only above 70% of the pedal.
-- **Was it the line?** Not its length, which cost 0.02 seconds at most in any corner.
+ABS explains little of it. The quickest laps used it for 6.1 seconds a lap, against 6.0 for the others. It cost 3% to 6% of the car's slowing only above 70% of the pedal. The length of the line explains even less, and cost 0.02 seconds at most in any corner.
 
-**Which habits go with time?** Across all 30 laps, allowing for fuel:
+**Habits that go with time.** Across all 30 laps, allowing for fuel:
 
 | Corner | Habit | Time in that corner |
 |---|---|---|
@@ -105,23 +104,21 @@ I reached 4% to 6% less when mixing the two. That could be time to find in trail
 
 ## Method
 
-1. **Choose fair laps.** They come from [Garage 61](https://garage61.net), a service that stores drivers' telemetry, in one car on one layout. Laps more than 1.5% off their session's best are left out.
-2. **Split the lap into corners** from dips in the typical speed, and place each braking and throttle point between samples.
-3. **Split the time lost by cause.** Each metre of time lost goes to the extra distance travelled or to the pedal that differed there. The causes add up exactly.
-4. **Learn the steering.** In gentle bends the tyres hardly slip, so the steering there shows how much lock each bend needs.
-5. **Compare** the steering with what the bend needs, using how quickly the car is really rotating, and split each corner by the pedals.
+1. Choose fair laps. They come from [Garage 61](https://garage61.net), a service that stores drivers' telemetry, in one car on one layout. Laps more than 1.5% off their session's best are left out.
+2. Split the lap into corners from dips in the typical speed, and place each braking and throttle point between samples.
+3. Split the time lost by cause. Each metre of time lost goes to the extra distance travelled or to the pedal that differed there. The causes add up exactly.
+4. Learn the steering. In gentle bends the tyres hardly slip, so the steering there shows how much lock each bend needs.
+5. Compare the steering with what the bend needs, using how quickly the car is really rotating, and split each corner by the pedals.
 
 The tests use made-up laps with known answers. The method placed braking and throttle points within 3 metres, blamed the right cause each time, and found a set amount of extra steering within 0.6 degrees.
 
-## How I built it
+## From made-up laps to real ones
 
-1. **Made-up laps first,** where I had chosen every braking point myself. Then real files, to see what the made-up ones had missed.
-2. **Ask why, not only where.** The first charts showed which corner lost time. I then split that time by cause.
-3. **Turn a feeling into a number.** Drivers say that a car "pushes" or "slides". Extra steering measures it.
-4. **Use the same laps for both,** so the driver and the car can be read together.
-5. **Keep it private.** The code asks only for my own laps and publishes only measures and charts.
+I started with made-up laps, where I had chosen every braking point myself, then used real files to see what the made-up ones had missed. The first charts showed which corner lost time. I then split that time by cause, because knowing where is not enough to fix it.
 
-## Problems I ran into
+Drivers say that a car "pushes" or "slides", and extra steering turns that feeling into a number. Both parts use the same laps, so the driver and the car can be read together. The code asks only for my own laps and publishes only measures and charts.
+
+## What went wrong
 
 ### My first finding was wrong
 
@@ -145,12 +142,12 @@ With 80 pairs of habit and corner, a few would look important by luck. I used wi
 
 ## Limits
 
-- **One car, one track, one driver,** in a simulator. The set-up of each session is not in the data.
-- **One quickest lap per session** sets the standard, so its own quirks count too. A cause is more believable where all three sessions agree.
-- **Fuel:** the quickest lap often had less on board, by 6 to 21 litres on average, which explains a little of the time lost in every corner.
-- **Slow arrival** starts with the corner before, so a better exit from Tamburello may also help Villeneuve.
-- **Links are not causes.** A quick lap may brake later because it did something else well.
-- **Extra steering is relative.** Zero means balanced like a gentle drive, not perfect.
+- One car, one track, one driver, in a simulator. The set-up of each session is not in the data.
+- One quickest lap per session sets the standard, so its own quirks count too. A cause is more believable where all three sessions agree.
+- Fuel: the quickest lap often had less on board, by 6 to 21 litres on average, which explains a little of the time lost in every corner.
+- Slow arrival starts with the corner before, so a better exit from Tamburello may also help Villeneuve.
+- Links are not causes. A quick lap may brake later because it did something else well.
+- Extra steering is relative. Zero means balanced like a gentle drive, not perfect.
 
 ## Next steps
 

@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="../assets/site.css">
 <style>
 form{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}
-label{display:grid;gap:6px;font-size:13px;color:var(--muted);flex:0 1 280px}
+label{display:grid;gap:6px;font-size:var(--t1);color:var(--muted);flex:0 1 280px}
 .panel+.panel{margin-top:56px}
 .panel h2{margin-top:0}
 .plan{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 150px;gap:12px 36px;align-items:center;margin:0 -16px;padding:14px 16px}
@@ -35,16 +35,16 @@ label{display:grid;gap:6px;font-size:13px;color:var(--muted);flex:0 1 280px}
 .bars i{animation:grow .5s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:bottom}
 @keyframes grow{from{transform:scaleY(0)}}
 }
-.ticks{display:flex;font:12px/1.8 var(--mono);color:var(--muted)}
-.axis{font-size:12px;color:var(--muted);text-align:center}
+.ticks{display:flex;font:var(--t1)/1.8 var(--mono);color:var(--muted)}
+.axis{font-size:var(--t1);color:var(--muted);text-align:center}
 .ticks span{flex:1;text-align:center}
 .ticks b{color:var(--cmp)}
-.stats{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline;font-size:14px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline;font-size:var(--t2);color:var(--muted)}
 .stats b{font-family:var(--mono);color:var(--ink);text-align:right}
-.stats .main{font-size:20px}
-.reads{font-size:14px;color:var(--muted);max-width:none}
-#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:4px 10px;transform:translate(-50%,-140%);white-space:nowrap}
-@media(max-width:820px){.plan{grid-template-columns:minmax(0,1fr)} .stats{grid-template-columns:repeat(3,auto 1fr)}.stats .main{font-size:15px}}
+.stats .main{font-size:var(--t4)}
+.reads{font-size:var(--t2);color:var(--muted);max-width:none}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:var(--t2);padding:4px 10px;transform:translate(-50%,-140%);white-space:nowrap}
+@media(max-width:820px){.plan{grid-template-columns:minmax(0,1fr)} .stats{grid-template-columns:repeat(3,auto 1fr)}.stats .main{font-size:var(--t2)}}
 </style>
 </head>
 <body>

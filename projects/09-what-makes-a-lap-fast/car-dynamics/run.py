@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
+from racelab.charts import BLUE, DARK, GREY, GRID, INK, PAPER, WHITE
 from racelab import forces, telemetry, tracks
 from racelab.carfit import STEP, Circuit, load
 from racelab.laptime import G, Car
@@ -29,8 +30,7 @@ from racelab.laptime import G, Car
 HERE = Path(__file__).parent
 PROJECTS, DOCS = HERE.parents[1], HERE.parents[2] / "docs"
 LAPS = DOCS / "car-dynamics" / "circuits"
-NAVY, DARK, WHITE, ACCENT, GRID, GREY = "#111111", "#404040", "#ffffff", "#ed2024", "#dedede", "#8c8c8c"
-COLOURS = {"Power": DARK, "Brakes": ACCENT, "Corner": GREY}
+COLOURS = {"Power": DARK, "Brakes": BLUE, "Corner": GREY}
 NAMES = {"Power": "Flat out: held back by power and drag", "Brakes": "Braking", "Corner": "In a corner: held back by grip"}
 BANDS = np.array([60, 100, 140, 180, 220, 260, 300])  # km/h
 RACE_LAPS = {"Sakhir": 57, "Suzuka": 53, "Shanghai": 56, "Montreal": 70, "Spielberg": 71, "Silverstone": 52,
@@ -46,15 +46,15 @@ def read(weekend: tuple[str, int]) -> tuple[Circuit, telemetry.Trace]:
 
 
 def style(ax, axis: str = "both") -> None:
-    ax.set_facecolor(WHITE)
+    ax.set_facecolor(PAPER)
     ax.grid(axis=axis, color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
-    ax.tick_params(length=0, colors=NAVY)
+    ax.tick_params(length=0, colors=INK)
 
 
 def save(fig, name: str) -> None:
-    fig.savefig(DOCS / "assets" / name, dpi=200, facecolor=WHITE)
+    fig.savefig(DOCS / "assets" / name, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 
@@ -115,57 +115,57 @@ def _unwrapped(circuit: Circuit) -> tuple[np.ndarray, np.ndarray]:
 
 def plot_limits(shares: pd.DataFrame) -> None:
     rows = shares.sort_values("Power")
-    fig, ax = plt.subplots(figsize=(9.5, 6), layout="constrained", facecolor=WHITE)
+    fig, ax = plt.subplots(figsize=(9.5, 6), layout="constrained", facecolor=PAPER)
     style(ax, "x")
     left = np.zeros(len(rows))
     for name in ("Power", "Corner", "Brakes"):
         width = 100 * rows[name].to_numpy()
-        ax.barh(range(len(rows)), width, left=left, height=0.68, color=COLOURS[name], edgecolor=WHITE, lw=2, label=NAMES[name])
+        ax.barh(range(len(rows)), width, left=left, height=0.68, color=COLOURS[name], edgecolor=PAPER, lw=2, label=NAMES[name])
         for i, (w, l) in enumerate(zip(width, left)):
-            ax.text(l + w / 2, i, f"{w:.0f}%", ha="center", va="center", color=WHITE if name == "Power" else NAVY)
+            ax.text(l + w / 2, i, f"{w:.0f}%", ha="center", va="center", color=INK if name == "Corner" else WHITE)
         left += width
     ax.set_yticks(range(len(rows)), rows.index)
     ax.set_xlim(0, 100)
-    ax.set_xlabel("Share of the pole lap's time, percent", color=NAVY)
-    fig.legend(loc="outside upper left", ncols=3, frameon=False, labelcolor=NAVY, fontsize=9.5)
+    ax.set_xlabel("Share of the pole lap's time, percent", color=INK)
+    fig.legend(loc="outside upper left", ncols=3, frameon=False, labelcolor=INK, fontsize=9.5)
     save(fig, "car-dynamics.png")
 
 
 def plot_speed(table: pd.DataFrame) -> None:
     middle = (BANDS[1:] + BANDS[:-1]) / 2
-    fig, ax = plt.subplots(figsize=(9.5, 5), layout="constrained", facecolor=WHITE)
+    fig, ax = plt.subplots(figsize=(9.5, 5), layout="constrained", facecolor=PAPER)
     style(ax, "y")
-    looks = {"Cornering": (NAVY, "Cornering", "o"), "Slowing": (ACCENT, "Slowing down", "s"),
+    looks = {"Cornering": (INK, "Cornering", "o"), "Slowing": (BLUE, "Slowing down", "s"),
              "SpeedingUp": (DARK, "Speeding up", "^")}
     for name, (colour, label, marker) in looks.items():
-        ax.plot(middle, table[name], color=colour, lw=2.6, marker=marker, ms=8, markeredgecolor=NAVY, label=label)
+        ax.plot(middle, table[name], color=colour, lw=2.6, marker=marker, ms=8, markeredgecolor=INK, label=label)
     ax.plot(middle, table["Downforce"], color=GREY, lw=2, ls="--", label="Downforce pressing the car down (estimated)")
     ax.set_xticks(middle, [b.replace(" to ", "\nto ") for b in table.index])
     ax.set_ylim(0)
-    ax.set_ylabel("Force, as a multiple of the car's weight (g)", color=NAVY)
-    ax.set_xlabel("Speed, km/h", color=NAVY)
-    fig.legend(loc="outside upper left", ncols=4, frameon=False, labelcolor=NAVY, fontsize=9.5)
+    ax.set_ylabel("Force, as a multiple of the car's weight (g)", color=INK)
+    ax.set_xlabel("Speed, km/h", color=INK)
+    fig.legend(loc="outside upper left", ncols=4, frameon=False, labelcolor=INK, fontsize=9.5)
     save(fig, "car-dynamics-speed.png")
 
 
 def plot_wear(table: pd.DataFrame) -> None:
-    fig, ax = plt.subplots(figsize=(9.5, 5.6), layout="constrained", facecolor=WHITE)
+    fig, ax = plt.subplots(figsize=(9.5, 5.6), layout="constrained", facecolor=PAPER)
     style(ax)
     work = table["TyreWork"]
     line = np.polyfit(work, table["Wear"], 1)
     ends = np.array([work.min(), work.max()])
     ax.plot(ends, np.polyval(line, ends), color=GREY, lw=2, ls="--")
-    ax.scatter(work, table["Wear"], s=90, color=DARK, edgecolor=NAVY, zorder=3)
+    ax.scatter(work, table["Wear"], s=90, color=DARK, edgecolor=INK, zorder=3)
     for name, row in table.iterrows():
         # Three circuits sit close together, so their names go round them.
         place, side = {"Spielberg": ((-9, 0), "right"), "Hungaroring": ((0, 15), "center"),
                        "Interlagos": ((0, -15), "center")}.get(name, ((9, 0), "left"))
         ax.annotate(name, (row["TyreWork"], row["Wear"]), xytext=place, textcoords="offset points", va="center",
-                    ha=side, color=NAVY)
+                    ha=side, color=INK)
     ax.set_ylim(0)
     ax.set_xlim(work.min() - 6, work.max() + 18)
-    ax.set_xlabel("Work done by the tyres on one lap (average circuit = 100)", color=NAVY)
-    ax.set_ylabel("Measured tyre wear, seconds lost per lap of age", color=NAVY)
+    ax.set_xlabel("Work done by the tyres on one lap (average circuit = 100)", color=INK)
+    ax.set_ylabel("Measured tyre wear, seconds lost per lap of age", color=INK)
     save(fig, "tyre-work.png")
 
 

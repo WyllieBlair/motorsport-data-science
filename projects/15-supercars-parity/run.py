@@ -15,12 +15,12 @@ import numpy as np
 import pandas as pd
 from scipy.stats import chi2, norm
 
+from racelab.charts import BLUE, DARK, GRID, INK, MUTED, PAPER
 from racelab.parity import FORD, GM, best_cars, equal_numbers, fit, raw_gap, round_scores, within_season
 from racelab.supercars import FIRST, LAST, season
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "supercars-parity.png"
-INK, MUTED, DARK, RED = "#111111", "#666666", "#404040", "#ed2024"
 ERAS = [(FIRST, 2012), (2013, 2022), (2023, LAST), (FIRST, LAST)]
 GRID_FIGURE = SITE_FIGURE.with_name("supercars-grid.png")
 CHANGES = [(2019, 5, "April cut to the Mustang's wing and undertray"), (2023, 6, "July change to its rear wing and spoiler")]
@@ -32,7 +32,7 @@ def plot(table: pd.DataFrame, path: Path) -> None:
     ax.axhline(0, color=MUTED, lw=1)
     ax.vlines(table["Year"], table["Low"], table["High"], color=DARK, lw=2)
     ax.scatter(table["Year"], table["Gap"], color=DARK, s=60, zorder=3, label="Make alone, with 95% range")
-    ax.scatter(table["Year"], table["Raw"], facecolor="white", edgecolor=RED, lw=2, s=46, marker="D",
+    ax.scatter(table["Year"], table["Raw"], facecolor=PAPER, edgecolor=BLUE, lw=2, s=46, marker="D",
                zorder=4, label="Results as they finished")
     ax.set_ylabel("Ford's advantage, in finishing places", color=MUTED)
     ax.set_xticks(range(FIRST, LAST + 1, 3))
@@ -40,30 +40,30 @@ def plot(table: pd.DataFrame, path: Path) -> None:
     ax.set_ylim(-8.6, 9)
     ax.text(0.01, 0.955, "Ford ahead", transform=ax.transAxes, va="bottom", color=INK, weight="bold")
     ax.text(0.01, 0.01, "Holden or Chevrolet ahead", transform=ax.transAxes, color=INK, weight="bold")
-    ax.grid(axis="y", color="#e5e2ee", lw=0.8)
+    ax.grid(axis="y", color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
     ax.tick_params(length=0, colors=INK)
     fig.legend(loc="outside upper left", ncols=2, frameon=False, labelcolor=INK)
-    fig.savefig(path, dpi=200, facecolor="white")
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 
 def plot_grid(table: pd.DataFrame, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(9, 4.6), layout="constrained")
-    for column, colour, marker, label in (("GMCars", RED, "D", "Holden, then Chevrolet from 2023"),
+    for column, colour, marker, label in (("GMCars", BLUE, "D", "Holden, then Chevrolet from 2023"),
                                           ("FordCars", DARK, "o", "Ford"), ("OtherCars", MUTED, "s", "Other makes")):
         ax.plot(table["Year"], table[column], color=colour, lw=2, marker=marker, ms=6, label=label)
     ax.set_ylabel("Cars starting each race", color=MUTED)
     ax.set_xticks(range(FIRST, LAST + 1, 3))
     ax.set_ylim(-0.4, 20)
     ax.set_yticks(range(0, 21, 5))
-    ax.grid(axis="y", color="#e5e2ee", lw=0.8)
+    ax.grid(axis="y", color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
     ax.tick_params(length=0, colors=INK)
     fig.legend(loc="outside upper left", ncols=3, frameon=False, labelcolor=INK)
-    fig.savefig(path, dpi=200, facecolor="white")
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 

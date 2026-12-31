@@ -24,6 +24,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from racelab.charts import BLUE, DARK, GREY, GRID, INK, PALE, PAPER
 from racelab import carfit, lines, tracks
 from racelab.laptime import Car
 
@@ -36,8 +37,7 @@ HERE = Path(__file__).parent
 CAR = HERE.parent / "lap-time-simulation" / "results"
 ASSETS = HERE.parents[2] / "docs" / "assets"
 MAP = HERE.parents[2] / "docs" / "racing-line" / "circuits"
-NAVY, DARK, WHITE, ACCENT, GRID = "#111111", "#404040", "#ffffff", "#ed2024", "#dedede"
-COLOURS = {"Shortest": "#8c8c8c", "Smoothest": ACCENT, "Fastest": DARK}
+COLOURS = {"Shortest": GREY, "Smoothest": DARK, "Fastest": BLUE}
 
 
 def marked(circuit: carfit.Circuit) -> lines.Track:
@@ -112,11 +112,11 @@ def write_map(circuit: carfit.Circuit, offsets: dict) -> None:
 
 
 def style(ax, axis: str) -> None:
-    ax.set_facecolor(WHITE)
+    ax.set_facecolor(PAPER)
     ax.grid(axis=axis, color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
-    ax.tick_params(length=0, colors=NAVY)
+    ax.tick_params(length=0, colors=INK)
 
 
 def plot_corner(circuit: carfit.Circuit, offsets: dict, car: Car, path: Path, narrow: bool = False) -> None:
@@ -128,17 +128,17 @@ def plot_corner(circuit: carfit.Circuit, offsets: dict, car: Car, path: Path, na
     n, reach = len(track.centre), int(WINDOW / lines.STEP)
     near = np.arange(middle - reach, middle + reach + 1) % n
 
-    fig = plt.figure(figsize=(10, 9 if narrow else 5.4), layout="constrained", facecolor=WHITE)
+    fig = plt.figure(figsize=(10, 9 if narrow else 5.4), layout="constrained", facecolor=PAPER)
     if narrow:  # one above another, for phones
         left, place, right = (fig.add_subplot(part) for part in fig.add_gridspec(3, 1, height_ratios=[1.7, 1, 1]))
     else:
         grid = fig.add_gridspec(2, 2, width_ratios=[1, 1.9])
         left, place, right = fig.add_subplot(grid[:, 0]), fig.add_subplot(grid[0, 1]), fig.add_subplot(grid[1, 1])
     outer, inner = (track.points(edge)[near] for edge in (track.high + lines.HALF_CAR, track.low - lines.HALF_CAR))
-    left.fill(*np.vstack([outer, inner[::-1]]).T, color="#e6e2ef", lw=0)
+    left.fill(*np.vstack([outer, inner[::-1]]).T, color=PALE, lw=0)
     along = (np.arange(len(near)) - reach) * lines.STEP
     place.fill_between(along, track.low[near] - lines.HALF_CAR, track.high[near] + lines.HALF_CAR,
-                       color="#e6e2ef", lw=0)
+                       color=PALE, lw=0)
     for ax in (place, right):
         style(ax, "y")
         ax.set_xlim(along[0], along[-1])
@@ -147,16 +147,16 @@ def plot_corner(circuit: carfit.Circuit, offsets: dict, car: Car, path: Path, na
         place.plot(along, offsets[name][near], color=colour, lw=2.4)
         right.plot(along, speeds[name][near], color=colour, lw=2.4)
     ahead = track.centre[near]
-    left.annotate("", ahead[9], ahead[1], arrowprops={"arrowstyle": "-|>", "color": NAVY, "lw": 2}, zorder=5)
+    left.annotate("", ahead[9], ahead[1], arrowprops={"arrowstyle": "-|>", "color": INK, "lw": 2}, zorder=5)
     left.set_aspect("equal")
     left.axis("off")
     place.tick_params(labelbottom=False)
     place.set_ylim(track.low[near].min() - 1.2, track.high[near].max() + 1.2)
-    place.set_ylabel("Place across the track,\nmetres left of centre", color=NAVY)
-    right.set_xlabel("Distance from the middle of the drawing, metres", color=NAVY)
-    right.set_ylabel("Speed, km/h", color=NAVY)
-    fig.legend(*left.get_legend_handles_labels(), loc="outside upper left", ncols=3, frameon=False, labelcolor=NAVY)
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+    place.set_ylabel("Place across the track,\nmetres left of centre", color=INK)
+    right.set_xlabel("Distance from the middle of the drawing, metres", color=INK)
+    right.set_ylabel("Speed, km/h", color=INK)
+    fig.legend(*left.get_legend_handles_labels(), loc="outside upper left", ncols=3, frameon=False, labelcolor=INK)
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 
@@ -164,19 +164,19 @@ def plot_losses(table: pd.DataFrame, path: Path) -> None:
     loss = table.set_index("Circuit")[[f"Time {n}" for n in NAMES]]
     loss = loss.sub(loss["Time Fastest"], axis=0).sort_values("Time Smoothest", ascending=False)
     y = np.arange(len(loss))
-    fig, ax = plt.subplots(figsize=(8, 1.6 + 0.36 * len(loss)), layout="constrained", facecolor=WHITE)
+    fig, ax = plt.subplots(figsize=(8, 1.6 + 0.36 * len(loss)), layout="constrained", facecolor=PAPER)
     style(ax, "x")
     for name, marker in (("Smoothest", "D"), ("Shortest", "o")):
-        ax.scatter(loss[f"Time {name}"], y, s=60, color=COLOURS[name], marker=marker, edgecolor=NAVY,
+        ax.scatter(loss[f"Time {name}"], y, s=60, color=COLOURS[name], marker=marker, edgecolor=INK,
                    linewidth=0.8, zorder=3, label=f"{name} line")
         for at, value in zip(y, loss[f"Time {name}"]):
             ax.annotate(f"{value:.1f}", (value, at), xytext=(7, 0), textcoords="offset points", va="center",
-                        fontsize=9, color=NAVY)
-    ax.axvline(0, color=DARK, lw=3, label="Fastest line")
+                        fontsize=9, color=INK)
+    ax.axvline(0, color=BLUE, lw=3, label="Fastest line")
     ax.set_yticks(y, loss.index)
-    ax.set_xlabel("Seconds a lap slower than the fastest line", color=NAVY)
-    fig.legend(loc="outside upper left", ncols=3, frameon=False, labelcolor=NAVY)
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+    ax.set_xlabel("Seconds a lap slower than the fastest line", color=INK)
+    fig.legend(loc="outside upper left", ncols=3, frameon=False, labelcolor=INK)
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 

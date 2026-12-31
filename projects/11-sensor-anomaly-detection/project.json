@@ -2,11 +2,6 @@
   "title": "Sensor anomaly detection",
   "order": 6,
   "stage": "Setting up the car",
-  "row": {
-    "figure": "18 s",
-    "measure": "typical time to catch a 5% error",
-    "basis": "A season it had never seen"
-  },
   "card": "Checks a car's speed sensor against its engine speed and gear, to catch faulty readings that simple limits miss.",
   "question": "How quickly can a failing sensor be caught without false alarms?",
   "plain": "If a car's speed sensor goes wrong, the team can be misled without knowing it. The engine speed and gear also tell you how fast the car is going, so comparing the two exposes faults that simple limits miss. The cost is an occasional false alarm.",
@@ -15,5 +10,7 @@
   "image": "assets/sensor-anomaly.png",
   "alt": "Share of added faults caught within a minute. All methods catch stuck and dropped-out sensors. The engine check also catches 98% of 5% errors and nearly all slow drifts, which simple limits miss. Spikes are hardest: 78% for simple limits, 4% for the engine check and 61% for both together.",
   "demo": "sensor-check/",
-  "terms": ["Telemetry", "False alarm", "Car race"]
+  "terms": ["Telemetry", "False alarm", "Car race"],
+  "opening": "A speed sensor starts to read 5% low. Simple limits almost never notice.",
+  "open": ["Results"]
 }

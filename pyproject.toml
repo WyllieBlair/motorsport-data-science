@@ -20,4 +20,4 @@ dev = ["asyncssh>=2.25.0", "pytest>=9.2.0", "markdown>=3.11.5", "pysigma>=2.6.0"
 testpaths = ["tests"]
 
 [tool.setuptools.package-data]
-racelab = ["*.sql"]
+racelab = ["*.sql", "fonts/*.ttf"]

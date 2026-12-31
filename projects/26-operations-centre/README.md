@@ -1,25 +1,25 @@
 # Security operations centre
 
-**Question:** could you spot a break-in among the false alarms, and stop it in time?
+Your queue is full of alerts. Most mean nothing. One of them may be the start of a break-in.
 
-**Answer:** take a shift and find out. The page puts you at the desk of a made-up company with about 40 false alarms a day and, usually, one attacker. In 500 simulated break-ins on busy days, an analyst working through alerts in the ranking model's order never let the attacker take data. With the most serious rules first, data was taken in 60 of the 500. With the oldest first, it was 194.
+**In short:** The page puts you at the desk of a made-up company with about 40 false alarms a day and, usually, one attacker. In 500 simulated break-ins on busy days, an analyst working through alerts in the ranking model's order never let the attacker take data. With the most serious rules first, data was taken in 60 of the 500. With the oldest first, it was 194.
 
 ![The operations centre partway through a shift, with an alert open about one infected computer](../../docs/assets/operations-centre.png)
 
 [Start a shift](../../docs/operations-centre/index.html).
 
-**Everything about the company is simulated:** its staff, machines, logs, false alarms and attackers. The detection rules, the ranking model and the search are real code that works on those logs. None of it has been tried on a real company's alerts. The ranking has been tried on [real detection tools watching staged attacks](#does-it-work-on-alerts-from-real-tools).
+Everything about the company is simulated: its staff, machines, logs, false alarms and attackers. The detection rules, the ranking model and the search are real code that works on those logs. None of it has been tried on a real company's alerts. The ranking has been tried on [real detection tools watching staged attacks](#alerts-from-real-tools).
 
-## Why it matters
+## The analyst's job
 
 Companies watch their computers from a security operations centre. Most of the alerts there mean nothing, and an analyst has minutes for each one. The skill is in choosing what to read first, telling a real attack from an ordinary Tuesday, and switching off enough to stop an attacker without stopping the company. This project covers all three, and then shows you what you missed.
 
 ## What you can do
 
-1. **Sort the alerts.** Each has its log entries, what is known about the person and the machine, past alerts of the same kind, and any IT ticket. You can also call the person.
-2. **Trace the break-in.** Search every log entry so far by person, machine or address, and see who else the attacker reached.
-3. **Respond.** Take machines offline, lock accounts and block addresses. Your clock runs the whole time, and so does the attacker's.
-4. **Read the debrief.** It shows what the attacker did, what you prevented, which alerts you misjudged and how much work you cost people who weren't involved.
+1. Sort the alerts. Each has its log entries, what is known about the person and the machine, past alerts of the same kind, and any IT ticket. You can also call the person.
+2. Trace the break-in. Search every log entry so far by person, machine or address, and see who else the attacker reached.
+3. Respond. Take machines offline, lock accounts and block addresses. Your clock runs the whole time, and so does the attacker's.
+4. Read the debrief. It shows what the attacker did, what you prevented, which alerts you misjudged and how much work you cost people who weren't involved.
 
 About one shift in six has no break-in at all, because in the real job you don't know that there is one.
 
@@ -29,7 +29,7 @@ A stand-in analyst worked 500 new shifts, 100 for each kind of break-in. It judg
 
 ![Share of shifts in which the attacker took data, for each order of working](../../docs/assets/operations-centre-orders.png)
 
-| | Order | Time to find it | Data taken |
+| Shift | Order | Time to find it | Data taken |
 |---|---|---|---|
 | Usual day | Oldest first | 12 min | 29 of 500 |
 | | Most serious rule first | 9 min | 3 of 500 |
@@ -40,12 +40,13 @@ A stand-in analyst worked 500 new shifts, 100 for each kind of break-in. It judg
 
 Time to find it is the median, from the attacker's first step to the first real alert being read. A busy day has twice as many false alarms.
 
-- **On a usual day the ranking hardly matters.** One analyst can read nearly everything, so simply putting serious rules first does about as well.
-- **On a busy day it matters a lot,** because alerts pile up faster than anyone can read them.
-- **Most of the difference is the stolen mailbox.** With serious rules first, it cost data in 46 of 100 busy shifts. No malware is involved, so the rules that catch it all look minor.
-- **Zero in 500 doesn't mean never.** With that many shifts, the true rate could still be about 0.6%.
+On a usual day the ranking hardly matters. One analyst can read nearly everything, so simply putting serious rules first does about as well. On a busy day it matters a lot, because alerts pile up faster than anyone can read them.
 
-### Does it work on a break-in it has never seen?
+Most of the difference is the stolen mailbox. With serious rules first, it cost data in 46 of 100 busy shifts. No malware is involved, so the rules that catch it all look minor.
+
+Zero in 500 doesn't mean never. With that many shifts, the true rate could still be about 0.6%.
+
+## A break-in it has never seen
 
 This is the question that matters, because real attackers don't repeat the training data. I trained the model again five times, each time leaving out one kind of break-in, then tested it on that kind.
 
@@ -53,11 +54,11 @@ This is the question that matters, because real attackers don't repeat the train
 
 Average precision scores the order of a list, where 1 puts every real alert at the top. Sorting by severity alone averages 0.22. The final model averages 0.94 on the four kinds it learned from, and 0.83 on kinds left out. In the stand-in's 500 busy shifts, always using a model that had never seen that kind of break-in, data was taken once.
 
-**The model on the page has never learned from the poisoned update,** so that shift is a fair test of it every time you get one.
+The model on the page has never learned from the poisoned update, so that shift is a fair test of it every time you get one.
 
-### Does it work on alerts from real tools?
+## Alerts from real tools
 
-Partly, and a one-line rule does better. I tested the model from this page, with nothing changed, on the [AIT Alert Data Set](https://zenodo.org/records/8263181): 2.66 million alerts from Wazuh, Suricata and AMiner, three detection tools that companies use. They watched eight small test networks for four to six days each. The tools are real. The networks were built for research, and scripts played both the staff and the attacker.
+The model partly works on real tools' alerts, and a one-line rule does better. I tested the model from this page, with nothing changed, on the [AIT Alert Data Set](https://zenodo.org/records/8263181): 2.66 million alerts from Wazuh, Suricata and AMiner, three detection tools that companies use. They watched eight small test networks for four to six days each. The tools are real. The networks were built for research, and scripts played both the staff and the attacker.
 
 ![Average precision on the day of the break-in at each of the eight networks, for three orders of working](../../docs/assets/operations-centre-real.png)
 
@@ -70,30 +71,31 @@ Partly, and a one-line rule does better. I tested the model from this page, with
 
 Average precision is the mean of the eight networks and time is the median, for an analyst reading one alert every 8 minutes. "Rarest rule first" has no model: it counts how often each rule fired on earlier days and puts the quietest rules at the top.
 
-- **The model carried over from the simulation.** It beat severity order at all eight networks. A random order would score 0.07, so severity was no help at all.
-- **The simple rule was ahead at all eight,** though only just at two. Take away the model's one fact about how often a rule fires, and it falls from 0.68 to 0.12. That fact does the work, and the simple rule uses it better.
-- **One lesson from the simulation was wrong here.** The model treats an address that sets off several rules as a strong sign of an attack. In these networks, ordinary websites did that all day. Without that fact it scores 0.73.
-- **Nothing found the slow theft.** The attacker was also sneaking files out from the start of each recording. On the second day, at the seven networks where the tools noticed it, no order averaged above 0.16. It was already there when the counting began, so it looked normal.
+The model carried over from the simulation, and beat severity order at all eight networks. A random order would score 0.07, so severity was no help at all. The simple rule was ahead at all eight, though only just at two. Take away the model's one fact about how often a rule fires, and it falls from 0.68 to 0.12. That fact does the work, and the simple rule uses it better.
 
-**Rarity may be flattering here.** Each network was attacked once and scripted staff repeat themselves, so anything unusual was likely to be the attack. Real companies have odd days, and are scanned by strangers all the time.
+One lesson from the simulation was wrong here. The model treats an address that sets off several rules as a strong sign of an attack. In these networks, ordinary websites did that all day. Without that fact it scores 0.73.
 
-## How it works
+Nothing found the slow theft. The attacker was also sneaking files out from the start of each recording. On the second day, at the seven networks where the tools noticed it, no order averaged above 0.16. It was already there when the counting began, so it looked normal.
 
-1. **The company.** 90 people and 98 machines produce about 2,200 log entries a shift. Around 20 kinds of harmless event look like attacks: a workbook that runs a script, a salesperson logging in from Singapore, the weekly security scan.
-2. **The attackers.** There are five: a fake invoice that ends in ransomware, a stolen mailbox that ends in a false payment, a hole in the online shop, a leaver taking the customer list, and a trusted program with a poisoned update. Each works in steps and needs working access for every one. If you block an address, malware tries its second one after 25 minutes. If you lock one stolen account, the attacker looks for another.
-3. **The rules.** 21 detection rules read the logs and raise alerts. They know nothing about the attacker, so the false alarms come out of ordinary work rather than being labelled as false. Each rule names the matching method in [MITRE ATT&CK](https://attack.mitre.org), a public list of what real attackers do.
-4. **The ranking.** A logistic regression scores each alert from 15 facts, such as whether it has happened there before, whether a ticket explains it, and what else has happened to the same person, machine or address. The page shows which facts moved the score.
-5. **The clock.** The whole shift is worked out again from its number and your actions after each click. A test checks that an action never changes anything before it.
+Rarity may be flattering here. Each network was attacked once and scripted staff repeat themselves, so anything unusual was likely to be the attack. Real companies have odd days, and are scanned by strangers all the time.
 
-## How I built it
+## Inside the company
 
-1. **Start from the job.** An analyst sorts, investigates, responds and reports, so the page has those four parts.
-2. **Write logs, not alerts.** It would have been easier to make up a list of alerts. Making logs and running real rules on them means you can search for evidence the alert didn't show you.
-3. **Give every attack a harmless twin.** Nearly every rule that catches an attacker also fires on ordinary work, so no rule gives the answer away.
-4. **Learn the ranking from other shifts.** The model learned from 1,500 simulated shifts, and I compared versions on 600 more. The 500 test shifts were made separately, and played no part in those choices.
-5. **Test the promises.** Checks cover the attackers doing full damage when nobody acts, being stopped when everything they use is switched off, and the ranking giving the same answer when the hidden labels are deleted.
+1. The company. 90 people and 98 machines produce about 2,200 log entries a shift. Around 20 kinds of harmless event look like attacks: a workbook that runs a script, a salesperson logging in from Singapore, the weekly security scan.
+2. The attackers. There are five: a fake invoice that ends in ransomware, a stolen mailbox that ends in a false payment, a hole in the online shop, a leaver taking the customer list, and a trusted program with a poisoned update. Each works in steps and needs working access for every one. If you block an address, malware tries its second one after 25 minutes. If you lock one stolen account, the attacker looks for another.
+3. The rules. 21 detection rules read the logs and raise alerts. They know nothing about the attacker, so the false alarms come out of ordinary work rather than being labelled as false. Each rule names the matching method in [MITRE ATT&CK](https://attack.mitre.org), a public list of what real attackers do.
+4. The ranking. A logistic regression scores each alert from 15 facts, such as whether it has happened there before, whether a ticket explains it, and what else has happened to the same person, machine or address. The page shows which facts moved the score.
+5. The clock. The whole shift is worked out again from its number and your actions after each click. A test checks that an action never changes anything before it.
 
-## Problems I ran into
+## Making it playable
+
+An analyst sorts, investigates, responds and reports, so the page has those four parts. It would have been easier to make up a list of alerts. Making logs and running real rules on them means you can search for evidence the alert didn't show you. Nearly every rule that catches an attacker also fires on ordinary work, so no rule gives the answer away.
+
+The ranking model learned from 1,500 simulated shifts, and I compared versions on 600 more. The 500 test shifts were made separately, and played no part in those choices.
+
+The tests check that the attackers do full damage when nobody acts, that they are stopped when everything they use is switched off, and that the ranking gives the same answer when the hidden labels are deleted.
+
+## What I got wrong
 
 ### It had learned my attackers, not attacks
 
@@ -117,15 +119,15 @@ I marked each alert by what it names instead: the attacker's address, the server
 
 ## Limits
 
-- **It is my simulation.** I wrote the attackers, the false alarms and the model that separates them. Real attacks and real companies are messier, so the figures compare ways of working here and nothing more.
-- **The stand-in never misjudges an alert.** A person does, so real shifts go worse than the table.
-- **The poisoned update wasn't fully hidden from me.** The model never learned from it, but I saw its score while choosing between versions.
-- **Low scores are slightly too low.** Of the alerts given less than a 10% chance, 2.6% were real, against the 1% predicted.
-- **Attackers follow a script.** They try another route when blocked, but they don't notice you or change their goal.
-- **Switching things off always works at once,** and phone answers are always honest except from the leaver.
-- **The real alerts are missing some facts.** They have no IT tickets, job roles or travel, so 6 of the model's 15 facts were always zero. A seventh, whether it is a server, was the same for every alert.
-- **AMiner gives no severity,** so I gave its alerts the level of an ordinary error. Putting them all at the top instead lifts severity order to 0.22, still far behind.
-- **Eight networks, one attacker.** The same script attacked all of them with small changes, so this is closer to one test repeated than to eight separate ones.
+- It is my simulation. I wrote the attackers, the false alarms and the model that separates them. Real attacks and real companies are messier, so the figures compare ways of working here and nothing more.
+- The stand-in never misjudges an alert. A person does, so real shifts go worse than the table.
+- The poisoned update wasn't fully hidden from me. The model never learned from it, but I saw its score while choosing between versions.
+- Low scores are slightly too low. Of the alerts given less than a 10% chance, 2.6% were real, against the 1% predicted.
+- Attackers follow a script. They try another route when blocked, but they don't notice you or change their goal.
+- Switching things off always works at once, and everyone but the leaver tells the truth on the phone.
+- The real alerts are missing some facts. They have no IT tickets, job roles or travel, so 6 of the model's 15 facts were always zero. A seventh, whether it is a server, was the same for every alert.
+- AMiner gives no severity, so I gave its alerts the level of an ordinary error. Putting them all at the top instead lifts severity order to 0.22, still far behind.
+- Eight networks, one attacker. The same script attacked all of them with small changes, so this is closer to one test repeated than to eight separate ones.
 
 ## Next steps
 

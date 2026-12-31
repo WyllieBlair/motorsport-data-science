@@ -1,14 +1,14 @@
 # Race strategy control room
 
-**Question:** could you have run the race better than the team did?
+Lap 18 of the 2025 Japanese Grand Prix. You are running Lando Norris's race: stop now, or wait?
 
-**Answer:** take over a driver and find out. The control room learns the tyres as the race goes on and races each option to the flag 300 times. In 40 dry races from 2025 and 2026, its forecast of where each car would finish was 1.4 places out on average, against 1.8 for assuming the running order stays the same.
+**In short:** You take over a driver in a real race and make the pit stop calls. The control room learns the tyres as the race goes on and races each option to the flag 300 times. In 40 dry races from 2025 and 2026, its forecast of where each car would finish was 1.4 places out on average, against 1.8 for assuming the running order stays the same.
 
 ![The control room during the 2025 Japanese Grand Prix](../../docs/assets/control-room.png)
 
 [Take over a race](../../docs/control-room/index.html), [replay one from the pit wall](../../docs/pit-wall/index.html), [compare plans before the start](../../docs/simulator/index.html) or [weigh one stop against two](../../docs/stops/index.html).
 
-## Why it matters
+## The strategist's job
 
 A race strategist makes the same few decisions every weekend, with incomplete information: how many stops to plan, when to make them, whether to go before a rival, and what to do when the safety car comes out. Each one is small enough to measure. Together they decide a race.
 
@@ -26,16 +26,16 @@ I took the job one question at a time and tested each answer on real races where
 
 The pieces feed each other. The value of an undercut goes into the pit wall's forecasts. The control room then takes its running order, gaps and cost of a stop from the pit wall and its overtaking from the simulator, and adds a tyre model that learns during the race.
 
-**The clearest lesson is where a model stops helping.** Early in a race the control room beats the running order easily. With a quarter of the race left, counting who still has to stop does about as well.
+The clearest lesson is where a model stops helping. Early in a race the control room beats the running order easily. With a quarter of the race left, counting who still has to stop does about as well.
 
 ## Making the calls during a race
 
 You take over any car that finished on the lead lap of a dry 2025 or 2026 Grand Prix, from lap 3. Each lap you stay out or stop for softs, mediums or hards. At the flag, the debrief compares your stints with the team's and shows what each call was expected to cost.
 
-1. **Live tyre model.** A Bayesian regression explains every clean lap so far by fuel, tyre type, tyre age, driver and running close behind another car. It starts from what 2023 and 2024 showed about the circuit, then moves as laps come in. It also says how unsure it is.
-2. **Rivals.** Each is given likely plans from the same tyre model, with random differences in the number and timing of stops.
-3. **The rest of the race.** Each simulated race draws one possible truth about tyres and pace, then runs the field lap by lap with overtaking, safety cars and retirements. Every option meets the same luck.
-4. **Your car.** Until your calls differ from the team's, you are in the real race. After that a stand-in drives: each lap is the driver's real one with the difference in tyres added or removed.
+1. Live tyre model. A Bayesian regression explains every clean lap so far by fuel, tyre type, tyre age, driver and running close behind another car. It starts from what 2023 and 2024 showed about the circuit, then moves as laps come in. It also says how unsure it is.
+2. Rivals. Each is given likely plans from the same tyre model, with random differences in the number and timing of stops.
+3. The rest of the race. Each simulated race draws one possible truth about tyres and pace, then runs the field lap by lap with overtaking, safety cars and retirements. Every option meets the same luck.
+4. Your car. Until your calls differ from the team's, you are in the real race. After that a stand-in drives: each lap is the driver's real one with the difference in tyres added or removed.
 
 Average number of places out, for forecasts made at three points of each race:
 
@@ -46,11 +46,11 @@ Average number of places out, for forecasts made at three points of each race:
 | Three quarters through | 0.99 | 1.13 | 1.03 | 1.14 | 85% |
 | All | 1.36 | 1.78 | 1.72 | 1.54 | 85% |
 
-- **It beat the running order in 36 of 40 races,** by 0.41 places a car (95% interval 0.31 to 0.53).
-- **Its chances roughly mean what they say.** Cars given a 70% to 90% chance of a podium got one 83% of the time.
-- **It expects too many stops,** 0.80 more a car against 0.71 in reality.
-- **The stand-in is believable.** Given the team's own stops in 451 real drives, its finish time was typically 3.7 seconds out, and its place was within one in 71%. That is a kind test, because most of its laps are real ones.
-- **It often agrees with the teams.** Before 508 real green flag stops, the team's choice was within a quarter of a place of the model's best option 60% of the time. That doesn't show who was right.
+It beat the running order in 36 of 40 races, by 0.41 places a car (95% interval 0.31 to 0.53). Its chances roughly mean what they say: cars given a 70% to 90% chance of a podium got one 83% of the time. It expects slightly too many stops, 0.80 more a car against 0.71 in reality.
+
+The stand-in for your car is believable. Given the team's own stops in 451 real drives, its finish time was typically 3.7 seconds out, and its place was within one in 71%. That is a kind test, because most of its laps are real ones.
+
+Before 508 real green flag stops, the team's choice was within a quarter of a place of the model's best option 60% of the time. That doesn't show who was right.
 
 [Full notes and code](live-race).
 
@@ -68,7 +68,7 @@ I tested this on 36 dry races from 2023 and 2024, each season forecast from the 
 | Both | 1.45 | says 12% | 0.072 |
 | What happened | | 10% | |
 
-**It knows much better who is about to stop, and it doesn't matter by the flag.** The current version cried wolf twice as often as it should. Fixing that left the finishing order no better (0.01 places worse, 95% interval 0.03 worse to 0.004 better). Nearly every car stops sooner or later, so moving a stop by a few laps changes little by the end.
+It knows much better who is about to stop, and by the flag that makes no difference. The current version cried wolf twice as often as it should. Fixing that left the finishing order no better (0.01 places worse, 95% interval 0.03 worse to 0.004 better). Nearly every car stops sooner or later, so moving a stop by a few laps changes little by the end.
 
 So the page still runs the current version. Both are frozen for 2027, where the joined one gets a fair chance to prove me wrong. [Full notes and code](live-race).
 
@@ -137,9 +137,9 @@ What helped most was not a better tyre or overtaking model, but knowing who is q
 | Starting grid | 2.41 | 1.95 | |
 | Same stops as the last race there | | | 23 |
 
-- **It beats the grid only slightly.** The gain was 0.16 places on the new races, but the interval (-0.03 to 0.34) includes no gain. Over all 40 it was 0.17 (0.04 to 0.31).
-- **Practice did not help.** Long runs in practice got no weight in the best mix, in any of three seasons. Teams don't say how much fuel they carry.
-- **Neither did a late drop in tyre grip.** Measured overtaking made things worse until recent form was added, and still adds nothing clear.
+It beats the grid only slightly. The gain was 0.16 places on the new races, but the interval (-0.03 to 0.34) includes no gain. Over all 40 it was 0.17 (0.04 to 0.31).
+
+Long runs in practice did not help, and got no weight in the best mix in any of three seasons. Teams don't say how much fuel they carry. A late drop in tyre grip did not help either. Measured overtaking made things worse until recent form was added, and still adds nothing clear.
 
 **One stop or two?** A [second page](../../docs/stops/index.html) lets you set the tyre wear, the lap and the gaps around you. As a yes or no answer it barely beats always saying one stop: 25 right against 24, over 39 races. What it adds is how sure to be. When it gave two stops under a 20% chance, 10 of 12 races were one-stops.
 
@@ -169,15 +169,15 @@ This part has not been checked against real races. IMSA's terms restrict using i
 
 [Full notes, inputs and code](endurance).
 
-## How I built it
+## Putting the pieces together
 
-1. **One decision at a time.** Each question above was its own project first, with its own test. The control room came last and joins them.
-2. **One engine, two uses.** The browser and the backtest run the same file, so the version I tested is the version you see.
-3. **Give every plan the same luck.** Plans meet the same safety cars and retirements, so the difference between two of them comes from the plans.
-4. **Guard against hindsight.** A replay can easily peek at the future. Tests rewrite the rest of the race and check that the advice stays the same.
-5. **Test on later seasons.** Settings came from 2023 and 2024, then were tried on 2025 and 2026. Several parts reused those later races, so they are new to each model but not to me.
+Each question above was its own project first, with its own test. The control room came last and joins them. The browser and the backtest run the same file, so the version I tested is the version you see.
 
-## Problems I ran into
+Every plan meets the same safety cars and retirements, so the difference between two of them comes from the plans. A replay can easily peek at the future, so tests rewrite the rest of the race and check that the advice stays the same.
+
+Settings came from 2023 and 2024, then were tried on 2025 and 2026. Several parts reused those later races, so they are new to each model but not to me.
+
+## What went wrong
 
 ### The upgrades made the simulator worse
 
@@ -207,14 +207,14 @@ The notes for each part list the rest.
 
 ## Limits
 
-- **Rivals don't react to you.** They drive the race they really drove. A real rival would answer your stop.
-- **Dry races only.** Weather, red flags and team orders are left out.
-- **Tyre wear is a straight line,** and every new set is treated as fresh. The data doesn't show which sets a team had left.
-- **It knows only the usual tyre rule,** at least two types in a dry race. Two 2025 races were stricter: [Monte Carlo required three sets](https://www.formula1.com/en/latest/article.explained-what-is-the-new-two-stop-rule-for-the-monaco-grand-prix-and-how.1qropbdmR05S3BqgYsHtpE.html), and [Lusail allowed no set more than 25 laps](https://www.williamsf1.com/articles/307a7087-7f0c-48ef-be67-a3cb8112c68d/the-qatar-gp-25-lap-tyre-limit-explained). The control room lets you break both.
-- **Safety cars are an average chance,** the same at every circuit.
-- **Teams choose when to stop,** so the undercut results are not a fair sample. One exchange is typically 1.6 seconds away from the prediction.
-- **It replays past races.** OpenF1 closes free access while a session is running.
-- **Nobody has tested the screens with users,** so nothing here shows that they help anyone decide.
+- Rivals don't react to you. They drive the race they really drove. A real rival would answer your stop.
+- Dry races only. Weather, red flags and team orders are left out.
+- Tyre wear is a straight line, and every new set is treated as fresh. The data doesn't show which sets a team had left.
+- It knows only the usual tyre rule, at least two types in a dry race. Two 2025 races were stricter: [Monte Carlo required three sets](https://www.formula1.com/en/latest/article.explained-what-is-the-new-two-stop-rule-for-the-monaco-grand-prix-and-how.1qropbdmR05S3BqgYsHtpE.html), and [Lusail allowed no set more than 25 laps](https://www.williamsf1.com/articles/307a7087-7f0c-48ef-be67-a3cb8112c68d/the-qatar-gp-25-lap-tyre-limit-explained). The control room lets you break both.
+- Safety cars are an average chance, the same at every circuit.
+- Teams choose when to stop, so the undercut results are not a fair sample. One exchange is typically 1.6 seconds away from the prediction.
+- It replays past races. OpenF1 closes free access while a session is running.
+- Nobody has tested the screens with users, so nothing here shows that they help anyone decide.
 
 ## Next steps
 

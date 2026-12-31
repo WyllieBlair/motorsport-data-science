@@ -23,6 +23,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.model_selection import GroupShuffleSplit
 
+from racelab.charts import BLUE, DARK, GRID, INK, PAPER
 from racelab.phishing import Wording, fit, load_curated, load_plens, without_copies, words
 
 HERE = Path(__file__).parent
@@ -30,7 +31,6 @@ DATA, RESULTS, DOCS = HERE / "data", HERE / "results", HERE.parents[1] / "docs"
 EACH = 6000  # messages taken from each kind in each collection, so no collection swamps the rest
 LATE = 2020  # phishing from this year on is held back while the settings are chosen
 ALARM, CAREFUL = 0.01, 0.05  # share of ordinary mail, from a collection the model never saw, that each level may flag
-NAVY, DARK, WHITE, ACCENT, GRID = "#111111", "#404040", "#ffffff", "#ed2024", "#dedede"
 SITE_FIGURE = DOCS / "assets" / "phishing-detector.png"
 LEAST = 8  # known words needed before the wording is judged
 KEYWORDS = set("verify account password suspended urgent click login confirm security update bank expire limited unusual "
@@ -190,18 +190,18 @@ def plot(development: pd.DataFrame, results: pd.DataFrame, path: Path) -> None:
                        "ordinary": ("Real, 2021 to 2026", "Written by a program")}.items():
         for name in sets:
             rows[kind, name] = [table[kind, name, "Model"], table[kind, name, "Keyword rule"]]
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4.4), facecolor=WHITE, layout="constrained")
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.4), facecolor=PAPER, layout="constrained")
     titles = {"phishing": "Phishing caught (more is better)", "ordinary": "Honest mail flagged (less is better)"}
     for ax, (kind, title) in zip(axes, titles.items()):
         names = [name for k, name in rows if k == kind]
         for i, name in enumerate(names):
-            for value, shift, colour, label in zip(rows[kind, name], (-0.19, 0.19), (ACCENT, DARK), ("The model", "Counting warning words")):
+            for value, shift, colour, label in zip(rows[kind, name], (-0.19, 0.19), (BLUE, DARK), ("The model", "Counting warning words")):
                 ax.barh(i + shift, 100 * value, 0.36, color=colour, label=label if i == 0 else None)
-                ax.text(100 * value + 1.5, i + shift, f"{100 * value:.0f}%", va="center", color=NAVY, fontsize=10)
-        ax.set(xlim=(0, 115), yticks=range(len(names)), yticklabels=names, xticks=[0, 50, 100], xticklabels=["0%", "50%", "100%"], facecolor=WHITE)
+                ax.text(100 * value + 1.5, i + shift, f"{100 * value:.0f}%", va="center", color=INK, fontsize=10)
+        ax.set(xlim=(0, 115), yticks=range(len(names)), yticklabels=names, xticks=[0, 50, 100], xticklabels=["0%", "50%", "100%"], facecolor=PAPER)
         ax.set_ylim(3.6, -0.6)
-        ax.set_title(title, loc="left", fontsize=12, fontweight="bold", color=NAVY)
-        ax.tick_params(colors=NAVY, length=0, labelsize=10)
+        ax.set_title(title, loc="left", fontsize=12, fontweight="bold", color=INK)
+        ax.tick_params(colors=INK, length=0, labelsize=10)
         ax.grid(axis="x", color=GRID)
         ax.set_axisbelow(True)
         ax.spines[:].set_visible(False)

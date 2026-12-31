@@ -23,8 +23,6 @@ REPO = "https://github.com/WyllieBlair/motorsport-data-science"
 SITE_URL = "https://wyllieblair.github.io/motorsport-data-science/"
 STATUSES = ["First results", "In progress", "Planned"]
 WORK_STAGES = ["Idea", "Planned", "Building", "Testing", "Finished"]  # for the Working on sections
-ALWAYS_OPEN = {"The answer", "Why it matters", "Results", "Method", "How it works", "Limits", "Sources"}  # sections of a project page
-LAST = {"How I built it", "Problems I ran into", "Next steps", "Sources", "Reproduce it"}
 ACTIVE_TAGS = {"script", "style", "iframe", "object", "embed", "form", "base", "meta", "link", "svg", "math"}
 REQUIRED = {"title", "order", "question", "status"}
 SIDES = ("motorsport", "security")
@@ -66,8 +64,8 @@ def load_projects(side: str = "motorsport") -> list[dict]:
             raise ValueError(f"{name}: status must be one of {', '.join(STATUSES)}")
         if side == "motorsport" and project.get("stage") not in STAGES:
             raise ValueError(f"{name}: stage must be one of {', '.join(STAGES)}")
-        if project["status"] == "First results" and not {"finding", "row", "plain", "card"} <= project.keys():
-            raise ValueError(f"{name} has results, so it needs a card, a finding, a row and a plain summary")
+        if project["status"] == "First results" and not {"finding", "plain", "card"} <= project.keys():
+            raise ValueError(f"{name} has results, so it needs a card, a finding and a plain summary")
         if "image" in project and "alt" not in project:
             raise ValueError(f"{name}: the image needs alt text")
         if unknown := set(project.get("terms", [])) - glossary.keys():
@@ -135,10 +133,13 @@ class SafetyCheck(HTMLParser):
                 raise ValueError(f"{self.name} may not use the address {value} in {key}")
 
 
-def render_readme(folder: Path) -> tuple[str, list[dict]]:
-    """The README as HTML without its title and question, plus its sections."""
+def render_readme(folder: Path, opening: str = "") -> tuple[str, list[dict]]:
+    """The README as HTML without its title and its question or opening line, plus its sections."""
     text = (folder / "README.md").read_text(encoding="utf-8")
     text = re.sub(r"\A# .+\n+(\*\*Question:\*\*.+\n+)?", "", text)
+    if opening and not text.startswith(opening):
+        raise ValueError(f"{folder.name}/README.md should start with the opening line in project.json")
+    text = text.removeprefix(opening).lstrip()
     converter = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc"])
     html = converter.convert(text)
     check = SafetyCheck(f"{folder.name}/README.md")
@@ -159,30 +160,50 @@ def render_readme(folder: Path) -> tuple[str, list[dict]]:
     return html, converter.toc_tokens
 
 
-def fold(html: str) -> str:
-    """Leave the sections most people want open, and fold the rest under their headings."""
+def fold(html: str, leave: set[str]) -> str:
+    """Leave the named sections open, and fold the rest under their headings, which keeps a page short on a phone."""
     start, *parts = re.split(r"(?=<h2 )", html)
-    names = [unescape(re.sub("<.+?>", "", part.partition("</h2>")[0])) for part in parts]
-    first = next((i for i, name in enumerate(names) if name not in ALWAYS_OPEN), -1)  # what was found
-    if "Results" in names or names[first] in LAST:
-        first = -1
-    for i, (name, part) in enumerate(zip(names, parts)):
-        if name not in ALWAYS_OPEN and i != first:
-            heading, _, rest = part.partition("</h2>")
+    for i, part in enumerate(parts):
+        heading, _, rest = part.partition("</h2>")
+        if heading_of(part) not in leave:
             parts[i] = f'<details class="part"><summary>{heading}</h2></summary>{rest}</details>\n'
     return start + "".join(parts)
 
 
-def plain_first(html: str, sections: list[dict], plain: str) -> tuple[str, list[dict]]:
-    """Open a project page in everyday words: what it does, why it matters, then the answer. The README keeps its own order."""
+def heading_of(part: str) -> str:
+    return unescape(re.sub("<.+?>", "", part.partition("</h2>")[0]))
+
+
+def arrange(html: str, sections: list[dict], project: dict) -> tuple[str, list[dict]]:
+    """Open a project page in everyday words, then with whatever the project shows best. The README keeps its own order.
+
+    `first` in project.json is "picture" for the main picture or the name of a section. Without it the page goes on to
+    why the project matters, which is the README's first section, and then the answer. `open` names the sections left open.
+    """
     answer, *parts = re.split(r"(?=<h2 )", html)
-    why = [part for part in parts if part.startswith('<h2 id="why-it-matters"')]
-    rest = [part for part in parts if part not in why]
-    answer = re.sub(r"\A<p><strong>Answer:</strong> (.)", lambda first: f"<p>{first[1].upper()}", answer)
-    html = (f'<p class="plain"><strong>What it does</strong> {escape(plain)}</p>\n{"".join(why)}'
-            f'<h2 id="the-answer">The answer</h2>\n{answer}{"".join(rest)}')
-    first = [s for s in sections if s["id"] == "why-it-matters"]
-    return html, [*first, {"id": "the-answer", "name": "The answer"}, *(s for s in sections if s not in first)]
+    parts = {heading_of(part): part for part in parts}
+    name = "In short" if "<strong>In short:</strong>" in answer else "The answer"
+    answer = re.sub(r"\A<p><strong>(?:Answer|In short):</strong> (.)", lambda letter: f"<p>{letter[1].upper()}", answer)
+    first, leave, picture = project.get("first"), {*project.get("open", ()), "Limits", "Sources"}, ""
+    if unknown := leave - parts.keys() - {"Limits", "Sources"}:
+        raise ValueError(f"{project['slug']}: no section is called {', '.join(sorted(unknown))}")
+    if first == "picture":
+        picture = re.search(r'<p><a class="zoom.+?</p>\n', answer, re.S)[0]
+        answer = answer.replace(picture, "", 1)
+    short = (name, f'<h2 id="{slug(name)}">{name}</h2>\n{answer}')
+    why = next(part for part in parts.items() if part[0] != first)
+    if first in (None, "picture"):
+        top = [short, why] if picture else [why, short]
+    else:
+        top = [(first, parts[first]), short, why]
+    order = dict(top) | {name: part for name, part in parts.items() if name not in dict(top)}
+    html = f'<p class="plain"><strong>What it does</strong> {escape(project["plain"])}</p>\n{picture}{"".join(order.values())}'
+    ids = {unescape(s["name"]): s for s in sections} | {name: {"id": slug(name), "name": name}}
+    return fold(html, leave | dict(top).keys()), [ids[name] for name in order]
+
+
+def slug(name: str) -> str:
+    return name.lower().replace(" ", "-")
 
 
 def definitions(words: list[str]) -> str:
@@ -210,39 +231,6 @@ def tool_links(project: dict, root: str) -> list[tuple[str, str]]:
 def opens(words: str) -> str:
     """The name of a tool inside a button. Names that start with initials, such as CAN, keep their capitals."""
     return f"Open {words[0].lower() + words[1:] if words[1:2].islower() else words}"
-
-
-def sentence(text: str) -> str:
-    return f"{text[0].upper()}{text[1:].rstrip('.')}."
-
-
-def row(project: dict, root: str, level: int = 3) -> str:
-    """One project in a list: its name, what it asks, its key number and a link to try it."""
-    result = project.get("row", {})
-    links = "".join(f'<a class="try" href="{escape(url)}">{escape(words)}</a>' for url, words in tool_links(project, root))
-    evidence = (f'<p class="figure"><b>{escape(result["figure"])}</b> <span>{escape(result["measure"].rstrip("."))}.'
-                f'<small>{escape(sentence(result["basis"]))}</small></span></p>' if result else f'<p class="figure"><small>{project["status"]}</small></p>')
-    return (f'<li data-about="{escape(" ".join([project.get("plain", ""), *project.get("terms", [])]))}">'
-            f'<div><h{level}><a href="{root}projects/{project["slug"]}/">{escape(project["title"])}</a></h{level}>'
-            f'<p class="asks">{escape(project["question"])}</p></div>{evidence}{f"<p class='tries'>{links}</p>" if links else ""}</li>')
-
-
-def stage_id(stage: str) -> str:
-    return stage.lower().replace(" ", "-")
-
-
-def project_list(projects: list[dict], root: str) -> str:
-    """Every project on one side of the site, the motorsport ones in the order of a race weekend."""
-    if not projects:
-        return '<p class="empty">None yet.</p>'
-    groups = []
-    for stage in dict.fromkeys(p.get("stage", "") for p in projects):
-        inside = [p for p in projects if p.get("stage", "") == stage]
-        name = f'<header><h3>{stage}</h3><p>{STAGES[stage]}</p></header>\n' if stage else ""
-        rows = "\n".join(row(p, root, 4 if stage else 3) for p in inside)
-        groups.append(f'<section class="board group"{f' id="{stage_id(stage)}"' if stage else ""}>{name}'
-                      f'<ol class="rows">{rows}</ol></section>')
-    return "\n".join(groups)
 
 
 def working_on(side: str, root: str, folder: Path = TEMPLATES) -> str:
@@ -368,15 +356,12 @@ def moved_projects(projects: list[dict]) -> dict[str, str]:
 
 def project_page(projects: list[dict], index: int) -> str:
     project, root = projects[index], "../../"
-    body, sections = render_readme(project["folder"])
+    body, sections = render_readme(project["folder"], project.get("opening", ""))
     body = body.replace("</p>", "</p>\n" + terms(project.get("terms", [])), 1)  # after the answer
     if "plain" in project:
-        body, sections = plain_first(body, sections, project["plain"])
-    body = fold(body)
+        body, sections = arrange(body, sections, project)
     stage = project.get("stage", "")
-    result = project.get("row")
-    reading = (f'<p class="reading"><b>{escape(result["figure"])}</b><span>{escape(sentence(result["measure"]))}'
-               f'<small>{escape(sentence(result["basis"]))}</small></span></p>' if result else f'<p class="reading">{project["status"]}</p>')
+    status = "" if project["status"] == "First results" else f'<p class="basis">{project["status"]}</p>'
     actions = "".join(f'<a class="button" href="{escape(url)}">{escape(opens(words))}</a> ' for url, words in tool_links(project, root))
     folder = project["folder"].relative_to(ROOT).as_posix()
     actions += f'<a class="button quiet" href="{REPO}/tree/main/{folder}">Code on GitHub</a>'
@@ -388,9 +373,9 @@ def project_page(projects: list[dict], index: int) -> str:
                          f'<small>{label}</small>{escape(other["title"])}</a>')
     content = fill(
         "project.html", root=root, name=escape(project["title"]),
-        question=escape(project["question"]), body=body, actions=actions, pager="\n".join(pager),
-        reading=reading, list=root + LISTS[project["side"]],
-        crumb=f' / <a href="{root}#{stage_id(stage)}">{stage}</a>' if stage else "",
+        lead=escape(project.get("opening", project["question"])), body=body, actions=actions, pager="\n".join(pager),
+        status=status, list=root + LISTS[project["side"]],
+        crumb=f' / <a href="{root}#{slug(stage)}">{stage}</a>' if stage else "",
         contents="\n".join(f'<li><a href="#{s["id"]}">{s["name"]}</a></li>' for s in sections),
     )
     return page(

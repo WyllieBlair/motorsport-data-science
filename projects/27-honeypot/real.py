@@ -19,6 +19,8 @@ from attacks import GOALS, OUTCOMES, goals, shared_passwords, visits
 from cyberlab import read_day
 from decoy_shell import Shell
 
+from racelab.charts import DARK, INK, PAPER
+
 HERE = Path(__file__).parent
 RESULTS = HERE / "results"
 FIGURE = HERE.parents[1] / "docs" / "assets" / "honeypot-attacks.png"
@@ -27,7 +29,6 @@ FIGURE = HERE.parents[1] / "docs" / "assets" / "honeypot-attacks.png"
 WRITING, FIRST_TEST, SECOND_TEST = ["2019-06-15", "2019-08-15", "2019-09-15"], ["2019-10-15", "2019-11-15", "2019-12-15"], ["2020-01-15", "2020-02-15"]
 COMMON = 100  # addresses that must have tried a password before it is listed
 BOT = "/var/tmp/.var03522123"  # a file only one program is known to write
-INK, DARK = "#111111", "#404040"
 
 
 def kind(command: str) -> str:
@@ -76,7 +77,7 @@ def plot(outcomes: list[dict], path: Path = FIGURE) -> None:
         ax.spines[:].set_visible(False)
         ax.tick_params(length=0, colors=INK, labelsize=11)
     axes[0].invert_yaxis()
-    fig.savefig(path, dpi=200, facecolor="white")
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 

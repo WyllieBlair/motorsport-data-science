@@ -1,10 +1,11 @@
 """Draw a narrow copy of each chart for phones, with the same code and saved results as the wide one.
 
-Run it after any project's results change. The copies go to docs/assets/phone/, and
+With --wide it redraws the wide charts instead, which is quicker than running every project after a
+change to their look (src/racelab/charts.py). Run it after any project's results change. The copies go to docs/assets/phone/, and
 build_site.py shows them on small screens. Charts that need more than the saved
 results are only drawn with --download, and the rest scroll sideways on a phone.
 
-Usage: python scripts/phone_charts.py [--download]
+Usage: python scripts/phone_charts.py [--download] [--wide]
 """
 
 import argparse
@@ -81,6 +82,7 @@ def project(folder: str, script: str = "run.py"):
     """A project's script as a module, and a reader for its saved results."""
     path = PROJECTS / folder / script
     sys.path.insert(0, str(path.parent))
+    sys.modules.pop("run", None)  # another project's script of the same name
     spec = importlib.util.spec_from_file_location(f"{script[:-3]}_{re.sub(r'[^a-z0-9]', '_', folder)}", path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -88,7 +90,7 @@ def project(folder: str, script: str = "run.py"):
     return module, lambda name, **kwargs: pd.read_csv(path.parent / "results" / f"{name}.csv", **kwargs)
 
 
-def from_results() -> None:
+def from_results(narrow: bool = True) -> None:
     run, read = project("01-results-database")
     run.plot(read("1-titles-changed-by-dropped-scores"), run.SITE_FIGURE)
 
@@ -124,7 +126,8 @@ def from_results() -> None:
     run, read = project("09-what-makes-a-lap-fast/lap-time-simulation")
     table = read("sensitivity")
     run.plot_wing(table, run.ASSETS / "lap-time-simulation.png")
-    run.LABELS = {name: label.replace("downforce", "down-\nforce").replace(" ", "\n") for name, label in run.LABELS.items()}
+    if narrow:
+        run.LABELS = {name: label.replace("downforce", "down-\nforce").replace(" ", "\n") for name, label in run.LABELS.items()}
     run.plot_sensitivity(table, run.ASSETS / "lap-time-sensitivity.png")
     run.plot_grip(read("grip"), run.ASSETS / "lap-time-grip.png")
 
@@ -176,26 +179,31 @@ def from_results() -> None:
     run, read = project("27-honeypot", "real.py")
     run.plot(read("real-outcomes").to_dict("records"))
 
+    run, read = project("24-car-network-attacks")
+    run.chart(read("attacks"), run.ROOT / "docs" / "assets" / "car-network-attacks.png", phone=narrow)
 
-def from_downloads() -> None:
+
+def from_downloads(narrow: bool = True) -> None:
     run, _ = project("21-comparing-laps/qualifying")
     session, rows = run.tm.load_session(2024, "Monza")
     run.plot_example(session, next(r for r in rows if r["Kind"] == "Front two"), "Monza", 2024,
-                     run.ASSETS / "qualifying-telemetry.png", narrow=True)
+                     run.ASSETS / "qualifying-telemetry.png", narrow=narrow)
 
     run, read = project("09-what-makes-a-lap-fast/racing-line")
     years = pd.read_csv(run.CAR / "validation.csv", index_col="Circuit")["Year"]
     car = run.Car(**read("car", index_col="Property")["Value"])
     circuit = run.carfit.load("Hungaroring", years["Hungaroring"])
     _, offsets = run.solve(circuit, car)
-    run.plot_corner(circuit, offsets, car, run.ASSETS / "racing-line.png", narrow=True)
+    run.plot_corner(circuit, offsets, car, run.ASSETS / "racing-line.png", narrow=narrow)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--download", action="store_true", help="also draw the charts that need data downloaded")
-    download = parser.parse_args().download
-    go_narrow()
-    from_results()
-    if download:
-        from_downloads()
+    parser.add_argument("--wide", action="store_true", help="redraw the wide charts, not the narrow ones")
+    asked = parser.parse_args()
+    if not asked.wide:
+        go_narrow()
+    from_results(narrow=not asked.wide)
+    if asked.download:
+        from_downloads(narrow=not asked.wide)

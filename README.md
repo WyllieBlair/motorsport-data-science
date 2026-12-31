@@ -61,16 +61,19 @@ OpenF1's data is licensed CC BY-NC-SA 4.0, for non-commercial use. One race and 
 
 Each project's page is made from its own folder, so projects can be worked on separately:
 
-- `project.json` holds the project's row in the list of projects: `title`, `order`, `stage`, `question` and `status` (`Planned`, `In progress` or `First results`). `stage` is the part of a race weekend it belongs to: `Setting up the car`, `Qualifying`, `The race` or `After the flag`.
-- Once there is a result, add `finding` (a sentence or two, shown when the page is shared) and `row`: one key `figure`, its `measure`, and its `basis`, which is what it was tested on. The numbers in `figure` must also be in the README's answer, the `finding` or the `alt` text. Add `image` (a file in `docs/`), `alt` (its description) and, if there is an interactive page in `docs/`, `demo`.
+- `project.json` describes the project: `title`, `order`, `stage`, `question` and `status` (`Planned`, `In progress` or `First results`). `stage` is the part of a race weekend it belongs to: `Setting up the car`, `Qualifying`, `The race` or `After the flag`.
+- Once there is a result, add `finding` (a sentence or two, shown when the page is shared). Add `image` (a file in `docs/`), `alt` (its description) and, if there is an interactive page in `docs/`, `demo`.
 - `order` is the project's place within its stage, strongest first.
 - `side` set to `security` puts a project on the cyber security side. It then needs no `stage`, and `order` is its place in that side's list.
 - `replaces` keeps old links working when projects are combined. It lists each old page's name with the section of this page that took its place, and the build puts a redirect at the old address.
 - `archived` set to `true` takes a project off the site and keeps its folder. Links to it then go to GitHub.
 - `card` is one or two sentences, up to about 150 characters, on what the project is. It is the summary on the homepages.
-- `plain` is two to four sentences in everyday words, for someone who knows neither racing nor data science. It opens the project's page as "What it does". The build then moves the README's "Why it matters" section above the answer, so every page starts in plain English and gets more technical as it goes. End the README with a short `## Sources` list.
+- `plain` is two to four sentences in everyday words, for someone who knows neither racing nor data science. It opens the project's page as "What it does", so every page starts in plain English and gets more technical as it goes. End the README with a short `## Sources` list.
+- `opening` is a finding or a scene to show under the title in place of the question. Start the README with the same line, and its answer with `**In short:**`.
+- `first` is what the page shows first, so that each project leads with what it does best: `picture` for its main picture, or the name of a section. Without it, the page goes on to the README's first section, which says why the project matters, and then the answer.
+- `open` names the sections left open. The others fold under their headings, which keeps pages short on a phone. `Limits` and `Sources` are always open.
 - `terms` lists words to explain at the top of the project's page. Their meanings are in `scripts/templates/glossary.json`.
-- `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. Include `How I built it` and `Problems I ran into`, using only problems that really happened. Relative links and images are adjusted for the site. `Why it matters`, `Results`, `Method` and `Limits` stay open on the page, with the first section of findings, and the others fold under their headings.
+- `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. The first says why the project matters. Say how it was built and what went wrong, using only problems that really happened, under whatever headings fit the project. Every page has `Limits`. Relative links and images are adjusted for the site.
 
 The site is laid out like a forum: projects are grouped into boards, and each project page reads like a tutorial with the rest of its board beside it. The motorsport side has a short homepage and one page listing every project, `/projects/`. The cyber security side does both on `/security/`. Each homepage has a decision for the visitor to make. Its numbers come from a real run of the control room or the operations centre, and are written by hand in `home.html` and `security.html`, so check them again if either model changes.
 
@@ -92,7 +95,7 @@ Each interactive page has its own folder in `docs/`. When you add one, describe 
 
 The links at the top right switch between motorsport and cyber security. The marker under the chosen side slides across, using the browser's own page transitions, so no script is needed. Both homepages are made from `scripts/templates/home.html`.
 
-The built pages (`docs/index.html`, `docs/projects/` and `docs/security/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`. The look is brutalist: slabs of concrete grey stacked with gaps, wide heavy type, and no lines, rounded corners or shadows. Pages to read are light. Tools and the cyber security homepage are dark. Any block can switch with the class `paper` or `dark`. Headings and key figures use Archivo, cut to its widest, text uses Geist, and data uses Geist Mono, so digits line up.
+The built pages (`docs/index.html`, `docs/projects/` and `docs/security/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`. The look is brutalist: slabs of concrete grey stacked with gaps, wide heavy type, and no lines, rounded corners or shadows. Pages to read are light. Tools and the cyber security homepage are dark. Any block can switch with the class `paper` or `dark`. Headings use Archivo, cut to its widest, text uses Geist, and data uses Geist Mono, so digits line up.
 
 Blue marks what is chosen now and what can be pressed. Every other colour is kept for data, and each one means the same thing on every page. The names are at the top of `site.css`:
 
@@ -107,7 +110,7 @@ Blue marks what is chosen now and what can be pressed. Every other colour is kep
 
 The motorsport homepage is a map of Interlagos with a project at each corner, then the work under way. A project lights up when the car is within 1.3 seconds of its corner, or when a visitor points at it. The track and its edges come from the TUM racetrack database. The car on it and a check on the shape come from OpenF1 car positions. `scripts/home_circuit.mjs` measures all of it and prints how well the two sources agree, and `scripts/home_screen.py` draws it. The cyber security homepage is laid out like a network capture, and each project needs a `kind` in its `project.json` for the Type column. Movement stops when a visitor pauses it or asks their device for less motion.
 
-Charts are saved with a white background. Pictures of the interactive pages are screenshots, so take them again when the look changes.
+Charts take their colours and typeface from `src/racelab/charts.py`: blue for what the chart is about, near black for what it is compared with, and grey for anything else. After changing it, run `python scripts/phone_charts.py --wide` and then again without `--wide`. Text on the site comes in six sizes, `--t1` to `--t6` in `site.css`. Pictures of the interactive pages are screenshots, so take them again when the look changes.
 
 ## Licence
 
@@ -117,4 +120,4 @@ The code is under the [MIT licence](LICENSE), so you can reuse it if you keep th
 
 Timing data comes through [OpenF1](https://openf1.org), and historical results from [Jolpica F1](https://github.com/jolpica/jolpica-f1) (CC BY-NC-SA 4.0). Supercars results come from [Wikipedia](https://en.wikipedia.org/wiki/Supercars_Championship) (CC BY-SA 4.0). The circuit outline on the site is drawn from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). Trackside footage is from the [RACECAR dataset](https://github.com/linklab-uva/RACECAR_DATA) (CC BY-NC 4.0). Car network traffic is from the [ROAD](https://zenodo.org/records/10462796) and [CAN-MIRGU](https://archive.ics.uci.edu/dataset/1035/can-mirgu) datasets (both CC BY 4.0). Vulnerability records come from the [CVE Program](https://www.cve.org) ([terms](https://www.cve.org/Legal/TermsOfUse)), © The MITRE Corporation, and the exploited list from [CISA](https://github.com/cisagov/kev-data) (CC0). Past attack predictions are [EPSS](https://www.first.org/epss) scores from FIRST. The phishing detector learned from the [Phishing Email Curated Datasets](https://zenodo.org/records/8339691) (CC BY 4.0). This is an independent student project, not associated with Formula 1, Supercars or any team.
 
-The fonts are Geist and Geist Mono ([licence](docs/assets/geist-license.txt)) and Archivo ([licence](docs/assets/archivo-license.txt)), all under the SIL Open Font License.
+The fonts are Geist (also in `src/racelab/fonts/`, for charts) and Geist Mono ([licence](docs/assets/geist-license.txt)) and Archivo ([licence](docs/assets/archivo-license.txt)), all under the SIL Open Font License.

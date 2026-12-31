@@ -39,8 +39,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from racelab.charts import BLUE, GREY, GRID, INK, MUTED, PAPER
 from racelab import isolate, sensors
-from run import ALLOWED, INK, LIMIT, MUTED, SETTING
+from run import ALLOWED, LIMIT, SETTING
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "which-sensor.png"
@@ -247,8 +248,8 @@ def plot(table: pd.DataFrame, path: Path) -> None:
     for ax, sensor in zip(axes, isolate.SENSORS):
         rows = table[(table["Sensor"] == sensor) & (table["Share"] == 0.05)]
         at = np.arange(len(rows))
-        bars = [(-0.2, "VoteRightIn60", "#ed2024", "Earlier check, then a simple vote"),
-                (0.2, "RightIn60", "#404040", "Kalman filters")]
+        bars = [(-0.2, "VoteRightIn60", GREY, "Earlier check, then a simple vote"),
+                (0.2, "RightIn60", BLUE, "Kalman filters")]
         if sensor == "Position":  # the earlier check never looks at it
             bars = [(0, *bars[1][1:])]
         for offset, column, colour, label in bars:
@@ -260,14 +261,14 @@ def plot(table: pd.DataFrame, path: Path) -> None:
         ax.set_title(f"{sensor} fails", loc="left", fontsize=11, color=INK)
         ax.set_xlim(0, 1.08)
         ax.xaxis.set_major_formatter(lambda x, _: f"{x:.0%}")
-        ax.grid(axis="x", color="#e5e2ee", lw=0.8)
+        ax.grid(axis="x", color=GRID, lw=0.8)
         ax.set_axisbelow(True)
         ax.spines[:].set_visible(False)
         ax.tick_params(length=0, colors=INK)
     axes[-1].set_xlabel("Faults put down to the right sensor within a minute", color=MUTED)
     fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center", ncols=2, frameon=False,
                labelcolor=INK)
-    fig.savefig(path, dpi=200, facecolor="white")
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 

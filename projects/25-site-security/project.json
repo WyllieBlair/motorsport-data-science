@@ -8,10 +8,7 @@
   "plain": "I attacked a copy of this website to see what would break. Almost everything failed, and I fixed the few things that didn't. The most useful find was in how the site is published, where one bad outside package could have changed every page.",
   "status": "First results",
   "finding": "After the fixes, all 315 attacks on a copy of this site fail, up from 310. Publishing it now relies on 1 outside package instead of 26.",
-  "row": {
-    "figure": "315 of 315",
-    "measure": "attacks fail after the fixes, up from 310",
-    "basis": "Tested on 14 pages of a local copy, in a real browser"
-  },
-  "terms": ["Content security policy", "Injection", "Package", "Fingerprint"]
+  "terms": ["Content security policy", "Injection", "Package", "Fingerprint"],
+  "first": "What I found and fixed",
+  "open": ["All 315 attacks"]
 }

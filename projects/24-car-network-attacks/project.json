@@ -6,15 +6,12 @@
   "card": "Learns a road car's normal network traffic, then flags fake messages by their timing, their values and whether the rest of the car agrees.",
   "question": "Can a car tell when someone is faking its messages?",
   "status": "First results",
-  "row": {
-    "figure": "196 of 200",
-    "measure": "attacks caught when fakes were added, against 39 of 200 when they replaced the real messages",
-    "basis": "A second car, with attacks added by code"
-  },
   "plain": "The computers in a car share one network, and they believe every message on it. I built a detector that learns what normal traffic looks like, then listens for messages that come too often, say something impossible, or don't fit what the rest of the car is saying. It caught every recorded attack I tried on one car, but it still raises too many false alarms to use on a real one.",
   "finding": "Fake messages added to a car's network were caught in 196 of 200 trials on a second car. When they replaced the real sender's messages, only 39 of 200 were caught. False alarms came every three to six minutes.",
   "image": "assets/car-network-attacks.png",
   "alt": "Which of three checks caught each recorded attack. Timing caught all 16 recordings with added fakes but only 1 of 13 where fakes replaced real messages. Range missed every reverse light attack. The agreement check caught all 13 replacements.",
   "demo": "fool-the-car/",
-  "terms": ["CAN bus", "Sender", "Decision tree", "False alarm"]
+  "terms": ["CAN bus", "Sender", "Decision tree", "False alarm"],
+  "opening": "Any computer on a car's network can claim to be the brakes, and the others will believe it.",
+  "open": ["Results", "False alarms"]
 }

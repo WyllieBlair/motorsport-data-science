@@ -15,6 +15,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from racelab.charts import BLUE, DARK, GRID, INK, PAPER
 from racelab import openf1
 from racelab.undercut import MAX_WAIT, exchanges, fit_model
 
@@ -23,7 +24,6 @@ SWAPS = 5000  # resamples of whole races, for the intervals
 
 HERE = Path(__file__).parent
 ASSETS = HERE.parents[2] / "docs" / "assets"
-NAVY, DARK, WHITE, ACCENT, GRID = "#111111", "#404040", "#ffffff", "#ed2024", "#dedede"
 
 
 def season(year: int) -> pd.DataFrame:
@@ -81,48 +81,48 @@ def score(model, past: pd.DataFrame, table: pd.DataFrame) -> dict:
 
 
 def style(ax) -> None:
-    ax.set_facecolor(WHITE)
+    ax.set_facecolor(PAPER)
     ax.grid(axis="y", color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
-    ax.tick_params(length=0, colors=NAVY)
+    ax.tick_params(length=0, colors=INK)
 
 
 def plot_gain(table: pd.DataFrame, model, path: Path) -> None:
-    fig, ax = plt.subplots(figsize=(8, 5), layout="constrained", facecolor=WHITE)
+    fig, ax = plt.subplots(figsize=(8, 5), layout="constrained", facecolor=PAPER)
     style(ax)
-    ax.axhline(0, color=NAVY, lw=1)
+    ax.axhline(0, color=INK, lw=1)
     jitter = np.random.default_rng(0).uniform(-0.16, 0.16, len(table))
     ax.scatter(table["Wait"] + jitter, table["TyreGain"], s=20, color=DARK, alpha=0.35, lw=0,
                label="One exchange")
     waits = np.arange(1, MAX_WAIT + 1)
-    ax.plot(waits, model.tyre_gain(waits), color=ACCENT, lw=3, zorder=3, label="Model")
+    ax.plot(waits, model.tyre_gain(waits), color=BLUE, lw=3, zorder=3, label="Model")
     for wait in waits:
         ax.annotate(f"{model.tyre_gain(wait):.1f} s", (wait, model.tyre_gain(wait)), xytext=(0, 14),
-                    textcoords="offset points", ha="center", fontsize=11, fontweight="bold", color=NAVY,
-                    bbox={"facecolor": WHITE, "edgecolor": "none", "pad": 1.5})
+                    textcoords="offset points", ha="center", fontsize=11, fontweight="bold", color=INK,
+                    bbox={"facecolor": PAPER, "edgecolor": "none", "pad": 1.5})
     ax.set_xticks(waits)
-    ax.set_xlabel("Laps the rival waited before stopping", color=NAVY)
-    ax.set_ylabel("Seconds gained by stopping first\n(with equal time in the pit lane)", color=NAVY)
-    fig.legend(loc="outside upper left", ncols=2, frameon=False, labelcolor=NAVY)
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+    ax.set_xlabel("Laps the rival waited before stopping", color=INK)
+    ax.set_ylabel("Seconds gained by stopping first\n(with equal time in the pit lane)", color=INK)
+    fig.legend(loc="outside upper left", ncols=2, frameon=False, labelcolor=INK)
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 
 def plot_success(groups: pd.DataFrame, path: Path) -> None:
-    fig, ax = plt.subplots(figsize=(8, 4.2), layout="constrained", facecolor=WHITE)
+    fig, ax = plt.subplots(figsize=(8, 4.2), layout="constrained", facecolor=PAPER)
     style(ax)
     x = np.arange(len(groups))
     ax.bar(x - 0.2, 100 * groups["Worked"], width=0.38, color=DARK, label="Worked")
-    ax.bar(x + 0.2, 100 * groups["Chance"], width=0.38, color=ACCENT, label="Model's chance")
+    ax.bar(x + 0.2, 100 * groups["Chance"], width=0.38, color=BLUE, label="Model's chance")
     for i, row in enumerate(groups.itertuples()):
-        ax.text(i - 0.2, 100 * row.Worked + 1.5, f"{100 * row.Worked:.0f}%", ha="center", color=NAVY)
-        ax.text(i + 0.2, 100 * row.Chance + 1.5, f"{100 * row.Chance:.0f}%", ha="center", color=NAVY)
+        ax.text(i - 0.2, 100 * row.Worked + 1.5, f"{100 * row.Worked:.0f}%", ha="center", color=INK)
+        ax.text(i + 0.2, 100 * row.Chance + 1.5, f"{100 * row.Chance:.0f}%", ha="center", color=INK)
     ax.set_xticks(x, [f"{g}\n{n} tries" for g, n in zip(groups.index, groups["Tries"])])
     ax.set_yticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
-    ax.set_xlabel("Gap to the car ahead, one lap before stopping", color=NAVY)
-    fig.legend(loc="outside upper left", ncols=2, frameon=False, labelcolor=NAVY)
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+    ax.set_xlabel("Gap to the car ahead, one lap before stopping", color=INK)
+    fig.legend(loc="outside upper left", ncols=2, frameon=False, labelcolor=INK)
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 

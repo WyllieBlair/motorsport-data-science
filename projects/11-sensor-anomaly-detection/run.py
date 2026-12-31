@@ -13,13 +13,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from racelab.charts import BLUE, DARK, GREY, GRID, INK, MUTED, PAPER
 from racelab.sensors import (FAULTS, METHODS, NEEDED, alarms, calibrate, calibrate_apart, checks, combined, delays,
                              gear_ratios, monitored, telemetry, unusual, usual_speed)
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "sensor-anomaly.png"
-INK, MUTED = "#111111", "#666666"
-COLOURS = {"Simple limits": "#ed2024", "Engine check": "#7FB0BA", "Both together": "#404040"}
+COLOURS = {"Simple limits": GREY, "Engine check": DARK, "Both together": BLUE}
 # One car from each of eight teams. The 2025 races were not looked at until every choice was final.
 SETTING = {"year": 2024, "drivers": [1, 4, 16, 63, 14, 10, 22, 23],
            "circuits": ["Catalunya", "Suzuka", "Sakhir", "Monza", "Hungaroring", "Austin", "Spielberg",
@@ -75,12 +75,12 @@ def plot(table: pd.DataFrame, path: Path) -> None:
     ax.set_xlim(0, 1.08)
     ax.xaxis.set_major_formatter(lambda x, _: f"{x:.0%}")
     ax.set_xlabel("Faults caught within a minute", color=MUTED)
-    ax.grid(axis="x", color="#e5e2ee", lw=0.8)
+    ax.grid(axis="x", color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
     ax.tick_params(length=0, colors=INK)
     ax.legend(loc="lower center", bbox_to_anchor=(0.45, 1), ncols=3, frameon=False, labelcolor=INK)
-    fig.savefig(path, dpi=200, facecolor="white")
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 

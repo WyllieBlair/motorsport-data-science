@@ -1,14 +1,14 @@
 # Sensor anomaly detection
 
-**Question:** how quickly can a failing sensor be caught without false alarms?
+A speed sensor starts to read 5% low. Simple limits almost never notice.
 
-**Answer:** a car's speed sensor can be checked against its engine. Added to simple limits, that typically caught a stuck sensor in 3 seconds, a 5% error in 18 and a slow drift in 31, in a season it had never seen. Simple limits alone missed almost all of the last two. The cost was one false alarm per car in about every five races, twice the target.
+**In short:** A car's speed sensor can be checked against its engine. Added to simple limits, that typically caught a stuck sensor in 3 seconds, a 5% error in 18 and a slow drift in 31, in a season it had never seen. Simple limits alone missed almost all of the last two. The cost was one false alarm per car in about every five races, twice the target.
 
 ![Share of faults caught within a minute](../../docs/assets/sensor-anomaly.png)
 
 [Break a sensor yourself](../../docs/sensor-check/index.html).
 
-## Why it matters
+## The cost of a bad reading
 
 A failing sensor can end a race or hide a real fault. Too many false alarms are just as harmful, because engineers stop listening.
 
@@ -30,11 +30,11 @@ Typical (median) seconds until the alarm:
 
 For spikes, both together caught 83% within two minutes, against 93% for simple limits alone.
 
-## Did separate levels help?
+## Separate alarm levels
 
-Yes, in speed. With both checks together, against one set of levels from the same 2024 races:
+Slow laps and racing laps get their own alarm levels, which made the checks quicker. With both checks together, against one set of levels from the same 2024 races:
 
-| | One set of levels | Separate levels |
+| Measure | One set of levels | Separate levels |
 |---|---|---|
 | Stuck sensor, typical seconds | 5.5 | 3.3 |
 | Spikes caught within two minutes | 33% | 83% |
@@ -67,11 +67,11 @@ On ten 2025 races the project had never used, the new method named a sensor in 2
 
 ### How it works
 
-1. **Three opinions.** Speed comes from the speed sensor, from the engine and gear, and from the distance between positions.
-2. **A Kalman filter** tracks the car's likely speed. It weighs each reading by how noisy that sensor usually is.
-3. **Ten filters run side by side.** One assumes every sensor is healthy. Each of the others assumes that one sensor is failing in one way: off by an amount that changes slowly, wrong now and then, or giving nothing but nonsense.
-4. **The best explanation wins.** Evidence adds up for whichever assumption predicts the readings best. The alarm goes off when it is strong enough, and a sensor is named once it is well ahead of the other two.
-5. **The speed is not lost.** The winning filter corrects for the bad sensor or ignores it, so its own speed can stand in.
+1. Three opinions. Speed comes from the speed sensor, from the engine and gear, and from the distance between positions.
+2. A Kalman filter tracks the car's likely speed. It weighs each reading by how noisy that sensor usually is.
+3. Ten filters run side by side. One assumes every sensor is healthy. Each of the others assumes that one sensor is failing in one way: off by an amount that changes slowly, wrong now and then, or giving nothing but nonsense.
+4. The best explanation wins. Evidence adds up for whichever assumption predicts the readings best. The alarm goes off when it is strong enough, and a sensor is named once it is well ahead of the other two.
+5. The speed is not lost. The winning filter corrects for the bad sensor or ignores it, so its own speed can stand in.
 
 Each car's gear ratios, the delay between its two data feeds and the roughness of its data are learned from the opening laps. The filters also allow for tyres changing size as they wear.
 
@@ -95,15 +95,15 @@ At the planned setting the filters raised 29 false alarms in 76 car races, again
 | Position stuck | Not covered | 5.8 | 5.8 |
 | Position drops to zero | Not covered | 4.9 | 4.9 |
 
-- **Obvious faults are still best left to simple limits.** They catch a stuck or dead speed sensor sooner.
-- **The two work well together.** When the earlier check raised the alarm and the filters only named the sensor, 99% of names were right with no extra false alarms. The simple vote was right 86% of the time.
-- **The replacement speed is useful.** With the speed sensor reading 5% low, it was typically 1.7 km/h out instead of 10. With the sensor stuck or dead, it was about 8 km/h out.
+Obvious faults are still best left to simple limits, which catch a stuck or dead speed sensor sooner. The two work well together. When the earlier check raised the alarm and the filters only named the sensor, 99% of names were right with no extra false alarms. The simple vote was right 86% of the time.
+
+The filters also give a speed to use in place of the bad one. With the speed sensor reading 5% low, it was typically 1.7 km/h out instead of 10. With the sensor stuck or dead, it was about 8 km/h out.
 
 ### Where it fails
 
-- **Small errors.** At 3% low, the filters named the speed sensor within a minute only 25% of the time, against 55% for the earlier check and vote. At 2% neither is any use, and at the planned setting most of the few names given were wrong.
-- **Random spikes in engine speed** are almost never caught. Position faults that drift or spike are mostly missed too.
-- **2026 races.** At the planned setting 93% of names were right, but there were 59 false alarms in 41 car races, against 26 for the earlier check.
+- Small errors: at 3% low, the filters named the speed sensor within a minute only 25% of the time, against 55% for the earlier check and vote. At 2% neither is any use, and at the planned setting most of the few names given were wrong.
+- Random spikes in engine speed are almost never caught. Position faults that drift or spike are mostly missed too.
+- 2026 races: at the planned setting 93% of names were right, but there were 59 false alarms in 41 car races, against 26 for the earlier check.
 
 ### The first test failed
 
@@ -111,23 +111,23 @@ An earlier version was tested on 14 other races. It named the right sensor, but 
 
 ## Method
 
-1. **Use one sensor to check another.** In a given gear, road speed is a fixed multiple of engine speed. The multiples are learned from each car's opening laps, and a gear is only trusted once it has 200 good samples.
-2. **Watch for five signs:**
+1. Use one sensor to check another. In a given gear, road speed is a fixed multiple of engine speed. The multiples are learned from each car's opening laps, and a gear is only trusted once it has 200 good samples.
+2. Watch for five signs:
     - Simple limits: an impossible jump in speed, or a reading that stays frozen.
     - Engine check: a gap between speed and engine over a few seconds, a small lasting bias, or many scattered bad samples.
-3. **Allow for quirks in the data.** The gear is reported slightly late and the match breaks down under braking, so the check waits two samples and skips braking.
-4. **Use separate alarm levels for unusual running.** Slow laps, and moments just after a low gear, get their own levels. A reading that stays frozen is normal at the pit lane speed limit, but suspicious at racing speed.
-5. **Set the alarm levels** on 89 car races from twelve 2024 rounds, allowing each method the same number of false alarms: one per ten car races.
+3. Allow for quirks in the data. The gear is reported slightly late and the match breaks down under braking, so the check waits two samples and skips braking.
+4. Use separate alarm levels for unusual running. Slow laps, and moments just after a low gear, get their own levels. A reading that stays frozen is normal at the pit lane speed limit, but suspicious at racing speed.
+5. Set the alarm levels on 89 car races from twelve 2024 rounds, allowing each method the same number of false alarms: one per ten car races.
 
 Every check uses only the past, so it could run live.
 
-## How I built it
+## Finding a second opinion
 
-1. **Find a second opinion.** One sensor alone cannot say that it reads 5% low. The engine can, because the gears tie its speed to the road speed.
-2. **Real laps, added faults.** Public data has no list of sensor failures. I took real telemetry and broke it with code, so the moment of failure is known to the sample.
-3. **Give every method the same budget.** Any check looks quick if it may cry wolf. Alarm levels were set so that each method was allowed the same number of false alarms, which makes the times comparable.
-4. **Never look ahead.** A test changes the later samples and checks that the earlier warnings stay the same.
-5. **Rebuild it for the browser.** The interactive page runs its own copy of the checks. A test compares it with the Python version, and they agree to within one sample.
+One sensor alone cannot say that it reads 5% low. The engine can, because the gears tie its speed to the road speed.
+
+Public data has no list of sensor failures, so I took real telemetry and broke it with code. That way the moment of failure is known to the sample. Any check looks quick if it may cry wolf, so every method was allowed the same number of false alarms, which makes the times comparable. A test changes the later samples and checks that the earlier warnings stay the same.
+
+The interactive page runs its own copy of the checks. A test compares it with the Python version, and they agree to within one sample.
 
 ## Problems I ran into
 
@@ -167,7 +167,7 @@ Many 2026 false alarms are not the method's mistake. At Suzuka the feed often re
 
 ## Limits
 
-- **Added faults are cleaner than real ones.**
+- Added faults are cleaner than real ones.
 - The check in the interactive page cannot tell which sensor has failed. The filters can, but they are not in the page yet.
 - The filters assume that only one sensor fails at a time, and that the reported gear is right.
 - Public telemetry has about four samples a second. A team sees far more, and could react faster.
