@@ -1,3 +1,4 @@
+import { slide } from '../assets/motion.js';
 import { make, option } from '../assets/openf1.js';
 import { realLineup, swap, weekends } from './engine.js';
 
@@ -19,7 +20,7 @@ function draw(focus) {
     $('headline').textContent = `${now[0].name} and the ${car(now[0].seat)} come out quickest.`;
     $('why').textContent = `They have the best race pace on ${percent(now[0].quickest).toLowerCase()} of weekends. Cars differ far more than drivers, so try a front runner in a slow car.`;
   }
-  $('order').replaceChildren(...now.map((d, i) => {
+  slide($('order'), () => $('order').replaceChildren(...now.map((d, i) => {
     const row = make('tr', d.seat.id === real[d.id] ? '' : 'moved'), bar = make('span', 'span'), then = make('u'), line = make('i'), dot = make('b'), cell = make('td');
     const at = p => `${100 * (p - 1) / (n - 1)}%`, moved = was[d.id].rank - rank(d.id);
     line.style.left = at(d.low); line.style.right = `calc(100% - ${at(d.high)})`; dot.style.left = at(d.mean); then.style.left = at(was[d.id].mean);
@@ -27,8 +28,9 @@ function draw(focus) {
     cell.append(make('span', '', `${place(d.low)} to ${place(d.high)}`), bar);
     row.append(make('td', 'num', place(i + 1)), make('td', '', d.name), make('td', '', car(d.seat)), make('td', 'num', d.mean.toFixed(1)), cell,
       make('td', 'num', percent(d.quickest)), make('td', `num ${moved > 0 ? 'time-gained' : moved < 0 ? 'time-lost' : ''}`, moved ? `${moved > 0 ? 'Up' : 'Down'} ${Math.abs(moved)}` : 'Same'));
+    row.dataset.key = d.id;
     return row;
-  }));
+  })));
 }
 
 async function start() {

@@ -4,7 +4,7 @@ In 1988 Alain Prost scored more points than Ayrton Senna, and lost the title.
 
 **In short:** Every F1 race since 1950 is in one SQL database, so a question that spans seasons takes one query. Season points rebuilt from individual race results match the official table for 1,563 of 1,566 scoring drivers since 1950, and for 675 of 690 constructors since 1958. Every difference is explained below. It also holds 640,000 lap times. Only two titles, in 1964 and 1988, went to a driver who had been outscored.
 
-![Two titles decided by dropped scores](../../docs/assets/results-database.png)
+![Two titles decided by dropped scores](../../docs/assets/results-database.png "Dark is the points that counted and blue is the points dropped. The champion is on the left.")
 
 ## Why I built it
 

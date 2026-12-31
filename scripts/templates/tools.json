@@ -101,7 +101,7 @@
     "name": "Sensor fault test",
     "steps": [
       "Choose how the speed sensor should go wrong, and when.",
-      "Press \"Inject fault\".",
+      "Press \"Break the sensor\".",
       "See how long the fault stays hidden before the alarm sounds."
     ],
     "words": ["Telemetry", "False alarm"]

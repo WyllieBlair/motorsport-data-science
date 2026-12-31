@@ -49,7 +49,7 @@ The corner is braked for twice. In every session, the quickest lap started the f
 
 These are the middle values of the other laps, against the quickest lap. The quickest laps were 1 to 2 km/h *slower* in the middle of the corner, but got the car pointed at the exit sooner.
 
-![Speed, pedals, steering, time lost and line through Acque Minerali](../../../docs/assets/driving-style-corner.png)
+![Speed, brake, throttle and time lost through Acque Minerali](../../../docs/assets/driving-style-corner.png)
 
 ### Was it ABS?
 

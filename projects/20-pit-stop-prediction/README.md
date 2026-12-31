@@ -4,7 +4,7 @@
 
 **Answer:** often enough to be useful. When it warned that a car would stop within three laps, it was right 34% of the time on 2025 and 2026 races it had never seen. A rule based on tyre age was right 19% of the time with the same number of warnings, and guessing would manage 8%.
 
-![The chance of a pit stop for every car on every lap of the 2026 Mexico City Grand Prix, with the real stops marked](../../docs/assets/pit-stop-prediction.png)
+![The chance of a pit stop for every car on every lap of the 2026 Mexico City Grand Prix, with the real stops marked](../../docs/assets/pit-stop-prediction.png "Darker means the model expects a stop soon. A good forecast turns dark just before each blue dot.")
 
 Each row is a car, and darker means a stop looks more likely. This race was picked by a rule, not for looking good: the model's gain over the tyre age rule was the middle one of all 44 test races. The gap after lap 42 is a red flag, when tyres can be changed for free.
 
@@ -16,7 +16,7 @@ An [undercut](../23-control-room/README.md#what-is-stopping-first-worth) works o
 
 It beats all three, and by more than luck. Every method was tested on the same 47,509 laps from 44 races:
 
-![Share of warnings that were right for four methods](../../docs/assets/pit-stop-prediction-scores.png)
+![Share of warnings that were right for four methods](../../docs/assets/pit-stop-prediction-scores.png "Longer is better. Each bar is how many of 100 warnings were followed by a stop.")
 
 | Method | Warnings right, 2025 | Warnings right, 2026 | Log loss, both |
 |---|---|---|---|

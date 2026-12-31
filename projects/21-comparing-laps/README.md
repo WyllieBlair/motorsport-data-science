@@ -45,7 +45,7 @@ The first five rows treat 475 pairs of real laps as the truth, add realistic tim
 
 Teammates drive the same type of car, so where one gains on the other says something about driving. I compared them 1,151 times, over 62 dry qualifying sessions from 2023 to 2025.
 
-![Share of the gap between teammates and of lap time in four speed bands](../../docs/assets/qualifying-telemetry-season.png)
+![Share of the gap between teammates and of lap time in four speed bands](../../docs/assets/qualifying-telemetry-season.png "Where blue is longer than grey, teammates differ more than the time spent there would explain.")
 
 | Part of the lap | Share of lap time | Share of the gap | 95% interval |
 |---|---|---|---|
@@ -58,7 +58,7 @@ The share below 220 km/h was 71% in 2023, 70% in 2024 and 60% in 2025.
 
 Between the front two on the grid, who often drive different cars, 21% of the gap was above 280 km/h. That fits cars differing in power and drag, but the interval runs from 10% to 34%, so it is only a hint.
 
-![Speed, running gap and circuit map for Norris and Piastri at Monza in 2024](../../docs/assets/qualifying-telemetry.png)
+![Speed, running gap and circuit map for Norris and Piastri at Monza in 2024](../../docs/assets/qualifying-telemetry.png "In the lower graph, Norris is ahead above zero and Piastri is ahead below it. The map shows where each of them gained.")
 
 At Monza in 2024, 0.109 seconds separated the front two. Piastri was ahead for much of the lap, and Norris won pole in the last two corners.
 
@@ -66,7 +66,7 @@ At Monza in 2024, 0.109 seconds separated the front two. Piastri was ahead for m
 
 A gain that a driver makes at every circuit is a habit. One that shows up in Q1 and Q3 of the same weekend, but not at the next race, belongs to that circuit or set-up. One that never repeats is a mistake, a gust of wind or a measuring error.
 
-![How much of the differences between teammates repeats, and the two strengths that held up across weekends](../../docs/assets/qualifying-telemetry-habits.png)
+![How much of the differences between teammates repeats, and the two strengths that held up across weekends](../../docs/assets/qualifying-telemetry-habits.png "Two thirds of what separates teammates belongs to one lap only. The small dark bar is the part that repeats every weekend.")
 
 | How often it repeats | Share of the differences |
 |---|---|

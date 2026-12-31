@@ -1,4 +1,7 @@
+import { drawIn } from '../assets/motion.js';
 import { LIMITS, between, buildLap, highlights, nearest, placeAt, shares, stateAt, stretches, timeAt } from './engine.js';
+
+const NAMES = { NOR: 'Lando Norris', RUS: 'George Russell', SAI: 'Carlos Sainz', VER: 'Max Verstappen' };
 
 const REACH = 8; // g from the middle to the edge of the force diagram
 const TRAIL = 1.5; // seconds of force shown behind the dot
@@ -39,7 +42,8 @@ function drawForce() {
   const svg = $('force');
   clear(svg);
   svg.setAttribute('viewBox', `${-REACH - 0.6} ${-REACH - 0.6} ${2 * REACH + 1.2} ${2 * REACH + 1.2}`);
-  force = { most: draw('circle', { class: 'most' }, svg) };
+  force = { most: draw('circle', { class: 'most' }, svg), words: draw('text', { class: 'way' }, svg) };
+  force.words.textContent = 'Most grip';
   for (let g = 2; g <= REACH; g += 2) {
     draw('circle', { class: 'ring', r: g }, svg);
     if (g < REACH) draw('text', { x: 0.12, y: g - 0.14 }, svg).textContent = `${g} g`;
@@ -99,7 +103,10 @@ function update() {
   force.arrow.setAttribute('d', `M0 0L${-now.side} ${-now.push}`);
   force.dot.setAttribute('cx', -now.side);
   force.dot.setAttribute('cy', -now.push);
-  force.most.setAttribute('r', Math.min(now.most, REACH));
+  const most = Math.min(now.most, REACH);
+  force.most.setAttribute('r', most);
+  force.words.setAttribute('x', 0.6 * most + 0.2);
+  force.words.setAttribute('y', -0.8 * most - 0.2);
   cursor.setAttribute('x1', plot.x(place));
   cursor.setAttribute('x2', plot.x(place));
   const [title, text] = SAYS[now.limit];
@@ -162,13 +169,14 @@ async function show(file) {
   $('message').hidden = true;
   $('map').hidden = false;
   const minutes = Math.floor(lap.seconds / 60);
-  $('lap').textContent = `${lap.driver}, pole position in ${lap.year}, ${minutes}:${(lap.seconds - 60 * minutes).toFixed(3).padStart(6, '0')}`;
+  $('lap').textContent = `${NAMES[lap.driver] ?? lap.driver}, pole position in ${lap.year}, ${minutes}:${(lap.seconds - 60 * minutes).toFixed(3).padStart(6, '0')}`;
   $('place').max = lap.n - 1;
   place = 0;
   drawMap();
   drawForce();
   drawSpeed();
   drawKey();
+  drawIn($('speed'));
   go(highlights(lap)[1].place);
 }
 

@@ -31,6 +31,7 @@ SHORT = {"CarriedIn": "Speed\ncarried in", "BrakingPoint": "Lift and\nbrake poin
          "Response": "Car's\nresponse", "Release": "Brake\nrelease", "Rolling": "Coasting", "Throttle": "Throttle",
          "Distance": "Longer\nline", "Lost": "Total"}
 FIRST_TOUCH = (300, 120)  # metres before Acque Minerali's slowest point that hold its first touch of the brake
+SMALL = 0.05  # seconds: smaller causes are shown by colour alone
 AROUND = 60  # metres shown either side of a corner's braking and exit
 
 
@@ -60,12 +61,13 @@ def plot_overview(laps, places: pd.DataFrame, table: pd.DataFrame, names: list[s
     typical = 3.6 * np.median(speeds, axis=0)
     style(top)
     top.plot(distance / 1000, typical, color=DARK, lw=2)
-    for c in places.itertuples():
-        top.annotate(c.Corner, (c.Slowest / 1000, np.interp(c.Slowest, distance, typical)), xytext=(0, -14),
+    for c, before, after in zip(places.itertuples(), [-9999, *places["Slowest"]], [*places["Slowest"][1:], 9999]):
+        aside = 6 * (int(c.Slowest - before < 200) - int(after - c.Slowest < 200))  # two close corners step apart
+        top.annotate(c.Corner, (c.Slowest / 1000, np.interp(c.Slowest, distance, typical)), xytext=(aside, -14),
                      textcoords="offset points", ha="center", color=INK, fontweight="bold")
     top.set_ylim(typical.min() - 0.18 * np.ptp(typical))
     top.set_xlim(0, distance[-1] / 1000)
-    top.set_title("Typical speed, km/h, with corners numbered", loc="left", color=INK, fontsize=11)
+    top.set_title("Typical speed, km/h. Each dip is a corner", loc="left", color=INK, fontsize=11)
     top.set_xlabel("Distance round the lap, km", color=INK)
 
     slower = table[table["Gap"] > 0]
@@ -79,84 +81,79 @@ def plot_overview(laps, places: pd.DataFrame, table: pd.DataFrame, names: list[s
         low.scatter(group.groupby("Corner")["Lost"].mean(), y, marker=marker, color=colour, s=60, edgecolor=PAPER,
                     zorder=3, label=f"{session} ({count} laps)")
     low.axvline(0, color=INK, lw=1)
-    low.set_title("Average seconds lost to the quickest lap of the same session", loc="left", color=INK, fontsize=11)
+    low.set_title("Seconds lost in each corner, against my quickest lap that day", loc="left", color=INK, fontsize=11)
     low.set_yticks(y, [f"{n}  {name}" for n, name in enumerate(names, 1)])
     low.set_ylim(len(lost) - 0.5, -0.5)
-    low.legend(frameon=False, labelcolor=INK, ncols=4, loc="upper center", bbox_to_anchor=(0.5, -0.06))
+    fig.legend(*low.get_legend_handles_labels(), frameon=False, labelcolor=INK, ncols=4, loc="outside lower left")
     fig.suptitle(title, color=INK, fontweight="bold", x=0.01, ha="left")
     finish(fig, path, made_up)
 
 
-def plot_corner(laps, traces, corner, brake_point: float, title: str, path: Path, made_up: bool) -> None:
-    """Every lap's inputs through one corner, with the quickest lap picked out."""
+def plot_corner(laps, traces, corner, brake_point: float, path: Path, made_up: bool) -> None:
+    """The quickest lap through one corner, against the middle and the usual spread of the others."""
     brake_point = 0 if np.isnan(brake_point) else brake_point
     low = max(corner.Slowest - brake_point - AROUND, 0)
     high = min(corner.Slowest + 2 * AROUND + 40, corner.End)
-    count = 6 if traces else 4
-    fig, axes = plt.subplots(count, 1, figsize=(10, 2 * count), sharex=True, layout="constrained", facecolor=PAPER)
-    panels = (("speed", 3.6, "Speed, km/h"), ("brake", 100, "Brake, %"), ("throttle", 100, "Throttle, %"),
-              ("steering", np.degrees(1), "Steering wheel, degrees"))
+    panels = [("speed", 3.6, "Speed, km/h"), ("brake", 100, "Brake, percent"), ("throttle", 100, "Throttle, percent")]
+    count = len(panels) + bool(traces)
+    fig, axes = plt.subplots(count, 1, figsize=(10, 2.1 * count), sharex=True, layout="constrained", facecolor=PAPER)
     best = min(laps, key=lambda lap: lap.seconds)
-    others = [lap for lap in laps if lap is not best]
-    for ax, (channel, scale, label) in zip(axes, panels):
+    at = np.arange(low, high)
+
+    def panel(ax, others, quickest, label: str) -> None:
         style(ax)
-        for lap in others:
-            ax.plot(lap.distance - corner.Slowest, scale * getattr(lap, channel), color=DARK, lw=1, alpha=0.4)
-        ax.plot(best.distance - corner.Slowest, scale * getattr(best, channel), color=BLUE, lw=2.4)
+        ax.fill_between(at - corner.Slowest, *np.percentile(others, [10, 90], axis=0), color=DARK, alpha=0.2, lw=0,
+                        label="Where most of them were")
+        ax.plot(at - corner.Slowest, np.median(others, axis=0), color=DARK, lw=2, label="My other laps, the middle one")
+        ax.plot(at - corner.Slowest, quickest, color=BLUE, lw=2.6, label="My quickest lap")
         ax.axvline(0, color=INK, lw=0.8, ls=":")
         ax.set_title(label, loc="left", color=INK, fontsize=11)
-        inside = [
-            scale * getattr(lap, channel)[(lap.distance >= low) & (lap.distance <= high)] for lap in [best, *others]
-        ]
-        bottom, top = min(map(np.min, inside)), max(map(np.max, inside))
-        ax.set_ylim(bottom - 0.06 * (top - bottom), top + 0.06 * (top - bottom))
+
+    for ax, (channel, scale, label) in zip(axes, panels):
+        read = [scale * np.interp(at, lap.distance, getattr(lap, channel)) for lap in laps]
+        others = [values for lap, values in zip(laps, read) if lap is not best]
+        panel(ax, others, next(values for lap, values in zip(laps, read) if lap is best), label)
     if traces:
         others, faster = traces
         start = int(corner.Start / breakdown.GRID)
-        inside = slice(max(int(low / breakdown.GRID), start), int(high / breakdown.GRID))
-        for ax, label in ((axes[4], "Time lost since the corner began, seconds"),
-                          (axes[5], "Metres to the left (+) or right (−) of the quickest lap's line")):
-            style(ax)
-            ax.axhline(0, color=BLUE, lw=2.4)
-            ax.axvline(0, color=INK, lw=0.8, ls=":")
-            ax.set_title(label, loc="left", color=INK, fontsize=11)
-        for lap in others:
-            behind = (lap.t - lap.t[start]) - (faster.t - faster.t[start])
-            axes[4].plot(lap.s[inside] - corner.Slowest, behind[inside], color=DARK, lw=1, alpha=0.6)
-            axes[5].plot(lap.s[inside] - corner.Slowest, breakdown.offset(lap, faster)[inside], color=DARK, lw=1,
-                         alpha=0.6)
+        behind = [(lap.t - lap.t[start]) - (faster.t - faster.t[start]) for lap in others]
+        panel(axes[-1], [np.interp(at, lap.s, b) for lap, b in zip(others, behind)], np.zeros(len(at)), "Seconds lost so far")
     axes[-1].set_xlim(low - corner.Slowest, high - corner.Slowest)
-    axes[-1].set_xlabel("Metres from the slowest point of the corner", color=INK)
-    axes[0].plot([], [], color=BLUE, lw=2.4, label="Quickest lap")
-    axes[0].plot([], [], color=DARK, lw=1, alpha=0.6, label="Other laps")
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper right", ncols=2, frameon=False,
-               labelcolor=INK)
-    fig.suptitle(title, color=INK, fontweight="bold", x=0.01, ha="left")
+    axes[-1].set_xlabel("Metres before (−) and after the slowest point of the corner, the dotted line", color=INK)
+    lines, words = axes[0].get_legend_handles_labels()
+    fig.legend(lines[::-1], words[::-1], loc="outside upper left", ncols=3, frameon=False, labelcolor=INK)
     finish(fig, path, made_up)
 
 
-def plot_causes(causes: pd.DataFrame, names: list[str], title: str, path: Path, made_up: bool) -> None:
-    """Average seconds lost to each cause in each corner. Every row adds up to its total."""
+def plot_causes(causes: pd.DataFrame, names: list[str], title: str, path: Path, made_up: bool, narrow: bool = False) -> None:
+    """Average seconds lost to each cause in each corner. The causes add up to the total."""
     shown = causes[list(SHORT)].to_numpy()
-    fig, ax = plt.subplots(figsize=(10, 5.6), layout="constrained", facecolor=PAPER)
+    corners = [f"{n}  {name}" for n, name in enumerate(names, 1)]
+    causes_named = [label.replace("\n", " ") if narrow else label for label in SHORT.values()]
+    if narrow:  # corners across the top by number, as there is no room for nine causes there
+        shown = shown.T
+    fig, ax = plt.subplots(figsize=(10, 6.4 if narrow else 5.6), layout="constrained", facecolor=PAPER)
     colours = shades(DARK, PALE, BLUE)
     limit = np.abs(shown).max()
-    ax.pcolormesh(np.arange(len(SHORT) + 1), np.arange(len(names) + 1), shown, cmap=colours, vmin=-limit, vmax=limit,
-                  edgecolor=PAPER, lw=3)
+    rows, columns = shown.shape
+    ax.pcolormesh(np.arange(columns + 1), np.arange(rows + 1), shown, cmap=colours, vmin=-limit, vmax=limit,
+                  edgecolor=PAPER, lw=1.5 if narrow else 3)
     for (row, column), value in np.ndenumerate(shown):
-        text = "0" if abs(value) < 0.005 else f"{value:+.2f}".replace("-", "−")
-        ax.text(column + 0.5, row + 0.5, text, ha="center", va="center", fontsize=10,
-                color=WHITE if value < -0.6 * limit else INK,
-                fontweight="bold" if column == len(SHORT) - 1 else "normal")
-    ax.axvline(len(SHORT) - 1, color=INK, lw=1.5)
-    ax.set_xticks(np.arange(len(SHORT)) + 0.5, SHORT.values())
-    ax.set_yticks(np.arange(len(names)) + 0.5, [f"{n}  {name}" for n, name in enumerate(names, 1)])
+        total = (row if narrow else column) == len(SHORT) - 1
+        if abs(value) >= SMALL or total:  # the colour is enough for the small ones
+            ax.text(column + 0.5, row + 0.5, f"{value:.2f}".replace("-", "−"), ha="center", va="center",
+                    fontsize=8.5 if narrow else 11, color=WHITE if abs(value) > 0.6 * limit else INK,
+                    fontweight="bold" if total else "normal")
+    (ax.axhline if narrow else ax.axvline)(len(SHORT) - 1, color=INK, lw=1.5)
+    ax.set_xticks(np.arange(columns) + 0.5, range(1, columns + 1) if narrow else causes_named)
+    ax.set_yticks(np.arange(rows) + 0.5, causes_named if narrow else corners)
     ax.xaxis.tick_top()
     ax.invert_yaxis()
     ax.tick_params(length=0, colors=INK)
     ax.spines[:].set_visible(False)
-    ax.set_xlabel("Average seconds against the quickest lap of the same session. Blue lost time and grey gained it.\n"
-                  "Read the braking columns together: arriving slower also means less braking is needed.", color=INK)
+    key = "Seconds against my quickest lap that day. Blue lost time and dark gained it."
+    ax.set_xlabel(f"{key}\nCorners: {', '.join(corners).replace('  ', ' ')}." if narrow
+                  else f"{key} Only {SMALL} or more is written.", color=INK)
     fig.suptitle(title, color=INK, fontweight="bold", x=0.01, ha="left")
     finish(fig, path, made_up)
 
@@ -307,8 +304,7 @@ def main() -> None:
     if names[worst] == "Acque Minerali":
         approach(sessions, corner).round(1).to_csv(results / "acque-minerali.csv")
     started = table.loc[(table["Corner"] == corner["Corner"]) & (table["Session"] == sessions[0]["Date"]), "BrakePoint"]
-    plot_corner(laps, traces, corner, started.max(), f"{title}: {names[worst]}, where most time is lost",
-                assets / "driving-style-corner.png", made_up)
+    plot_corner(laps, traces, corner, started.max(), assets / "driving-style-corner.png", made_up)
     print(about.round(2).to_string(index=False), lost.round(3).to_string(), corners.round(2).to_string(index=False),
           habits[(habits["Low"] * habits["High"]) > 0].round(3).to_string(index=False), sep="\n")
 

@@ -120,28 +120,34 @@ def plot_example(samples: pd.DataFrame, places: pd.DataFrame, slope: float, stra
     turned = np.degrees(lap["Wheel"] - straight) * way
     needed = np.degrees(slope * lap["Bend"]) * way
     fig, axes = plt.subplots(3, 1, figsize=(9.5, 7.6), sharex=True, layout="constrained", facecolor=PAPER,
-                             height_ratios=[2.2, 1, 1])
+                             height_ratios=[2.2, 1, 1.2])
     for ax in axes:
         style(ax)
-    top, pedals, grip = axes
-    top.plot(x, needed, color=INK, lw=2, ls="--", label="What the bend needs, driven gently")
-    top.plot(x, turned, color=DARK, lw=2.6, label="Where the wheel was")
-    top.fill_between(x, needed, turned, where=turned >= needed, color=DARK, alpha=0.25, interpolate=True, lw=0,
-                     label="Extra: front slipping more")
+    top, pedals, force = axes
+    top.plot(x, needed, color=INK, lw=2, ls="--", label="Steering this bend needs, driven gently")
+    top.plot(x, turned, color=DARK, lw=2.6, label="How far I turned the wheel")
     top.fill_between(x, needed, turned, where=turned < needed, color=BLUE, alpha=0.45, interpolate=True, lw=0,
-                     label="Less: rear slipping more")
+                     label="Less than it needs: the rear is slipping")
+    top.fill_between(x, needed, turned, where=turned >= needed, color=DARK, alpha=0.25, interpolate=True, lw=0,
+                     label="More than it needs: the front is slipping")
     top.set_title("Steering wheel, degrees", loc="left", color=INK, fontsize=11)
-    pedals.plot(x, 100 * lap["Throttle"], color=DARK, lw=2, label="Throttle")
-    pedals.plot(x, 100 * lap["Brake"], color=BLUE, lw=2, label="Brake")
+    pedals.plot(x, 100 * lap["Throttle"], color=DARK, lw=2)
+    pedals.plot(x, 100 * lap["Brake"], color=BLUE, lw=2)
     pedals.set_title("Pedals, percent", loc="left", color=INK, fontsize=11)
-    grip.plot(x, lap["Side"].abs(), color=INK, lw=2, label="Cornering")
-    grip.plot(x, lap["Ahead"], color=GREY, lw=2, label="Speeding up or slowing")
-    grip.set_title("Force, g", loc="left", color=INK, fontsize=11)
-    grip.set_xlabel(f"Metres from the slowest point of {EXAMPLE}", color=INK)
-    grip.set_xlim(x.min(), x.max())
-    for ax in axes:
-        ax.legend(frameon=False, labelcolor=INK, loc="upper left" if ax is top else "center left",
-                  bbox_to_anchor=None if ax is top else (1, 0.5), fontsize=9.5)
+    pedals.set_ylim(-5, 128)
+    pedals.set_yticks([0, 50, 100])
+    pedals.text(-48, 62, "Brake", color=BLUE, fontweight="bold")
+    pedals.text(80, 108, "Throttle", color=DARK, fontweight="bold")
+    force.plot(x, lap["Side"].abs(), color=DARK, lw=2)
+    force.plot(x, lap["Ahead"], color=BLUE, lw=2)
+    force.axhline(0, color=INK, lw=0.8)
+    force.set_title("Force, as a multiple of the car's weight", loc="left", color=INK, fontsize=11)
+    force.text(0, 2.25, "Turning", color=DARK, fontweight="bold")
+    force.text(-70, -1.15, "Slowing", color=BLUE, fontweight="bold")
+    force.set_ylim(-1.8, 2.8)
+    force.set_xlabel(f"Metres before (−) and after the slowest point of {EXAMPLE}", color=INK)
+    force.set_xlim(x.min(), x.max())
+    fig.legend(*top.get_legend_handles_labels(), loc="outside upper left", ncols=2, frameon=False, labelcolor=INK)
     fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
@@ -149,23 +155,31 @@ def plot_example(samples: pd.DataFrame, places: pd.DataFrame, slope: float, stra
 def plot_grip(samples: pd.DataFrame, path: Path) -> None:
     """Every sample as a point of sideways and lengthways force."""
     fig, ax = plt.subplots(figsize=(7.6, 6.6), layout="constrained", facecolor=PAPER)
+    fig.set_figheight(0.87 * fig.get_figwidth() + 0.9)  # the drawing is square, with its key above
     style(ax)
+    ax.grid(visible=False)
     shown = samples[samples["OnTrack"]].iloc[::3]
     ax.scatter(shown["Side"], shown["Ahead"], s=3, color=GRID, lw=0)
-    for phase in balance.PHASES:
-        rows = shown[shown["Phase"] == phase]
-        ax.scatter(rows["Side"], rows["Ahead"], s=3, color=COLOURS[phase], lw=0, alpha=0.5)
+    groups = {"Braking and turning": (["Braking"], BLUE), "Turning, off the pedals": (["Off the pedals"], GREY),
+              "Turning, on the throttle": (["Part throttle", "Full throttle"], DARK)}
+    for phases, colour in groups.values():
+        rows = shown[shown["Phase"].isin(phases)]
+        ax.scatter(rows["Side"], rows["Ahead"], s=3, color=colour, lw=0, alpha=0.5)
     angle = np.linspace(0, 2 * np.pi, 200)
-    for g in (1, 2):
-        ax.plot(g * np.cos(angle), g * np.sin(angle), color=INK, lw=1, ls=":")
-        ax.text(0, -g - 0.02, f"{g} g", color=INK, fontsize=11, fontweight="bold", ha="center", va="top")
+    for g, words in ((1, "The car's own weight"), (2, "Twice its weight")):
+        ax.plot(g * np.cos(angle), g * np.sin(angle), color=INK, lw=1.2, ls=":")
+        ax.text(0, -g - 0.03, words, color=INK, fontsize=10, fontweight="bold", ha="center", va="top",
+                bbox={"facecolor": PAPER, "alpha": 0.8, "lw": 0, "pad": 1})
+    for x, y, words, side in ((0, 1.2, "Speeding up", "center"), (0, -2.55, "Slowing down", "center"),
+                              (-2.5, 1.2, "Turning right", "left"), (2.5, 1.2, "Turning left", "right")):
+        ax.text(x, y, words, color=INK, ha=side, va="center")
     ax.set_aspect("equal")
-    ax.set_xlim(-2.4, 2.4)
-    ax.set_ylim(-2.2, 1.3)
-    ax.set_xlabel("Turning right          Sideways force, g          Turning left", color=INK)
-    ax.set_ylabel("Slowing          Lengthways force, g          Speeding up", color=INK)
-    handles = [plt.Line2D([], [], marker="o", ls="", ms=8, color=COLOURS[p], label=p) for p in balance.PHASES]
-    fig.legend(handles=handles, loc="outside upper left", ncols=4, frameon=False, labelcolor=INK)
+    ax.set_xlim(-2.5, 2.5)
+    ax.set_ylim(-2.7, 1.35)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    handles = [plt.Line2D([], [], marker="o", ls="", ms=8, color=colour, label=name) for name, (_, colour) in groups.items()]
+    fig.legend(handles=handles, loc="outside upper left", ncols=3, frameon=False, labelcolor=INK)
     fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 

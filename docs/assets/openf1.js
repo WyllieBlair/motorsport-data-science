@@ -71,6 +71,8 @@ export async function loadRace(key) {
 
 export const CLOSED = 'The data could not be loaded. OpenF1 is closed to free users while an F1 session is running, so it may work later. Reload the page to use a saved race.';
 export const fullName = car => (car?.full ?? car?.name ?? '').replace(/\p{Lu}{2,}/gu, w => w[0] + w.slice(1).toLowerCase());
+// The surname, which the source writes in capitals: "Max VERSTAPPEN" gives Verstappen.
+export const surname = car => fullName({ full: car?.full?.match(/\p{Lu}{2,}.*/u)?.[0] ?? car?.name });
 
 // Small helpers for building pages without markup in strings.
 export const make = (tag, cls, text) => {

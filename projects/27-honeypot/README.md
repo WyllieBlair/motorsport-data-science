@@ -47,7 +47,7 @@ I attacked it from the same computer. A watcher inside its process reported anyt
 
 I ran the same analysis on eight days of the public [CyberLab record](https://doi.org/10.5281/zenodo.3687527), from June 2019 to February 2020. It covers 59 honeypots at universities and companies, and 782,472 SSH visits from 12,589 addresses.
 
-![How far real visitors got](../../docs/assets/honeypot-attacks.png)
+![How far real visitors got](../../docs/assets/honeypot-attacks.png "The first graph counts every visit. The second counts each address once, however often it came back.")
 
 Each address counts once, by the furthest it got.
 

@@ -61,7 +61,8 @@ if(capture){
     const data=new TextEncoder().encode(part),wide=16;
     bytes.replaceChildren(...Array.from({length:Math.ceil(data.length/wide)},(_,r)=>{
       const some=[...data.slice(r*wide,(r+1)*wide)],line=document.createElement('span');
-      line.textContent=`${(r*wide).toString(16).padStart(4,'0')}  ${some.map(b=>b.toString(16).padStart(2,'0')).join(' ').padEnd(wide*3)} ${some.map(b=>b>31&&b<127?String.fromCharCode(b):'.').join('')}\n`;
+      const cell=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e},text=some.map(b=>b>31&&b<127?String.fromCharCode(b):'.').join('');
+      line.append(cell('i',(r*wide).toString(16).padStart(4,'0')),...Array.from({length:wide},(_,i)=>cell('i',some[i]?.toString(16).padStart(2,'0')??'')),cell('b',text));
       return line;
     }));
   };
@@ -93,7 +94,29 @@ if(!still){
       if(isIntersecting)arrive.unobserve(target);
     }
   });
-  for(const part of document.querySelectorAll('.tools,.ends>*,article.panel>:is(h2,.part,.scroll,p:has(img)),.pager a'))arrive.observe(part);
+  for(const part of document.querySelectorAll('.tools li,.ends>*,.packets~*,article.panel>:is(h2,.part,.scroll),.reading,.pager a'))arrive.observe(part);
+  // A chart is drawn from left to right the first time it comes into view.
+  const draw=new IntersectionObserver(all=>{
+    for(const{target,isIntersecting}of all)if(isIntersecting){
+      draw.unobserve(target);
+      target.animate({clipPath:['inset(0 100% 0 0)','inset(0)']},{duration:1100,easing:'cubic-bezier(.4,0,.2,1)'});
+    }
+  },{threshold:.15});
+  for(const chart of document.querySelectorAll('.chart-image img'))draw.observe(chart);
+  // On an interactive page the panels rise as the data arrives, and a new answer settles into place.
+  const watch=new MutationObserver(all=>{
+    for(const{target}of all)if(!target.hidden&&target.id!=='message')[...target.children].slice(0,6).forEach((e,i)=>e.animate({opacity:[0,1],translate:['0 16px','0 0']},{duration:450,delay:i*80,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+  });
+  for(const part of document.querySelectorAll('main>div[id][hidden]'))watch.observe(part,{attributeFilter:['hidden']});
+  for(const answer of document.querySelectorAll('main h2[aria-live]')){
+    let last=0,said=answer.textContent;
+    new MutationObserver(()=>{ // not when it says the same again, or while a slider is being dragged
+      if(answer.textContent===said)return;
+      said=answer.textContent;
+      const now=performance.now(),quiet=now-last>500;last=now;
+      if(quiet)answer.animate({opacity:[.2,1],translate:['0 6px','0 0']},{duration:300,easing:'ease-out'});
+    }).observe(answer,{childList:true,characterData:true,subtree:true});
+  }
 }
 
 // On a wide screen there is room for the contents of a project page to stay open.

@@ -99,19 +99,23 @@ def site_link(target: str, folder: Path) -> str:
 
 
 def image_link(match: re.Match) -> str:
-    """A chart that opens full size, with its shape given so the page does not jump as it loads."""
+    """A chart that opens full size, with its shape given so the page does not jump as it loads.
+
+    The picture's title, in quotes after its address in the README, tells a newcomer how to read it and goes underneath."""
     name = DOCS / "assets" / Path(match[1]).name
     size = ""
     if name.suffix == ".png" and name.exists():
         width, height = struct.unpack(">II", name.read_bytes()[16:24])
         size = f' width="{width}" height="{height}"'
-    image = f'{match[0].rstrip("/> ")}{size}>'
+    title = re.search(r' title="([^"]*)"', match[0])
+    image = f'{match[0].replace(title[0], "") if title else match[0]}'.rstrip("/> ") + f"{size}>"
+    reading = f'<small class="reading">{title[1]}</small>' if title else ""
     kind = "" if name.name in NOT_CHARTS else " chart-image"
     if (DOCS / "assets" / "phone" / name.name).exists():  # drawn again for a narrow screen
         phone = match[1].replace("assets/", "assets/phone/")
         return (f'<a class="zoom redrawn{kind}" href="{match[1]}"><picture><source media="(max-width:640px)" srcset="{phone}">'
-                f'{image}</picture></a>')
-    return f'<a class="zoom{kind}" href="{match[1]}">{image}</a>'
+                f'{image}</picture></a>{reading}')
+    return f'<a class="zoom{kind}" href="{match[1]}">{image}</a>{reading}'
 
 
 class SafetyCheck(HTMLParser):

@@ -1,3 +1,4 @@
+import { drawIn } from '../assets/motion.js';
 import { bestPlan, compare, onTheDay, quantile, raceTrace, saving, simulate, stretch, tippingPoint } from './engine.js';
 
 const $ = id => document.getElementById(id);
@@ -57,6 +58,8 @@ function chooseCircuit() {
     return b;
   }));
   reset();
+  drawIn($('trace'));
+  drawIn($('curve'));
 }
 
 function reset() {
@@ -128,7 +131,7 @@ function update() {
   if (at.made && plans[0]) note('One stop now means staying out to the flag. The page assumes your stop so far put you on a different type of tyre, as the rules require.');
   if (!at.made && at.lap && at.you.age < at.lap) note('Your tyres are newer than the race is old. If you have already stopped, set the number of stops made.');
   if (plans[0] && plans[1]) {
-    drawTrace(raceTrace(day, at.you, ...plans));
+    drawTrace(raceTrace(day, at.you, ...plans), plans);
     drawCurve(at, left[0]);
   }
 }
@@ -239,7 +242,7 @@ function explore(node, { x, y, H, m }, points, describe) {
 const path = (points, { x, y }) => points.map(([a, b], i) => `${i ? 'L' : 'M'}${x(a).toFixed(1)} ${y(b).toFixed(1)}`).join('');
 const leader = v => Math.abs(v) < 0.05 ? 'level' : `${v > 0 ? 'two stops' : 'one stop'} ahead by ${seconds(v)}`;
 
-function drawTrace(trace) {
+function drawTrace(trace, plans) {
   const node = $('trace'), points = trace.map(t => [t.lap, t.ahead]), values = points.map(p => p[1]);
   const first = points[0][0], last = circuit.laps, step = last - first > 40 ? 10 : 5;
   const ticks = [];
@@ -247,6 +250,10 @@ function drawTrace(trace) {
   ticks.push([last, last]);
   const f = frame(node, [first, last], [Math.min(0, ...values), Math.max(0, ...values)], ticks, 'Lap');
   node.append(svg('path', { class: 'line', d: path(points, f) }));
+  for (const [i, plan] of plans.entries()) for (const lap of plan.stops) {
+    const at = points.find(p => p[0] === lap + 1) ?? points.find(p => p[0] === lap);
+    if (at) node.append(svg('circle', { class: i ? 'two' : 'one', cx: f.x(at[0]), cy: f.y(at[1]), r: 5 }));
+  }
   node.setAttribute('aria-label', `Line chart. At the flag, ${leader(values.at(-1))}. Use the left and right arrow keys to read each lap.`);
   explore(node, f, points, ([lap, v]) => `Lap ${lap}: ${leader(v)}`);
 }

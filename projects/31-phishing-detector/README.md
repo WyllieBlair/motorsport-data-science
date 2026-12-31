@@ -4,7 +4,7 @@
 
 **Answer:** mostly, but not well enough to trust alone. On real emails from 2021 to 2026, it caught 69% of phishing, while counting typical warning words caught 14%. It also flagged 22% of honest mail, mostly real account notices that read just like the fakes. So the [checker](../../docs/phishing-check/index.html) shows its reasons, looks at the links separately and never calls a message safe.
 
-![Phishing caught and honest mail flagged, for the model and for counting warning words](../../docs/assets/phishing-detector.png)
+![Phishing caught and honest mail flagged, for the model and for counting warning words](../../docs/assets/phishing-detector.png "Blue should be long in the first graph and short in the second.")
 
 ## Why a score isn't enough
 
