@@ -10,11 +10,11 @@ legend+*{clear:both}
 label{display:grid;grid-template-columns:auto 1fr;gap:6px;font-weight:600;font-size:15px;align-content:end}
 label output{text-align:right;font-variant-numeric:tabular-nums}
 select,input{grid-column:1/-1}
-select,input[type=number]{font:600 16px Archivo,system-ui,sans-serif;height:44px;padding:0 10px;border:2px solid var(--purple);border-radius:var(--radius);background:var(--white);color:var(--ink);width:100%}
+select,input[type=number]{font:600 16px var(--font);height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--white);color:var(--ink);width:100%}
 input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--purple)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .chips{display:flex;gap:8px}
-.chips button,.reset{font:600 15px Archivo,system-ui,sans-serif;min-height:44px;padding:0 10px;flex:1;border:2px solid var(--purple);border-radius:var(--radius);background:none;color:var(--ink);cursor:pointer}
+.chips button,.reset{font:600 15px var(--font);min-height:44px;padding:0 10px;flex:1;border:1px solid var(--rule);border-radius:var(--radius);background:none;color:var(--ink);cursor:pointer}
 .chips button:hover,.reset:hover{background:#ece7fa}
 .chips button[aria-pressed=true]{background:var(--purple);color:var(--white)}
 .reset{width:100%}
@@ -30,7 +30,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--purple)}
 .plan dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
 .note{border-left:4px solid var(--purple);padding-left:14px;margin:20px 0 0;font-size:16px}
 .chart{position:relative;margin-top:16px}
-.chart svg{overflow:visible;font:500 14px Archivo,system-ui,sans-serif;touch-action:pan-y}
+.chart svg{overflow:visible;font:500 14px var(--font);touch-action:pan-y}
 .chart text{fill:var(--muted)}
 .chart text{paint-order:stroke;stroke:var(--white);stroke-width:4px;stroke-linejoin:round}
 .chart .strong{fill:var(--ink);font-weight:700}

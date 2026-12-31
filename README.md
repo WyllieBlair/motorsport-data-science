@@ -103,7 +103,7 @@ Each interactive page has its own folder in `docs/`. When you add one, describe 
 
 The button in the header switches to the cyber security side, made from `scripts/templates/security.html`. Its two animations, a padlock on the way to cyber security and a race start on the way back, are in `docs/assets/switch.js`. Every interactive page needs that script too.
 
-The built pages (`docs/index.html`, `docs/projects/` and `docs/security/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`. The colours are white and purple (`#4a2c9b`), with one highlight: red (`#ed2024`) for motorsport and blue (`#3f9bd5`) for cyber security, set in `docs/assets/security.css`. The font is Archivo, wide and bold for headings.
+The built pages (`docs/index.html`, `docs/projects/` and `docs/security/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`. The colours are white and purple (`#4a2c9b`), with one highlight: red (`#ed2024`) for motorsport and blue (`#3f9bd5`) for cyber security, set in `docs/assets/security.css`. The look relies on white space, thin lines and one solid panel, so keep the highlight for small marks. The font is Hanken Grotesk.
 
 ## Licence
 

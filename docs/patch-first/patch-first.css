@@ -3,7 +3,7 @@ main{padding-bottom:64px}
 .panel h2{margin:0 0 12px}
 p.panel{max-width:none}
 .controls{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 0}
-.controls .button{margin:0;font:700 17px Archivo,system-ui,sans-serif;cursor:pointer}
+.controls .button{margin:0;font:600 17px var(--font);cursor:pointer}
 .controls .button:disabled{opacity:.45;pointer-events:none}
 #holes{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #holes li{max-width:none;margin:0}
