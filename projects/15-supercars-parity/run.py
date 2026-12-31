@@ -20,7 +20,7 @@ from racelab.supercars import FIRST, LAST, season
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "supercars-parity.png"
-INK, MUTED, PURPLE, RED = "#1b1446", "#5f5a70", "#4a2c9b", "#ed2024"
+INK, MUTED, DARK, RED = "#111111", "#666666", "#404040", "#ed2024"
 ERAS = [(FIRST, 2012), (2013, 2022), (2023, LAST), (FIRST, LAST)]
 GRID_FIGURE = SITE_FIGURE.with_name("supercars-grid.png")
 CHANGES = [(2019, 5, "April cut to the Mustang's wing and undertray"), (2023, 6, "July change to its rear wing and spoiler")]
@@ -30,8 +30,8 @@ CHECKED = (2006, 2019, 2023)  # the seasons furthest from level
 def plot(table: pd.DataFrame, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(9, 5.4), layout="constrained")
     ax.axhline(0, color=MUTED, lw=1)
-    ax.vlines(table["Year"], table["Low"], table["High"], color=PURPLE, lw=2)
-    ax.scatter(table["Year"], table["Gap"], color=PURPLE, s=60, zorder=3, label="Make alone, with 95% range")
+    ax.vlines(table["Year"], table["Low"], table["High"], color=DARK, lw=2)
+    ax.scatter(table["Year"], table["Gap"], color=DARK, s=60, zorder=3, label="Make alone, with 95% range")
     ax.scatter(table["Year"], table["Raw"], facecolor="white", edgecolor=RED, lw=2, s=46, marker="D",
                zorder=4, label="Results as they finished")
     ax.set_ylabel("Ford's advantage, in finishing places", color=MUTED)
@@ -52,7 +52,7 @@ def plot(table: pd.DataFrame, path: Path) -> None:
 def plot_grid(table: pd.DataFrame, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(9, 4.6), layout="constrained")
     for column, colour, marker, label in (("GMCars", RED, "D", "Holden, then Chevrolet from 2023"),
-                                          ("FordCars", PURPLE, "o", "Ford"), ("OtherCars", MUTED, "s", "Other makes")):
+                                          ("FordCars", DARK, "o", "Ford"), ("OtherCars", MUTED, "s", "Other makes")):
         ax.plot(table["Year"], table[column], color=colour, lw=2, marker=marker, ms=6, label=label)
     ax.set_ylabel("Cars starting each race", color=MUTED)
     ax.set_xticks(range(FIRST, LAST + 1, 3))

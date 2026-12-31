@@ -21,7 +21,7 @@ from racelab.results_db import DATABASE, build
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "safety-car-probability.png"
-INK, MUTED, PURPLE, RED = "#1b1446", "#5f5a70", "#4a2c9b", "#ed2024"
+INK, MUTED, DARK, RED = "#111111", "#666666", "#404040", "#ed2024"
 FIRST, FIRST_TEST = 2010, 2015  # the long record, and the first season predicted from earlier ones
 LIVE = range(2023, 2027)  # seasons with race control messages, needed for virtual safety cars
 
@@ -33,9 +33,9 @@ def margin(difference: pd.Series) -> float:
 def plot(table: pd.DataFrame, average: float, path: Path) -> None:
     table = table[table["Races"] >= 5].sort_values(["Chance", "Seen"]).reset_index(drop=True)
     fig, ax = plt.subplots(figsize=(8, 7.6), layout="constrained")
-    ax.hlines(table.index, table["Low"], table["High"], color=PURPLE, lw=5, alpha=0.3,
+    ax.hlines(table.index, table["Low"], table["High"], color=DARK, lw=5, alpha=0.3,
               label="80% range")
-    ax.scatter(table["Chance"], table.index, color=PURPLE, s=55, zorder=3, label="Model's estimate")
+    ax.scatter(table["Chance"], table.index, color=DARK, s=55, zorder=3, label="Model's estimate")
     ax.scatter(table["Seen"], table.index, facecolor="none", edgecolor=RED, linewidth=2, s=70,
                zorder=2, label="Share of races seen")
     ax.axvline(average, color=INK, lw=1, ls=(0, (4, 3)))

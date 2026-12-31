@@ -29,7 +29,7 @@ LEARN = ("ambient_dyno_drive_basic_long", "ambient_dyno_exercise_all_bits", "amb
          "ambient_dyno_drive_radio_infotainment")
 TEST = ("ambient_dyno_drive_basic_short", "ambient_dyno_drive_benign_anomaly", "ambient_highway_street_driving_diagnostics")
 SHARE = 0.6
-INK, PURPLE, PART, NONE = "#1b1446", "#4a2c9b", "#f7a9ab", "#ebe7f5"
+INK, DARK, PART, NONE = "#111111", "#404040", "#f7a9ab", "#eaeaea"
 CHECKS = ("Timing", "Range", "Agreement")
 KINDS = {"correlated_signal": "Fake wheel speeds", "max_speedometer": "Fake top speed", "max_engine_coolant_temp": "Fake engine temperature",
          "reverse_light_on": "Reverse light on", "reverse_light_off": "Reverse light off", "fuzzing": "Random messages",
@@ -114,7 +114,7 @@ def chart(attacks: pd.DataFrame, path: Path, phone: bool = False) -> None:
         for x, check in enumerate(CHECKS):
             caught = own[check][np.isfinite(own[check])]
             full = len(caught) == len(own)
-            ax.barh(y, 0.94, 0.86, left=x - 0.47, color=PURPLE if full else PART if len(caught) else NONE)
+            ax.barh(y, 0.94, 0.86, left=x - 0.47, color=DARK if full else PART if len(caught) else NONE)
             text = f"{len(caught)} of {len(own)}{between}{caught.median():.2f} s" if len(caught) else "Missed"
             ax.text(x, y, text, ha="center", va="center", fontsize=10, color="white" if full else INK)
         y += 1

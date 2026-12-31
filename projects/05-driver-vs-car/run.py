@@ -25,7 +25,7 @@ from racelab.results_db import DATABASE, build
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "driver-vs-car.png"
 OTHER_PACE = HERE.parent / "02-race-pace" / "results" / "pace.csv"
-INK, MUTED, PURPLE, RED = "#1b1446", "#5f5a70", "#4a2c9b", "#ed2024"
+INK, MUTED, DARK, RED = "#111111", "#666666", "#404040", "#ed2024"
 FIRST, LAST = 2006, 2026  # knockout qualifying began in 2006
 FIRST_TEST = 2012
 ERAS = [(FIRST, LAST), (2006, 2013), (2014, 2021), (2022, 2026)]
@@ -40,7 +40,7 @@ def plot(table: pd.DataFrame, path: Path) -> None:
     order = table.groupby("Name")["Gap"].mean().sort_values(ascending=False).index
     fig, ax = plt.subplots(figsize=(8, 9), layout="constrained")
     for (measure, label), shift, colour in zip((("Race pace", "Race"), ("Qualifying gap", "Qualifying")),
-                                               (0.16, -0.16), (PURPLE, RED)):
+                                               (0.16, -0.16), (DARK, RED)):
         rows = table[table["Measure"] == measure].set_index("Name").loc[order]
         at = np.arange(len(rows)) + shift
         ax.hlines(at, rows["Low"], rows["High"], color=colour, lw=2, alpha=0.6)

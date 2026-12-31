@@ -18,8 +18,8 @@ from racelab.sensors import (FAULTS, METHODS, NEEDED, alarms, calibrate, calibra
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "sensor-anomaly.png"
-INK, MUTED = "#1b1446", "#5f5a70"
-COLOURS = {"Simple limits": "#ed2024", "Engine check": "#7FB0BA", "Both together": "#4a2c9b"}
+INK, MUTED = "#111111", "#666666"
+COLOURS = {"Simple limits": "#ed2024", "Engine check": "#7FB0BA", "Both together": "#404040"}
 # One car from each of eight teams. The 2025 races were not looked at until every choice was final.
 SETTING = {"year": 2024, "drivers": [1, 4, 16, 63, 14, 10, 22, 23],
            "circuits": ["Catalunya", "Suzuka", "Sakhir", "Monza", "Hungaroring", "Austin", "Spielberg",

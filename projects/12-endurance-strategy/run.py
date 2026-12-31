@@ -20,7 +20,7 @@ from racelab.endurance import (CLOSED, GREEN, OPEN, Race, draw_cautions, fixed_r
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "endurance-strategy.png"
-INK, MUTED, PURPLE, RED = "#1b1446", "#5f5a70", "#4a2c9b", "#ed2024"
+INK, MUTED, DARK, RED = "#111111", "#666666", "#404040", "#ed2024"
 
 # Rolex 24 at Daytona: cautions, laps under caution and laps completed by the winner.
 # Source: racing-reference.info race results pages. 2025 and 2026 list no caution totals.
@@ -135,7 +135,7 @@ def plot(table: pd.DataFrame, path: Path) -> None:
     best = table.set_index("Plan").loc["Best policy", "SecondsSaved"]
     top = int(rules["SecondsSaved"].to_numpy().argmax())
     fig, ax = plt.subplots(figsize=(8, 4.6), layout="constrained")
-    colours = [RED if i == top else PURPLE for i in range(len(rules))]
+    colours = [RED if i == top else DARK for i in range(len(rules))]
     bars = ax.bar([f"{s:.0%}" for s in SHARES], rules["SecondsSaved"], color=colours, width=0.72)
     for i, label in enumerate(ax.bar_label(bars, fmt="%.0f", padding=-16, fontsize=11, fontweight="bold")):
         label.set_color(INK if i == top else "white")

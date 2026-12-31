@@ -30,7 +30,7 @@ DRAWS = 5000
 
 HERE = Path(__file__).parent
 ASSETS = HERE.parents[1] / "docs" / "assets"
-NAVY, PURPLE, WHITE, ACCENT, GRID = "#1b1446", "#4a2c9b", "#ffffff", "#ed2024", "#e2ddf0"
+NAVY, DARK, WHITE, ACCENT, GRID = "#111111", "#404040", "#ffffff", "#ed2024", "#dedede"
 
 
 def session_report(year: int, circuit: str) -> tuple[dict, list[dict]]:
@@ -95,13 +95,13 @@ def plot_example(session: tm.Session, row: dict, circuit: str, year: int, path: 
         ax.set_xlim(0, km[-1])
         for line in session.lines[1:3] - session.lines[0]:
             ax.axvline(line / 1000, color=NAVY, lw=0.8, ls=":")
-    top.plot(km, a.speed * 3.6, color=PURPLE, lw=2, label=a.driver)
+    top.plot(km, a.speed * 3.6, color=DARK, lw=2, label=a.driver)
     top.plot(km, b.speed * 3.6, color=ACCENT, lw=1.6, label=b.driver)
     top.set_ylabel("Speed, km/h", color=NAVY)
     top.tick_params(labelbottom=False)
     top.legend(frameon=False, labelcolor=NAVY, ncols=2, loc="lower right")
     low.axhline(0, color=NAVY, lw=1)
-    low.fill_between(km, gap, 0, where=gap >= 0, color=PURPLE, alpha=0.35, lw=0, interpolate=True)
+    low.fill_between(km, gap, 0, where=gap >= 0, color=DARK, alpha=0.35, lw=0, interpolate=True)
     low.fill_between(km, gap, 0, where=gap <= 0, color=ACCENT, alpha=0.5, lw=0, interpolate=True)
     low.plot(km, gap, color=NAVY, lw=1.6)
     low.set_ylabel(f"{a.driver} ahead by, seconds", color=NAVY)
@@ -114,7 +114,7 @@ def plot_example(session: tm.Session, row: dict, circuit: str, year: int, path: 
     rate = np.convolve(np.diff(gap), np.ones(width), mode="same")
     lines = LineCollection(np.stack([points[:-1], points[1:]], axis=1), array=rate, lw=6, capstyle="round",
                            cmap=matplotlib.colors.LinearSegmentedColormap.from_list(
-                               "gain", [ACCENT, "#D5DADF", PURPLE]))
+                               "gain", [ACCENT, "#D5DADF", DARK]))
     limit = np.percentile(np.abs(rate), 98)
     lines.set_clim(-limit, limit)
     side.add_collection(lines)
@@ -137,7 +137,7 @@ def plot_shares(table: pd.DataFrame, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(8, 4), layout="constrained", facecolor=WHITE)
     style(ax, "x")
     y = np.arange(len(table))[::-1]
-    ax.barh(y + 0.19, table["ShareOfGap"], height=0.34, color=PURPLE, label="Share of the gap between teammates")
+    ax.barh(y + 0.19, table["ShareOfGap"], height=0.34, color=DARK, label="Share of the gap between teammates")
     ax.barh(y - 0.19, table["ShareOfLap"], height=0.34, color=ACCENT, label="Share of lap time")
     ax.hlines(y + 0.19, table["Low"], table["High"], color=NAVY, lw=1.5)
     for at, r in zip(y, table.itertuples()):
@@ -157,7 +157,7 @@ def plot_habits(split: pd.DataFrame, found: pd.DataFrame, path: Path) -> None:
     names = {"Habit": "Every weekend\n(habit)", "Weekend": "One weekend\n(circuit or set-up)", "One-off": "One lap only"}
     style(left, "x")
     y = np.arange(len(split))[::-1]
-    left.barh(y, 100 * split["Share"], height=0.5, color=[PURPLE, ACCENT, "#8a84a0"])
+    left.barh(y, 100 * split["Share"], height=0.5, color=[DARK, ACCENT, "#8c8c8c"])
     left.hlines(y, 100 * split["Low"], 100 * split["High"], color=NAVY, lw=1.5)
     for at, r in zip(y, split.itertuples()):
         left.text(100 * max(r.High, r.Share) + 2, at, f"{100 * r.Share:.0f}%", va="center", color=NAVY)
@@ -168,8 +168,8 @@ def plot_habits(split: pd.DataFrame, found: pd.DataFrame, path: Path) -> None:
     left.set_xlabel("Percent. Lines show 95% intervals.", color=NAVY)
     style(right, "x")
     y = np.arange(len(found))[::-1]
-    right.hlines(y, found["Low"], found["High"], color=PURPLE, lw=2)
-    right.scatter(found["Gain"], y, color=PURPLE, s=50, zorder=3)
+    right.hlines(y, found["Low"], found["High"], color=DARK, lw=2)
+    right.scatter(found["Gain"], y, color=DARK, s=50, zorder=3)
     right.set_yticks(y, [f"{r.Driver} on {r.Teammate}, {r.Zone[0].lower() + r.Zone[1:]}" for r in found.itertuples()])
     right.set_ylim(-0.8, len(found) - 0.2)
     right.axvline(0, color=NAVY, lw=1)

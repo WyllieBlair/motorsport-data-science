@@ -1,15 +1,15 @@
 #plan{display:block;margin:0}
 #plan fieldset{border:0;padding:0;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:10px}
-#plan legend{font-weight:700;margin-bottom:10px;padding:0}
+#plan legend{font-weight:600;margin-bottom:10px;padding:0}
 #plan label{flex:0 0 auto;max-width:none;display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--rule);border-radius:var(--radius);cursor:pointer}
-#plan label:has(:checked){background:var(--mark);border-color:var(--accent)}
+#plan label:has(:checked){background:var(--mark);border-color:var(--ink)}
 #plan label:has(:disabled){opacity:.45;cursor:default}
 #verdict{min-height:1.3em;margin-top:28px}
 #checks{list-style:none;margin:16px 0 24px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-#checks li{margin:0;max-width:none;padding:14px 16px;border:2px solid #d6cfee;border-radius:var(--radius);font-size:16px;line-height:1.45}
+#checks li{margin:0;max-width:none;padding:0;font-size:16px;line-height:1.45}
 #checks b{display:block;font-size:18px}
-#checks .sounding{border-color:#c2410c}
+#checks .sounding strong{color:var(--hot)}
 #checks strong{display:block;margin:2px 0 6px}
 #wire{width:100%;height:240px;overflow:visible;font:500 14px var(--font)}
 #caption{font-size:16px;color:var(--muted)}
-@media(max-width:640px){#plan fieldset{gap:8px}#plan label{flex:1 1 100%;padding:8px 12px;font-size:15px}#checks{grid-template-columns:minmax(0,1fr);gap:8px}#checks li{padding:10px 14px}}
+@media(max-width:640px){#plan fieldset{gap:8px}#plan label{flex:1 1 100%;padding:8px 12px;font-size:15px}#checks{grid-template-columns:minmax(0,1fr);gap:8px}}

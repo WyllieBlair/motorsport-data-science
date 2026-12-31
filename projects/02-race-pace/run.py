@@ -30,7 +30,7 @@ SHOWN = 10  # drivers in each season's chart
 
 HERE = Path(__file__).parent
 ASSETS = HERE.parents[1] / "docs" / "assets"
-NAVY, PURPLE, WHITE, ACCENT, GRID = "#1b1446", "#4a2c9b", "#ffffff", "#ed2024", "#e2ddf0"
+NAVY, DARK, WHITE, ACCENT, GRID = "#111111", "#404040", "#ffffff", "#ed2024", "#dedede"
 
 
 def download(year: int, circuit: str) -> None:
@@ -100,7 +100,7 @@ def plot_winners(races: pd.DataFrame, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(8, 8.6), layout="constrained", facecolor=WHITE)
     style(ax)
     ax.axvline(0, color=NAVY, lw=1)
-    for ahead, colour, marker, label in [(True, PURPLE, "o", "Winner had the quickest pace"),
+    for ahead, colour, marker, label in [(True, DARK, "o", "Winner had the quickest pace"),
                                          (False, ACCENT, "D", "Another driver was quicker")]:
         part = rows[(rows["WinnerGap"] < 0) == ahead]
         ax.hlines(part.index, part["Low"], part["High"], color=colour, lw=2.5)
@@ -129,7 +129,7 @@ def plot_overview(races: pd.DataFrame, path: Path) -> None:
     height = rows.groupby(["Year", "Bin"])["Bin"].transform("size")
     rows["Y"] = rows["Year"].map({y: -i for i, y in enumerate(years)}) + 0.15 * (stack - (height - 1) / 2)
     clear = (rows["High"] < 0) | (rows["Low"] > 0)
-    for quicker, colour, marker, label in [(True, PURPLE, "o", "Winner quickest"),
+    for quicker, colour, marker, label in [(True, DARK, "o", "Winner quickest"),
                                            (False, ACCENT, "D", "Another driver quicker")]:
         side = (rows["WinnerGap"] < 0) == quicker
         ax.scatter(rows["WinnerGap"][side & clear], rows["Y"][side & clear], s=62, marker=marker,
@@ -152,7 +152,7 @@ def plot_seasons(season: pd.DataFrame, path: Path) -> None:
     for ax, year in zip(axes.flat, years):
         rows = season[season["Year"] == year].head(SHOWN).iloc[::-1].reset_index(drop=True)
         style(ax)
-        ax.barh(rows.index, rows["GapPercent"], height=0.62, color=PURPLE)
+        ax.barh(rows.index, rows["GapPercent"], height=0.62, color=DARK)
         for i, value in rows["GapPercent"].items():
             ax.text(value + 0.015, i, f"{value:.2f}", va="center", fontsize=9, color=NAVY)
         ax.set_yticks(rows.index, rows["Driver"])

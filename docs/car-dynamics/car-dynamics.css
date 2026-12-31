@@ -1,29 +1,29 @@
 main{padding-bottom:64px}
 .title label{display:grid;gap:6px;font-weight:600;font-size:16px;max-width:300px;margin-top:24px}
 select{font:600 17px var(--font);height:50px;padding:0 12px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--white);color:var(--ink);width:100%}
-.panel{margin:0 0 28px}
+.panel{margin:0 0 56px}
 .panel h2{margin:0 0 12px}
 .lapbar{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:16px 0 20px}
-.lapbar>input{flex:1 1 260px;height:44px;accent-color:var(--purple)}
+.lapbar>input{flex:1 1 260px;height:44px;accent-color:var(--action)}
 .lapbar .button{margin:0;min-width:104px;font:600 17px var(--font);cursor:pointer}
 #where{min-width:64px;font-variant-numeric:tabular-nums}
 .tick{display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px;cursor:pointer}
-.tick input{width:20px;height:20px;accent-color:var(--purple)}
+.tick input{width:20px;height:20px;accent-color:var(--action)}
 .views{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 40px;align-items:start}
 .views h2{font-size:20px}
 #whole{height:clamp(260px,36vw,440px);cursor:pointer}
 .road{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .stretch{fill:none;stroke:var(--c);stroke-width:8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.Power{--c:#4a2c9b}
-.Brakes{--c:#ed2024}
-.Corner{--c:#8a84a0}
+.Power{--c:var(--ink)}
+.Brakes{--c:#d3161a}
+.Corner{--c:#8c8c8c}
 #whole circle{fill:var(--white);stroke:var(--ink);stroke-width:4;vector-effect:non-scaling-stroke}
 #force{max-width:440px;margin:auto;overflow:visible}
 #force text{font:500 .62px var(--font);fill:var(--muted)}
-#force .way{font-weight:700;fill:var(--ink)}
-.most{fill:#ece7fa;stroke:var(--purple);stroke-width:2;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
-.ring{fill:none;stroke:#b9aee0;vector-effect:non-scaling-stroke}
-.trail{fill:none;stroke:var(--accent);stroke-width:4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#force .way{font-weight:600;fill:var(--ink)}
+.most{fill:#f0f0f0;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+.ring{fill:none;stroke:#bbbbbb;vector-effect:non-scaling-stroke}
+.trail{fill:none;stroke:var(--hot);stroke-width:4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .arrow{stroke:var(--ink);stroke-width:4;vector-effect:non-scaling-stroke}
 #force .now{fill:var(--ink)}
 .state{border-left:12px solid var(--c);padding:2px 0 2px 16px;margin:0 0 20px;min-height:104px;outline:1px solid transparent}
@@ -31,19 +31,19 @@ select{font:600 17px var(--font);height:50px;padding:0 12px;border:1px solid var
 .state p{margin:4px 0 0}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px 24px;margin:24px 0 0}
 .facts dt{font-size:14px;color:var(--muted);font-weight:600}
-.facts dd{margin:2px 0 0;font-weight:700;font-variant-numeric:tabular-nums}
-progress{width:100%;height:14px;accent-color:var(--purple)}
+.facts dd{margin:2px 0 0;font:600 17px/1.4 var(--mono)}
+progress{width:100%;height:14px;accent-color:var(--action)}
 .key{list-style:none;padding:0!important;display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 16px}
 .key li{display:flex;align-items:center;gap:10px;margin:0!important;font-weight:600;font-size:16px}
 .key i{width:30px;height:12px;background:var(--c)}
 #speed{height:260px;cursor:pointer;overflow:visible;font:500 14px var(--font)}
 #speed text{fill:var(--muted)}
-#speed .grid{stroke:#d6cfee}
+#speed .grid{stroke:#dddddd}
 #speed .cursor{stroke:var(--ink);stroke-width:2}
 #speed .stretch{stroke-width:4}
 .jumps{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .jumps button{font:600 16px/1.4 var(--font);text-align:left;padding:12px 18px;border:1px solid var(--rule);border-radius:var(--radius);background:none;color:var(--ink);cursor:pointer}
-.jumps button:hover{background:#ece7fa}
+.jumps button:hover{background:#f0f0f0}
 .jumps b{display:block;font-size:20px}
 @media(max-width:820px){.views{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.lapbar{gap:8px 14px}.lapbar .button{min-width:92px}.lapbar>input{order:9;flex-basis:100%}.title label{max-width:none}.jumps button{flex:1 1 130px}}

@@ -25,7 +25,7 @@ from racelab import breakdown, driving, garage61
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
-NAVY, PURPLE, WHITE, ACCENT, GRID = "#1b1446", "#4a2c9b", "#ffffff", "#ed2024", "#e2ddf0"
+NAVY, DARK, WHITE, ACCENT, GRID = "#111111", "#404040", "#ffffff", "#ed2024", "#dedede"
 DETAIL = {"YawRate", "Lat", "Lon", "ABSActive"}  # columns needed to say why time was lost
 SHORT = {"CarriedIn": "Speed\ncarried in", "BrakingPoint": "Lift and\nbrake point", "Pressure": "Brake\npressure",
          "Response": "Car's\nresponse", "Release": "Brake\nrelease", "Rolling": "Coasting", "Throttle": "Throttle",
@@ -59,7 +59,7 @@ def plot_overview(laps, places: pd.DataFrame, table: pd.DataFrame, names: list[s
     distance, speeds = driving.on_grid(laps, "speed")
     typical = 3.6 * np.median(speeds, axis=0)
     style(top)
-    top.plot(distance / 1000, typical, color=PURPLE, lw=2)
+    top.plot(distance / 1000, typical, color=DARK, lw=2)
     for c in places.itertuples():
         top.annotate(c.Corner, (c.Slowest / 1000, np.interp(c.Slowest, distance, typical)), xytext=(0, -14),
                      textcoords="offset points", ha="center", color=NAVY, fontweight="bold")
@@ -72,8 +72,8 @@ def plot_overview(laps, places: pd.DataFrame, table: pd.DataFrame, names: list[s
     lost = slower.groupby("Corner")["Lost"].mean()
     y = np.arange(len(lost))
     style(low, "x")
-    low.barh(y, lost, height=0.62, color=PURPLE, alpha=0.35, label="Average of all laps")
-    looks = (("o", PURPLE), ("D", ACCENT), ("s", NAVY))
+    low.barh(y, lost, height=0.62, color=DARK, alpha=0.35, label="Average of all laps")
+    looks = (("o", DARK), ("D", ACCENT), ("s", NAVY))
     for (session, group), (marker, colour) in zip(slower.groupby("Session", sort=False), looks):
         count = group["Lap"].nunique()
         low.scatter(group.groupby("Corner")["Lost"].mean(), y, marker=marker, color=colour, s=60, edgecolor=WHITE,
@@ -101,7 +101,7 @@ def plot_corner(laps, traces, corner, brake_point: float, title: str, path: Path
     for ax, (channel, scale, label) in zip(axes, panels):
         style(ax)
         for lap in others:
-            ax.plot(lap.distance - corner.Slowest, scale * getattr(lap, channel), color=PURPLE, lw=1, alpha=0.4)
+            ax.plot(lap.distance - corner.Slowest, scale * getattr(lap, channel), color=DARK, lw=1, alpha=0.4)
         ax.plot(best.distance - corner.Slowest, scale * getattr(best, channel), color=ACCENT, lw=2.4)
         ax.axvline(0, color=NAVY, lw=0.8, ls=":")
         ax.set_title(label, loc="left", color=NAVY, fontsize=11)
@@ -122,13 +122,13 @@ def plot_corner(laps, traces, corner, brake_point: float, title: str, path: Path
             ax.set_title(label, loc="left", color=NAVY, fontsize=11)
         for lap in others:
             behind = (lap.t - lap.t[start]) - (faster.t - faster.t[start])
-            axes[4].plot(lap.s[inside] - corner.Slowest, behind[inside], color=PURPLE, lw=1, alpha=0.6)
-            axes[5].plot(lap.s[inside] - corner.Slowest, breakdown.offset(lap, faster)[inside], color=PURPLE, lw=1,
+            axes[4].plot(lap.s[inside] - corner.Slowest, behind[inside], color=DARK, lw=1, alpha=0.6)
+            axes[5].plot(lap.s[inside] - corner.Slowest, breakdown.offset(lap, faster)[inside], color=DARK, lw=1,
                          alpha=0.6)
     axes[-1].set_xlim(low - corner.Slowest, high - corner.Slowest)
     axes[-1].set_xlabel("Metres from the slowest point of the corner", color=NAVY)
     axes[0].plot([], [], color=ACCENT, lw=2.4, label="Quickest lap")
-    axes[0].plot([], [], color=PURPLE, lw=1, alpha=0.6, label="Other laps")
+    axes[0].plot([], [], color=DARK, lw=1, alpha=0.6, label="Other laps")
     fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper right", ncols=2, frameon=False,
                labelcolor=NAVY)
     fig.suptitle(title, color=NAVY, fontweight="bold", x=0.01, ha="left")
@@ -139,7 +139,7 @@ def plot_causes(causes: pd.DataFrame, names: list[str], title: str, path: Path, 
     """Average seconds lost to each cause in each corner. Every row adds up to its total."""
     shown = causes[list(SHORT)].to_numpy()
     fig, ax = plt.subplots(figsize=(10, 5.6), layout="constrained", facecolor=WHITE)
-    colours = matplotlib.colors.LinearSegmentedColormap.from_list("loss", [PURPLE, "#e8e5f0", ACCENT])
+    colours = matplotlib.colors.LinearSegmentedColormap.from_list("loss", [DARK, "#e8e5f0", ACCENT])
     limit = np.abs(shown).max()
     ax.pcolormesh(np.arange(len(SHORT) + 1), np.arange(len(names) + 1), shown, cmap=colours, vmin=-limit, vmax=limit,
                   edgecolor=WHITE, lw=3)
@@ -155,7 +155,7 @@ def plot_causes(causes: pd.DataFrame, names: list[str], title: str, path: Path, 
     ax.invert_yaxis()
     ax.tick_params(length=0, colors=NAVY)
     ax.spines[:].set_visible(False)
-    ax.set_xlabel("Average seconds against the quickest lap of the same session. Red lost time and purple gained it.\n"
+    ax.set_xlabel("Average seconds against the quickest lap of the same session. Red lost time and grey gained it.\n"
                   "Read the braking columns together: arriving slower also means less braking is needed.", color=NAVY)
     fig.suptitle(title, color=NAVY, fontweight="bold", x=0.01, ha="left")
     finish(fig, path, made_up)

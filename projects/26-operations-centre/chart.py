@@ -7,7 +7,7 @@ import pandas as pd
 
 HERE = Path(__file__).parent
 ASSETS = HERE.parents[1] / "docs" / "assets"
-NAVY, PURPLE, GREY, RED = "#1b1446", "#4a2c9b", "#a99bd6", "#ed2024"
+NAVY, DARK, GREY, RED = "#111111", "#404040", "#a3a3a3", "#ed2024"
 ORDERS = {"arrival": "Oldest first", "severity": "Most serious rule first", "model": "Ranking model"}
 STORIES = {"invoice": "Fake invoice", "leaver": "Leaver", "shop": "Online shop", "mailbox": "Stolen mailbox", "update": "Poisoned update"}
 plt.rcParams.update({"font.size": 11, "text.color": NAVY, "axes.labelcolor": NAVY, "xtick.color": NAVY, "ytick.color": NAVY,
@@ -37,7 +37,7 @@ def unseen_chart(ranking: pd.DataFrame) -> None:
     names = list(STORIES)
     fig, ax = plt.subplots(figsize=(8, 3.6), layout="constrained")
     ax.hlines(range(len(names)), [free[n] for n in names], [fixed[n] for n in names], color=GREY, lw=2, zorder=1)
-    ax.scatter([free[n] for n in names], range(len(names)), s=70, color=PURPLE, marker="D", label="Free to learn any direction", zorder=2)
+    ax.scatter([free[n] for n in names], range(len(names)), s=70, color=DARK, marker="D", label="Free to learn any direction", zorder=2)
     ax.scatter([fixed[n] for n in names], range(len(names)), s=90, color=RED, edgecolor=NAVY, label="Directions fixed", zorder=3)
     ax.set_yticks(range(len(names)), list(STORIES.values()))
     ax.set(xlim=(0, 1.02), xlabel="Average precision on a kind of break-in left out of training (1 is perfect)")

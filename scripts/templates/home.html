@@ -1,36 +1,19 @@
-<section class="hero in">
-<h1>Race data, turned into race decisions</h1>
-<p class="lead">I'm Wyllie Blair, a computer science and data science student. These are my motorsport projects. Each one asks a question, answers it with data and shows how I got there.</p>
-<div class="search" role="search" hidden><label for="find">Search the projects</label><input id="find" type="search" placeholder="Try tyres or pit stops" autocomplete="off"></div>
+<section class="intro in">
+<h1>{{heading}}</h1>
+<p class="lead">{{lead}}</p>
+<p class="actions"><a class="button" href="#projects">See all {{count}} projects</a><a href="#about">Contact</a></p>
 </section>
 <div class="in">
 {{start}}
-<section class="boards slab" id="projects"><header><h2>Projects</h2><p><a href="projects/">See all {{count}}</a></p></header>
-<ul>
-{{boards}}
-</ul></section>
+<section class="all" id="projects">
+<h2>All {{count}} projects</h2>
+<div class="finder" role="search" hidden>
+<label for="find">Search<input id="find" type="search" autocomplete="off"></label>
+<label class="only" id="try"><input type="checkbox" id="only-tools"> Only the {{tools}} you can try here</label>
 </div>
-<section class="moment" aria-label="You make the call"><div class="in">
-<div>
-<p class="when">Japanese Grand Prix 2025, lap 18 of 53</p>
-<h2>Norris is 2nd, and his tyres are 18 laps old. Stop now, or stay out?</h2>
-</div>
-<div>
-<svg viewBox="0 0 560 84" role="img" aria-label="Norris is 2.0 seconds behind Verstappen and 2.0 seconds ahead of Piastri. Leclerc and Russell are 4.6 and 6.8 seconds behind him.">
-<path d="M20 44H540"/>
-<circle cx="30" cy="44" r="8"/><circle class="mine" cx="144" cy="44" r="13"/><circle cx="258" cy="44" r="8"/><circle cx="406" cy="44" r="8"/><circle cx="530" cy="44" r="8"/>
-<text x="30" y="22">VER</text><text class="mine" x="144" y="20">NOR</text><text x="258" y="22">PIA</text><text x="406" y="22">LEC</text><text x="530" y="22">RUS</text>
-<text class="gap" x="30" y="76">Leader</text><text class="gap" x="144" y="80">+2.0 s</text><text class="gap" x="258" y="76">+4.0 s</text><text class="gap" x="406" y="76">+6.6 s</text><text class="gap" x="530" y="76">+8.8 s</text>
-</svg>
-<p class="calls" hidden><button class="button" type="button" data-call="stop">Stop for new tyres</button><button class="button" type="button" data-call="stay">Stay out</button></p>
-<div class="verdict" tabindex="-1">
-<p><strong data-call="stop" hidden>My model agrees with you, just.</strong><strong data-call="stay" hidden>My model would stop, but only just.</strong> It raced each option to the flag 300 times. Stopping for hard tyres finished 1.9 on average, and staying out finished 2.1.</p>
-<p>McLaren waited until lap 21. Norris finished 2nd, 1.4 seconds behind Verstappen.</p>
-</div>
-<p class="go"><a href="control-room/#10006-NOR">Run this whole race yourself</a></p>
-</div>
-</div></section>
-<div class="in">
+{{projects}}
+<p class="none" role="status" hidden>No project matches. Try a shorter word.</p>
+</section>
 {{working_on}}
 {{about}}
 </div>

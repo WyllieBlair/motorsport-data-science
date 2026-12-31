@@ -1,25 +1,22 @@
 main{padding-bottom:64px}
-.panel{margin:0 0 28px;border:1px solid var(--line)}
+.panel{margin:0 0 56px}
 .panel h2{margin:0 0 12px}
 .panel h3{margin:32px 0 8px}
-label[for=message]{display:block;font-weight:700;margin-bottom:8px}
+label[for=message]{display:block;font-weight:600;margin-bottom:8px}
 textarea{display:block;width:100%;min-height:200px;padding:14px;border:1px solid var(--rule);border-radius:var(--radius);background:#fff;color:var(--ink);font:500 16px/1.55 var(--font);resize:vertical}
 .deeds{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 24px}
 .deeds .button{margin:0;font:600 17px var(--font);cursor:pointer}
-.deeds .plain-one{background:none;color:var(--purple);border-color:var(--purple)}
+.deeds .plain-one{background:none;color:var(--action)}
 #examples{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-#examples legend{padding:0;margin-bottom:10px;font-weight:700}
+#examples legend{padding:0;margin-bottom:10px;font-weight:600}
 #examples button{min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:var(--radius);background:none;color:var(--ink);font:600 16px/1.3 var(--font);text-align:left;cursor:pointer}
-#examples button:hover{background:#ece7fa}
-#result{border-top:8px solid var(--purple)}
-#result.alarm,#result.careful{border-top-color:var(--accent)}
-#result.short{border-top-color:var(--muted)}
+#examples button:hover{background:#f0f0f0}
 #headline:focus{outline:none}
 #scale{position:relative;display:flex;height:14px;max-width:620px;margin:32px 0 0}
 .zone{height:100%}
-.zone.calm{background:#3f9bd5}
-.zone.wary{background:var(--mark)}
-.zone.loud{background:var(--accent)}
+.zone.calm{background:var(--line)}
+.zone.wary{background:#aaa}
+.zone.loud{background:var(--hot)}
 #marker{position:absolute;top:-9px;width:6px;height:32px;margin-left:-3px;border:1px solid var(--white);background:var(--ink)}
 #scale-words{display:flex;justify-content:space-between;max-width:620px;margin:12px 0 0;font-size:15px}
 #found-links{list-style:none;margin:0;padding:0}
@@ -30,11 +27,11 @@ textarea{display:block;width:100%;min-height:200px;padding:14px;border:1px solid
 #reasons h4{margin:0 0 6px;font-size:16px}
 #reasons ol{list-style:none;margin:0;padding:0}
 #reasons li{display:grid;grid-template-columns:130px minmax(0,1fr);align-items:center;gap:12px;margin:6px 0;overflow-wrap:anywhere}
-#reasons i{height:12px;background:var(--purple)}
-#towards i{background:var(--accent)}
+#reasons i{height:12px;background:var(--ink)}
+#towards i{background:var(--hot)}
 #legend{max-width:none;font-size:16px}
 mark{color:inherit;padding:1px 3px;border-radius:2px}
-mark.hot{background:#a9d6f2;font-weight:700}
-mark.cool{background:none;border-bottom:3px solid var(--purple);border-radius:0;padding:0}
+mark.hot{background:#ffd9d9;font-weight:600}
+mark.cool{background:none;border-bottom:3px solid var(--ink);border-radius:0;padding:0}
 #marked{max-height:420px;overflow:auto;padding:16px;border:1px solid var(--line);background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
 @media(max-width:640px){#reasons{grid-template-columns:minmax(0,1fr)}#reasons li{grid-template-columns:110px minmax(0,1fr)}.deeds .button{flex:1}#examples button{width:100%}}
