@@ -164,6 +164,8 @@ Tune the noisiest rules down against a held-out set of quiet days, so the false-
 - [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/): the practice shop.
 - [OWASP Top 10](https://owasp.org/Top10/2025/0x00_2025-Introduction/): where these mistakes rank among web flaws.
 - OWASP, [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html): why MD5 is unsafe for passwords, and how many PBKDF2 rounds to use.
+- [Sigma](https://sigmahq.io/): the format the detection rules are written in.
+- [MITRE ATT&CK](https://attack.mitre.org/): the attack method each rule is matched to.
 
 ## Reproduce it
 
