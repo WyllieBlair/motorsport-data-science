@@ -1,6 +1,7 @@
 /* Utilitarian and minimal: every rule here helps someone find, read or do something.
    One accent colour, for actions and keyboard focus only. Space and type do the rest. */
 @font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Gothic;src:url(league-gothic.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light;--font:Inter,system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 --white:#fff;--ink:#111;--muted:#666;--action:#4a2c9b;
 --line:#ddd;--rule:#767676;--mark:#f0f0f0;--hot:#d3161a;--radius:2px} /* --hot is for data only: the one mark in a chart that matters */
@@ -165,3 +166,33 @@ a.redrawn::after{content:none}
 .choice b{flex:none;color:var(--action);font-weight:600}
 .picker:not(.open){display:none!important}
 }
+
+/* The poster at the top of both homepages: one slope, flat bands of colour, one object on it. */
+.poster{--field:#24124d;--one:#f0471c;--two:#f7b51b;--x:69%;--turn:-12deg;--lift:150px;position:relative;overflow:hidden;color:var(--white)}
+.poster.security{--field:#0c352b;--one:#e8431c;--two:#a9dcc0}
+body:has(.security){--action:#0c4a3a}
+.poster .intro{position:relative;z-index:2;color:var(--ink);min-height:510px;padding-block:40px 0}
+.poster h1{max-width:9em;font:400 clamp(68px,10.5vw,136px)/.88 Gothic,Impact,var(--font);letter-spacing:0;text-transform:uppercase}
+.poster .lead{max-width:31ch}
+.art{position:absolute;z-index:0;left:0;right:0;top:430px}
+.slope{position:absolute;left:0;right:0;top:0;height:2000px;transform-origin:var(--x) 0;transform:skewY(var(--turn));background:linear-gradient(var(--field) 64px,var(--one) 0 150px,var(--field) 0 172px,var(--two) 0 216px,var(--field) 0)}
+.hero{position:absolute;width:min(620px,48vw);left:var(--x);top:0;transform-origin:50% 96.6%;transform:translate(-50%,-96.6%) rotate(var(--turn))}
+.security .hero{transform-origin:50% 60%;transform:translate(-50%,-60%) rotate(var(--turn))}
+.covers{position:relative;z-index:2;padding:330px 0 56px}
+.covers h2,.all>h2,.work h2,.about h2{font:400 40px/1 Gothic,Impact,var(--font);letter-spacing:.01em;text-transform:uppercase}
+.covers ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px;list-style:none;margin:20px 0 0;padding:0}
+.covers h3{font:400 28px/1.05 Gothic,Impact,var(--font);letter-spacing:.02em;text-transform:uppercase}
+.covers p{margin:8px 0 0;font-size:16px}
+.poster .covers :focus-visible{outline-color:var(--white)}
+@media(max-width:820px){
+.poster{--x:52%}
+.poster h1{font-size:clamp(64px,21vw,120px)}
+.art{position:relative;top:auto;height:262px;margin-top:158px}
+.hero{width:min(520px,90vw)}
+.slope{background:linear-gradient(var(--field) 32px,var(--one) 0 82px,var(--field) 0 95px,var(--two) 0 121px,var(--field) 0)}
+.poster .intro{min-height:0;padding-top:24px}
+.poster .lead{max-width:none}
+.covers{padding-top:0}
+.covers ol{grid-template-columns:minmax(0,1fr)}
+}
+.all .group h3:not(li h3),.all .group>header h3{font:400 28px/1.05 Gothic,Impact,var(--font);letter-spacing:.02em;text-transform:uppercase}
