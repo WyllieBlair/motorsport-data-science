@@ -6,25 +6,16 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 
 | Project | Question |
 |---|---|
-| [Strategy control room](projects/23-control-room) | Could you have run the race better than the team did? |
-| [Pit wall dashboard](projects/14-pit-wall-dashboard) | What would a strategist need to see, lap by lap, in a replayed race? |
+| [Race strategy control room](projects/23-control-room) | Could you have run the race better than the team did? |
 | [Driver versus car performance](projects/05-driver-vs-car) | How much of a result is the driver, and how much is the car? |
-| [Pit stop and undercut analysis](projects/06-undercut-analysis) | When does stopping before a rival (an undercut) work, and what is it worth? |
 | [Pit stop prediction with machine learning](projects/20-pit-stop-prediction) | Can machine learning see a rival's pit stop coming? |
-| [Qualifying telemetry comparison](projects/03-qualifying-telemetry) | Where on the lap does one driver gain time on another? |
-| [Tyre degradation model](projects/04-tyre-degradation) | How much time does each tyre compound lose per lap, once fuel burn is separated out? |
-| [Car dynamics](projects/19-car-dynamics) | What holds a Formula 1 car back at each point of a lap? |
-| [Handling balance](projects/22-handling-balance) | Does my Porsche push wide or slide, and where in the corner? |
+| [What makes a lap fast](projects/09-what-makes-a-lap-fast) | What holds a Formula 1 car back on a lap, and where is there time to find? |
+| [Tyres and race pace](projects/04-tyres-and-race-pace) | How fast do tyres wear, and who was really quickest once that is taken out? |
+| [Comparing laps](projects/21-comparing-laps) | Where does one lap beat another, and does it happen again? |
+| [My own driving](projects/18-my-own-driving) | Where do I lose time on a lap, and what is the car doing there? |
 | [Sensor anomaly detection](projects/11-sensor-anomaly-detection) | How quickly can a failing sensor be caught without false alarms? |
 | [Motorsport results database](projects/01-results-database) | Can one tested SQL database answer questions across every F1 season? |
-| [Race pace report](projects/02-race-pace) | Who was really quickest once pit laps, safety cars and outliers are removed? |
-| [Race strategy simulator](projects/07-strategy-simulator) | Which pit stop plan gives a driver the best range of finishing positions? |
-| [Endurance strategy under uncertainty](projects/12-endurance-strategy) | How should a team in a 24-hour race plan fuel, tyres and drivers around safety car periods? |
-| [Racing line optimisation](projects/10-racing-line) | How do the shortest, smoothest and fastest lines differ, and do different cars need different lines? |
-| [Lap time simulation](projects/09-lap-time-simulation) | How do grip, drag, downforce, weight and power change lap time at each circuit? |
 | [Supercars parity](projects/15-supercars-parity) | Is Ford against Holden and Chevrolet a fair fight in Supercars? |
-| [Driving style analysis](projects/18-driving-style) | Which driving habits cost lap time, and in which corners? |
-| [Lap comparison tool](projects/21-lap-comparison) | Which three corners cost the slower lap the most time? |
 
 ### Cyber security
 
@@ -36,9 +27,8 @@ These are on the site's cyber security side.
 | [Security test of this website](projects/25-site-security) | Could someone attack this website? |
 | [Security operations centre](projects/26-operations-centre) | Could you spot a break-in among the false alarms, and stop it in time? |
 | [Honeypot](projects/27-honeypot) | Can a decoy computer record what attackers do without becoming a way in? |
-| [Juice Shop security lab](projects/28-juice-shop-lab) | How many classic web weaknesses can a modern-looking shop still hide? |
+| [Attack labs](projects/28-attack-labs) | How far can an attacker get on small, ordinary mistakes, and what stops them? |
 | [The Larkspur job](projects/29-larkspur-ctf) | Can you break into a vault that was built to be broken into? |
-| [Company network attack lab](projects/30-network-lab) | Could one SQL injection bug end with the whole customer list stolen? |
 | [Phishing detector](projects/31-phishing-detector) | Can a model spot phishing it has never seen, and say why? |
 | [Which vulnerabilities to fix first](projects/32-vulnerability-priority) | With tens of thousands of security holes waiting, which should be fixed first? |
 
@@ -53,7 +43,7 @@ These are no longer on the site. Their code and results are still here, and othe
 | [Bathurst 1000 starting place](projects/16-bathurst-grid) | How much does the starting place matter in the Bathurst 1000? |
 | [Supercars driver ratings](projects/17-supercars-driver-ratings) | Who are the best Supercars drivers once the car is taken out? |
 
-Every project has a folder in `projects/`. Its README says whether there are results yet.
+Every project has a folder in `projects/`. Its README says whether there are results yet. Six projects bring together work that began as separate ones. In those, each part has its own folder inside, with its code, results and full notes.
 
 ## Run it
 
@@ -65,7 +55,7 @@ pytest -q
 
 Each project's README explains how to reproduce its results. Data is downloaded on first use and kept in `data/`. Code shared between projects is in `src/racelab/`.
 
-OpenF1's data is licensed CC BY-NC-SA 4.0, for non-commercial use. One race and two qualifying laps from it are kept in `docs/assets/saved/`, under the same licence, so the interactive pages still work while OpenF1 is closed. `scripts/fetch_saved_race.py` makes them. The track widths and lines in the lap time and racing line projects come from the TUM racetrack database. The shapes of five Australian circuits are © OpenStreetMap contributors, under the ODbL.
+OpenF1's data is licensed CC BY-NC-SA 4.0, for non-commercial use. One race and two qualifying laps from it are kept in `docs/assets/saved/`, under the same licence, so the interactive pages still work while OpenF1 is closed. `scripts/fetch_saved_race.py` makes them. The track widths and lines in the project on what makes a lap fast come from the TUM racetrack database. The shapes of five Australian circuits are © OpenStreetMap contributors, under the ODbL.
 
 ## Update the portfolio site
 
@@ -76,6 +66,7 @@ Each project's page is made from its own folder, so projects can be worked on se
 - `order` is the project's place within its stage, strongest first.
 - `start` puts a project in the "Start here" list on the homepage, with its `place`, the `skill` it shows and a `text`.
 - `side` set to `security` puts a project on the cyber security side. It then needs no `stage`, and `order` is its place in that side's list.
+- `replaces` keeps old links working when projects are combined. It lists each old page's name with the section of this page that took its place, and the build puts a redirect at the old address.
 - `archived` set to `true` takes a project off the site and keeps its folder. Links to it then go to GitHub.
 - `plain` is two to four sentences in everyday words, for someone who knows neither racing nor data science. It opens the project's page.
 - `terms` lists words to explain at the top of the project's page. Their meanings are in `scripts/templates/glossary.json`.
@@ -97,7 +88,7 @@ python -m http.server -d docs
 
 The site is published with only the packages in `requirements-site.txt`, and each file must match its hash there. Keep scripts in their own files, because the pages block code written into them. A README may not contain scripts or pictures from other sites, and the build stops if one does.
 
-Each interactive page has its own folder in `docs/`. When you add one, describe how to use it in `scripts/templates/tools.json`. A second page for the same project also needs a `name` there. `build_site.py` writes the header, the link back to the list and those instructions into every interactive page, between the `header`, `crumb` and `help` comments. Commit the pages it changes.
+Each interactive page has its own folder in `docs/`. When you add one, describe how to use it in `scripts/templates/tools.json`. A second page for the same project also needs a `name` there. `section` is the part of the project's page that explains the tool. `build_site.py` writes the header, the link back to the list and those instructions into every interactive page, between the `header`, `crumb` and `help` comments. Commit the pages it changes.
 
 The links at the top right switch between motorsport and cyber security. The line under them slides across, using the browser's own page transitions, so no script is needed. Both homepages are made from `scripts/templates/home.html`.
 

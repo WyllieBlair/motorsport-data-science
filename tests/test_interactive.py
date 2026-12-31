@@ -23,7 +23,7 @@ def node(*args, text=None):
 
 def test_page_engines():
     node("--test", str(ROOT / "projects" / "05-driver-vs-car" / "swap.test.mjs"),
-         str(ROOT / "projects" / "04-tyre-degradation" / "fit.test.mjs"))
+         str(ROOT / "projects" / "04-tyres-and-race-pace" / "tyre-wear" / "fit.test.mjs"))
 
 
 def made_up_car(samples=9000, seed=0):

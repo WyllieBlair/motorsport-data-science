@@ -74,11 +74,13 @@ def test_planned_projects_show_no_results():
 
 
 def test_readme_links_become_site_links():
-    folder = ROOT / "projects" / "07-strategy-simulator"
-    assert site_link("../04-tyre-degradation", folder) == "../tyre-degradation/"
+    folder = ROOT / "projects" / "20-pit-stop-prediction"
+    assert site_link("../04-tyres-and-race-pace", folder) == "../tyres-and-race-pace/"
+    assert site_link("../23-control-room/README.md#how-i-built-it", folder) == "../control-room/#how-i-built-it"
+    assert site_link("../23-control-room/pit-wall", folder).startswith("https://github.com/")  # the notes for one part
     assert site_link("../../docs/simulator/index.html", folder) == "../../simulator/"
     assert site_link("../08-safety-car-probability", folder).startswith("https://github.com/")  # archived
-    assert site_link("results/order-2025.csv", folder).startswith("https://github.com/")
+    assert site_link("results/scores.csv", folder).startswith("https://github.com/")
 
 
 def test_main_readme_lists_every_project():
@@ -106,6 +108,34 @@ def test_each_side_lists_every_project_once_in_order(tmp_path):
 def test_the_old_address_of_the_list_leads_to_the_new_one(tmp_path):
     build(tmp_path)
     assert "url=../#projects" in (tmp_path / "projects" / "index.html").read_text(encoding="utf-8")
+
+
+def test_addresses_of_combined_projects_lead_to_their_section(tmp_path):
+    build(tmp_path)
+    old = {slug: (p["slug"], section) for p in both_sides() for slug, section in p.get("replaces", {}).items()}
+    assert len(old) == 15
+    for slug, (new, section) in old.items():
+        assert f'url=../{new}/#{section}"' in (tmp_path / "projects" / slug / "index.html").read_text(encoding="utf-8")
+        assert f'id="{section}"' in (tmp_path / "projects" / new / "index.html").read_text(encoding="utf-8"), slug
+
+
+def test_interactive_pages_link_to_sections_that_exist(tmp_path):
+    build(tmp_path)
+    for page in DOCS.glob("*/index.html"):
+        if page.parent.name not in BUILT:
+            for slug, section in re.findall(r'href="\.\./projects/([\w-]+)/#?([^"]*)"', page.read_text(encoding="utf-8")):
+                html = (tmp_path / "projects" / slug / "index.html").read_text(encoding="utf-8")
+                assert 'http-equiv="refresh"' not in html, f"{page}: links to an old address"
+                assert not section or f'id="{section}"' in html, f"{page}: {section}"
+
+
+def test_notes_for_each_part_link_to_files_that_exist():
+    """These stay on GitHub, so the build never reads them."""
+    for notes in (ROOT / "projects").glob("*/*/README.md"):
+        for target in re.findall(r"\]\(([^)\s#]+)", notes.read_text(encoding="utf-8")):
+            assert ":" in target or (notes.parent / target).exists(), f"{notes}: {target}"
+        if "replaces" in json.loads((notes.parents[1] / "project.json").read_text(encoding="utf-8")):
+            assert "](../README.md)" in notes.read_text(encoding="utf-8"), notes
 
 
 def test_key_numbers_match_the_project_page():

@@ -1,6 +1,7 @@
 {
   "control-room": {
     "project": "control-room",
+    "section": "making-the-calls-during-a-race",
     "steps": [
       "Pick a race and take over one of its drivers.",
       "Press \"Run to the next decision\". When it pauses, choose to stop for tyres or stay out.",
@@ -10,7 +11,9 @@
     "words": ["Stint", "Tyre compound", "Tyre degradation", "Safety car", "Virtual safety car", "Undercut"]
   },
   "pit-wall": {
-    "project": "pit-wall-dashboard",
+    "project": "control-room",
+    "section": "where-would-a-stop-put-the-car",
+    "name": "Pit wall dashboard",
     "steps": [
       "Pick a race and a driver.",
       "Press Play, or drag the slider to any lap.",
@@ -19,7 +22,9 @@
     "words": ["Pit wall", "Undercut", "Tyre degradation", "Safety car", "Virtual safety car"]
   },
   "simulator": {
-    "project": "strategy-simulator",
+    "project": "control-room",
+    "section": "which-plan-should-we-start-with",
+    "name": "Strategy simulator",
     "steps": [
       "Pick a race and a driver.",
       "Each chart is one pit plan. The bars show how often it led to each finishing place, with first place on the left.",
@@ -28,7 +33,8 @@
     "words": ["Grid", "Stint", "Tyre compound", "Safety car"]
   },
   "stops": {
-    "project": "strategy-simulator",
+    "project": "control-room",
+    "section": "which-plan-should-we-start-with",
     "name": "One stop or two?",
     "steps": [
       "Choose a circuit and how fast the tyres wear.",
@@ -38,7 +44,8 @@
     "words": ["Stint", "Tyre compound", "Tyre degradation", "Safety car"]
   },
   "lap-comparison": {
-    "project": "lap-comparison",
+    "project": "comparing-laps",
+    "section": "where-did-this-lap-lose-time",
     "steps": [
       "Pick a qualifying session and two drivers, or load your own iRacing laps.",
       "Look at the map. It marks the three corners where the slower lap lost the most.",
@@ -47,7 +54,9 @@
     "words": ["Qualifying", "Telemetry", "Racing line"]
   },
   "racing-line": {
-    "project": "racing-line",
+    "project": "what-makes-a-lap-fast",
+    "section": "which-way-round",
+    "name": "Racing line map",
     "steps": [
       "Pick a circuit and a car.",
       "Press Play to race the lines, or drag the slider to any point of the lap.",
@@ -56,7 +65,8 @@
     "words": ["Racing line", "Grip", "Downforce"]
   },
   "car-dynamics": {
-    "project": "car-dynamics",
+    "project": "what-makes-a-lap-fast",
+    "section": "what-holds-the-car-back",
     "steps": [
       "Pick a circuit.",
       "Press Play, or drag the slider to any point of the lap.",
@@ -83,7 +93,8 @@
     "words": ["Telemetry", "False alarm"]
   },
   "tyre-fit": {
-    "project": "tyre-degradation",
+    "project": "tyres-and-race-pace",
+    "section": "how-fast-do-tyres-wear",
     "steps": [
       "Each dot is one lap. Move the two dials until the line runs through the dots.",
       "Watch the headline. It tells you how close your line is.",
