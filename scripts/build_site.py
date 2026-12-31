@@ -320,7 +320,7 @@ def home_page(side: str, projects: list[dict]) -> str:
                 "I attack systems I'm allowed to attack, then build and test ways to catch it.")
         description = f"{len(projects)} cyber security projects by Wyllie Blair, on detecting attacks, testing systems and fixing them. {tools} run in your browser."
     content = fill(
-        "home.html", side=side, root=root, art={"motorsport": "poster-car", "security": "poster-xray"}[side], heading=heading, lead=lead, count=str(len(projects)), tools=str(tools), start=start_here(projects, root),
+        "home.html", side=side, root=root, art={"motorsport": "poster-car.webp", "security": "poster-circuit.svg"}[side], heading=heading, lead=lead, count=str(len(projects)), tools=str(tools), start=start_here(projects, root),
         projects=project_list(projects, root), working_on=working_on(side, root), about=about(),
     )
     return page(side, root, HOMES[side], title, description, content)
