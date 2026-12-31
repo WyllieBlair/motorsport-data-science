@@ -91,13 +91,13 @@ Each interactive page has its own folder in `docs/`. When you add one, describe 
 
 The links at the top right switch between motorsport and cyber security. The marker under the chosen side slides across, using the browser's own page transitions, so no script is needed. Both homepages are made from `scripts/templates/home.html`.
 
-The built pages (`docs/index.html`, `docs/projects/` and `docs/security/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`. The look is a pit wall screen: near-black surfaces, light text and very little else. Headings use Geist, and every lap time, gap and measurement uses Geist Mono, so digits line up.
+The built pages (`docs/index.html`, `docs/projects/` and `docs/security/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`. The look is brutalist: heavy capitals, thick rules and flat blocks of colour. Pages to read are black on paper. Tools, the lap map and the cyber security homepage are dark. Any block can switch with the class `paper` or `dark`. Headings and key figures use Anton, text uses Geist, and data uses Geist Mono, so digits line up.
 
-Colour is kept for data, and each one means the same thing on every page. The names are at the top of `site.css`:
+Yellow marks what is chosen now. Every other colour is kept for data and buttons, and each one means the same thing on every page. The names are at the top of `site.css`:
 
 | Name | Meaning |
 |---|---|
-| `--action` (cyan) | Something you can use, or have selected |
+| `--action` (yellow on dark, red on paper) | Something you can use, or have selected |
 | `--quickest` (purple) | Quickest of all |
 | `--gain` (green) | Time gained, or a personal best |
 | `--loss` (red) | Time lost, or a fault |
@@ -106,7 +106,7 @@ Colour is kept for data, and each one means the same thing on every page. The na
 
 The motorsport homepage is a map of Interlagos with a project at each corner, then the work under way. A project lights up when the car is within 1.3 seconds of its corner, or when a visitor points at it. The track and its edges come from the TUM racetrack database. The car on it, the pit lane and a check on the shape come from OpenF1 car positions. `scripts/home_circuit.mjs` measures all of it and prints how well the two sources agree, and `scripts/home_screen.py` draws it. The cyber security homepage is laid out like a network capture, and each project needs a `kind` in its `project.json` for the Type column. Movement stops when a visitor pauses it or asks their device for less motion.
 
-Charts saved with a white background are turned dark in `site.css`. Pictures of the interactive pages are screenshots, so take them again when the look changes.
+Charts are saved with a white background, which `site.css` blends into the page. Pictures of the interactive pages are screenshots, so take them again when the look changes.
 
 ## Licence
 
@@ -116,4 +116,4 @@ The code is under the [MIT licence](LICENSE), so you can reuse it if you keep th
 
 Timing data comes through [OpenF1](https://openf1.org), and historical results from [Jolpica F1](https://github.com/jolpica/jolpica-f1) (CC BY-NC-SA 4.0). Supercars results come from [Wikipedia](https://en.wikipedia.org/wiki/Supercars_Championship) (CC BY-SA 4.0). The circuit outline on the site is drawn from the [TUM racetrack database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0). Trackside footage is from the [RACECAR dataset](https://github.com/linklab-uva/RACECAR_DATA) (CC BY-NC 4.0). Car network traffic is from the [ROAD](https://zenodo.org/records/10462796) and [CAN-MIRGU](https://archive.ics.uci.edu/dataset/1035/can-mirgu) datasets (both CC BY 4.0). Vulnerability records come from the [CVE Program](https://www.cve.org) ([terms](https://www.cve.org/Legal/TermsOfUse)), © The MITRE Corporation, and the exploited list from [CISA](https://github.com/cisagov/kev-data) (CC0). Past attack predictions are [EPSS](https://www.first.org/epss) scores from FIRST. The phishing detector learned from the [Phishing Email Curated Datasets](https://zenodo.org/records/8339691) (CC BY 4.0). This is an independent student project, not associated with Formula 1, Supercars or any team.
 
-The fonts are Geist and Geist Mono, under the [SIL Open Font License](docs/assets/geist-license.txt).
+The fonts are Geist and Geist Mono ([licence](docs/assets/geist-license.txt)) and Anton ([licence](docs/assets/anton-license.txt)), all under the SIL Open Font License.

@@ -69,8 +69,8 @@ def circuit(listed: list[dict]) -> str:
               for at in corners]  # when the car reaches each corner, in seconds
     data = {"every": track["every"], "time": track["time"], "turns": passed,
             "lap": [[round(x - left, 1), round(top - y, 1), speed, brake] for x, y, speed, brake in track["lap"]]}
-    return f"""<div class="now">{"".join(readings)}</div>
-<figure class="lap"><svg viewBox="0 0 {wide:.0f} {tall:.0f}" aria-hidden="true">
+    return f"""<div class="at-corner">{"".join(readings)}</div>
+<figure class="lap dark"><svg viewBox="0 0 {wide:.0f} {tall:.0f}" aria-hidden="true">
 <path class="pit" d="{path(flip(track["pit"]))}"/><path class="track" fill-rule="evenodd" d="{band}"/>{"".join(legs)}
 <path class="line" d="M0 -12V12" transform="translate({ax:.1f} {ay:.1f}) rotate({turned:.0f})"/><g id="driven"></g><circle id="car" r="13" cx="{data["lap"][0][0]}" cy="{data["lap"][0][1]}"/>{"".join(marks)}
 <g id="live" transform="translate({wide * 0.52:.0f} {tall * 0.72:.0f})"><text id="speed"></text><text id="clock" y="66"></text></g></svg>
@@ -104,7 +104,7 @@ def capture(projects: list[dict], root: str, links: list[list[tuple[str, str]]])
 <details open><summary>Tested on</summary><p>{escape(result["basis"])}</p></details>
 <details><summary>Summary</summary><p>{escape(p["plain"])}</p></details>
 <p class="opens"><a href="{root}projects/{p["slug"]}/">Read the project</a>{opens}</p></article>""")
-    return f"""<div class="capture">
+    return f"""<div class="capture paper">
 <div class="filter" role="search" hidden><label for="find" class="unseen">Filter projects</label>
 <input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Filter, such as phishing or logs"></div>
 <div class="packets"><p class="heads" aria-hidden="true"><span>No.</span><span>Project</span><span>Type</span><span>Question</span></p>

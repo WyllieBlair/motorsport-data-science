@@ -7,7 +7,7 @@ p.panel{max-width:none}
 .lapbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
 .lapbar input{flex:1 1 260px;height:32px;accent-color:var(--action)}
 .lapbar .button{margin:0;min-width:104px;font:500 15px var(--font);cursor:pointer}
-.step{width:44px;height:44px;border:1px solid var(--rule);border-radius:var(--radius);background:none;color:var(--ink);font:500 20px var(--font);cursor:pointer}
+.step{width:44px;height:44px;border:2px solid var(--ink);border-radius:var(--radius);background:none;color:var(--ink);font:500 20px var(--font);cursor:pointer}
 .step:hover{background:var(--raised)}
 #lapname{min-width:108px;font-variant-numeric:tabular-nums}
 .status{padding-left:12px;border-left:4px solid var(--rule);font-size:14px}

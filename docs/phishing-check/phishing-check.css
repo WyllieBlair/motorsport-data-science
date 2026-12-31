@@ -2,13 +2,13 @@
 .panel h2{margin:0 0 12px}
 .panel h3{margin:32px 0 8px}
 label[for=message]{display:block;font-weight:500;margin-bottom:8px}
-textarea{display:block;width:100%;min-height:200px;padding:14px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);color:var(--ink);font:400 15px/1.55 var(--font);resize:vertical}
+textarea{display:block;width:100%;min-height:200px;padding:14px;border:2px solid var(--ink);border-radius:var(--radius);background:var(--surface);color:var(--ink);font:400 15px/1.55 var(--font);resize:vertical}
 .deeds{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 24px}
 .deeds .button{margin:0;font:500 15px var(--font);cursor:pointer}
 .deeds .plain-one{background:none;border-color:var(--rule);color:var(--ink)}
 #examples{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 #examples legend{padding:0;margin-bottom:10px;font-weight:500}
-#examples button{min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:var(--radius);background:none;color:var(--ink);font:500 16px/1.3 var(--font);text-align:left;cursor:pointer}
+#examples button{min-height:44px;padding:8px 14px;border:2px solid var(--ink);border-radius:var(--radius);background:none;color:var(--ink);font:500 16px/1.3 var(--font);text-align:left;cursor:pointer}
 #examples button:hover{background:var(--raised)}
 #headline:focus{outline:none}
 #scale{position:relative;display:flex;height:14px;max-width:620px;margin:32px 0 0}

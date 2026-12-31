@@ -272,8 +272,9 @@ def page(side: str, root: str, path: str, title: str, description: str,
         credit = ('Timing data comes through <a href="https://openf1.org">OpenF1</a>, and track shapes from the '
                   '<a href="https://github.com/TUMFTM/racetrack-database">TUM racetrack database</a>. '
                   "This is an independent student project, not associated with Formula 1 or any team.")
+    ground = " ".join(["paper"] * (path != "security/") + ["cyber"] * (side == "security"))
     return fill(
-        "base.html", root=root, header=header(side, root, path), reach=reach(), content=content, credit=credit,
+        "base.html", ground=ground, shade="#f1efe9" if "paper" in ground else "#0a0a0a", root=root, header=header(side, root, path), reach=reach(), content=content, credit=credit,
         title=escape(title), description=escape(description),
         version=asset_version(), url=SITE_URL + path, image=SITE_URL + image,
     )
@@ -311,13 +312,13 @@ def home_page(side: str, projects: list[dict]) -> str:
         description = f"{len(projects)} motorsport data science projects by Wyllie Blair, on race strategy, tyres, telemetry and drivers. {tools} tools run in your browser."
         opens = "".join(f'<li><a class="try" href="{escape(url)}">{escape(words)}</a></li>' for some in links for url, words in some)
         corners = entries(projects, json.loads((TEMPLATES / "working-on.json").read_text(encoding="utf-8"))[side], root)
-        listed = (f'<div class="circuit">{circuit(corners)}\n{standings(corners)}</div>'
-                  f'<section class="tools"><h2>Browser tools</h2><ul>{opens}</ul></section>')
+        listed = (f'<section id="projects" aria-label="Projects"><div class="circuit"><h1>{heading}</h1>\n{circuit(corners)}\n{standings(corners)}</div>'
+                  f'<section class="tools"><h2>Browser tools</h2><ul>{opens}</ul></section></section>')
     else:
         heading, title = "Cyber security", "Wyllie Blair | Cyber security"
         description = f"{len(projects)} cyber security projects by Wyllie Blair, on detecting attacks, testing systems and fixing them. {tools} tools run in your browser."
-        listed = capture(projects, root, links)
-    content = fill("home.html", heading=heading, projects=listed, working_on=working_on(side, root), about=about())
+        listed = f'<h1>{"".join(f"<span>{word}</span> " for word in heading.split()).strip()}</h1>\n<section id="projects" aria-label="Projects">{capture(projects, root, links)}</section>'
+    content = fill("home.html", projects=listed, working_on=working_on(side, root), about=about())
     return page(side, root, HOMES[side], title, description, content)
 
 
@@ -360,7 +361,7 @@ def project_page(projects: list[dict], index: int) -> str:
             pager.append(f'<a class="{label.lower()}" href="../{other["slug"]}/">'
                          f'<small>{label}</small>{escape(other["title"])}</a>')
     content = fill(
-        "project.html", root=root, name=escape(project["title"]),
+        "project.html", root=root, ground=' class="dark"' if project["side"] == "security" else "", name=escape(project["title"]),
         question=escape(project["question"]), body=body, actions=actions, pager="\n".join(pager),
         reading=reading, list=root + LISTS[project["side"]],
         crumb=f' / <a href="{root}#{stage_id(stage)}">{stage}</a>' if stage else "",

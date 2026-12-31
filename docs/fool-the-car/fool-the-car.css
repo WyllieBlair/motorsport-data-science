@@ -1,7 +1,7 @@
 #plan{display:block;margin:0}
 #plan fieldset{border:0;padding:0;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:10px}
 #plan legend{font-weight:500;margin-bottom:10px;padding:0}
-#plan label{flex:0 0 auto;max-width:none;display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--rule);border-radius:var(--radius);cursor:pointer}
+#plan label{flex:0 0 auto;max-width:none;display:flex;align-items:center;gap:8px;padding:10px 16px;border:2px solid var(--ink);border-radius:var(--radius);cursor:pointer}
 #plan label:has(:checked){color:var(--ink);background:var(--raised);border-color:var(--ink)}
 #plan label:has(:disabled){opacity:.45;cursor:default}
 #verdict{min-height:1.3em;margin-top:28px}
