@@ -81,9 +81,9 @@ On ten 2025 races the project had never used, the new method named a sensor in 2
 2. **A Kalman filter** tracks the car's likely speed. It weighs each reading by how noisy that sensor usually is.
 3. **Ten filters run side by side.** One assumes every sensor is healthy. Each of the others assumes that one sensor is failing in one way: off by an amount that changes slowly, wrong now and then, or giving nothing but nonsense.
 4. **The best explanation wins.** Evidence adds up for whichever assumption predicts the readings best. The alarm goes off when it is strong enough, and a sensor is named once it is well ahead of the other two.
-5. **The speed is not lost.** The winning filter never trusted the bad sensor, so its own speed can stand in.
+5. **The speed is not lost.** The winning filter corrects for the bad sensor or ignores it, so its own speed can stand in.
 
-The ordinary change in tyre size, the delay between the two data feeds and the roughness of each car's data are learned from its opening laps.
+Each car's gear ratios, the delay between its two data feeds and the roughness of its data are learned from the opening laps. The filters also allow for tyres changing size as they wear.
 
 ### How it was tested
 
