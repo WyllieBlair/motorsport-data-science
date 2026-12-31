@@ -123,23 +123,31 @@ def race_laps(year: int, circuit: str) -> pd.DataFrame:
     car is known to have kept its tyres, such as for a penalty.
     """
     key = session_key(year, circuit, "Race")
-    laps = get("laps", session_key=key)
-    recorded = get("stints", session_key=key)
-    stints = join_stints(recorded)
-    names = get("drivers", session_key=key).set_index("driver_number")["name_acronym"]
+    try:
+        pits = get("pit", session_key=key)
+    except HTTPError as error:
+        if error.code != 404:
+            raise
+        pits = None
+    return tidy_laps(f"{year} {circuit}", get("laps", session_key=key), get("stints", session_key=key),
+                     get("drivers", session_key=key), pits, get("race_control", session_key=key))
 
-    laps["Start"] = seconds(laps["date_start"])
+
+def tidy_laps(race: str, laps: pd.DataFrame, recorded: pd.DataFrame, drivers: pd.DataFrame,
+              pits: pd.DataFrame | None, messages: pd.DataFrame) -> pd.DataFrame:
+    """The table `race_laps` returns, from OpenF1's own tables. `pits` is None if there is no pit data."""
+    stints = join_stints(recorded)
+    names = drivers.set_index("driver_number")["name_acronym"]
+
+    laps = laps.assign(Start=seconds(laps["date_start"]))
     laps["Time"] = laps["Start"] + laps["lap_duration"]
     laps = laps.merge(stints[["driver_number", "stint_number", "lap_start", "lap_end",
                               "compound", "tyre_age_at_start"]], on="driver_number")
     laps = laps[laps["lap_number"].between(laps["lap_start"], laps["lap_end"])]
     laps = laps.drop_duplicates(["driver_number", "lap_number", "stint_number"])
-    try:
-        pits = get("pit", session_key=key)
+    if pits is not None:
         pit_laps = set(zip(pits["driver_number"], pits["lap_number"]))
-    except HTTPError as error:
-        if error.code != 404:
-            raise
+    else:
         # Two early 2023 races have no pit data: use the last lap of each stint but the final one.
         last = stints.groupby("driver_number")["stint_number"].transform("max")
         ended = stints[stints["stint_number"] < last]
@@ -148,11 +156,11 @@ def race_laps(year: int, circuit: str) -> pd.DataFrame:
     changes = pit_laps - without_new_tyres(recorded, pit_laps)
 
     green = pd.Series(True, index=laps.index)
-    for start, end in caution_periods(get("race_control", session_key=key)):
+    for start, end in caution_periods(messages):
         green &= ~((laps["Start"] < end) & (laps["Time"] > start))
 
     return pd.DataFrame({
-        "Race": f"{year} {circuit}",
+        "Race": race,
         "Driver": laps["driver_number"].map(names),
         "LapNumber": laps["lap_number"],
         "Stint": laps["stint_number"],
