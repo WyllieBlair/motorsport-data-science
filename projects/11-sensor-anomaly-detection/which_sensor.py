@@ -1,21 +1,29 @@
 """Test whether the Kalman filters can say which sensor has failed, on races nothing here was tuned on.
 
-The plan, written before any test race was downloaded:
+There were two tests, each planned and committed before its races were looked at.
 
-- Every setting in racelab.isolate was chosen on the twelve 2024 rounds in run.py. Its one alarm level is
-  set on the same cars, with the same budget as before: one false alarm per ten car races.
-- "New circuits" is eight 2025 rounds at circuits that no version of this project has used.
-- "New cars" is six 2026 rounds, run to new rules, with cars unlike any it was set on.
-- The current method keeps the alarm levels already published in results/levels.csv.
-- It cannot name a sensor, so it is given the simplest way to do so: compare each pair of speeds over the
-  few seconds after its alarm, and blame the sensor left out of the pair that agrees best.
-- Each test is run once, and whatever comes out is reported.
+The first used eight 2025 rounds and six from 2026. The filters named the right sensor, but raised far too
+many false alarms. The fixes were then made with those races open, so those races stopped being a test.
+
+The second test, planned here:
+
+- Every setting in racelab.isolate was chosen on the twelve 2024 rounds in run.py and the races of the first
+  test. The one alarm level is set on the 2024 and 2025 races among them, with the same budget as before: one
+  false alarm per ten car races.
+- "2025 races" is every 2025 round this project has never used.
+- "2026 races" is six rounds it has never used. The cars and rules are new, and in the first test the 2026
+  data feed often froze, so more false alarms are expected.
+- The earlier check gets the same chance: its alarm levels are set again on the same races and budget.
+- It cannot name a sensor, so it is given the simplest way to do so: compare each pair of speeds over a few
+  seconds after its alarm, and blame the sensor left out of the pair that agrees best.
+- The test is run once, and whatever comes out is reported.
 
 Usage: python which_sensor.py [--faults 3] [--tune]
 """
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 
 import matplotlib
@@ -30,19 +38,20 @@ from run import ALLOWED, INK, LIMIT, MUTED, SETTING
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "which-sensor.png"
-TESTS = {
-    "New circuits": {"year": 2025, "drivers": [1, 4, 16, 63, 14, 10, 6, 23],
-                     "circuits": ["Melbourne", "Shanghai", "Jeddah", "Imola", "Montreal", "Interlagos", "Las Vegas",
-                                  "Lusail"]},
-    # Lando Norris carries number 1 in 2026 and Max Verstappen number 3.
-    "New cars": {"year": 2026, "drivers": [3, 1, 16, 63, 14, 10, 30, 23],
-                 "circuits": ["Suzuka", "Silverstone", "Monza", "Madring", "Kuala Lumpur", "Lusail"]},
-}
+DRIVERS = {2025: [1, 4, 16, 63, 14, 10, 6, 23],
+           2026: [3, 1, 16, 63, 14, 10, 30, 23]}  # Lando Norris carries number 1 in 2026 and Max Verstappen 3
+FIRST_TEST = {
+    2025: ["Melbourne", "Shanghai", "Jeddah", "Imola", "Montreal", "Interlagos", "Las Vegas", "Lusail"],
+    2026: ["Suzuka", "Silverstone", "Monza", "Madring", "Kuala Lumpur", "Lusail"]}
+SECOND_TEST = {
+    2025: ["Monte Carlo", "Catalunya", "Silverstone", "Spa-Francorchamps", "Hungaroring", "Zandvoort", "Baku", "Austin",
+           "Mexico City", "Yas Marina Circuit"],
+    2026: ["Melbourne", "Shanghai", "Spa-Francorchamps", "Montreal", "Spielberg", "Austin"]}
 MIN_SAMPLES = 9000  # shorter races leave too little to watch
 WARM_UP = 120  # seconds of healthy running before each fault
 SHARES = (0.01, 0.02, 0.03, 0.05)  # sizes of a steady error
 WINDOWS = (5, 10, 20, 40)  # seconds the simple vote could wait after the alarm
-VOTE = 20  # right 89% of the time on the 2024 races, against 85% for 10 seconds and 91% for 40
+VOTE = 20  # right 89% of the time on the setting races, against 86% for 10 seconds and no better at 40
 
 
 def cars(year: int, circuits: list[str], drivers: list[int]) -> list[isolate.Car]:
@@ -64,19 +73,25 @@ def crop(car: isolate.Car, low: float, high: float) -> isolate.Car:
 
 
 def usable(main: pd.DataFrame) -> pd.Series:
-    """The samples the current method looks at."""
+    """The samples the earlier check looks at."""
     return (main["Gear"] >= sensors.MIN_GEAR) & (main["Rpm"] >= sensors.MIN_RPM)
 
 
 class Current:
-    """The published method for one car, with a simple vote added to name the sensor."""
+    """The earlier check for one car, with a simple vote added to name the sensor."""
 
-    def __init__(self, car: isolate.Car):
-        view = car.main[usable(car.main)].reset_index(drop=True)
-        self.ratios, self.usual, self.view = sensors.gear_ratios(view), sensors.usual_speed(view), view
-        self.watching = float(view["Time"][sensors.monitored(view)].min())
-        table = pd.read_csv(HERE / "results" / "levels.csv").set_index(["Method", "Running"])
-        self.levels = tuple(table.loc[("Both together", running)].to_dict() for running in ("Usual", "Unusual"))
+    def __init__(self, car: isolate.Car, levels: tuple[dict, dict] | None = None):
+        self.view = car.main[usable(car.main)].reset_index(drop=True)
+        self.ratios, self.usual = sensors.gear_ratios(self.view), sensors.usual_speed(self.view)
+        self.watched = sensors.monitored(self.view)
+        self.watching = float(self.view["Time"][self.watched].min())
+        self.levels = levels
+
+    def signs(self) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series]:
+        """What setting its alarm levels needs."""
+        keep = self.watched
+        return (self.view[keep], sensors.checks(self.view, self.ratios)[keep],
+                sensors.unusual(self.view, self.usual)[keep])
 
     def score(self, view: pd.DataFrame) -> pd.Series:
         return sensors.combined(sensors.checks(view, self.ratios), self.levels, sensors.unusual(view, self.usual))
@@ -109,75 +124,91 @@ def vote(run: pd.DataFrame, now: float, window: float) -> str:
     return min(pairs, key=pairs.get)
 
 
-def set_level(group: list[isolate.Car]) -> float:
+@dataclass
+class Watched:
+    """One healthy car after its opening laps, and what those laps taught."""
+
+    run: pd.DataFrame
+    score: np.ndarray  # the strongest suspicion at each sample
+    known: isolate.Known
+    allowed: np.ndarray
+
+
+def watch(group: list[isolate.Car]) -> list[Watched]:
+    known = [isolate.learn(car) for car in group]
+    runs = [isolate.readings(car, k) for car, k in zip(group, known)]
+    evidence = isolate.run_filters(runs)[0]
+    learning = [(run["Time"] <= isolate.learned_by(car)).to_numpy() for car, run in zip(group, runs)]
+    allowed = np.array([isolate.usual_evidence(e[:len(l)], l) for e, l in zip(evidence, learning)])
+    suspects = isolate.suspicion(evidence, allowed, np.array([l.sum() for l in learning]))
+    return [Watched(run[~l], s[:len(l)][~l].max(axis=(1, 2)), k, a)
+            for run, l, s, k, a in zip(runs, learning, suspects, known, allowed)]
+
+
+def set_level(watched: list[Watched]) -> float:
     """The alarm level that keeps to the false alarm budget on healthy cars."""
-    runs, scores = watch(group)
-    return sensors.alarm_level([(run["Time"].to_numpy(), score) for run, score in zip(runs, scores)],
-                               round(ALLOWED * len(group)))
+    return sensors.alarm_level([(w.run["Time"].to_numpy(), w.score) for w in watched], round(ALLOWED * len(watched)))
 
 
-def watch(group: list[isolate.Car], since: list[float] | None = None) -> tuple[list[pd.DataFrame], list[np.ndarray]]:
-    """Every healthy car's readings after its learning laps, and the strongest suspicion at each."""
-    runs = [isolate.readings(car, isolate.learn(car)) for car in group]
-    suspects = isolate.suspicion(isolate.run_filters(runs)[0])
-    keeps = [(run["Time"] > (isolate.learned_by(car) if since is None else since[i])).to_numpy()
-             for i, (car, run) in enumerate(zip(group, runs))]
-    return ([run[keep] for run, keep in zip(runs, keeps)],
-            [s[:len(keep)][keep].max(axis=(1, 2)) for s, keep in zip(suspects, keeps)])
+def earlier_levels(group: list[isolate.Car]) -> tuple[dict, dict]:
+    """Alarm levels for the earlier check, set in its own way on the same cars."""
+    signs = [Current(car).signs() for car in group]
+    return sensors.calibrate_apart([(view, sign) for view, sign, _ in signs], [odd for *_, odd in signs],
+                                   round(ALLOWED * len(group)))["Both together"]
 
 
-def false_alarms(group: list[isolate.Car], level: float) -> pd.DataFrame:
+def false_alarms(group: list[isolate.Car], watched: list[Watched], level: float, earlier: tuple[dict, dict]) -> pd.DataFrame:
     """Alarms on healthy cars, counting both methods over the same part of each race."""
-    old = [Current(car) for car in group]
-    since = [max(isolate.learned_by(car), o.watching) for car, o in zip(group, old)]
-    runs, scores = watch(group, since)
     rows = []
-    for car, o, start, run, score in zip(group, old, since, runs, scores):
-        watched = o.view["Time"] > start
-        before = sensors.alarms(o.view["Time"][watched].to_numpy(), (o.score(o.view)[watched] > 1).to_numpy())
-        now = sensors.alarms(run["Time"].to_numpy(), score > level)
-        rows.append({"Car": car.name, "Hours": (run["Time"].iloc[-1] - start) / 3600,
+    for car, w in zip(group, watched):
+        old = Current(car, earlier)
+        start = max(isolate.learned_by(car), old.watching)
+        shared, times = old.view["Time"] > start, w.run["Time"].to_numpy()
+        before = sensors.alarms(old.view["Time"][shared].to_numpy(), (old.score(old.view)[shared] > 1).to_numpy())
+        now = sensors.alarms(times, (w.score > level) & (times > start))
+        rows.append({"Car": car.name, "Hours": (times[-1] - start) / 3600,
                      "Current": len(before), "Kalman": len(now), "KalmanTimes": " ".join(f"{t:.0f}" for t in now)})
     return pd.DataFrame(rows)
 
 
-def trials(group: list[isolate.Car], level: float, count: int, seed: int = 0) -> pd.DataFrame:
-    """Break every sensor in every way, `count` times in each car, and see what each method says."""
+def trials(car: isolate.Car, watched: Watched, level: float, earlier: tuple[dict, dict], count: int, seed: int) -> pd.DataFrame:
+    """Break every sensor of one car in every way, `count` times each, and see what each method says."""
     rng, rows = np.random.default_rng(seed), []
     kinds = [(sensor, fault, 0.05) for sensor, faults in isolate.FAULTS.items() for fault in faults]
     kinds += [(sensor, "Reads low", share) for sensor in ("Speed sensor", "Engine speed") for share in SHARES[:-1]]
-    for car in group:
-        known, old = isolate.learn(car), Current(car)
-        time = car.main["Time"][usable(car.main)]
-        begin = max(isolate.learned_by(car), old.watching) + WARM_UP
-        time = time[(time > begin) & (time < car.main["Time"].iloc[-1] - LIMIT)]
-        cases, runs = [], []
-        for sensor, fault, share in kinds:
-            for start in rng.choice(time, count, replace=False) + 0.01:
-                healthy = crop(car, start - WARM_UP, start + LIMIT)
-                broken = isolate.add_fault(healthy, sensor, fault, start, rng, share)
-                run = isolate.readings(broken, known)
-                alarm = old.alarm(healthy, broken, start) if sensor != "Position" else np.inf
-                votes = {f"Vote{w}": vote(run, alarm + w, w) if np.isfinite(alarm) else "" for w in WINDOWS}
-                truth = healthy.main["Speed"].to_numpy() / isolate.KMH
-                cases.append((sensor, fault, share, start, alarm - start, votes, truth))
-                runs.append(run)
-        evidence, speeds = isolate.run_filters(runs)
-        for (sensor, fault, share, start, alarm, votes, truth), run, suspects, speed in zip(
-                cases, runs, isolate.suspicion(evidence), speeds):
-            verdict = isolate.judge(run, suspects, speed, start, level, truth)
-            after = run["Time"] >= start + min(verdict.named, LIMIT)
-            rows.append({"Car": car.name, "Sensor": sensor, "Fault": fault, "Share": share, "CurrentAlarm": alarm,
-                         **votes, "Alarm": verdict.alarm, "NamedAt": verdict.named, "Named": verdict.sensor,
-                         "Way": verdict.way, "FilterError": verdict.error,
-                         "ReadingError": (run["Speed"] - truth)[after].abs().median() * isolate.KMH})
+    known, old = watched.known, Current(car, earlier)
+    time = car.main["Time"][usable(car.main)]
+    begin = max(isolate.learned_by(car), old.watching) + WARM_UP
+    time = time[(time > begin) & (time < car.main["Time"].iloc[-1] - LIMIT)]
+    cases, runs = [], []
+    for sensor, fault, share in kinds:
+        for start in rng.choice(time, count, replace=False) + 0.01:
+            healthy = crop(car, start - WARM_UP, start + LIMIT)
+            broken = isolate.add_fault(healthy, sensor, fault, start, rng, share)
+            run = isolate.readings(broken, known)
+            alarm = old.alarm(healthy, broken, start) if sensor != "Position" else np.inf
+            votes = {f"Vote{w}": vote(run, alarm + w, w) if np.isfinite(alarm) else "" for w in WINDOWS}
+            truth = healthy.main["Speed"].to_numpy() / isolate.KMH
+            cases.append((sensor, fault, share, start, alarm - start, votes, truth))
+            runs.append(run)
+    evidence, speeds = isolate.run_filters(runs)
+    suspects_of_all = isolate.suspicion(evidence, np.tile(watched.allowed, (len(runs), 1)))
+    for (sensor, fault, share, start, alarm, votes, truth), run, suspects, speed in zip(
+            cases, runs, suspects_of_all, speeds):
+        verdict = isolate.judge(run, suspects, speed, start, level, truth)
+        after = run["Time"] >= start + min(verdict.named, LIMIT)
+        rows.append({"Car": car.name, "Sensor": sensor, "Fault": fault, "Share": share, "CurrentAlarm": alarm,
+                     **votes, "Alarm": verdict.alarm, "NamedAt": verdict.named, "Named": verdict.sensor,
+                     "Way": verdict.way, "FilterError": verdict.error,
+                     "ReadingError": (run["Speed"] - truth)[after].abs().median() * isolate.KMH})
     return pd.DataFrame(rows)
 
 
-def shared_trials(group: list[isolate.Car], level: float, count: int) -> pd.DataFrame:
+def shared_trials(group: list[isolate.Car], watched: list[Watched], level: float, earlier: tuple[dict, dict],
+                  count: int) -> pd.DataFrame:
     """The same, with the cars split between processors. Each car has its own fixed random numbers."""
     with ProcessPoolExecutor() as pool:
-        parts = [pool.submit(trials, [car], level, count, seed) for seed, car in enumerate(group)]
+        parts = [pool.submit(trials, car, w, level, earlier, count, seed) for seed, (car, w) in enumerate(zip(group, watched))]
         return pd.concat([part.result() for part in parts], ignore_index=True)
 
 
@@ -237,17 +268,20 @@ def main() -> None:
     parser.add_argument("--tune", action="store_true", help="look only at the 2024 races, and leave the tests alone")
     args = parser.parse_args()
 
-    known = cars(**SETTING)
-    level = set_level(known)
-    print(f"Alarm level {level:.1f}, from {len(known)} cars")
-    groups = {"Setting": known} if args.tune else {name: cars(**test) for name, test in TESTS.items()}
+    known = cars(**SETTING) + cars(2025, FIRST_TEST[2025], DRIVERS[2025])
+    healthy = watch(known)
+    level, earlier = set_level(healthy), earlier_levels(known)
+    print(f"Alarm level {level:.1f}, from {len(known)} cars\n{pd.DataFrame(earlier).round(2)}")
+    groups = {"Setting": known} if args.tune else {
+        f"{year} races": cars(year, circuits, DRIVERS[year]) for year, circuits in SECOND_TEST.items()}
     tables, wrong = [], []
     for name, group in groups.items():
-        alarms = false_alarms(group, level)
+        watched = healthy if group is known else watch(group)
+        alarms = false_alarms(group, watched, level, earlier)
         wrong.append(alarms.assign(Test=name))
         print(f"\n{name}: {len(group)} cars, {alarms['Hours'].sum():.0f} hours. False alarms: "
-              f"{alarms['Current'].sum()} current method, {alarms['Kalman'].sum()} Kalman filters")
-        tables.append(shared_trials(group, level, args.faults).assign(Test=name))
+              f"{alarms['Current'].sum()} earlier check, {alarms['Kalman'].sum()} Kalman filters")
+        tables.append(shared_trials(group, watched, level, earlier, args.faults).assign(Test=name))
         print(summary(tables[-1]).round(2).to_string(index=False))
         if args.tune:
             for window in WINDOWS:
@@ -266,7 +300,7 @@ def main() -> None:
         frame.round(3).to_csv(results / f"{name}.csv", index=False)
     (results / "which-sensor-level.csv").write_text(f"Level,Cars\n{level:.3f},{len(known)}\n")
     print(mixed.to_string(index=False))
-    plot(kinds[kinds["Test"] == "New circuits"], SITE_FIGURE)
+    plot(kinds[kinds["Test"] == "2025 races"], SITE_FIGURE)
 
 
 if __name__ == "__main__":

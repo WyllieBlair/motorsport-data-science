@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from racelab import isolate
-from racelab.isolate import FAULTS, Car, add_fault, judge, learn, readings, run_filters, suspicion
+from racelab.isolate import FAULTS, Car, add_fault, judge, learn, readings, run_filters, suspicion, usual_evidence
 
 RATIOS = {3: 0.014, 4: 0.017, 5: 0.020, 6: 0.023, 7: 0.026, 8: 0.029}
 START, LEVEL = 900.01, 30.0
@@ -46,7 +46,8 @@ def test_learns_the_gears_and_the_delay_between_the_feeds(healthy):
 def test_a_healthy_car_raises_no_alarm(healthy):
     car, known = healthy
     evidence, speeds = run_filters([readings(car, known)])
-    assert suspicion(evidence).max() < LEVEL
+    allowed = usual_evidence(evidence[0], np.arange(evidence.shape[1]) < 1500)
+    assert suspicion(evidence, allowed[None]).max() < LEVEL
     assert np.abs(speeds[0, 100:, 0] * 3.6 - car.main["Speed"][100:]).median() < 1
 
 
@@ -57,7 +58,8 @@ def test_names_the_sensor_that_failed(healthy):
     runs = [readings(add_fault(car, sensor, fault, START, np.random.default_rng(0)), known) for sensor, fault in cases]
     evidence, speeds = run_filters(runs)
     truth = car.main["Speed"].to_numpy() / 3.6
-    for (sensor, _), run, suspects, speed in zip(cases, runs, suspicion(evidence), speeds):
+    allowed = usual_evidence(run_filters([readings(car, known)])[0][0], (car.main["Time"] < 600).to_numpy())
+    for (sensor, _), run, suspects, speed in zip(cases, runs, suspicion(evidence, np.tile(allowed, (len(runs), 1))), speeds):
         verdict = judge(run, suspects, speed, START, LEVEL, truth)
         assert verdict.sensor == sensor
         assert verdict.alarm <= verdict.named <= 40
@@ -87,3 +89,14 @@ def test_faults_only_touch_one_sensor_after_the_start(healthy):
             main, position = (broken.main != car.main).any(axis=1), (broken.position != car.position).any(axis=1)
             assert main.any() != position.any() and position.any() == (sensor == "Position")
             assert not main[car.main["Time"] < START].any() and not position[car.position["Time"] < START].any()
+
+
+def test_rough_opening_laps_and_early_glitches_do_not_count_later():
+    evidence = np.zeros((1, 400, 10))
+    evidence[0, :, 6] = 0.5  # one hypothesis always fits a little better on this car
+    evidence[0, 50, 6] = 200  # and there was one glitch on the opening laps
+    learning = np.arange(400) < 200
+    allowed = usual_evidence(evidence[0], learning)
+    watched = suspicion(evidence, allowed[None], np.array([200]))
+    assert watched.max() == 0
+    assert suspicion(evidence, np.zeros((1, 9)), np.array([200])).max() == pytest.approx(100)

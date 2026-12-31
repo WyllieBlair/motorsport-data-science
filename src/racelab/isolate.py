@@ -24,7 +24,9 @@ WAYS = ("Off by an amount", "Erratic", "Dead")
 LEARN = 2000  # settled samples, about fifteen minutes of racing, used to learn how each car's sensors relate
 NEEDED = 200  # settled samples needed in a gear before its ratio is trusted
 WINDOW = 20  # samples over which distances are compared to find the delay between the two feeds
-MIN_GEAR, MIN_THROTTLE = 3, 5  # below this wheelspin or slowing down spoils the comparison
+CRAWL = 85  # km/h, just above the pit lane limit; slower than this, readings can honestly stay the same
+MIN_GEAR, MIN_THROTTLE = 3, 60  # below this wheelspin, or a car that is coasting, spoils the comparison
+CLOSED = 5  # percent; a throttle below this means the car is slowing
 KMH = 3.6
 SPEED_NOISE = 0.4  # m/s
 BRAKING_NOISE = 1.5  # m/s, because a tiny timing error matters more when speed changes quickly
@@ -39,6 +41,7 @@ REPEAT = 0.07  # likelihood of an exact repeat from a broken sensor, set low eno
 TYPICAL = 60.0  # m/s; an error is assumed to grow with speed, and this is where it is quoted
 WANDER = np.array([1.0, 1.0, 1.0])  # m/s per root second, how quickly the error of each sensor may change
 ALLOWANCE = 0.1  # evidence of a steady error forgiven at every sample, so that one too small to matter never adds up
+MARGIN = 0.05  # how much faster than in a car's healthy opening laps evidence must build up to count at all
 SURE = 6.0  # how far ahead one sensor's evidence must be of the next before it is named
 
 # One row per sensor and one column per filter: all healthy, then each sensor failing in each of the ways.
@@ -78,6 +81,8 @@ def recording(year: int, circuit: str, driver: int) -> Car:
                       for t in (main, position))
     main, position = (t[t["Time"].between(start, end)] for t in (main, position))
     main = main[(main["throttle"] <= 100) & (main["brake"] <= 100)]
+    # When the feed stalls, whole rows repeat. That is a lost sample, not a new one.
+    main = main[(main[["speed", "rpm", "n_gear", "throttle"]].diff() != 0).any(axis=1) | (main["speed"] < CRAWL)]
     return Car(f"{year} {circuit} {driver}",
                pd.DataFrame({"Time": main["Time"] - start, "Speed": main["speed"].astype(float),
                              "Rpm": main["rpm"].astype(float), "Gear": main["n_gear"],
@@ -156,7 +161,7 @@ def readings(car: Car, known: Known) -> pd.DataFrame:
         "Along": np.where(fresh, along[newest], np.nan),
         "Age": np.where(fresh, main["Time"] - times[newest], np.nan),
         # Some braking is missing from the feed, so a closed throttle counts too.
-        "Brake": (main["Brake"] | (main["Throttle"] < MIN_THROTTLE)).rolling(2, min_periods=1).max().astype(bool)})
+        "Brake": (main["Brake"] | (main["Throttle"] < CLOSED)).rolling(2, min_periods=1).max().astype(bool)})
 
 
 def run_filters(runs: list[pd.DataFrame]) -> tuple[np.ndarray, np.ndarray]:
@@ -244,17 +249,28 @@ def run_filters(runs: list[pd.DataFrame]) -> tuple[np.ndarray, np.ndarray]:
     return evidence, estimate
 
 
-def suspicion(evidence: np.ndarray) -> np.ndarray:
+def usual_evidence(evidence: np.ndarray, learning: np.ndarray) -> np.ndarray:
+    """How quickly evidence against each sensor builds up in one car's healthy opening laps.
+
+    Some cars and circuits have rougher data than others. Only evidence that builds up faster than
+    this counts later. `evidence` is for one recording, and `learning` marks its opening laps.
+    """
+    against = evidence[learning, 1:] - evidence[learning, :1]
+    return np.maximum(against.mean(axis=0) + MARGIN, ALLOWANCE * OFF.any(axis=0)[1:])
+
+
+def suspicion(evidence: np.ndarray, allowed: np.ndarray, begin: np.ndarray | None = None) -> np.ndarray:
     """How strongly the recent readings point at each sensor failing in each way.
 
-    Evidence adds up while a sensor stays suspect, and is forgotten once the car
-    looks healthy again. The axes are recording, sample, way and sensor.
+    Evidence adds up while a sensor stays suspect, and is forgotten once the car looks healthy
+    again. `allowed` has one row per recording, from `usual_evidence`. `begin` is the sample at
+    which each recording starts to be watched. The axes are recording, sample, way and sensor.
     """
-    against = evidence[:, :, 1:] - evidence[:, :, :1]
-    allowed = ALLOWANCE * OFF.any(axis=0)[1:]
+    against = evidence[:, :, 1:] - evidence[:, :, :1] - allowed[:, None]
+    watched = np.arange(evidence.shape[1]) >= (np.zeros(len(evidence), int) if begin is None else begin)[:, None]
     total, out = np.zeros_like(against[:, 0]), np.zeros_like(against)
     for i in range(against.shape[1]):
-        total = np.maximum(total + against[:, i] - allowed, 0)
+        total = np.maximum(total + against[:, i], 0) * watched[:, i, None]
         out[:, i] = total
     return out.reshape(*out.shape[:2], len(WAYS), len(SENSORS))
 
