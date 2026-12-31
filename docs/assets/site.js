@@ -1,48 +1,56 @@
 {
-// Motorsport homepage: a project's row and its corner light up together.
+// Motorsport homepage: a car drives the real pole lap at its real speed, and a project lights up as the car reaches its corner.
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lap=document.querySelector('.lap');
 if(lap){
+  const {every,time,turns,lap:drive}=JSON.parse(document.getElementById('lap-data').textContent),id=name=>document.getElementById(name);
   const rows=[...document.querySelectorAll('.standings li')],marks=[...lap.querySelectorAll('svg a')];
-  const legs=[...lap.querySelectorAll('.leg')],readings=[...document.querySelectorAll('.now>div')];
-  let chosen=0;
-  const choose=n=>{chosen=n;for(const set of[rows,marks,legs])set.forEach((e,i)=>e.classList.toggle('on',i===n));readings.forEach((e,i)=>{e.hidden=i!==n})};
+  const legs=[...lap.querySelectorAll('.leg')],now=document.querySelector('.now'),readings=[...now.children];
+  const NEAR=1.3; // seconds either side of a corner
+  let t=0,near=-1,pointed=-1,lit=-1,held=false;
+  // The last reading stays up until the next corner, so there is time to read it.
+  const light=()=>{
+    const n=pointed<0?near:pointed;
+    if(n===lit)return;
+    lit=n;
+    for(const set of[rows,marks,legs])set.forEach((e,i)=>e.classList.toggle('on',i===n));
+    if(n>=0&&!held)readings.forEach((e,i)=>{e.hidden=i!==n});
+  };
+  // Pointing at a project, or reaching it with the keyboard, shows it straight away.
   for(const set of[rows,marks])set.forEach((e,n)=>{
-    e.addEventListener('pointerenter',p=>{if(p.pointerType==='mouse')choose(n)});
-    e.addEventListener('focusin',()=>choose(n));
+    const point=on=>{pointed=on?n:-1;light()};
+    e.addEventListener('pointerenter',p=>{if(p.pointerType==='mouse')point(true)});
+    e.addEventListener('pointerleave',()=>point(false));
+    e.addEventListener('focusin',()=>{if(e.querySelector(':focus-visible'))point(true)});
+    e.addEventListener('focusout',()=>point(false));
   });
-  // A finger cannot hover, so its first tap on a corner shows the project and the second opens it.
-  let before=0;
-  marks.forEach((mark,n)=>{
-    mark.addEventListener('pointerdown',p=>{before=p.pointerType==='mouse'?n:chosen},true);
-    mark.addEventListener('click',e=>{if(before!==n){e.preventDefault();choose(n)}});
-  });
-  choose(0);
+  // The reading must not change under someone about to press its link.
+  for(const[name,on]of[['pointerenter',true],['pointerleave',false],['focusin',true],['focusout',false]])now.addEventListener(name,()=>{held=on});
 
-  // A car drives the real pole lap at its real speed. Its trail turns red where the driver brakes.
-  const {every,time,turns,lap:drive}=JSON.parse(document.getElementById('lap-data').textContent);
-  const car=document.getElementById('car'),trail=document.getElementById('trail'),live=document.getElementById('live'),button=document.getElementById('drive');
-  const TAIL=14,ns='http://www.w3.org/2000/svg';
-  const tail=Array.from({length:TAIL},(_,i)=>{const l=document.createElementNS(ns,'line');l.style.opacity=(1-i/TAIL)**1.5;trail.append(l);return l});
-  const at=t=>{const f=Math.min(Math.max(t,0)/every,drive.length-1),i=Math.min(Math.floor(f),drive.length-2),a=drive[i],b=drive[i+1];return[0,1,2].map(k=>a[k]+(f-i)*(b[k]-a[k])).concat(a[3])};
-  const numbers=['clock','pace'].map(name=>{const s=document.createElement('span');s.className=name;live.append(s);return s});
-  let now=0,last=0,frame=0,seen=true,playing=!still,told=0;
+  const car=id('car'),button=id('drive'),line=(a,b)=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');id('driven').append(l);join(l,a,b);return l};
+  const join=(l,a,b)=>{['x1','y1','x2','y2'].forEach((k,i)=>l.setAttribute(k,(i<2?a:b)[i%2]));l.classList.toggle('braking',a[3]>0)};
+  const steps=drive.slice(1).map((b,i)=>line(drive[i],b)),tip=line(drive[0],drive[0]);
+  let done=0,told=-1,last=0,frame=0,seen=true,playing=!still;
+  const paint=n=>{for(;done<n;done++)steps[done].classList.add('done');while(done>n)steps[--done].classList.remove('done')};
   const draw=()=>{
-    const here=at(now);car.setAttribute('cx',here[0]);car.setAttribute('cy',here[1]);
-    let front=here;
-    tail.forEach((l,i)=>{const back=at(now-(i+1)*.1);l.setAttribute('x1',front[0]);l.setAttribute('y1',front[1]);l.setAttribute('x2',back[0]);l.setAttribute('y2',back[1]);l.classList.toggle('braking',back[3]>0);front=back});
-    if(Math.abs(now-told)>.08){
-      told=now;numbers[0].textContent=`${Math.floor(now/60)}:${(now%60).toFixed(1).padStart(4,'0')}`;numbers[1].textContent=`${Math.round(here[2])} km/h`;
-      marks.forEach((m,i)=>m.classList.toggle('passing',Math.hypot(turns[i][0]-here[0],turns[i][1]-here[1])<45));
+    const f=Math.min(t/every,steps.length-.001),i=Math.floor(f),a=drive[i],b=drive[i+1],here=[0,1,2].map(k=>a[k]+(f-i)*(b[k]-a[k]));
+    car.setAttribute('cx',here[0]);car.setAttribute('cy',here[1]);
+    paint(i);join(tip,a,here);
+    if(Math.abs(t-told)>.08){
+      told=t;id('speed').textContent=`${Math.round(here[2])} km/h`;id('clock').textContent=`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
+      near=turns.reduce((best,at,n)=>Math.abs(at-t)<Math.abs(turns[best]-t)?n:best,0);
+      if(near>=rows.length||Math.abs(turns[near]-t)>NEAR)near=-1;
+      light();
     }
   };
-  const tick=ms=>{now+=Math.min((ms-last)/1000,.1);last=ms;if(now>time)now-=time;draw();frame=requestAnimationFrame(tick)};
-  const run=()=>{cancelAnimationFrame(frame);frame=0;if(playing&&seen){last=performance.now();frame=requestAnimationFrame(tick)}};
-  button.hidden=false;
+  const tick=ms=>{t=(t+Math.min(Math.max(ms-last,0)/1000,.1))%time;last=ms;draw();frame=requestAnimationFrame(tick)};
+  const run=()=>{cancelAnimationFrame(frame);if(playing&&seen){last=performance.now();frame=requestAnimationFrame(tick)}};
   const label=()=>{button.textContent=playing?'Pause':'Play lap'};
   button.addEventListener('click',()=>{playing=!playing;label();run()});
   new IntersectionObserver(([e])=>{seen=e.isIntersecting;run()}).observe(lap); // rest while it is off the screen
-  told=-1;draw();label();
+  button.hidden=id('red').hidden=false;
+  draw();label();
+  if(still)paint(steps.length); // the whole lap, already driven
 }
 
 // A link to a piece of work under way opens it.

@@ -70,36 +70,38 @@ input[type=range]::-moz-range-thumb{width:10px;height:24px;border:0;border-radiu
 /* Homepages. Motorsport is a circuit with a project at each corner, and the same projects as a list. */
 .home{padding-top:32px}
 .home h1{margin-bottom:28px;font-size:20px;letter-spacing:-.01em}
-.circuit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px) 320px;gap:32px 56px;align-items:center}
+.circuit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px) 320px;gap:32px 48px;align-items:center}
 .lap{margin:0}
-.lap svg{overflow:visible;max-height:max(440px,100vh - 250px)}
+.lap svg{overflow:visible;max-height:max(440px,100vh - 210px)}
 .lap path{fill:none;stroke-linejoin:round;stroke-linecap:round}
 .lap .track{fill:#5f6d76}
 .pit{stroke:var(--line);stroke-width:5}
 .lap .line{stroke:var(--ink);stroke-width:5;stroke-linecap:butt}
-.leg{stroke:transparent;stroke-width:12;stroke-dasharray:1;stroke-dashoffset:1}
-.leg.on{stroke:var(--action);stroke-opacity:.75;stroke-dashoffset:0}
-@media(prefers-reduced-motion:no-preference){.leg.on{transition:stroke-dashoffset .4s ease-out}}
+.leg{stroke:var(--action);stroke-width:20;opacity:0;transition:opacity .3s}
+.leg.on{opacity:1}
 .lap circle{fill:var(--bg);stroke:var(--rule);stroke-width:2.5;transition:stroke .3s,fill .15s}
 .lap .touch{fill:transparent;stroke:none}
 .lap text{fill:var(--ink);font:500 20px var(--mono);text-anchor:middle;dominant-baseline:central}
 .lap .new circle{stroke-dasharray:7 5}
 .lap .open text{fill:var(--muted)}
-.lap .passing circle:not(.touch){stroke:var(--ink)}
 .lap .on circle:not(.touch){fill:var(--action);stroke:var(--action)}
 .lap .on text{fill:var(--bg)}
-.lap #car{fill:#fff;stroke:var(--bg);stroke-width:3;transition:none}
-#trail line{stroke:#fff;stroke-width:9;stroke-linecap:round}
-#trail .braking{stroke:var(--loss)}
+.lap #car{fill:#fff;stroke:var(--bg);stroke-width:4;transition:none}
+#driven line{stroke:#fff;stroke-width:8;stroke-linecap:round;opacity:0;transition:opacity .5s}
+#driven .done,#driven :last-child{opacity:1;transition:none}
+#driven .braking{stroke:var(--loss)}
 .lap figcaption{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;color:var(--muted)}
 .lap figcaption>:first-child{width:100%}
-#live{display:flex;gap:16px;font-family:var(--mono);color:var(--ink)}
-.pace{min-width:9ch}
+.lap #speed{font-size:60px}
+.lap #clock{font-size:36px;fill:var(--muted)}
+#red::before{content:"";display:inline-block;width:16px;height:4px;margin-right:8px;background:var(--loss);vertical-align:middle}
 #drive{padding:4px 0;border:0;background:none;color:var(--ink);font:13px var(--font);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px;cursor:pointer}
 #drive:hover{color:var(--action)}
-.now{align-self:start;padding-top:48px}
+.now{display:grid;align-self:start;padding-top:48px}
+.now>div{grid-area:1/1}
+.now>[hidden]{display:block;visibility:hidden}
 .now small{display:block;margin-bottom:12px;color:var(--muted)}
-.now b{font:500 28px/1.15 var(--mono)}
+.now b{font:500 40px/1.1 var(--mono)}
 .now p{margin:8px 0 0;color:var(--muted)}
 .now a{display:inline-block;margin-top:12px}
 .standings{list-style:none;counter-reset:place;margin:0;padding:0}
@@ -110,7 +112,7 @@ input[type=range]::-moz-range-thumb{width:10px;height:24px;border:0;border-radiu
 .standings a{text-decoration:none}
 .standings a::after{content:"";position:absolute;inset:0}
 .standings .on{background:var(--raised)}
-.standings .on::before{color:var(--ink)}
+.standings .on::before,.standings .on a{color:var(--action)}
 .tools{padding-top:56px}
 .tools .try{color:inherit;text-decoration-color:var(--rule)}
 .tools ul{display:flex;flex-wrap:wrap;gap:4px 28px;margin:10px 0 0;padding:0;list-style:none}
@@ -258,7 +260,7 @@ footer strong{color:var(--ink)}
 }
 @media(max-width:1200px){
 .circuit{grid-template-columns:minmax(0,1fr) 320px}
-.now{grid-column:1/-1;order:-1;min-height:150px;padding:0}
+.now{grid-column:1/-1;order:-1;padding:0}
 }
 @media(max-width:1000px){
 }
@@ -287,9 +289,11 @@ input[type=range]{height:44px}
 .circuit{grid-template-columns:minmax(0,1fr);gap:20px}
 .lap{order:-2;width:min(100%,310px);margin:auto}
 .lap circle:not(#car){r:26px}
+.lap #car{r:16px}
 .lap .touch.touch{r:40px}
 .lap text{font-size:27px}
-.now{min-height:170px}
+.lap #speed{font-size:64px}
+.lap #clock{font-size:42px}
 .now a{padding-block:10px;margin-top:2px}
 .standings li{margin-inline:-10px}
 .capture{grid-template-columns:minmax(0,1fr)}

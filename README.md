@@ -104,7 +104,7 @@ Colour is kept for data, and each one means the same thing on every page. The na
 | `--cmp` (orange) | The second car or lap in a comparison |
 | `--soft`, `--medium`, `--hard` | Tyre types |
 
-The motorsport homepage is a map of Interlagos with a project at each corner, then the work under way. The track and its edges come from the TUM racetrack database. The car on it, the pit lane and a check on the shape come from OpenF1 car positions. `scripts/home_circuit.mjs` measures all of it and prints how well the two sources agree, and `scripts/home_screen.py` draws it. The cyber security homepage is laid out like a network capture, and each project needs a `kind` in its `project.json` for the Type column. Movement stops when a visitor pauses it or asks their device for less motion.
+The motorsport homepage is a map of Interlagos with a project at each corner, then the work under way. A project lights up when the car is within 1.3 seconds of its corner, or when a visitor points at it. The track and its edges come from the TUM racetrack database. The car on it, the pit lane and a check on the shape come from OpenF1 car positions. `scripts/home_circuit.mjs` measures all of it and prints how well the two sources agree, and `scripts/home_screen.py` draws it. The cyber security homepage is laid out like a network capture, and each project needs a `kind` in its `project.json` for the Type column. Movement stops when a visitor pauses it or asks their device for less motion.
 
 Charts saved with a white background are turned dark in `site.css`. Pictures of the interactive pages are screenshots, so take them again when the look changes.
 

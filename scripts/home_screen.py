@@ -7,6 +7,7 @@ from pathlib import Path
 
 TRACK = Path(__file__).parent / "templates" / "interlagos.json"  # measured by home_circuit.mjs, in metres with north up
 EDGE, AWAY = 70, 44  # metres of space round the drawing, and from the track to the middle of a number
+NEAR = 24  # how much of the centre line lights up on each side of a corner, in points
 INNER = {2, 7, 8}  # corners numbered inside the bend, where the pit lane or another part of the track is outside
 
 
@@ -44,9 +45,12 @@ def circuit(listed: list[dict]) -> str:
     def flip(points: list[list[float]]) -> list[list[float]]:
         return [[x - left, top - y] for x, y, *_ in points]
 
-    middle, ends = flip(middle), [0, *(turn["at"] for turn in turns)]
+    middle, corners = flip(middle), [turn["at"] for turn in turns]
     band = f'{path(flip(track["left"]))}Z{path(flip(track["right"]))}Z'
-    legs = "".join(f'<path class="leg" pathLength="1" d="{path(middle[a:b + 1])}"/>' for a, b in zip(ends, ends[1:len(listed) + 1]))
+    legs = []
+    for before, at, after in zip([0, *corners], corners[:len(listed)], corners[1:]):  # the track around each corner
+        a, b = max(at - NEAR, (before + at) // 2), min(at + NEAR, (at + after) // 2)
+        legs.append(f'<path class="leg" d="{path(middle[a:b + 1])}"/>')
     marks, readings = [], []
     for n, turn in enumerate(turns, 1):
         x, y = beside(middle, turn["at"], -AWAY if n in INNER else AWAY)
@@ -62,14 +66,17 @@ def circuit(listed: list[dict]) -> str:
     (ax, ay), (bx, by) = middle[int(start)], middle[int(start) + 1]
     turned = math.degrees(math.atan2(by - ay, bx - ax))
     whole = round(track["time"] * 1000)
-    data = {"every": track["every"], "time": track["time"], "turns": [[*(round(v, 1) for v in middle[t["at"]]), t["name"]] for t in turns],
+    passed = [round(min(range(len(track["lap"])), key=lambda i: math.dist(track["lap"][i][:2], track["middle"][at])) * track["every"], 1)
+              for at in corners]  # when the car reaches each corner, in seconds
+    data = {"every": track["every"], "time": track["time"], "turns": passed,
             "lap": [[round(x - left, 1), round(top - y, 1), speed, brake] for x, y, speed, brake in track["lap"]]}
     return f"""<div class="now">{"".join(readings)}</div>
 <figure class="lap"><svg viewBox="0 0 {wide:.0f} {tall:.0f}" aria-hidden="true">
-<path class="pit" d="{path(flip(track["pit"]))}"/><path class="track" fill-rule="evenodd" d="{band}"/>{legs}
-<path class="line" d="M0 -12V12" transform="translate({ax:.1f} {ay:.1f}) rotate({turned:.0f})"/><g id="trail"></g><circle id="car" r="9" cx="{data["lap"][0][0]}" cy="{data["lap"][0][1]}"/>{"".join(marks)}</svg>
+<path class="pit" d="{path(flip(track["pit"]))}"/><path class="track" fill-rule="evenodd" d="{band}"/>{"".join(legs)}
+<path class="line" d="M0 -12V12" transform="translate({ax:.1f} {ay:.1f}) rotate({turned:.0f})"/><g id="driven"></g><circle id="car" r="13" cx="{data["lap"][0][0]}" cy="{data["lap"][0][1]}"/>{"".join(marks)}
+<g id="live" transform="translate({wide * 0.52:.0f} {tall * 0.72:.0f})"><text id="speed"></text><text id="clock" y="66"></text></g></svg>
 <figcaption><span>Interlagos. {escape(track["driver"])}, {escape(track["session"])}, {whole // 60000}:{whole % 60000 / 1000:06.3f}</span>
-<span id="live" aria-hidden="true"></span><button type="button" id="drive" hidden>Pause</button></figcaption>
+<span id="red" hidden>Red shows braking</span><button type="button" id="drive" hidden>Pause</button></figcaption>
 <script type="application/json" id="lap-data">{json.dumps(data, separators=(",", ":"), ensure_ascii=False)}</script></figure>"""
 
 
