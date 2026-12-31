@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wing and set-up tester | Wyllie Blair</title>
+<meta name="description" content="Change a wing's height and shape and get its downforce at once, then check the guess against full airflow simulations.">
+<meta property="og:title" content="Wing and set-up tester | Wyllie Blair">
+<meta property="og:description" content="Change a wing's height and shape and get its downforce at once, then check the guess against full airflow simulations.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/aero-setup/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/aero-setup.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../control-room/control-room.css">
+<link rel="stylesheet" href="aero-setup.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<!-- header -->
+<header class="bar"><div class="in">
+<a class="brand" href="../">Wyllie Blair</a>
+<nav aria-label="Main"><a href="../#projects">Projects</a><a href="../#about">About</a></nav>
+<nav class="sides" aria-label="Field of work">
+<a href="../" aria-current="true">Motorsport</a>
+<a href="../security/">Cyber security</a>
+</nav>
+</div></header>
+<!-- /header -->
+<main class="in" id="main">
+<div class="title">
+<!-- crumb -->
+<p class="crumb"><a href="../#projects">All projects</a></p>
+<!-- /crumb -->
+<h1>Wing and set-up tester</h1>
+<p class="lead">Racing wings are upside down, so the air pulls the car onto the road. Move this one and see what a model expects, in a moment instead of minutes of simulation.</p>
+<!-- help -->
+<p class="why"><strong>Why it matters:</strong> Every simulation or wind tunnel run costs time and money. A quick, tested prediction says which ones are worth running.</p>
+<details class="guide"><summary>How to use it, and key terms</summary>
+<ol class="how" aria-label="How to use it"><li>Move the sliders to change the wing's height, angle and shape.</li><li>Watch the downforce fall short of the theory as the wing nears the ground.</li><li>Load a wing or car the model never saw, and compare its guess with the full simulation.</li></ol>
+<p class="behind"><a href="../projects/aero-setup-model/">Method and test results</a></p>
+<dl class="words"><div><dt>Downforce</dt><dd>Air pushing the car onto the track, which gives more grip in corners.</dd></div><div><dt>Drag</dt><dd>Air holding the car back, which costs speed on the straights.</dd></div></dl></details>
+<!-- /help -->
+</div>
+<p id="message" class="panel" role="status">Loading the model…</p>
+<div id="room" hidden>
+<section class="panel" aria-labelledby="wing-title">
+<h2 id="wing-title">A front wing near the ground</h2>
+<div class="bench">
+<form class="dials" id="wing-dials">
+<label for="height"><span>Height above the ground <b id="height-text"></b></span><input type="range" id="height" min="0.08" max="0.6" step="0.005"></label>
+<label for="angle"><span>Angle, nose down <b id="angle-text"></b></span><input type="range" id="angle" min="0" max="8" step="0.1"></label>
+<label for="camber"><span>Curve of the wing <b id="camber-text"></b></span><input type="range" id="camber" min="2" max="6" step="0.1"></label>
+<label for="thickness"><span>Thickness <b id="thickness-text"></b></span><input type="range" id="thickness" min="9" max="15" step="0.1"></label>
+<label for="unseen">Or load a wing the model never saw<select id="unseen"></select></label>
+</form>
+<div class="view">
+<h3 id="headline" aria-live="polite"></h3>
+<svg id="wing" role="img" aria-labelledby="wingname"><title id="wingname">Side view of the wing above the ground, with lines showing where the air pulls on it</title></svg>
+<p class="key"><span><i class="pull"></i>Pull of the air in theory</span> <span id="real-key"><i class="second"></i>Pull in the full simulation</span></p>
+</div></div>
+<dl class="numbers">
+<div><dt>Downforce</dt><dd id="downforce"></dd><small id="downforce-note"></small></div>
+<div><dt>Theory without friction</dt><dd id="theory"></dd><small id="theory-note"></small></div>
+<div><dt>Drag</dt><dd id="drag"></dd><small id="drag-note"></small></div>
+<div><dt>Downforce for each unit of drag</dt><dd id="ratio"></dd><small id="ratio-note"></small></div>
+</dl>
+<h3>The same wing at every height</h3>
+<svg id="sweep" role="img" aria-labelledby="sweepname"><title id="sweepname">Downforce of this wing against its height above the ground</title></svg>
+<p class="key"><span><i class="first"></i>Model</span> <span><i class="theory"></i>Theory without friction</span> <span id="dot-key"><i class="second"></i>Full simulation of the loaded wing</span></p>
+<p class="reading">Higher is more downforce. <span id="no-answer">In the shaded area the air is likely to break away from the wing. Most simulations there never settled, so the model gives no answer.</span></p>
+</section>
+<section class="panel" id="car-room" aria-labelledby="car-title">
+<h2 id="car-title">Set-up of a whole car</h2>
+<p>These are road cars, because I found no race car simulations that may be reused. The model has never seen any of the 50 in the list.</p>
+<div class="bench">
+<form class="dials" id="car-dials">
+<label for="car">Car<select id="car"></select></label>
+<label for="ride"><span>Ride height <b id="ride-text"></b></span><input type="range" id="ride" min="-50" max="50" step="1"></label>
+<label for="pitch"><span>Nose up or down <b id="pitch-text"></b></span><input type="range" id="pitch" min="-1" max="1" step="0.02"></label>
+<label for="diffuser"><span>Diffuser setting <b id="diffuser-text"></b></span><input type="range" id="diffuser" min="-50" max="50" step="1"></label>
+<div class="controls"><button type="button" id="reset" class="button plain">Back to how it was simulated</button></div>
+</form>
+<div class="view">
+<h3 id="car-headline" aria-live="polite"></h3>
+<dl class="numbers">
+<div><dt>Lift at the front wheels</dt><dd id="front"></dd><small id="front-note"></small></div>
+<div><dt>Lift at the rear wheels</dt><dd id="rear"></dd><small id="rear-note"></small></div>
+<div><dt>Drag</dt><dd id="car-drag"></dd><small id="car-drag-note"></small></div>
+</dl>
+<svg id="bars" role="img" aria-labelledby="barsname"><title id="barsname">Front lift, rear lift and drag now, against the car as it was simulated</title></svg>
+<p class="key"><span><i class="action"></i>With your set-up</span> <span><i class="first"></i>With its own set-up</span></p>
+<p class="reading">Below zero, the air presses that end of the car onto the road. Above zero, it lifts it.</p>
+</div></div>
+</section></div>
+<section class="panel"><h2>How far to trust it</h2>
+<p>Everything here was learned from computer simulations, not from a wind tunnel or a real race car. The wing is a flat slice with no ends, so it misses the swirling air at the tips of a real one.</p>
+<p>On 45 wings it had never seen, the wing model's downforce was within 1% of the full simulation every time. The simulations are themselves up to about 2% uncertain close to the ground.</p>
+<p>The numbers are coefficients: forces with speed and size taken out, so that shapes can be compared fairly.</p>
+<p><a href="../projects/aero-setup-model/">Read the method, tests and limits</a></p></section>
+</main>
+<footer><div class="in">
+<p class="reach"><strong>Wyllie Blair</strong> <a href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a> <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a></p>
+<p>Wing simulations from <a href="https://github.com/danielbruno77/groundeffect-ml">groundeffect-ml</a> (MIT licence). Car simulations from <a href="https://huggingface.co/datasets/neashton/drivaerml">DrivAerML</a>, and the car model made from them, are under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. This is an independent student project.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script type="module" src="aero-setup.js"></script>
+</body>
+</html>

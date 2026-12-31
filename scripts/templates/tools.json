@@ -95,6 +95,17 @@
     ],
     "words": ["Pace", "80% range"]
   },
+  "aero-setup": {
+    "project": "aero-setup-model",
+    "why": "Every simulation or wind tunnel run costs time and money. A quick, tested prediction says which ones are worth running.",
+    "name": "Wing and set-up tester",
+    "steps": [
+      "Move the sliders to change the wing's height, angle and shape.",
+      "Watch the downforce fall short of the theory as the wing nears the ground.",
+      "Load a wing or car the model never saw, and compare its guess with the full simulation."
+    ],
+    "words": ["Downforce", "Drag"]
+  },
   "sensor-check": {
     "project": "sensor-anomaly-detection",
     "why": "A wrong reading can mislead a team without anyone noticing, and too many false alarms teach people to ignore the real ones.",
