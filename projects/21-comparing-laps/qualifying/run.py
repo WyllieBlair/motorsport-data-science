@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.collections import LineCollection
 
-from racelab.charts import BLUE, DARK, GREY, GRID, INK, PALE, PAPER, shades
+from racelab.charts import BLUE, DARK, GREY, GRID, INK, PALE, PAPER, shades, surname
 from racelab import habits, openf1
 from racelab import telemetry as tm
 
@@ -84,6 +84,7 @@ def plot_example(session: tm.Session, row: dict, circuit: str, year: int, path: 
                  narrow: bool = False) -> None:
     a, b = session.traces[row["i"]], session.traces[row["j"]]
     km, gap = session.grid / 1000, b.time - a.time
+    first, second = surname(a.driver), surname(b.driver)
     fig = plt.figure(figsize=(10, 9.5 if narrow else 7), layout="constrained", facecolor=PAPER)
     if narrow:  # one above another, for phones
         top, low, side = (fig.add_subplot(part) for part in fig.add_gridspec(3, 1, height_ratios=[1, 1, 1.2]))
@@ -95,8 +96,8 @@ def plot_example(session: tm.Session, row: dict, circuit: str, year: int, path: 
         ax.set_xlim(0, km[-1])
         for line in session.lines[1:3] - session.lines[0]:
             ax.axvline(line / 1000, color=INK, lw=0.8, ls=":")
-    top.plot(km, a.speed * 3.6, color=DARK, lw=2, label=a.driver)
-    top.plot(km, b.speed * 3.6, color=BLUE, lw=1.6, label=b.driver)
+    top.plot(km, a.speed * 3.6, color=DARK, lw=2, label=first)
+    top.plot(km, b.speed * 3.6, color=BLUE, lw=1.6, label=second)
     top.set_ylabel("Speed, km/h", color=INK)
     top.tick_params(labelbottom=False)
     top.legend(frameon=False, labelcolor=INK, ncols=2, loc="lower right")
@@ -104,8 +105,8 @@ def plot_example(session: tm.Session, row: dict, circuit: str, year: int, path: 
     low.fill_between(km, gap, 0, where=gap >= 0, color=DARK, alpha=0.35, lw=0, interpolate=True)
     low.fill_between(km, gap, 0, where=gap <= 0, color=BLUE, alpha=0.5, lw=0, interpolate=True)
     low.plot(km, gap, color=INK, lw=1.6)
-    low.set_ylabel(f"{a.driver} ahead by, seconds", color=INK)
-    low.set_xlabel("Distance round the lap, km. Dotted lines mark the sectors.", color=INK)
+    low.set_ylabel(f"{first} ahead by, seconds", color=INK)
+    low.set_xlabel("Distance round the lap, km. Dotted lines split it into its three timed sectors.", color=INK)
 
     # Gain per 100 m, so the colours show where on the circuit it was made.
     points = np.array([np.interp((session.grid + session.lines[0]) % session.reference.length,
@@ -123,10 +124,10 @@ def plot_example(session: tm.Session, row: dict, circuit: str, year: int, path: 
     side.autoscale_view()
     side.axis("off")
     bar = fig.colorbar(lines, ax=side, orientation="horizontal", shrink=0.8, ticks=[-limit, 0, limit])
-    bar.ax.set_xticklabels([f"{b.driver} gains", "level", f"{a.driver} gains"], color=INK)
+    bar.ax.set_xticklabels([f"{second} gains", "level", f"{first} gains"], color=INK)
     bar.outline.set_visible(False)
     bar.ax.tick_params(length=0)
-    fig.suptitle(f"{circuit} {year}, {row['Segment']}: {a.driver} beat {b.driver} by {row['Gap']:.3f} s",
+    fig.suptitle(f"{circuit} {year}, {row['Segment']}: {first} beat {second} by {row['Gap']:.3f} s",
                  color=INK, fontweight="bold", x=0.01, ha="left")
     fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
@@ -169,7 +170,7 @@ def plot_habits(split: pd.DataFrame, found: pd.DataFrame, path: Path) -> None:
     y = np.arange(len(found))[::-1]
     right.hlines(y, found["Low"], found["High"], color=DARK, lw=2)
     right.scatter(found["Gain"], y, color=DARK, s=50, zorder=3)
-    right.set_yticks(y, [f"{r.Driver} on {r.Teammate}, {r.Zone[0].lower() + r.Zone[1:]}" for r in found.itertuples()])
+    right.set_yticks(y, [f"{surname(r.Driver)} on {surname(r.Teammate)},\n{r.Zone[0].lower() + r.Zone[1:]}" for r in found.itertuples()])
     right.set_ylim(-0.8, len(found) - 0.2)
     right.axvline(0, color=INK, lw=1)
     right.set_title("Strengths that held up across weekends", loc="left", color=INK, fontsize=11)

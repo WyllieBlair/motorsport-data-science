@@ -1,3 +1,4 @@
+import { drawIn } from '../assets/motion.js';
 import { get } from '../assets/openf1.js';
 import { compare } from './engine.js';
 import { lineUp, readLap } from './garage61.js';
@@ -36,6 +37,8 @@ let sessions, session, view, charts = [], lens, cursor = 0, wanted = 0, dot;
 
 const SAVED = { missing: [], what: 'saved laps from Miami in 2026' };
 const once = path => asked[path] ??= get(path, SAVED).catch(error => { delete asked[path]; throw error; });
+
+const surname = d => fullName({ full_name: d.full_name?.match(/\p{Lu}{2,}.*/u)?.[0], name_acronym: d.name_acronym });
 
 async function file(name) {
   const response = await fetch(`circuits/${name}.json`);
@@ -96,7 +99,7 @@ async function chooseSession(key, one, two) {
 
 async function compareDrivers() {
   const mine = ++wanted, numbers = [+$('one').value, +$('two').value];
-  const names = numbers.map(n => session.drivers.find(d => d.driver_number === n)?.name_acronym ?? `Car ${n}`);
+  const names = numbers.map(n => session.drivers.find(d => d.driver_number === n)).map((d, i) => d ? surname(d) : `Car ${numbers[i]}`);
   if (numbers[0] === numbers[1]) return say('Choose two different drivers.');
   say(`Loading laps by ${names.join(' and ')}…`);
   try {
@@ -187,7 +190,7 @@ const value = (v, digits) => v === undefined ? '–' : v.toFixed(digits).replace
 // Lap and sector times, as a timing screen shows them: the quicker of the two in purple.
 function drawTimes() {
   const { fast, slow, gap } = view, sectors = fast.sectors && slow.sectors, head = make('tr');
-  head.append(...['Driver', ...(sectors ? ['S1', 'S2', 'S3'] : []), 'Lap', 'Gap'].map((text, i) => make('th', i ? 'num' : '', text)));
+  head.append(...['Driver', ...(sectors ? ['Sector 1', 'Sector 2', 'Sector 3'] : []), 'Lap', 'Gap'].map((text, i) => make('th', i ? 'num' : '', text)));
   $('times').tHead.replaceChildren(head);
   $('times').tBodies[0].replaceChildren(...[[fast, slow, 'fast'], [slow, fast, 'slow']].map(([lap, other, cls]) => {
     const row = make('tr'), name = make('td');
@@ -283,6 +286,7 @@ function look(corner) {
   $('place').min = lens[0];
   $('place').max = lens[1];
   drawCharts();
+  for (const { svg } of charts) drawIn(svg);
 }
 
 function drawCharts() {
@@ -355,7 +359,7 @@ function drawCharts() {
     };
     svg.addEventListener('pointermove', follow);
     svg.addEventListener('pointerdown', follow);
-    return { plan, out, now, x };
+    return { plan, out, now, x, svg };
   });
   point();
 }

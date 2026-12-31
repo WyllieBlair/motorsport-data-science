@@ -21,7 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from racelab.charts import BLUE, DARK, GREY, GRID, INK, PALE, PAPER, WHITE, shades
+from racelab.charts import BLUE, DARK, GREY, GRID, INK, PALE, PAPER, WHITE, shades, surname
 from racelab import openf1, tracks
 from racelab import telemetry as tm
 from racelab.carfit import FITTED, MAX_MISMATCH, Circuit, fit, load
@@ -150,16 +150,23 @@ def plot_sensitivity(table: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 
-def plot_trace(c: Circuit, speed: np.ndarray, path: Path) -> None:
-    km = np.linspace(0, c.step.sum() / 1000, len(c.speed))
+def trace(c: Circuit, speed: np.ndarray) -> pd.DataFrame:
+    """Real and simulated speed round one lap, about every 10 metres."""
+    table = pd.DataFrame({"Km": np.linspace(0, c.step.sum() / 1000, len(c.speed)), "Real": c.speed * 3.6,
+                          "Simulated": c.compare(speed) * 3.6})
+    table = table.iloc[::max(len(table) // 550, 1)]
+    return table.assign(Circuit=c.name, Driver=c.driver, Pole=c.pole, Predicted=float(lap_time(speed, c.step)))
+
+
+def plot_trace(table: pd.DataFrame, path: Path) -> None:
+    about = table.iloc[0]
     fig, ax = plt.subplots(figsize=(10, 4.2), layout="constrained", facecolor=PAPER)
     style(ax, "y")
-    ax.plot(km, c.speed * 3.6, color=DARK, lw=2, label=f"{c.driver}'s pole lap, {c.pole:.2f} s")
-    ax.plot(km, c.compare(speed) * 3.6, color=BLUE, lw=1.8,
-            label=f"Simulated without using {c.name}, {float(lap_time(speed, c.step)):.2f} s")
-    ax.set_xlim(0, km[-1])
+    ax.plot(table["Km"], table["Real"], color=DARK, lw=2, label=f"{surname(about['Driver'])}'s real lap, {about['Pole']:.1f} s")
+    ax.plot(table["Km"], table["Simulated"], color=BLUE, lw=1.8, label=f"The simulated lap, {about['Predicted']:.1f} s")
+    ax.set_xlim(0, table["Km"].max())
     ax.set_ylabel("Speed, km/h", color=INK)
-    ax.set_xlabel("Distance round the lap, km", color=INK)
+    ax.set_xlabel(f"Distance round {about['Circuit']}, km. Each dip is a corner.", color=INK)
     fig.legend(loc="outside upper left", ncols=2, frameon=False, labelcolor=INK)
     fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
@@ -210,8 +217,9 @@ def main() -> None:
     # Draw a typical circuit, neither the best nor the worst predicted.
     typical = checks["ErrorPercent"].abs().rank(method="first").sub((len(checks) + 1) // 2).abs().idxmin()
     i = next((i for i, c in enumerate(circuits) if c.name == args.example), typical)
-    plot_trace(circuits[i], circuits[i].simulate(fit(circuits[:i] + circuits[i + 1:])),
-               ASSETS / "lap-time-trace.png")
+    drawn = trace(circuits[i], circuits[i].simulate(fit(circuits[:i] + circuits[i + 1:])))
+    drawn.round(3).to_csv(results / "trace.csv", index=False)
+    plot_trace(drawn, ASSETS / "lap-time-trace.png")
 
     print(car)
     print(checks.round(2).to_string(index=False))

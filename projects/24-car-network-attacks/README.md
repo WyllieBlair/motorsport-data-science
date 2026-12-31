@@ -4,7 +4,7 @@ Any computer on a car's network can claim to be the brakes, and the others will 
 
 **In short:** A detector that learns normal traffic can catch most fakes, if they are added beside the real messages. All 29 recorded attacks that sent fakes on one car were caught, within 4 seconds. On a second car, with attacks added by code, it caught 196 of 200 when fakes were added but only 39 of 200 when they replaced the real messages. False alarms came every three to six minutes, far too often for a car on the road.
 
-![Which check caught which attack](../../docs/assets/car-network-attacks.png)
+![Which check caught which attack](../../docs/assets/car-network-attacks.png "Blue means caught, with how many attacks and how quickly. Grey means missed.")
 
 [Attack the car yourself](../../docs/fool-the-car/index.html).
 

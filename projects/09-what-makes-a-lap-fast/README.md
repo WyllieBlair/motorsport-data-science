@@ -4,7 +4,7 @@ One percent more grip gains more time than one percent more power, at every circ
 
 **In short:** In a simple car model, improving grip by 1% is worth more than improving anything else by 1%, at all 12 circuits. That holds even though drivers were flat out for 47% to 75% of those pole laps, held back only by power and drag. The path matters too: the shortest line is 15.3 seconds a lap slower than the fastest one.
 
-![Share of pole lap time spent flat out, in corners and braking at 12 circuits](../../docs/assets/car-dynamics.png)
+![Share of pole lap time spent flat out, in corners and braking at 12 circuits](../../docs/assets/car-dynamics.png "Each row is one lap. Dark is time flat out, grey is time in corners waiting for grip and blue is time on the brakes.")
 
 [Ride round the laps and watch the forces](../../docs/car-dynamics/index.html), or [follow the racing lines round 23 circuits](../../docs/racing-line/index.html).
 
@@ -28,7 +28,7 @@ The three share one car. It is fitted to the speed of real pole laps, because te
 
 Everything a car does goes through four patches of rubber. Tyres can slow the car, turn it or speed it up, but they share one budget of grip between those jobs. The budget grows when the tyres are pressed harder onto the road.
 
-![Forces regularly reached on 12 pole laps, by speed](../../docs/assets/car-dynamics-speed.png)
+![Forces regularly reached on 12 pole laps, by speed](../../docs/assets/car-dynamics-speed.png "Higher means more force. Cornering and braking climb with speed because the air presses the car down harder.")
 
 Forces are in g, where 1 g equals the car's own weight.
 
@@ -54,17 +54,17 @@ Power is the weakest test, because the simulation was fitted to the speed of the
 
 The simulated car is a single point with grip, downforce, drag, power and mass. It finds the highest speed each corner allows, then works forwards for acceleration and backwards for braking. Changing one property by 1% shows what it is worth:
 
-![Seconds gained per lap from 1% more grip, power or downforce, or 1% less mass or drag, at 12 circuits](../../docs/assets/lap-time-sensitivity.png)
+![Seconds gained per lap from 1% more grip, power or downforce, or 1% less mass or drag, at 12 circuits](../../docs/assets/lap-time-sensitivity.png "Darker means more time gained from a change of one percent.")
 
 Grip is worth 0.27 to 0.45 seconds, more than any other property at every circuit. Mass comes second everywhere: one percent is about 8 kg, so each kilogram costs 0.02 to 0.03 seconds. Power is worth 0.19 seconds at Spa-Francorchamps and 0.07 at the Hungaroring.
 
 **Choosing the wing.** More wing gives grip in corners and costs speed on the straights. At the Hungaroring, 10% more downforce is worth having even if it adds up to 41% more drag. At Monza, Silverstone and Spa-Francorchamps it is worth only 10% to 11%.
 
-![Extra drag worth accepting for 10% more downforce at 12 circuits](../../docs/assets/lap-time-simulation.png)
+![Extra drag worth accepting for 10% more downforce at 12 circuits](../../docs/assets/lap-time-simulation.png "A longer bar means downforce is worth more there. At the Hungaroring, 10% more downforce is worth it even with 41% more drag.")
 
 **Predicting a circuit it has never seen.** Each circuit was predicted by a car fitted to the other 11. The typical error is 1.9% in lap time and 12 km/h in speed. That is far too coarse to predict a grid, and better suited to comparing circuits.
 
-![Simulated and real speed round Austin, a typical result](../../docs/assets/lap-time-trace.png)
+![Simulated and real speed round Austin, a typical result](../../docs/assets/lap-time-trace.png "The closer the two lines, the better the simulation.")
 
 | Circuit | Pole lap | Predicted | Error |
 |---|---|---|---|
@@ -83,7 +83,7 @@ Grip is worth 0.27 to 0.45 seconds, more than any other property at every circui
 
 Some circuits are predicted too quick, and the likely reason is grip. Changing only the car's grip until it matched each pole lap, for every dry session from 2023 to 2025, showed that Sakhir and Suzuka needed 3% to 7% less every year. Both always get the hardest tyres. Shanghai was 5% short in 2024 and 2% above in 2025, after the track was [completely resurfaced](https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2026-chinese-grand-prix.2KbEu5okNlIMtVgklEpGJT). The model was not told about that. Interlagos is still open.
 
-![Grip shown by the pole lap at 12 circuits in three seasons, coloured by tyre compound](../../docs/assets/lap-time-grip.png)
+![Grip shown by the pole lap at 12 circuits in three seasons, coloured by tyre compound](../../docs/assets/lap-time-grip.png "Right of the line, the lap showed more grip than the shared car in my model. Each mark is one season.")
 
 [Full notes and code](lap-time-simulation).
 
@@ -91,7 +91,7 @@ Some circuits are predicted too quick, and the likely reason is grip. Changing o
 
 The simulation used a published racing line. Here the line is worked out for the car itself.
 
-![The three lines through a pair of corners at the Hungaroring, with their place across the track and speed](../../docs/assets/racing-line.png)
+![The three lines through a pair of corners at the Hungaroring, with their place across the track and speed](../../docs/assets/racing-line.png "The drawing is the track from above. The graphs show where each line sits across the track, then how fast the car is going.")
 
 The fastest line swings back across the track between these two corners, so it can take the second in a wider arc. The gain is large because downforce grows with speed: a slightly gentler bend allows more speed, which brings more grip, which allows more speed again.
 
@@ -101,7 +101,7 @@ The fastest line swings back across the track between these two corners, so it c
 | Smoothest | Total curvature | 2.6 s | 0.9 to 4.2 s | 8 m shorter |
 | Fastest | Lap time | 0 | | |
 
-![Seconds a lap slower than the fastest line, at 12 circuits](../../docs/assets/racing-line-losses.png)
+![Seconds a lap slower than the fastest line, at 12 circuits](../../docs/assets/racing-line-losses.png "The blue line is the fastest way round. Further right means more time lost.")
 
 **The line real cars follow.** I fitted the car again for each kind of line and predicted the pole lap at a circuit it had not seen. The fastest line gave a speed error of 11.3 km/h, the smoothest 12.0, and the shortest 19.9. Lap time could not separate the first two, so this is a hint and not proof.
 
@@ -113,7 +113,7 @@ The fastest line swings back across the track between these two corners, so it c
 | F1 car | Fastest for a Supercar | 1.5 s | 0.4 to 3.0 s |
 | Supercar | Smoothest | 1.7 s | 0.6 to 3.7 s |
 
-![Seconds a lap each car loses on the other's fastest line, at 23 circuits](../../docs/assets/racing-line-cars.png)
+![Seconds a lap each car loses on the other's fastest line, at 23 circuits](../../docs/assets/racing-line-cars.png "Further right means that borrowing the other car's line costs more.")
 
 The F1 car's downforce is over five times as large in this model, so it gains more by carrying speed. The Supercar's laps were 2.9% away from the real lap record on average at the 11 Australian circuits, and my own six iRacing laps at Bathurst were all closer to the Supercar's line than to the F1 car's.
 

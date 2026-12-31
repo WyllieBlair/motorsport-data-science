@@ -1,3 +1,4 @@
+import { drawIn } from '../assets/motion.js';
 import { canvas, make } from '../assets/openf1.js';
 import { attack, detect, hex, unpack } from './engine.js';
 
@@ -40,7 +41,7 @@ function launch() {
   const messages = attack(real, { ...lie, ...way, replace: way.replace && !lie.random }, START, Infinity), found = detect(messages, learned);
   const first = Object.fromEntries(Object.entries(found).map(([check, list]) => [check, list.find(a => a.time >= START)]));
   const caught = Object.entries(first).filter(([, a]) => a).sort((a, b) => a[1].time - b[1].time);
-  last = { lie, messages, first };
+  last = { lie, messages, first, sent: true };
   const verdict = caught.length ? `Caught after ${time(caught[0][1].time - START)}.` : 'You got past all three checks.';
   const done = () => {
     draw(Infinity);
@@ -62,8 +63,17 @@ function launch() {
   frame = requestAnimationFrame(step);
 }
 
+// Before anything is sent, the chart shows what this sender normally says.
+function preview() {
+  cancelAnimationFrame(frame);
+  last = { lie: LIES[chosen('lie')], messages: real, first: {} };
+  $('verdict').textContent = 'Nothing sent yet';
+  draw(Infinity);
+  drawIn($('wire'));
+}
+
 function draw(upTo) {
-  const { lie, messages, first } = last, height = 240, left = 52, bottom = 204, end = real.at(-1).time, from = START - 3;
+  const { lie, messages, first, sent } = last, height = 240, left = 52, bottom = 204, end = real.at(-1).time, from = START - 3;
   $('checks').replaceChildren(...Object.entries(first).map(([check, alarm]) => {
     const sounding = alarm && alarm.time <= upTo, item = make('li', sounding ? 'sounding' : '');
     item.append(make('b', '', check), make('strong', '', sounding ? `Alarm after ${time(alarm.time - START)}` : 'Quiet'),
@@ -80,12 +90,13 @@ function draw(upTo) {
   }
   for (let t = 0; t <= end - START; t += 5) add('text', { x: x(START + t), y: bottom + 22, 'text-anchor': 'middle', class: 'tick' }, t ? `${t} s` : '0');
   for (const fake of [false, true]) {
-    const dots = near.filter(m => m.fake === fake && m.time <= upTo).map(m => `M${x(m.time).toFixed(1)},${y(value(m)).toFixed(1)}h0`).join('');
+    const dots = near.filter(m => Boolean(m.fake) === fake && m.time <= upTo).map(m => `M${x(m.time).toFixed(1)},${y(value(m)).toFixed(1)}h0`).join('');
     add('path', { d: dots || 'M0,0', fill: 'none', stroke: fake ? 'var(--cmp)' : 'var(--ink)', 'stroke-width': fake ? 6 : 4, 'stroke-linecap': 'round' });
   }
-  add('line', { x1: x(START), x2: x(START), y1: 8, y2: bottom, stroke: 'var(--muted)', 'stroke-width': 2, 'stroke-dasharray': '5 5' });
+  if (sent) add('line', { x1: x(START), x2: x(START), y1: 8, y2: bottom, stroke: 'var(--muted)', 'stroke-width': 2, 'stroke-dasharray': '5 5' });
   $('caption').textContent = lie.random ? 'Each dot is a message, placed by its sender\'s number. Only some of the real ones are drawn.'
     : `Each dot is a message from sender ${hex(lie.id)}. Its height is the value of byte ${lie.byte + 1}, the part you are faking${lie.byte ? '' : ', together with seven others'}.`;
+  if (!sent) $('caption').textContent = `This is normal traffic, before you send anything. ${$('caption').textContent}`;
 }
 
 function choices(box, name, options, first) {
@@ -102,6 +113,7 @@ $('lies').addEventListener('change', () => {
   const takeover = document.querySelector('[value=replace]');
   takeover.disabled = !!LIES[chosen('lie')].random; // noise has no real sender to silence
   if (takeover.disabled && takeover.checked) document.querySelector('[value=beside]').checked = true;
+  preview();
 });
 $('plan').addEventListener('submit', e => e.preventDefault());
 $('launch').addEventListener('click', launch);
@@ -115,6 +127,7 @@ try {
   }));
   learned = model; real = unpack(traffic, model.senders);
   $('message').hidden = true; $('room').hidden = false;
+  preview();
 } catch (error) {
   $('message').textContent = 'The traffic could not be loaded. Please check your connection and reload the page.';
   console.error(error);

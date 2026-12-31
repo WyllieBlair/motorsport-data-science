@@ -4,7 +4,7 @@
 
 **Answer:** nearly, but the number of cars matters. From 2003 to 2026 the average Ford finished 1.6 places ahead of the average Holden or Chevrolet. Allowing for teams and drivers, that lead disappears: the make alone was worth 0.8 places to Holden and Chevrolet, give or take 1.2. In most seasons there were also far more Holdens and Chevrolets than Fords. At equal numbers, the model gives Holden and Chevrolet an edge of about two places.
 
-![Ford's advantage over Holden and Chevrolet in each season](../../docs/assets/supercars-parity.png)
+![Ford's advantage over Holden and Chevrolet in each season](../../docs/assets/supercars-parity.png "Above zero, Ford had the better car. Below it, Holden or Chevrolet did. A bar that crosses zero is too close to call.")
 
 ## Why counting wins can't settle it
 
@@ -12,7 +12,7 @@ Supercars is Australia's top touring car series. Its rules aim for parity: no ma
 
 ## How many of each were on the grid
 
-![Cars of each make starting each race, by season](../../docs/assets/supercars-grid.png)
+![Cars of each make starting each race, by season](../../docs/assets/supercars-grid.png "Higher means more cars of that make on the grid.")
 
 From 2009 to 2025 there were always more Holdens or Chevrolets than Fords, and in 2017 almost three times as many. That distorts two common ways of judging the makes:
 

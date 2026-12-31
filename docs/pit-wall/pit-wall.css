@@ -27,7 +27,7 @@ p.panel{max-width:none}
 .call{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;padding:10px 16px}
 .call:nth-child(odd){background:var(--surface)}
 .call h3{margin:0;font-size:var(--t2)}
-.call strong{font:500 var(--t3)/1.3 var(--mono);text-align:right}
+.call strong{font:500 var(--t3)/1.3 var(--font);text-align:right}
 .call p{grid-column:1/-1;margin:0;font-size:var(--t1);line-height:1.45;color:var(--muted)}
 #order tr{cursor:pointer}
 #order tr:hover{background:var(--raised)}
@@ -40,4 +40,4 @@ p.panel{max-width:none}
 @media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:640px){.lapbar input{order:9;flex-basis:100%}}
 @media(max-width:640px){label,label[for=race]{max-width:none;flex-basis:100%}}
-@media(max-width:640px){.split th:nth-child(4),.split td:nth-child(4),.split th:nth-child(8),.split td:nth-child(8){display:none}.split .scroll table{font-size:var(--t1)}.split .scroll th,.split .scroll td{padding:8px 5px 8px 2px}#order button{font-size:var(--t2);min-height:28px}}
+@media(max-width:640px){.split th:nth-child(4),.split td:nth-child(4),.split th:nth-child(8),.split td:nth-child(8),.laps-key{display:none}.split .scroll table{font-size:var(--t1)}.split .scroll th,.split .scroll td{padding:8px 5px 8px 2px}#order button{font-size:var(--t2);min-height:28px}}

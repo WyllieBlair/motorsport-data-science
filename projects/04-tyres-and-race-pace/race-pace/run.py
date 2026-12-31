@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from racelab.charts import BLUE, DARK, GRID, INK, PAPER
+from racelab.charts import BLUE, DARK, GRID, INK, PAPER, surname
 from racelab import openf1
 from racelab.pace import MEASURES, MIN_SEPARATION, half_race_change, measures, resample, separation
 from racelab.tyres import DRY, clean_laps
@@ -106,10 +106,10 @@ def plot_winners(races: pd.DataFrame, path: Path) -> None:
         ax.hlines(part.index, part["Low"], part["High"], color=colour, lw=2.5)
         ax.scatter(part["WinnerGap"], part.index, s=60, color=colour, marker=marker,
                    edgecolor=INK, linewidth=0.8, zorder=3, label=label)
-    ax.set_yticks(rows.index, rows["Race"] + "  " + rows["Winner"])
+    ax.set_yticks(rows.index, rows["Race"].str.replace(" Circuit", ""))
     right = rows["High"].max() + 0.08
-    for i, rival in rows["Rival"].items():
-        ax.text(right, i, f"vs {rival}", va="center", fontsize=9, color=INK)
+    for i, (winner, rival) in enumerate(zip(rows["Winner"], rows["Rival"])):
+        ax.text(right, i, f"{surname(winner)}\nv {surname(rival)}", va="center", fontsize=8.5, linespacing=1.1, color=INK)
     ax.set_ylim(-0.7, len(rows) - 0.3)
     ax.set_xlabel("Winner's adjusted pace against the quickest other driver, seconds per lap\n"
                   "Left of zero: the winner was quicker. Bars show 95% intervals.", color=INK)
@@ -155,7 +155,7 @@ def plot_seasons(season: pd.DataFrame, path: Path) -> None:
         ax.barh(rows.index, rows["GapPercent"], height=0.62, color=DARK)
         for i, value in rows["GapPercent"].items():
             ax.text(value + 0.015, i, f"{value:.2f}", va="center", fontsize=9, color=INK)
-        ax.set_yticks(rows.index, rows["Driver"])
+        ax.set_yticks(rows.index, rows["Driver"].map(surname))
         ax.set_title(str(year), loc="left", fontsize=11, fontweight="bold", color=INK)
     for ax in axes.flat[len(years):]:
         ax.set_visible(False)

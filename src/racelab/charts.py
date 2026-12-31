@@ -24,6 +24,21 @@ matplotlib.rcParams.update({
 })
 
 
+# Timing data names a driver by three letters. A chart gives the surname, which more people know.
+SURNAMES = {
+    "ALB": "Albon", "ALO": "Alonso", "ANT": "Antonelli", "BEA": "Bearman", "BOR": "Bortoleto", "BOT": "Bottas",
+    "CAM": "Camara", "COL": "Colapinto", "DEV": "De Vries", "DOO": "Doohan", "GAS": "Gasly", "HAD": "Hadjar",
+    "HAM": "Hamilton", "HIR": "Hirakawa", "HUL": "Hülkenberg", "LAW": "Lawson", "LEC": "Leclerc", "LIN": "Lindblad",
+    "MAG": "Magnussen", "NOR": "Norris", "OCO": "Ocon", "PER": "Pérez", "PIA": "Piastri", "RIC": "Ricciardo",
+    "RUS": "Russell", "SAI": "Sainz", "SAR": "Sargeant", "STR": "Stroll", "TSU": "Tsunoda", "VER": "Verstappen",
+    "ZHO": "Zhou",
+}
+
+
+def surname(code: str) -> str:
+    return SURNAMES.get(code, code)
+
+
 def shades(*colours: str) -> LinearSegmentedColormap:
     """A colour scale through the colours given."""
     return LinearSegmentedColormap.from_list("site", colours)

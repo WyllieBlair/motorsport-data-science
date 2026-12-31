@@ -2,8 +2,8 @@ import { PICKS, fixesAt, hits, picksOf, shareAt } from './engine.js';
 
 const $ = id => document.getElementById(id), whole = n => Math.round(n).toLocaleString('en-AU');
 const NAMES = { 'Random order': 'Random order', 'Severity score': 'Severity score', "CISA's three questions": "CISA's three questions", 'EPSS': 'EPSS', 'Regression': 'My model' };
-const TOP = 10000, score = {};
-let data, at = 0, over = false;
+const TOP = 10000, score = {}, widths = {}, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let data, plain, at = 0, over = false;
 
 function make(tag, name, text) {
   const node = document.createElement(tag);
@@ -22,7 +22,9 @@ function hole(item, i) {
   if (item.exploit) facts.append(make('span', '', item.exploit === 'none' ? 'No exploit code seen' : item.exploit === 'active' ? 'Signs of attacks already' : 'Exploit code is public'));
   if (item.automatable) facts.append(make('span', '', item.automatable === 'yes' ? 'Can be automated' : "Can't be automated"));
   if (item.impact) facts.append(make('span', '', item.impact === 'total' ? 'Gives full control' : 'Gives partial control'));
-  label.append(box, make('b', '', item.name), facts, make('p', '', item.text));
+  const record = make('details'), full = make('summary', '', 'Official record');
+  record.append(full, make('p', '', item.text));
+  label.append(box, make('b', '', item.name), make('p', 'plainly', plain[item.cve] ?? ''), facts, record);
   row.append(label);
   return row;
 }
@@ -85,16 +87,20 @@ function slide() {
   $('fixes').setAttribute('aria-valuetext', $('fixes-text').textContent);
   $('bars').replaceChildren(...methods.flatMap(method => {
     const share = shareAt(data.curve, method, fixes), kind = method === 'Regression' ? 'best' : '', value = make('dd', kind), bar = make('i');
-    bar.style.width = `${share * 85}%`;
+    const width = `${share * 85}%`;
+    if (!still) bar.animate({ width: [widths[method] ?? '0%', width] }, { duration: 400, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    bar.style.width = widths[method] = width;
     value.append(bar, make('span', '', `${Math.round(share * 100)}%`));
     return [make('dt', kind, NAMES[method]), value];
   }));
 }
 
 try {
-  const answer = await fetch('holes.json');
-  if (!answer.ok) throw new Error(`holes.json: ${answer.status}`);
-  data = await answer.json();
+  [data, plain] = await Promise.all(['holes.json', 'plain.json'].map(async file => {
+    const answer = await fetch(file);
+    if (!answer.ok) throw new Error(`${file}: ${answer.status}`);
+    return answer.json();
+  }));
   $('queue').textContent = whole(data.queue);
   $('bars-note').textContent = `Share of the ${data.attacked} holes attacked from ${data.from} to ${data.to} that each ranking reached in time.`;
   $('fix').addEventListener('click', reveal);

@@ -9,18 +9,18 @@
    --soft, --medium, --hard  tyre compounds, as on a race broadcast */
 @font-face{font-family:"Archivo Wide";src:url(archivo-wide.woff2) format("woff2");font-weight:800;font-display:swap}
 @font-face{font-family:Geist;src:url(geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Geist Mono";src:url(geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{--font:Geist,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--wide:"Archivo Wide","Arial Black",sans-serif;--mark:#3d4dff;--gap:6px;
+/* Two typefaces: Archivo for headings and Geist for everything else. Its figures are all one width, so they line up. */
+:root{--font:Geist,system-ui,sans-serif;--wide:"Archivo Wide","Arial Black",sans-serif;--mark:#3d4dff;--gap:6px;
 /* Text comes in six sizes. Only page titles stretch with the screen. */
 --t1:13px;--t2:15px;--t3:17px;--t4:20px;--t5:26px;--t6:36px;
 --ease:cubic-bezier(.2,.8,.2,1);--radius:0px}
 :root,.dark{color-scheme:dark;--bg:#17191a;--surface:#25292b;--raised:#363c3e;--line:#4a5154;--rule:#8a9296;--ink:#eef0ec;--muted:#b8bebc;
 --action:#a3adff;--quickest:#c99bff;--gain:#45d98a;--loss:#ff6b61;--cmp:#ffae42;--third:#5fd3c4;--soft:#ff6b61;--medium:#f2c744;--hard:#eef0ec}
 .paper{color-scheme:light;--bg:#d9dbd7;--surface:#c6c9c4;--raised:#b4b8b2;--line:#9ea29c;--rule:#5b605c;--ink:#121414;--muted:#414543;--action:#1f2ed6}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;font-variant-numeric:tabular-nums!important}
 html{scrollbar-color:var(--rule) var(--bg);-webkit-text-size-adjust:100%}
 body,.dark,.paper{background:var(--bg);color:var(--ink)}
-body{margin:0;font:var(--t2)/1.55 var(--font);font-variant-numeric:tabular-nums}
+body{margin:0;font:var(--t2)/1.55 var(--font)}
 .in{width:min(1360px,100% - 48px);margin:auto}
 [hidden]{display:none!important}
 h1,h2,h3,h4{margin:0;font-weight:600;line-height:1.3;text-wrap:balance}
@@ -33,6 +33,7 @@ a:hover{color:#fff;background:var(--mark);text-decoration-color:currentColor}
 :focus-visible{outline:3px solid var(--action);outline-offset:3px}
 img,svg{display:block;width:100%;height:auto}
 small,figcaption{font-size:var(--t1)}
+.reading{display:block;max-width:72ch;margin:8px 0 0;font-size:var(--t2);line-height:1.5;color:var(--muted)}
 strong,b{font-weight:600}
 summary{cursor:pointer}
 summary:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
@@ -62,6 +63,20 @@ input[type=range]{min-height:28px}
 a,button,.button,.packets li,.contents a,select,input[type=search]{transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease)}
 :is(.part,.guide,.terms,.work details,.details details)[open]>:not(summary){animation:open .3s var(--ease)}
 @keyframes open{from{opacity:0;transform:translateY(-6px)}}
+/* The page title is uncovered from the top as the page opens. */
+h1{animation:uncover .6s var(--ease)}
+@keyframes uncover{from{clip-path:inset(0 0 100%);translate:0 .25em}to{clip-path:inset(-10% 0 -20%)}}
+.button:active,#drive:active,.jumps button:active{transform:translateY(2px)}
+/* A blue line along the top shows how much of a project page has been read. */
+@supports(animation-timeline:scroll()){
+body:has(.article)::before{content:"";position:fixed;z-index:8;inset:0 0 auto;height:4px;background:var(--action);transform-origin:0 0;animation:read linear both;animation-timeline:scroll()}
+@keyframes read{from{transform:scaleX(0)}}
+}
+/* Homepage: the circuit is drawn, then filled in, while the slabs arrive from the sides. */
+.lap .track{animation:trace-track 1.8s ease-in-out}
+@keyframes trace-track{from{stroke-dasharray:1;stroke-dashoffset:1;fill-opacity:0}70%{fill-opacity:0}to{stroke-dasharray:1;stroke-dashoffset:0}}
+.standings li{animation:arrive .5s var(--ease) backwards;animation-delay:calc(var(--n,0)*50ms)}
+@keyframes arrive{from{opacity:0;translate:var(--from,0) 0}}
 }
 
 /* Controls, the same on every page. */
@@ -133,6 +148,27 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .standings .on{z-index:1;background:var(--mark);color:#fff;transform:translateX(32px)}
 .standings .on:nth-child(n+7){transform:translateX(-32px)}
 .standings .on::after{color:#fff}
+.standings li:nth-child(-n+6){--from:-40px}
+.standings li:nth-child(n+7){--from:40px}
+.standings li:nth-child(6n+2){--n:1}
+.standings li:nth-child(6n+3){--n:2}
+.standings li:nth-child(6n+4){--n:3}
+.standings li:nth-child(6n+5){--n:4}
+.standings li:nth-child(6n+6){--n:5}
+/* With 13 to 15 projects the stacks hold eight each. Interlagos has 15 corners, so that is the most there can be. */
+@media(min-width:1101px){
+.circuit:has(li:nth-child(13)){grid-template-rows:auto repeat(8,minmax(88px,1fr))}
+.standings:has(li:nth-child(13)) li:nth-child(8n+1){grid-row:2}
+.standings:has(li:nth-child(13)) li:nth-child(8n+2){grid-row:3}
+.standings:has(li:nth-child(13)) li:nth-child(8n+3){grid-row:4}
+.standings:has(li:nth-child(13)) li:nth-child(8n+4){grid-row:5}
+.standings:has(li:nth-child(13)) li:nth-child(8n+5){grid-row:6}
+.standings:has(li:nth-child(13)) li:nth-child(8n+6){grid-row:7}
+.standings:has(li:nth-child(13)) li:nth-child(8n+7){grid-row:8}
+.standings:has(li:nth-child(13)) li:nth-child(8n+8){grid-row:9}
+.standings:has(li:nth-child(13)) li:is(:nth-child(7),:nth-child(8)){--from:-40px;grid-column:1}
+.standings:has(li:nth-child(13)) .on:is(:nth-child(7),:nth-child(8)){transform:translateX(32px)}
+}
 @media(prefers-reduced-motion:reduce){.standings li,.leg,.lap rect,.lap text{transition:none}}
 .tools{padding-top:64px}
 .home h2{margin-bottom:20px;font-size:clamp(26px,2.6vw,38px);letter-spacing:-.035em}
@@ -146,7 +182,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 /* Cyber security is laid out as a network capture: filter, rows, details, bytes. */
 .capture{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap)}
 .filter,.packets,.tally{grid-column:1/-1}
-.filter input{display:block;height:56px;padding:0 18px;border:0;background:var(--ink);color:var(--bg);font:500 var(--t3) var(--mono)}
+.filter input{display:block;height:56px;padding:0 18px;border:0;background:var(--ink);color:var(--bg);font:500 var(--t3) var(--font)}
 .filter input:hover{background:#fff}
 .filter input::placeholder{color:#4a5154;opacity:1}
 .filter .found,.filter .found:hover{background:#a9ebc2}
@@ -157,7 +193,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .packets ol>li{padding-block:9px}
 .packets li{min-height:46px;background:var(--surface);cursor:default}
 .packets li>*{margin:0;font-size:var(--t2)}
-.packets li>span{font:500 var(--t2) var(--mono)}
+.packets li>span{font:500 var(--t2) var(--font)}
 .packets li p{max-width:none;font-size:var(--t2);line-height:1.4}
 .packets li a{text-decoration:none}
 .packets li a:hover{background:none;text-decoration:underline}
@@ -168,14 +204,17 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .details details p{margin:0 0 8px 18px}
 .details summary{padding-block:3px;font-weight:600}
 .opens{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;margin:16px 0 0;font-weight:600}
-.bytes{margin:0;background:#000;color:var(--ink);font:500 var(--t2)/1.8 var(--mono);overflow:hidden}
-.tally{max-width:none;margin:0;padding:4px 18px;font:500 var(--t1) var(--mono);color:var(--muted)}
+.bytes{margin:0;background:#000;color:var(--ink);font:500 var(--t2)/1.8 var(--font);overflow:hidden}
+.bytes span{display:grid;grid-template-columns:3.4em repeat(16,minmax(0,1.6em)) minmax(0,1fr);white-space:pre}
+.bytes i{font-style:normal}
+.bytes b{padding-left:1em;font-weight:500;overflow:hidden}
+.tally{max-width:none;margin:0;padding:4px 18px;font:500 var(--t1) var(--font);color:var(--muted)}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .ends{display:grid;grid-template-columns:minmax(0,1fr);gap:64px;margin-top:64px}
 .work details{padding:16px 20px;background:var(--surface)}
 .work details+details{margin-top:var(--gap)}
 .work summary h3{display:inline;font-size:var(--t3)}
-.reached{display:flex;align-items:center;gap:10px;margin:4px 0 0 18px;font:500 var(--t1)/1.6 var(--mono)}
+.reached{display:flex;align-items:center;gap:10px;margin:4px 0 0 18px;font:500 var(--t1)/1.6 var(--font)}
 .reached{white-space:nowrap}
 .steps{display:flex;gap:3px}
 .steps i{width:18px;height:10px;background:var(--line)}
@@ -217,12 +256,13 @@ article.panel h2{font-size:var(--t5);letter-spacing:-.03em}
 .panel ul,.panel ol{padding-left:22px}
 /* Charts and tables use the whole column. Text keeps a width that is easy to read. */
 .panel p:has(>.zoom){max-width:none}
-.panel img{margin:24px 0}
+.panel img{margin:24px 0 0}
+.panel p:has(>.zoom){margin-bottom:28px}
 @media(min-width:641px){.panel .zoom img{width:auto;max-width:100%;max-height:max(900px,90vh)}}
 .part{margin-top:var(--gap);padding:0 20px;background:var(--surface)}
 .part>summary{display:flex;align-items:center;gap:14px;padding:14px 0;list-style:none}
 .part>summary::-webkit-details-marker{display:none}
-.part>summary::before{content:"+";width:18px;font:600 28px/1 var(--mono)}
+.part>summary::before{content:"+";width:18px;font:600 28px/1 var(--font)}
 .part[open]>summary::before{content:"−"}
 .panel .part h2{margin:0}
 :not(.part)+.part{margin-top:36px}
@@ -241,12 +281,12 @@ main>.title>.lead{margin:6px 0 0;max-width:90ch}
 .guide[open]{padding:0 20px 16px;background:var(--surface)}
 .guide>summary{display:inline-block;padding:6px 0;font-weight:600;list-style:none}
 .guide>summary::-webkit-details-marker{display:none}
-.guide>summary::before{content:"+";display:inline-block;width:16px;font-family:var(--mono)}
+.guide>summary::before{content:"+";display:inline-block;width:16px;}
 .guide[open]>summary::before{content:"−"}
 .guide[open]>summary{display:block;padding-top:12px;color:var(--ink)}
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 32px;list-style:none;counter-reset:how;margin:8px 0 0;padding:0}
 .how li{counter-increment:how;display:flex;gap:10px;max-width:48ch}
-.how li::before{content:counter(how);font-family:var(--mono);color:var(--muted)}
+.how li::before{content:counter(how);color:var(--muted)}
 .why{margin:10px 0 0;max-width:90ch;color:var(--muted)}
 .why strong{color:var(--ink)}
 .rule,.behind{margin:12px 0 0}
@@ -264,8 +304,7 @@ tbody tr+tr{border-top:1px solid var(--line)}
 td.long{white-space:normal;min-width:220px}
 thead{border-bottom:2px solid var(--ink)}
 th{font-weight:600;font-size:var(--t1);white-space:normal;vertical-align:bottom}
-td.num,th.num{font-family:var(--mono);text-align:right}
-th.num{font-family:var(--font)}
+td.num,th.num{text-align:right}
 .fastest{color:var(--quickest)}
 .time-lost{color:var(--loss)}
 .time-gained{color:var(--gain)}
@@ -283,7 +322,7 @@ th.num{font-family:var(--font)}
 .span i{position:absolute;top:8px;height:3px;background:var(--rule)}
 .span b{position:absolute;top:4px;width:3px;height:11px;margin-left:-1px;background:var(--ink)}
 .span u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--cmp)}
-code{font:.92em var(--mono);overflow-wrap:anywhere}
+code{font:.92em var(--font);overflow-wrap:anywhere}
 pre{padding:16px;background:var(--surface);overflow-x:auto;font-size:var(--t2)}
 pre code{overflow-wrap:normal}
 footer{margin-top:64px;padding:28px 0 36px;background:#000;color:#fff;font-size:var(--t2)}

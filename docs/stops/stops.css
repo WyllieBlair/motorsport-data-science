@@ -6,7 +6,7 @@ fieldset:first-child{border:0;padding-top:0}
 legend{font-size:var(--t2);font-weight:500;float:left;width:100%;padding:0}
 legend+*{clear:both}
 label{display:grid;grid-template-columns:auto 1fr;gap:4px;font-size:var(--t1);color:var(--muted);align-content:end}
-label output{color:var(--ink);font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+label output{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
 select,input{grid-column:1/-1}
 select,input[type=number]{font:500 var(--t3) var(--font);height:40px;padding:0 10px;border:2px solid var(--ink);border-radius:var(--radius);background:var(--surface);color:var(--ink);width:100%}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--action)}
@@ -20,14 +20,14 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--action)}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:0 4px;margin-top:16px}
 .plan{padding:14px 20px 16px;background:var(--surface)}
 .plan h3{margin:0;font-size:var(--t3)}
-.plan .time{display:block;font:500 var(--t5)/1.3 var(--mono);margin-top:6px}
+.plan .time{display:block;font:500 var(--t5)/1.3 var(--font);margin-top:6px}
 .plan p{margin:0;font-size:var(--t2);line-height:1.5}
 .stints{display:flex;gap:2px;margin:14px 0 6px}
 .plan dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:14px 0 0;font-size:var(--t2)}
-.plan dd{margin:0;font-family:var(--mono);text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+.plan dd{margin:0;text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
 .note{margin:20px 0 0;font-size:var(--t2)}
 .chart{position:relative;margin-top:16px}
-.chart svg{overflow:visible;font:12px var(--mono);touch-action:pan-y}
+.chart svg{overflow:visible;font:12px var(--font);touch-action:pan-y}
 .chart text{fill:var(--muted)}
 .chart text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .chart .strong{fill:var(--ink);font-weight:500}
@@ -35,6 +35,12 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--action)}
 .zero{stroke:var(--ink);stroke-width:1.5}
 .line{fill:none;stroke:var(--ink);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
 .past{fill:var(--ink);stroke:var(--bg);stroke-width:2}
+.chart .two{fill:var(--cmp);stroke:var(--bg);stroke-width:2}
+.chart .one{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.marks{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:var(--t2)}
+.marks span{display:inline-flex;align-items:center;gap:8px}
+.marks i{width:12px;height:12px;border-radius:50%;background:var(--cmp)}
+.marks .one{background:none;border:2px solid var(--ink)}
 .today{fill:var(--action)}
 .cross{stroke:var(--action);stroke-width:1}
 .panel details{margin-top:16px}
