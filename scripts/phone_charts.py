@@ -188,6 +188,9 @@ def from_results(narrow: bool = True) -> None:
     run, read = project("24-car-network-attacks")
     run.chart(read("attacks"), run.ROOT / "docs" / "assets" / "car-network-attacks.png", phone=narrow)
 
+    run, read = project("34-aero-setup-model")
+    run.draw()
+
 
 def from_downloads(narrow: bool = True) -> None:
     run, _ = project("21-comparing-laps/qualifying")
