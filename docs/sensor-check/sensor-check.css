@@ -1,6 +1,6 @@
 #faults{border:0;padding:0;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:10px}
 #faults legend{font-weight:700;margin-bottom:10px;padding:0}
-#faults label{flex:0 0 auto;max-width:none;display:flex;align-items:center;gap:8px;padding:10px 16px;border:2px solid var(--purple);border-radius:var(--radius);cursor:pointer}
+#faults label{flex:0 0 auto;max-width:none;display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--rule);border-radius:var(--radius);cursor:pointer}
 #faults label:has(:checked){background:var(--mark);border-color:var(--accent)}
 @media(max-width:640px){#faults{gap:8px}#faults label{flex:1 1 45%;padding:8px 10px;font-size:15px}}
 #dials label{max-width:none;flex:1 1 300px}

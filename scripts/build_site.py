@@ -192,11 +192,6 @@ def load_tools() -> dict[str, dict]:
     return json.loads((TEMPLATES / "tools.json").read_text(encoding="utf-8"))
 
 
-# Icons beside a project: one to try, or one to read.
-PLAY = '<path d="M5 3l15 9-15 9Z"/>'
-PAGE = '<path d="M5 2h10l5 5v15H5ZM9 11h7M9 16h7"/>'
-
-
 def tool_links(project: dict, root: str) -> list[tuple[str, str]]:
     """Every interactive page of a project, its main one first: the address and the words for the link."""
     links = [(root + project["demo"], "Try it")] if "demo" in project else []
@@ -210,8 +205,7 @@ def row(project: dict, root: str = "") -> str:
     links = "".join(f'<a class="try" href="{escape(url)}">{escape(words)}</a>' for url, words in tool_links(project, root))
     evidence = (f'<p class="figure"><b>{escape(result["figure"])}</b> {escape(result["measure"])}</p>'
                 f'<p class="basis">{escape(result["basis"])}</p>') if result else pill(project)
-    icon = PLAY if links else PAGE
-    return (f'<li data-about="{escape(" ".join([project.get("plain", ""), *project.get("terms", [])]))}"><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg>'
+    return (f'<li data-about="{escape(" ".join([project.get("plain", ""), *project.get("terms", [])]))}">'
             f'<div><h3><a href="{root}projects/{project["slug"]}/">{escape(project["title"])}</a></h3>'
             f'<p>{escape(project["question"])}</p>{links}</div>{evidence}</li>')
 
@@ -232,8 +226,8 @@ def boards(projects: list[dict]) -> str:
     for stage, intro in STAGES.items():
         if inside := [p for p in projects if p["stage"] == stage]:
             first = inside[0]
-            rows.append(f'<li><p class="count"><span>{len(inside)}</span></p><div><h3><a href="projects/#{stage_id(stage)}">{stage}</a></h3><p>{intro}</p></div>'
-                        f'<p class="first">First up: '
+            rows.append(f'<li><div><h3><a href="projects/#{stage_id(stage)}">{stage}</a></h3><p>{intro}</p></div>'
+                        f'<p class="first"><span>{len(inside)} projects, starting with</span> '
                         f'<a href="projects/{first["slug"]}/">{escape(first["title"])}</a></p></li>')
     return "\n".join(rows)
 
@@ -243,7 +237,7 @@ def stages(projects: list[dict]) -> str:
     for stage, intro in STAGES.items():
         rows = "\n".join(row(p, "../") for p in projects if p["stage"] == stage)
         if rows:
-            groups.append(f'<section class="board slab" id="{stage_id(stage)}"><header><h2>{stage}</h2><span>{intro}</span></header>\n'
+            groups.append(f'<section class="board slab" id="{stage_id(stage)}"><header><h2>{stage}</h2><p>{intro}</p></header>\n'
                           f'<div class="rows"><ol>{rows}</ol></div></section>')
     return "\n".join(groups)
 
@@ -385,10 +379,9 @@ def start_here(projects: list[dict]) -> str:
     """The few projects to read first, one for each kind of work."""
     picks = sorted((p for p in projects if "start" in p), key=lambda p: p["start"]["place"])
     items = "".join(
-        f'<li><p class="figure"><b>{escape(p["row"]["figure"])}</b> {escape(p["row"]["measure"])}</p>'
-        f'<div><h3><a href="projects/{p["slug"]}/">{escape(p["title"])}</a></h3>'
-        f'<p>{escape(p["start"]["text"])}</p><p class="skill">{escape(p["start"]["skill"])}</p></div></li>' for p in picks)
-    return (f'<section class="start slab"><header><h2>Start here</h2><span>Three to read first</span></header><ol>{items}</ol></section>'
+        f'<li><div><h3><a href="projects/{p["slug"]}/">{escape(p["title"])}</a></h3><p>{escape(p["start"]["text"])}</p></div>'
+        f'<p class="figure"><b>{escape(p["row"]["figure"])}</b> {escape(p["row"]["measure"])}</p></li>' for p in picks)
+    return (f'<section class="start slab"><header><h2>Start here</h2><p>Three projects to read first.</p></header><ol>{items}</ol></section>'
             if picks else "")
 
 
