@@ -100,6 +100,12 @@ I gave these chances to the [strategy control room](../23-control-room/README.md
 - Use these chances in the [pit wall dashboard](../23-control-room/README.md#where-would-a-stop-put-the-car), which has a simpler guess at whether a rival will stop.
 - Correct the overconfidence, and check that on 2027 races, since 2025 and 2026 have now been used.
 
+## Sources
+
+- [OpenF1](https://openf1.org/docs): timing, tyres and car data, sampled about 3.7 times a second, from 2023 on.
+- Heilmeier and others, [Virtual Strategy Engineer](https://www.mdpi.com/2076-3417/10/21/7805) (2020): neural networks that make pit stop decisions, trained on F1 timing data.
+- [scikit-learn](https://scikit-learn.org/stable/modules/ensemble.html): the boosted trees and the neural network.
+
 ## Reproduce it
 
 Install the repo as described in the [main README](../../README.md), then from this folder:

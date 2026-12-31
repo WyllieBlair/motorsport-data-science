@@ -1,0 +1,21 @@
+title: Search for programs with root powers
+id: f69fdd5d-ae02-5e24-9b15-7da8e6082002
+name: suid_search
+status: experimental
+description: A search of the disk for set-user-ID files, a common first step to becoming root.
+author: Apex Pit Systems lab
+date: 2026-12-31
+tags:
+    - attack.t1548.001
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith: /find
+        CommandLine|contains: '-perm'
+        CommandLine|re: '-(4000|2000|6000|u=s|u\+s|g=s)|/(4000|2000|6000|u=s|g=s)'
+    condition: selection
+falsepositives:
+    - A security audit by the admin
+level: low

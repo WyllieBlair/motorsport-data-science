@@ -4,13 +4,13 @@ _The full notes for one part of [Attack labs](../README.md)._
 
 **Question:** how many classic web weaknesses can a modern-looking shop still hide?
 
-**Answer:** I ran OWASP Juice Shop, a deliberately insecure practice shop, on my own machine and worked through its flaws. I exploited and confirmed 8 of them, spanning seven of the OWASP categories: two kinds of SQL injection, cross-site scripting, a broken access-control leak, an unsigned-token forgery, unsalted password hashes, a confidential-file download, and a filter bypassed with a poison null byte. Each one came from a small, nameable mistake in the code, and each has a short fix. The app's own tracker marked 8 challenges as solved. The forged token was not one of them, so I proved it separately.
+**Answer:** I ran OWASP Juice Shop, a deliberately insecure practice shop, in an isolated container and worked through its flaws. I exploited and confirmed 8 of them, spanning seven of the OWASP categories: two kinds of SQL injection, cross-site scripting, a broken access-control leak, an unsigned-token forgery, unsalted password hashes, a confidential-file download, and a filter bypassed with a poison null byte. Each one came from a small, nameable mistake in the code, and each has a short fix. The app's own tracker marked 8 challenges as solved. The forged token was not one of them, so I proved it separately.
 
 ![The Juice Shop score board after the lab: 9 of 172 challenges solved, with the exploited flaws grouped by OWASP category — Injection, XSS, Broken Access Control, Sensitive Data Exposure, Improper Input Validation and Security Misconfiguration.](../../../docs/assets/juice-shop.png)
 
 ## Why it matters
 
-A hiring manager for a security role wants to see that you can find a flaw, prove it, explain *why* the code is wrong, and say how to fix it. Reading about SQL injection is not the same as watching a login form hand you an admin session. Juice Shop is built for exactly this: it is a real Angular and Node shop with real vulnerabilities, published by OWASP so people can practise safely and legally. Everything here was done against my own copy, running only on my own machine, and the write-up is my own analysis of what I saw.
+Finding a flaw is only part of the job. You also have to prove it, explain *why* the code is wrong, and say how to fix it. Reading about SQL injection is not the same as watching a login form hand you an admin session. Juice Shop is built for exactly this: it is a real Angular and Node shop with real vulnerabilities, published by OWASP so people can practise safely and legally. Everything here was done against my own copy, which only that machine could reach, and the write-up is my own analysis of what I saw.
 
 ## How I ran it
 
@@ -57,7 +57,7 @@ The product search had the same flaw. The query ends `...)) ORDER BY name`, so a
 GET /rest/products/search?q=x')) UNION SELECT id,email,password,role,5,6,7,8,9 FROM Users--
 ```
 
-That returned all 22 accounts: email, role, and password hash for each. The write-up keeps the hashes on my own machine and does not publish them.
+That returned all 22 accounts: email, role, and password hash for each. The write-up does not publish the hashes.
 
 **The fix.** Same as above, a parameterised query. The search term should only ever be matched against product names, never spliced into the statement.
 

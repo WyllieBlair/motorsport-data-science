@@ -1,0 +1,21 @@
+title: Login to the intranet from the portal
+id: 89316930-d03e-540a-ae19-8bf8d650343e
+name: portal_to_intranet_login
+status: experimental
+description: The public web server logged in to the internal server. The portal has no reason to.
+author: Apex Pit Systems lab
+date: 2026-12-31
+tags:
+    - attack.t1021.004
+logsource:
+    product: linux
+    service: sshd
+detection:
+    selection:
+        host: intranet
+        outcome: success
+        src_ip|expand: '%portal_addresses%'
+    condition: selection
+falsepositives:
+    - An engineer using the portal as a stepping stone
+level: high

@@ -1,0 +1,437 @@
+{
+ "clean-01": {
+  "attack": "none",
+  "mode": "vuln",
+  "events": 464,
+  "alerts": 2,
+  "reached_data": false,
+  "steps": {},
+  "false_alarms": [
+   [
+    "password_guessing_web",
+    "medium"
+   ],
+   [
+    "suid_search",
+    "low"
+   ]
+  ],
+  "attack_events": 0
+ },
+ "clean-02": {
+  "attack": "none",
+  "mode": "vuln",
+  "events": 437,
+  "alerts": 8,
+  "reached_data": false,
+  "steps": {},
+  "false_alarms": [
+   [
+    "suid_inline_code",
+    "high"
+   ],
+   [
+    "customer_database_read",
+    "critical"
+   ],
+   [
+    "admin_login_new_address",
+    "medium"
+   ],
+   [
+    "admin_login_new_address",
+    "medium"
+   ],
+   [
+    "suid_search",
+    "low"
+   ],
+   [
+    "encoded_python",
+    "medium"
+   ],
+   [
+    "admin_login_new_address",
+    "medium"
+   ],
+   [
+    "encoded_python",
+    "medium"
+   ]
+  ],
+  "attack_events": 0
+ },
+ "clean-03": {
+  "attack": "none",
+  "mode": "vuln",
+  "events": 420,
+  "alerts": 4,
+  "reached_data": false,
+  "steps": {},
+  "false_alarms": [
+   [
+    "encoded_python",
+    "medium"
+   ],
+   [
+    "password_guessing_web",
+    "medium"
+   ],
+   [
+    "suid_inline_code",
+    "high"
+   ],
+   [
+    "customer_database_read",
+    "critical"
+   ]
+  ],
+  "attack_events": 0
+ },
+ "clean-04": {
+  "attack": "none",
+  "mode": "vuln",
+  "events": 489,
+  "alerts": 1,
+  "reached_data": false,
+  "steps": {},
+  "false_alarms": [
+   [
+    "encoded_python",
+    "medium"
+   ]
+  ],
+  "attack_events": 0
+ },
+ "clean-05": {
+  "attack": "none",
+  "mode": "vuln",
+  "events": 474,
+  "alerts": 1,
+  "reached_data": false,
+  "steps": {},
+  "false_alarms": [
+   [
+    "encoded_python",
+    "medium"
+   ]
+  ],
+  "attack_events": 0
+ },
+ "clean-06": {
+  "attack": "none",
+  "mode": "vuln",
+  "events": 542,
+  "alerts": 2,
+  "reached_data": false,
+  "steps": {},
+  "false_alarms": [
+   [
+    "encoded_python",
+    "medium"
+   ],
+   [
+    "suid_search",
+    "low"
+   ]
+  ],
+  "attack_events": 0
+ },
+ "hard-01": {
+  "attack": "exploit.py",
+  "mode": "hardened",
+  "events": 492,
+  "alerts": 4,
+  "reached_data": false,
+  "steps": {
+   "scan": [
+    "port_scan"
+   ],
+   "login": [
+    "sql_injection_login"
+   ],
+   "dump": [
+    "sql_injection_search"
+   ],
+   "shell": []
+  },
+  "false_alarms": [
+   [
+    "encoded_python",
+    "medium"
+   ]
+  ],
+  "attack_events": 11
+ },
+ "hclean-01": {
+  "attack": "none",
+  "mode": "hardened",
+  "events": 526,
+  "alerts": 2,
+  "reached_data": false,
+  "steps": {},
+  "false_alarms": [
+   [
+    "suid_search",
+    "low"
+   ],
+   [
+    "password_guessing_web",
+    "medium"
+   ]
+  ],
+  "attack_events": 0
+ },
+ "hclean-02": {
+  "attack": "none",
+  "mode": "hardened",
+  "events": 474,
+  "alerts": 0,
+  "reached_data": false,
+  "steps": {},
+  "false_alarms": [],
+  "attack_events": 0
+ },
+ "hclean-03": {
+  "attack": "none",
+  "mode": "hardened",
+  "events": 451,
+  "alerts": 4,
+  "reached_data": false,
+  "steps": {},
+  "false_alarms": [
+   [
+    "admin_login_new_address",
+    "medium"
+   ],
+   [
+    "admin_login_new_address",
+    "medium"
+   ],
+   [
+    "encoded_python",
+    "medium"
+   ],
+   [
+    "admin_login_new_address",
+    "medium"
+   ]
+  ],
+  "attack_events": 0
+ },
+ "hit-01": {
+  "attack": "exploit.py",
+  "mode": "vuln",
+  "events": 442,
+  "alerts": 8,
+  "reached_data": true,
+  "steps": {
+   "scan": [
+    "port_scan"
+   ],
+   "login": [
+    "sql_injection_login"
+   ],
+   "dump": [
+    "sql_injection_search"
+   ],
+   "crack": [],
+   "shell": [
+    "admin_login_new_address"
+   ],
+   "code": [
+    "encoded_python"
+   ],
+   "move": [
+    "portal_to_intranet_login"
+   ],
+   "look": [],
+   "root": [
+    "suid_inline_code"
+   ],
+   "steal": [
+    "customer_database_read"
+   ]
+  },
+  "false_alarms": [],
+  "attack_events": 26
+ },
+ "hit-02": {
+  "attack": "exploit.py",
+  "mode": "vuln",
+  "events": 530,
+  "alerts": 8,
+  "reached_data": true,
+  "steps": {
+   "scan": [
+    "port_scan"
+   ],
+   "login": [
+    "sql_injection_login"
+   ],
+   "dump": [
+    "sql_injection_search"
+   ],
+   "crack": [],
+   "shell": [
+    "admin_login_new_address"
+   ],
+   "code": [
+    "encoded_python"
+   ],
+   "move": [
+    "portal_to_intranet_login"
+   ],
+   "look": [],
+   "root": [
+    "suid_inline_code"
+   ],
+   "steal": [
+    "customer_database_read"
+   ]
+  },
+  "false_alarms": [],
+  "attack_events": 26
+ },
+ "hit-03": {
+  "attack": "exploit.py",
+  "mode": "vuln",
+  "events": 590,
+  "alerts": 12,
+  "reached_data": true,
+  "steps": {
+   "scan": [
+    "port_scan"
+   ],
+   "login": [
+    "sql_injection_login"
+   ],
+   "dump": [
+    "sql_injection_search"
+   ],
+   "crack": [],
+   "shell": [
+    "admin_login_new_address"
+   ],
+   "code": [
+    "encoded_python"
+   ],
+   "move": [
+    "portal_to_intranet_login"
+   ],
+   "look": [],
+   "root": [
+    "suid_inline_code"
+   ],
+   "steal": [
+    "customer_database_read"
+   ]
+  },
+  "false_alarms": [
+   [
+    "suid_inline_code",
+    "high"
+   ],
+   [
+    "customer_database_read",
+    "critical"
+   ],
+   [
+    "encoded_python",
+    "medium"
+   ],
+   [
+    "encoded_python",
+    "medium"
+   ]
+  ],
+  "attack_events": 26
+ },
+ "hit-04": {
+  "attack": "exploit.py",
+  "mode": "vuln",
+  "events": 488,
+  "alerts": 8,
+  "reached_data": true,
+  "steps": {
+   "scan": [
+    "port_scan"
+   ],
+   "login": [
+    "sql_injection_login"
+   ],
+   "dump": [
+    "sql_injection_search"
+   ],
+   "crack": [],
+   "shell": [
+    "admin_login_new_address"
+   ],
+   "code": [
+    "encoded_python"
+   ],
+   "move": [
+    "portal_to_intranet_login"
+   ],
+   "look": [],
+   "root": [
+    "suid_inline_code"
+   ],
+   "steal": [
+    "customer_database_read"
+   ]
+  },
+  "false_alarms": [],
+  "attack_events": 26
+ },
+ "hit-05": {
+  "attack": "exploit.py",
+  "mode": "vuln",
+  "events": 594,
+  "alerts": 11,
+  "reached_data": true,
+  "steps": {
+   "scan": [
+    "port_scan"
+   ],
+   "login": [
+    "sql_injection_login"
+   ],
+   "dump": [
+    "sql_injection_search"
+   ],
+   "crack": [],
+   "shell": [
+    "admin_login_new_address"
+   ],
+   "code": [
+    "encoded_python"
+   ],
+   "move": [
+    "portal_to_intranet_login"
+   ],
+   "look": [],
+   "root": [
+    "suid_inline_code"
+   ],
+   "steal": [
+    "customer_database_read"
+   ]
+  },
+  "false_alarms": [
+   [
+    "encoded_python",
+    "medium"
+   ],
+   [
+    "encoded_python",
+    "medium"
+   ],
+   [
+    "suid_search",
+    "low"
+   ]
+  ],
+  "attack_events": 26
+ }
+}

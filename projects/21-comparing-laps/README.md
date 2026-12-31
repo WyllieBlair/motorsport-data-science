@@ -10,7 +10,7 @@
 
 ## Why it matters
 
-This is the first chart a race engineer opens after a session. Speed shows where two laps differ, the pedals show what the drivers did there, and the running time difference shows whether it mattered. The danger is reading too much into it, so I also measured how often such a difference comes back.
+Laying two laps over each other is a basic tool of race engineering. Speed shows where two laps differ, the pedals show what the drivers did there, and the running time difference shows whether it mattered. The danger is reading too much into it, so I also measured how often such a difference comes back.
 
 ## Results
 
@@ -128,6 +128,11 @@ Singapore in 2026 would not load. The source had put the letters "RT" where a fi
 
 - Add official corner numbers and names, so a loss reads as "turn 11" rather than a distance.
 - Find out why drivers repeat themselves within a weekend but not between them, by grouping circuits with similar corners.
+
+## Sources
+
+- [OpenF1](https://openf1.org/docs): timing, tyres and car data, sampled about 3.7 times a second, from 2023 on.
+- [iRacing](https://www.iracing.com): laps are exported by the visitor and read in the browser.
 
 ## Reproduce it
 

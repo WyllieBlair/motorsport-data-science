@@ -116,6 +116,12 @@ Three drivers came out with too many points. Each had scored with two shared car
 - Pit lane times of a minute or more are left out of the stops above, because they include red flags and repairs.
 - A car can be classified without reaching the flag, so "classified" is not quite the same as "finished".
 
+## Sources
+
+- [Jolpica F1](https://github.com/jolpica/jolpica-f1): race results since 1950, the successor to the Ergast API.
+- Wikipedia, [List of Formula One World Championship points scoring systems](https://en.wikipedia.org/wiki/List_of_Formula_One_World_Championship_points_scoring_systems): dropped scores to 1990, and one car per constructor to 1978.
+- [OpenF1](https://openf1.org/docs): timing, tyres and car data, sampled about 3.7 times a second, from 2023 on.
+
 ## Reproduce it
 
 Install the repo as described in the [main README](../../README.md), then from this folder:

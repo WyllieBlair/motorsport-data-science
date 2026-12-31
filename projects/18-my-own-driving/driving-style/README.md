@@ -4,7 +4,7 @@ _The full notes for one part of [My own driving](../README.md)._
 
 **Question:** which driving habits cost lap time, and in which corners?
 
-**Answer:** at Imola, mostly a rushed Acque Minerali, the fifth corner. I compared 30 of my laps in a Porsche 911 Cup, driven in the iRacing simulator, each with the quickest lap of its own session. On my quickest laps I came off the throttle later for Acque Minerali, touched the brake more lightly the first time, and got back to full throttle sooner. Tamburello cost nearly as much, but for a different reason in each session. ABS and the length of my line made little difference.
+**Answer:** at Imola, mostly a rushed Acque Minerali, the fifth of the eight corners I split the lap into. I compared 30 of my laps in a Porsche 911 Cup, driven in the iRacing simulator, each with the quickest lap of its own session. On my quickest laps I came off the throttle later for Acque Minerali, touched the brake more lightly the first time, and got back to full throttle sooner. Tamburello cost nearly as much, but for a different reason in each session. ABS and the length of my line made little difference.
 
 ![Seconds lost or gained in each corner of Imola, split by cause](../../../docs/assets/driving-style-causes.png)
 

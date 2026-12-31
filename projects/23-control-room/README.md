@@ -80,7 +80,7 @@ No 2027 race has been forecast yet. Forecasts during a race will be made by repl
 
 ## Where would a stop put the car?
 
-This is the question a strategist asks most. The [pit wall dashboard](../../docs/pit-wall/index.html) answers it for any driver on any lap of a 2025 or 2026 race.
+A strategist has to answer this before calling any stop. The [pit wall dashboard](../../docs/pit-wall/index.html) answers it for any driver on any lap of a 2025 or 2026 race.
 
 ![The dashboard on lap 18 of the 2025 Japanese Grand Prix](../../docs/assets/pit-wall.png)
 
@@ -210,6 +210,7 @@ The notes for each part list the rest.
 - **Rivals don't react to you.** They drive the race they really drove. A real rival would answer your stop.
 - **Dry races only.** Weather, red flags and team orders are left out.
 - **Tyre wear is a straight line,** and every new set is treated as fresh. The data doesn't show which sets a team had left.
+- **It knows only the usual tyre rule,** at least two types in a dry race. Two 2025 races were stricter: [Monte Carlo required three sets](https://www.formula1.com/en/latest/article.explained-what-is-the-new-two-stop-rule-for-the-monaco-grand-prix-and-how.1qropbdmR05S3BqgYsHtpE.html), and [Lusail allowed no set more than 25 laps](https://www.williamsf1.com/articles/307a7087-7f0c-48ef-be67-a3cb8112c68d/the-qatar-gp-25-lap-tyre-limit-explained). The control room lets you break both.
 - **Safety cars are an average chance,** the same at every circuit.
 - **Teams choose when to stop,** so the undercut results are not a fair sample. One exchange is typically 1.6 seconds away from the prediction.
 - **It replays past races.** OpenF1 closes free access while a session is running.
@@ -219,6 +220,14 @@ The notes for each part list the rest.
 
 - Forecast every 2027 race with the [frozen models](#frozen-for-2027), and publish the misses too.
 - Let the model run every car to the flag and count how often its calls beat the team's.
+
+## Sources
+
+- [OpenF1](https://openf1.org/docs): timing, tyres and car data, sampled about 3.7 times a second, from 2023 on.
+- Heilmeier and others, [Application of Monte Carlo Methods to Consider Probabilistic Effects in a Race Simulation](https://www.mdpi.com/2076-3417/10/12/4229) (2020): the published approach closest to this simulator.
+- Heilmeier and others, [Virtual Strategy Engineer](https://www.mdpi.com/2076-3417/10/21/7805) (2020): neural networks that make pit stop decisions, trained on F1 timing data.
+- [Rolex 24 race summaries, tyre and fuel figures](endurance/README.md#inputs): each input to the 24-hour model, with its source or marked as assumed.
+- [IMSA terms of use](https://www.imsa.com/terms-of-use/): why no IMSA timing is used.
 
 ## Reproduce it
 

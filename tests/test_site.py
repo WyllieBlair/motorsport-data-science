@@ -374,3 +374,30 @@ def test_every_corner_of_the_homepage_leads_somewhere(tmp_path):
     assert corners == [f"./projects/{p['slug']}/" for p in load_projects()] + [f"#work-{i}" for i in range(1, len(work) + 1)]
     assert corners == re.findall(r'<li[^>]*><(?:h3|p)><a href="([^"]+)"', html)
     assert all(f'<details id="{c[1:]}">' in html for c in corners if c.startswith("#"))
+
+
+def test_every_project_has_a_card_on_its_homepage(tmp_path):
+    build(tmp_path)
+    for side, page in (("motorsport", "index.html"), ("security", "security/index.html")):
+        html = unescape((tmp_path / page).read_text(encoding="utf-8"))
+        for project in load_projects(side):
+            assert len(project["card"]) <= 150, f"{project['title']}: {len(project['card'])} characters"
+            assert f">{project['card']}</p>" in html, project["title"]
+
+
+def test_project_pages_go_from_plain_to_technical_and_name_their_sources(tmp_path):
+    build(tmp_path)
+    for project in both_sides():
+        html = (tmp_path / "projects" / project["slug"] / "index.html").read_text(encoding="utf-8")
+        article = html.partition('<article class="panel">')[2].partition("</article>")[0]
+        places = [article.index(part) for part in ("What it does", 'id="why-it-matters"', 'id="the-answer"', 'id="sources"')]
+        assert places == sorted(places), project["title"]
+        assert "https://" in article[places[-1]:], f"{project['title']} needs a source with a link"
+        listed = re.findall(r'<li><a href="#([^"]+)"', html.partition('class="contents"')[2].partition("</details>")[0])
+        assert listed == re.findall(r'<h2 id="([^"]+)"', article), project["title"]
+
+
+def test_the_site_gives_no_private_contact_details(tmp_path):
+    for page in build(tmp_path):
+        words = re.sub(r"<script.*?</script>|<[^>]+>", " ", page.read_text(encoding="utf-8"), flags=re.S)
+        assert not re.search(r"[\w.]+@(gmail|outlook|hotmail|icloud|yahoo)\.|(?<![\d.])(?:\+61|0)4\d{2}[ -]?\d{3}[ -]?\d{3}(?!\d)", words), page

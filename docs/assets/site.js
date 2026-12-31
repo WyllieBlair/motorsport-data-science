@@ -85,6 +85,17 @@ if(capture){
   if(!still)rows.forEach((row,i)=>row.animate({opacity:[0,1]},{duration:140,delay:80+i*70,fill:'backwards'})); // rows arrive like captured traffic
 }
 
+// Parts of a page below the first screen rise into place once, as the visitor reaches them. Nothing is hidden without this script.
+if(!still){
+  const arrive=new IntersectionObserver(all=>{
+    for(const {target,isIntersecting,boundingClientRect:box,rootBounds} of all){
+      if(isIntersecting&&box.top>rootBounds.height*.6)target.animate({opacity:[0,1],translate:['0 14px','0 0']},{duration:500,easing:'cubic-bezier(.2,.8,.2,1)'});
+      if(isIntersecting)arrive.unobserve(target);
+    }
+  });
+  for(const part of document.querySelectorAll('.tools,.ends>*,article.panel>:is(h2,.part,.scroll,p:has(img)),.pager a'))arrive.observe(part);
+}
+
 // On a wide screen there is room for the contents of a project page to stay open.
 if(matchMedia('(min-width:1000px)').matches)for(const list of document.querySelectorAll('.contents'))list.open=true;
 

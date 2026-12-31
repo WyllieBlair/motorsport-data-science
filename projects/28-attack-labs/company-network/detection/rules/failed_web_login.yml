@@ -1,0 +1,42 @@
+title: Failed portal login
+id: 0762d5e1-90b4-5de6-9041-b79d0ec95ccd
+name: failed_web_login
+status: experimental
+description: One wrong password. Counted by password_guessing_web, and not an alert by itself.
+author: Apex Pit Systems lab
+date: 2026-12-31
+tags:
+    - attack.t1110
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: /login
+        sc-status: 401
+    condition: selection
+falsepositives:
+    - Typing mistakes
+level: informational
+---
+title: Many failed portal logins from one address
+id: dbd50c5c-2a3b-51d0-9058-fe008f4354c8
+name: password_guessing_web
+status: experimental
+description: Five or more wrong passwords from one address within five minutes.
+author: Apex Pit Systems lab
+date: 2026-12-31
+tags:
+    - attack.t1110
+correlation:
+    type: event_count
+    rules:
+        - failed_web_login
+    group-by:
+        - c-ip
+    timespan: 5m
+    condition:
+        gte: 5
+falsepositives:
+    - Somebody who has forgotten their password
+    - Several people behind one office address
+level: medium

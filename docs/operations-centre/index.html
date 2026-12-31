@@ -38,6 +38,7 @@
 <h1>Security operations centre</h1>
 <p class="lead">You are the only security analyst on shift at Marlowbrook Supply. Alerts keep coming, and most mean nothing. Somewhere in them, someone may be breaking in.</p>
 <!-- help -->
+<p class="why"><strong>Why it matters:</strong> Most alerts are harmless and time is short, so the skill is choosing what to read first.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
 <ol class="how" aria-label="How to use it"><li>Start a shift. Open an alert, read what happened and check it against the logs.</li><li>Close it as a false alarm, or add it to your case and switch off what the attacker is using.</li><li>End the shift to see what really happened, what you stopped and what you missed.</li></ol>
 <p class="rule"><strong>The rule:</strong> your time is limited. Reading an alert takes 8 minutes, a call 10, switching something off 5 and a search 2.</p>
@@ -128,7 +129,7 @@
 <tr><td class="long">Every log entry, web address and phone answer</td><td class="long">The ranking model, a logistic regression learned from 1,500 other simulated shifts</td></tr>
 <tr><td class="long">The five attackers and their timing</td><td class="long">The methods they use, each named in the public <a href="https://attack.mitre.org">MITRE ATT&amp;CK</a> list of real attacker methods</td></tr>
 </tbody></table></div>
-<p>Nothing here has been tested on a real company's alerts, so a good result on this page doesn't prove the ranking would work in one.</p>
+<p>Nothing here has been tested on a real company's alerts, so a good result on this page doesn't prove the ranking would work in one. On real detection tools watching staged attacks, it beat putting serious alerts first, but simply reading the rarest alerts first <a href="../projects/operations-centre/#does-it-work-on-alerts-from-real-tools">did better</a>.</p>
 </section>
 </main>
 <footer><div class="in">

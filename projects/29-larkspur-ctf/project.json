@@ -3,6 +3,7 @@
   "order": 3,
   "side": "security",
   "kind": "CTF",
+  "card": "A five-stage capture the flag challenge I designed. The answer to each stage is the key that decrypts the next.",
   "question": "Can you break into a vault that was built to be broken into?",
   "row": {
     "figure": "5",

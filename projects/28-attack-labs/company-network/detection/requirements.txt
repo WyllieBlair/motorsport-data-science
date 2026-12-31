@@ -1,0 +1,3 @@
+# The detection tooling. Install these to run detect.py, score.py and the tests.
+pysigma==2.6.0
+pysigma-backend-sqlite==2.4.0

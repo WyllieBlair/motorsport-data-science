@@ -1,0 +1,22 @@
+title: SQL in the staff search box
+id: 34aa4f60-e2fe-5478-b667-32dfc789bb42
+name: sql_injection_search
+status: experimental
+description: A search that closes the quote and reads from another query.
+author: Apex Pit Systems lab
+date: 2026-12-31
+tags:
+    - attack.t1190
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: /directory
+        cs-uri-query|contains|all:
+            - "'"
+            - union
+            - select
+    condition: selection
+falsepositives:
+    - A search for a name with an apostrophe and both SQL words
+level: high

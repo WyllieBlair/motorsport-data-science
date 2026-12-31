@@ -1,0 +1,23 @@
+title: Python runs code hidden in base64
+id: 130f4cc2-7ff5-53db-969f-e5464cb005d4
+name: encoded_python
+status: experimental
+description: A command that unpacks base64 text and runs it as Python.
+author: Apex Pit Systems lab
+date: 2026-12-31
+tags:
+    - attack.t1059.006
+    - attack.t1027
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        CommandLine|contains|all:
+            - python
+            - b64decode
+            - exec
+    condition: selection
+falsepositives:
+    - Automation tools that send their modules encoded
+level: medium

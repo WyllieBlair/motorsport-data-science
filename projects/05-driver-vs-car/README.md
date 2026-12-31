@@ -46,6 +46,8 @@ The spread between drivers has stayed roughly level, while the cars have moved c
 
 **Careers.** A driver's level shifts by about 0.08% to 0.09% from one season to the next, against 0.24% to 0.28% between drivers. A model with changing careers describes the past clearly better than one with fixed levels.
 
+**Does it agree with published work?** Yes, where the two can be compared. [Van Kesteren and Bergkamp](https://pmc.ncbi.nlm.nih.gov/articles/PMC10660124/) put 88% of the variation in 2014 to 2021 race results down to the constructor, leaving out the luck of single races. The same measure here, for finishing places in those seasons, is 86% (68 to 94).
+
 ## Method
 
 1. **Measure qualifying pace.** Take the last part of qualifying that both teammates took part in, and measure each lap against the best lap of that part.
@@ -119,6 +121,12 @@ The driver swap page adds a driver's level to a different car's level and runs 4
 ## Next steps
 
 Use a driver's age and experience to predict the direction of the next step in their career, not just its size.
+
+## Sources
+
+- [Jolpica F1](https://github.com/jolpica/jolpica-f1): race results since 1950, the successor to the Ergast API.
+- Van Kesteren and Bergkamp, [Bayesian analysis of Formula One race results](https://pmc.ncbi.nlm.nih.gov/articles/PMC10660124/) (2023).
+- Bell and others, [Formula for success](https://eprints.whiterose.ac.uk/id/eprint/96995/) (2016): a multilevel model of 1950 to 2014, which also finds that teams matter more than drivers.
 
 ## Reproduce it
 
