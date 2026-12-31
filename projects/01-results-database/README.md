@@ -82,6 +82,8 @@ What the checks found in 93 races:
 | No pit lane visits at all | 6 | 6 | Early 2023, so stops come from the tyre records |
 | Tyres missing, or stints that overlap or leave a gap | 6 | 4 | One or two cars in each |
 
+The store also holds qualifying laps, with car data for the fastest lap of each session. In 92 sessions with timing, the speed reading had stuck for over four seconds on two of those laps: Suzuka and Monza in 2026. The source has no laps for qualifying at Baku in 2025, so that session is on hold.
+
 The checks report problems and don't repair them, so nothing changes behind a published result. Read through the store, all 93 races give the same laps, tyres, stops and flags as the source, and the [control room](../23-control-room/README.md)'s 40-race test comes out identical, digit for digit.
 
 ## How I built it
