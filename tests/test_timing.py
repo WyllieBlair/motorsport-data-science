@@ -137,11 +137,15 @@ def test_the_store_gives_the_same_laps_as_the_source(db, without):
     pd.testing.assert_frame_equal(timing.race_laps(db, 7), direct, check_dtype=False)
 
 
-def test_the_export_leaves_out_held_races(db, tmp_path):
+def test_the_export_marks_held_races_and_skips_empty_ones(db, tmp_path):
     timing.load(db, SESSION, source(race()))
     timing.load(db, {**SESSION, "session_key": 8, "circuit_short_name": "Nowhere"}, source({}))
-    assert timing.export(db, tmp_path) == 1
-    assert json.loads((tmp_path / "races.json").read_text()) == [{"session_key": 7, "year": 2027, "circuit": "Anywhere"}]
+    short = race()
+    short["laps"] = short["laps"][:2] + short["laps"][5:]
+    timing.load(db, {**SESSION, "session_key": 9, "circuit_short_name": "Short"}, source(short))
+    assert timing.export(db, tmp_path) == 2
+    listed = json.loads((tmp_path / "races.json").read_text())
+    assert [(r["circuit"], r["held"]) for r in listed] == [("Anywhere", False), ("Short", True)]
     saved = json.loads((tmp_path / "7.json").read_text())
     assert set(saved) == {"laps", "stints", "drivers", "pits", "messages"} and len(saved["laps"]) == 12
     assert pd.Timestamp(saved["laps"][1]["date_start"]) == START + pd.Timedelta(seconds=100)

@@ -31,6 +31,7 @@ SETTLE = 7 * 86400  # OpenF1 can correct a session in its first days, so it is a
 WAIT = 2 * 3600  # seconds after the planned end before a session is loaded
 
 HOLD_MISSING = 0.1  # with more than this share of its laps missing, a race is kept out of forecasts
+SLOWING = 2  # laps at the end that can have no time: the one a car retires on, or the lap after the flag
 CLOCK = 1.0  # seconds a lap's end may differ from the start of the next
 
 Fetch = Callable[..., bytes | None]
@@ -206,8 +207,8 @@ def _check_laps(laps: pd.DataFrame, stints: pd.DataFrame) -> list[tuple]:
         known = set(own.index[end.notna() | following.notna()])
         total = int(max(own.index.max(), last_stint.get(number, 0)))
         lost = sorted(set(range(1, total + 1)) - known)
-        if lost == [total]:
-            lost = []  # the lap a car retired on has no time
+        if lost and known and total - max(known) <= SLOWING:
+            lost = [lap for lap in lost if lap < max(known)]
         expected, missing = expected + total, missing + len(lost)
         faults += [("missing lap", number, lap, "No time for when this lap ended", 0) for lap in lost]
         apart = following - end
@@ -285,14 +286,15 @@ def race_laps(db: sqlite3.Connection, key: int) -> pd.DataFrame:
 
 
 def export(db: sqlite3.Connection, folder: Path = EXPORT) -> int:
-    """Write each race that is ready as one file for the browser engines, and a list of them."""
+    """Write each race as one file for the browser engines, and a list saying which are on hold."""
     folder.mkdir(parents=True, exist_ok=True)
     listed = []
-    for (year,) in db.execute("SELECT DISTINCT year FROM sessions ORDER BY year").fetchall():
-        for key, circuit in ready(db, year):
-            tables = {name: json.loads(t.to_json(orient="records")) for name, t in openf1_tables(db, key).items()}
-            (folder / f"{key}.json").write_text(json.dumps(tables), encoding="utf-8")
-            listed.append({"session_key": key, "year": year, "circuit": circuit})
+    for key, year, circuit in db.execute("""SELECT session_key, year, circuit FROM sessions WHERE kind = 'Race'
+            AND EXISTS (SELECT 1 FROM laps l WHERE l.session_key = sessions.session_key) ORDER BY started""").fetchall():
+        tables = {name: json.loads(t.to_json(orient="records")) for name, t in openf1_tables(db, key).items()}
+        (folder / f"{key}.json").write_text(json.dumps(tables), encoding="utf-8")
+        held = db.execute("SELECT MAX(hold) FROM faults WHERE session_key = ?", (key,)).fetchone()[0]
+        listed.append({"session_key": key, "year": year, "circuit": circuit, "held": bool(held)})
     (folder / "races.json").write_text(json.dumps(listed), encoding="utf-8")
     return len(listed)
 
