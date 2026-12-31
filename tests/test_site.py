@@ -45,7 +45,7 @@ def test_internal_links_and_images_exist(tmp_path):
                 if full.is_dir():
                     full /= "index.html"
             assert full.exists(), f"{page}: {target}"
-            if anchor and full.parent.name != "control-room":  # there it names a race and a driver
+            if anchor and full.parent.name not in ("control-room", "lap-comparison"):  # there it names a race, drivers or laps
                 assert f'id="{anchor}"' in full.read_text(encoding="utf-8"), f"{page}: {target}"
 
 
@@ -317,3 +317,23 @@ def test_publishing_installs_only_checked_files():
     assert "cache:" not in workflow
     for action in re.findall(r"uses: (\S+)", workflow):
         assert re.fullmatch(r"[\w/-]+@[0-9a-f]{40}", action), action
+
+
+def test_homepage_detection_rates_match_the_projects():
+    for row in json.loads((ROOT / "scripts/templates/home-detections.json").read_text(encoding="utf-8")):
+        readme = (ROOT / "projects" / row["project"] / "README.md").read_text(encoding="utf-8")
+        answer = re.search(r"\*\*Answer:\*\*.+", readme)[0]
+        for number in row["from"]:
+            assert re.search(rf"(?<!\d){number}(?!\d)", answer), f"{row['project']}: {number}"
+        for text, share in ((row["shown"], row["model"]), (row["against"], row["usual"])):  # the bar must be as long as its label says
+            count = re.search(r"(\d+) of (\d+)", text)
+            said = int(count[1]) / int(count[2]) if count else int(re.search(r"(\d+)%", text)[1]) / 100
+            assert abs(said - share) < 0.005, f"{row['project']}: {text}"
+
+
+def test_homepage_laps_add_up():
+    lap = json.loads((ROOT / "scripts/templates/home-lap.json").read_text(encoding="utf-8"))
+    for car in (lap["fast"], lap["slow"]):
+        assert abs(sum(car["sectors"]) - car["time"]) < 0.002
+        assert len(car["speed"]) == len(lap["km"]) == len(lap["delta"])
+    assert abs(lap["delta"][-1] - (lap["slow"]["time"] - lap["fast"]["time"])) < 0.02

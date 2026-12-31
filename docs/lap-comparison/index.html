@@ -12,8 +12,9 @@
 <meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/lap-comparison/">
 <meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/lap-comparison.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0f11">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="lap-comparison.css">
 </head>
@@ -37,9 +38,10 @@
 <h1>Lap comparison</h1>
 <p class="lead">Lay two laps over each other and see the three corners where the slower one lost the most time.</p>
 <!-- help -->
+<details class="guide"><summary>How to use it, and key terms</summary>
 <ol class="how" aria-label="How to use it"><li>Pick a qualifying session and two drivers, or load your own iRacing laps.</li><li>Look at the map. It marks the three corners where the slower lap lost the most.</li><li>Drag along the charts to compare the two laps at any point.</li></ol>
-<p class="behind"><a href="../projects/comparing-laps/#where-did-this-lap-lose-time">How it works, and how well it does</a></p>
-<details class="terms"><summary>Key terms explained</summary><dl><div><dt>Qualifying</dt><dd>The session before the race that sets the starting order, on fast single laps.</dd></div><div><dt>Telemetry</dt><dd>Measurements sent from the car, such as speed, gear and throttle.</dd></div><div><dt>Racing line</dt><dd>The path a car takes through the corners.</dd></div></dl></details>
+<p class="behind"><a href="../projects/comparing-laps/#where-did-this-lap-lose-time">Method and test results</a></p>
+<dl class="words"><div><dt>Qualifying</dt><dd>The session before the race that sets the starting order, on fast single laps.</dd></div><div><dt>Telemetry</dt><dd>Measurements sent from the car, such as speed, gear and throttle.</dd></div><div><dt>Racing line</dt><dd>The path a car takes through the corners.</dd></div></dl></details>
 <!-- /help -->
 <fieldset class="source">
 <legend>Laps to compare</legend>
@@ -66,27 +68,24 @@
 </div>
 <p id="message" role="status">Loading the laps…</p>
 <div id="result" hidden>
-<section aria-label="Where the time went">
 <h2 id="answer"></h2>
-<p id="context"></p>
 <p id="warning" class="warning" hidden></p>
-<div class="summary">
+<div class="wall">
+<div class="side">
+<table id="times"><thead></thead><tbody></tbody></table>
 <svg id="map" role="img" aria-labelledby="mapname"><title id="mapname">The circuit, with the three biggest losses marked</title></svg>
-<ol id="losses"></ol>
-</div>
-</section>
-<section class="scope" aria-label="Both laps by distance">
-<div class="tools">
 <div class="lens" id="lens" role="group" aria-label="Part of the lap shown"></div>
-<p class="key"><span class="fast"><i></i><b id="fastname"></b></span><span class="slow"><i></i><b id="slowname"></b></span></p>
+<div id="facts"></div>
 </div>
+<section class="scope" aria-label="Both laps by distance">
 <div class="charts" id="charts"></div>
 <input type="range" id="place" min="0" value="0" aria-label="Place on the lap">
 </section>
+</div>
 <section class="panel">
 <h2>Every corner</h2>
-<p id="tablenote"></p>
 <div class="scroll" tabindex="0"><table><thead id="heads"></thead><tbody id="corners"></tbody></table></div>
+<details class="fine"><summary>How corners and losses are counted</summary><p id="tablenote"></p><p id="context"></p></details>
 </section>
 </div>
 <section class="panel">

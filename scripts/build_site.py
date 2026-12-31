@@ -14,6 +14,8 @@ from pathlib import Path
 
 import markdown
 
+from home_screen import detections, two_laps
+
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 TEMPLATES = ROOT / "scripts" / "templates"
@@ -28,6 +30,8 @@ REQUIRED = {"title", "order", "question", "status"}
 SIDES = ("motorsport", "security")
 HOMES = {"motorsport": "", "security": "security/"}
 LISTS = {"motorsport": "#projects", "security": "security/#projects"}  # where each side lists its projects
+NOT_CHARTS = {"juice-shop.png", "trackside-vision-frames.jpg", "control-room.png", "pit-wall.png", "strategy-simulator.png",
+              "lap-comparison.png", "honeypot.png", "operations-centre.png", "larkspur-ctf.png"}  # photos and pictures of dark pages
 STAGES = {  # the homepage and menu follow a race weekend
     "Setting up the car": "What makes a lap fast, and what a driver or a sensor is getting wrong.",
     "Qualifying": "Where drivers find time, and where they lose it.",
@@ -104,11 +108,12 @@ def image_link(match: re.Match) -> str:
         width, height = struct.unpack(">II", name.read_bytes()[16:24])
         size = f' width="{width}" height="{height}"'
     image = f'{match[0].rstrip("/> ")}{size}>'
+    kind = "" if name.name in NOT_CHARTS else " chart-image"
     if (DOCS / "assets" / "phone" / name.name).exists():  # drawn again for a narrow screen
         phone = match[1].replace("assets/", "assets/phone/")
-        return (f'<a class="zoom redrawn" href="{match[1]}"><picture><source media="(max-width:640px)" srcset="{phone}">'
+        return (f'<a class="zoom redrawn{kind}" href="{match[1]}"><picture><source media="(max-width:640px)" srcset="{phone}">'
                 f'{image}</picture></a>')
-    return f'<a class="zoom" href="{match[1]}">{image}</a>'
+    return f'<a class="zoom{kind}" href="{match[1]}">{image}</a>'
 
 
 class SafetyCheck(HTMLParser):
@@ -168,21 +173,14 @@ def fold(html: str) -> str:
     return start + "".join(parts)
 
 
-def pill(project: dict) -> str:
-    """A label for a project that can be tried, or that has no results yet."""
-    label = "Interactive" if "demo" in project else project["status"]
-    if label == "First results":
-        return ""
-    return f'<span class="pill {label.lower().replace(" ", "-")}">{label}</span>'
+def definitions(words: list[str]) -> str:
+    glossary = load_glossary()
+    return "".join(f"<div><dt>{escape(t)}</dt><dd>{escape(glossary[t])}</dd></div>" for t in words)
 
 
 def terms(words: list[str]) -> str:
     """The words a newcomer may not know, folded away."""
-    if not words:
-        return ""
-    glossary = load_glossary()
-    entries = "".join(f"<div><dt>{escape(t)}</dt><dd>{escape(glossary[t])}</dd></div>" for t in words)
-    return f'<details class="terms"><summary>Key terms explained</summary><dl>{entries}</dl></details>'
+    return f'<details class="terms"><summary>Key terms</summary><dl>{definitions(words)}</dl></details>' if words else ""
 
 
 def load_tools() -> dict[str, dict]:
@@ -191,20 +189,25 @@ def load_tools() -> dict[str, dict]:
 
 def tool_links(project: dict, root: str) -> list[tuple[str, str]]:
     """Every interactive page of a project, its main one first: the address and the words for the link."""
-    links = [(root + project["demo"], "Try it")] if "demo" in project else []
-    return links + [(f"{root}{tool}/", about_tool["name"]) for tool, about_tool in load_tools().items()
-                    if about_tool["project"] == project["slug"] and "name" in about_tool]
+    main = project.get("demo", "").strip("/")
+    names = {tool: about_tool["name"] for tool, about_tool in load_tools().items() if about_tool["project"] == project["slug"]}
+    names = {main: names.pop(main, project["title"]), **names} if main else names
+    return [(f"{root}{tool}/", name) for tool, name in names.items()]
 
 
-def row(project: dict, root: str, level: int = 3, text: str = "") -> str:
+def sentence(text: str) -> str:
+    return f"{text[0].upper()}{text[1:].rstrip('.')}."
+
+
+def row(project: dict, root: str, level: int = 3) -> str:
     """One project in a list: its name, what it asks, its key number and a link to try it."""
     result = project.get("row", {})
     links = "".join(f'<a class="try" href="{escape(url)}">{escape(words)}</a>' for url, words in tool_links(project, root))
-    evidence = (f'<p class="figure"><b>{escape(result["figure"])}</b> {escape(result["measure"].rstrip("."))}. {escape(result["basis"][0].upper() + result["basis"][1:].rstrip("."))}.</p>'
-                if result else f'<p class="figure">{pill(project)}</p>')
+    evidence = (f'<p class="figure"><b>{escape(result["figure"])}</b> <span>{escape(result["measure"].rstrip("."))}.'
+                f'<small>{escape(sentence(result["basis"]))}</small></span></p>' if result else f'<p class="figure"><small>{project["status"]}</small></p>')
     return (f'<li data-about="{escape(" ".join([project.get("plain", ""), *project.get("terms", [])]))}">'
-            f'<h{level}><a href="{root}projects/{project["slug"]}/">{escape(project["title"])}</a></h{level}>'
-            f'<p>{escape(text or project["question"])}</p>{evidence}{f"<p class=\'tries\'>{links}</p>" if links else ""}</li>')
+            f'<div><h{level}><a href="{root}projects/{project["slug"]}/">{escape(project["title"])}</a></h{level}>'
+            f'<p class="asks">{escape(project["question"])}</p></div>{evidence}{f"<p class='tries'>{links}</p>" if links else ""}</li>')
 
 
 def stage_id(stage: str) -> str:
@@ -232,13 +235,14 @@ def working_on(side: str, root: str, folder: Path = TEMPLATES) -> str:
         if work["stage"] not in WORK_STAGES:
             raise ValueError(f"working-on.json: stage must be one of {', '.join(WORK_STAGES)}")
         reached = WORK_STAGES.index(work["stage"]) + 1
+        steps = "".join(f'<i{" class='on'" if i < reached else ""}></i>' for i in range(len(WORK_STAGES)))
         link = ""
         if "project" in work:
             project = json.loads((ROOT / "projects" / work["project"] / "project.json").read_text(encoding="utf-8"))
             link = (f'<a href="{root}projects/{work["project"].split("-", 1)[1]}/">'
                     f'Builds on: {escape(project["title"])}</a>')
         rows.append(f"""<details><summary><h3>{escape(work["title"])}</h3>
-<span class="reached">{work["stage"]}, stage {reached} of {len(WORK_STAGES)}</span></summary>
+<span class="reached"><span class="steps" aria-hidden="true">{steps}</span>{work["stage"]}, stage {reached} of {len(WORK_STAGES)}</span></summary>
 <p>{escape(work["about"])}</p>
 <h4>Now</h4><p>{escape(work["now"])}</p>
 <h4>End goal</h4><p>{escape(work["goal"])}</p>{link}</details>""")
@@ -297,30 +301,31 @@ def reach() -> str:
 
 
 def start_here(projects: list[dict], root: str) -> str:
-    """Three projects to read first, set like the cover lines of a magazine."""
+    """Three projects to read first."""
     picks = sorted((p for p in projects if "start" in p), key=lambda p: p["start"]["place"]) or projects[:3]
-    items = "\n".join(
-        f'<li><h3><a href="{root}projects/{p["slug"]}/">{escape(p["title"])}</a></h3>'
-        f'<p>{escape(p["start"]["text"] if "start" in p else p["question"])}</p></li>' for p in picks)
-    return f'<section class="covers in" id="start"><h2>Start here</h2>\n<ol>{items}</ol></section>' if picks else ""
+    items = "".join(f'<li><a href="{root}projects/{p["slug"]}/">{escape(p["title"])}</a></li>' for p in picks)
+    return f'<div class="starters"><h2>Start with</h2><ul>{items}</ul></div>' if picks else ""
 
 
 def home_page(side: str, projects: list[dict]) -> str:
     """The front page of one side: what it is, where to start, then every project."""
     root = "./" if side == "motorsport" else "../"
-    tools = sum("demo" in p for p in projects)
+    tools = sum(len(tool_links(p, root)) for p in projects)
     if side == "motorsport":
-        heading, title = "Data science projects in motorsport", "Wyllie Blair | Motorsport data science"
-        lead = ("I'm Wyllie Blair, a computer science and data science student. "
-                "Each project asks one question, answers it with real data and shows the method.")
-        description = f"{len(projects)} motorsport data science projects by Wyllie Blair, on race strategy, tyres, telemetry and drivers. {tools} run in your browser."
+        heading, title = "Motorsport data science", "Wyllie Blair | Motorsport data science"
+        lead = ("Race strategy, tyre, telemetry and driver models built on public timing data. Each project states one question, "
+                "its result and how it was tested. By Wyllie Blair, computer science and data science student.")
+        description = f"{len(projects)} motorsport data science projects by Wyllie Blair, on race strategy, tyres, telemetry and drivers. {tools} tools run in your browser."
+        first, words, screen = "control-room/", "Open the strategy control room", two_laps(root)
     else:
-        heading, title = "Cyber security projects", "Wyllie Blair | Cyber security"
-        lead = ("I'm Wyllie Blair, a computer science and data science student. "
-                "I attack systems I'm allowed to attack, then build and test ways to catch it.")
-        description = f"{len(projects)} cyber security projects by Wyllie Blair, on detecting attacks, testing systems and fixing them. {tools} run in your browser."
+        heading, title = "Cyber security", "Wyllie Blair | Cyber security"
+        lead = ("Attack detection, security testing and vulnerability ranking. I attack systems I'm allowed to attack, then build and "
+                "test ways to catch it. By Wyllie Blair, computer science and data science student.")
+        description = f"{len(projects)} cyber security projects by Wyllie Blair, on detecting attacks, testing systems and fixing them. {tools} tools run in your browser."
+        first, words, screen = "operations-centre/", "Open the operations centre", detections(root)
     content = fill(
-        "home.html", side=side, root=root, art={"motorsport": "poster-car.webp", "security": "poster-circuit.svg"}[side], heading=heading, lead=lead, count=str(len(projects)), tools=str(tools), start=start_here(projects, root),
+        "home.html", root=root, heading=heading, lead=lead, first=first, first_words=words, screen=screen,
+        examples={"motorsport": "tyres, SQL, telemetry", "security": "phishing, logs, CAN"}[side], count=str(len(projects)), tools=str(tools), start=start_here(projects, root),
         projects=project_list(projects, root), working_on=working_on(side, root), about=about(),
     )
     return page(side, root, HOMES[side], title, description, content)
@@ -350,10 +355,12 @@ def project_page(projects: list[dict], index: int) -> str:
     body, sections = render_readme(project["folder"])
     body = fold(body.replace("</p>", "</p>\n" + terms(project.get("terms", [])), 1))  # after the answer
     if "plain" in project:
-        body = f'<p class="plain"><strong>In plain words</strong> {escape(project["plain"])}</p>\n{body}'
+        body = f'<p class="plain"><strong>Summary</strong> {escape(project["plain"])}</p>\n{body}'
     stage = project.get("stage", "")
-    minutes = max(1, round(len(re.sub("<.+?>", " ", body).split()) / 220))
-    actions = "".join(f'<a class="button" href="{escape(url)}">{escape(words)}</a> ' for url, words in tool_links(project, root))
+    result = project.get("row")
+    reading = (f'<p class="reading"><b>{escape(result["figure"])}</b><span>{escape(sentence(result["measure"]))}'
+               f'<small>{escape(sentence(result["basis"]))}</small></span></p>' if result else f'<p class="reading">{project["status"]}</p>')
+    actions = "".join(f'<a class="button" href="{escape(url)}">Open {escape(words[0].lower() + words[1:])}</a> ' for url, words in tool_links(project, root))
     folder = project["folder"].relative_to(ROOT).as_posix()
     actions += f'<a class="button quiet" href="{REPO}/tree/main/{folder}">Code on GitHub</a>'
     pager = []
@@ -365,7 +372,7 @@ def project_page(projects: list[dict], index: int) -> str:
     content = fill(
         "project.html", root=root, name=escape(project["title"]),
         question=escape(project["question"]), body=body, actions=actions, pager="\n".join(pager),
-        tags=f'{pill(project)} <span>{minutes} minute read</span>', list=root + LISTS[project["side"]],
+        reading=reading, list=root + LISTS[project["side"]],
         crumb=f' / <a href="{root}#{stage_id(stage)}">{stage}</a>' if stage else "",
         contents="\n".join(f'<li><a href="#{s["id"]}">{s["name"]}</a></li>' for s in sections),
     )
@@ -391,8 +398,10 @@ def tool_page(html: str, tool: str, projects: list[dict]) -> str:
     steps = "".join(f"<li>{escape(step, quote=False)}</li>" for step in about_tool["steps"])
     rule = f'<p class="rule"><strong>The rule:</strong> {escape(about_tool["rule"])}</p>\n' if "rule" in about_tool else ""
     section = f'#{about_tool["section"]}' if "section" in about_tool else ""
-    help_text = (f'<ol class="how" aria-label="How to use it">{steps}</ol>\n{rule}'
-                 f'<p class="behind"><a href="../projects/{project["slug"]}/{section}">How it works, and how well it does</a></p>\n{terms(about_tool["words"])}')
+    help_text = (f'<details class="guide"><summary>How to use it, and key terms</summary>\n'
+                 f'<ol class="how" aria-label="How to use it">{steps}</ol>\n{rule}'
+                 f'<p class="behind"><a href="../projects/{project["slug"]}/{section}">Method and test results</a></p>\n'
+                 f'<dl class="words">{definitions(about_tool["words"])}</dl></details>')
     for name, block in {"header": header(project["side"], "../"), "crumb": crumb, "help": help_text}.items():
         html, found = re.subn(rf"(<!-- {name} -->\n).*?(<!-- /{name} -->)", lambda m, block=block: f"{m[1]}{block}\n{m[2]}", html, flags=re.DOTALL)
         if not found:

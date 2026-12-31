@@ -24,7 +24,6 @@ const clock = s => {
 const average = v => v.reduce((a, b) => a + b, 0) / v.length;
 const percent = p => p > 0.99 ? 'over 99%' : p < 0.01 ? 'under 1%' : `${Math.round(p * 100)}%`;
 const COUNT = ['No stops', 'One stop', 'Two stops'];
-const COLOURS = ['var(--ink)', 'var(--hot)'];
 const PACE = [[-0.5, '0.5 s faster'], [-0.25, '0.25 s faster'], [0, 'Same'], [0.25, '0.25 s slower'], [0.5, '0.5 s slower']];
 
 let model, circuit, usual;
@@ -160,12 +159,11 @@ function answer(at, plans, results) {
 
 function card(plan, result, i, at, rivals) {
   const box = make('div', 'plan');
-  box.style.setProperty('--c', COLOURS[i]);
   box.append(make('h3', '', COUNT[i + 1]), make('strong', 'time', clock(average(result.times))));
   box.append(make('p', '', `Average ${at.lap ? 'time from now to the flag' : 'race time'}. Eight races in ten take ${clock(quantile(result.times, .1))} to ${clock(quantile(result.times, .9))}.`));
   const bar = make('div', 'stints'), edges = [at.lap, ...plan.stops, circuit.laps];
   plan.tyres.forEach((tyre, k) => {
-    const laps = edges[k + 1] - edges[k], s = make('span', '', laps / (circuit.laps - at.lap) > .22 ? name(tyre) : tyre[0]);
+    const laps = edges[k + 1] - edges[k], s = make('span', `stint ${tyre}`, laps / (circuit.laps - at.lap) > .22 ? name(tyre) : tyre[0]);
     s.style.flex = laps;
     s.title = `${name(tyre)}, ${plural(laps, 'lap')}`;
     bar.append(s);
@@ -180,7 +178,6 @@ function card(plan, result, i, at, rivals) {
 
 function missing(i) {
   const box = make('div', 'plan');
-  box.style.setProperty('--c', COLOURS[i]);
   box.append(make('h3', '', COUNT[i + 1]), make('p', '', 'There are not enough laps left for this plan.'));
   return box;
 }
@@ -202,8 +199,8 @@ function frame(node, xs, ys, xticks, xname) {
   }
   for (const [v, text] of xticks) node.append(svg('text', { x: x(v), y: H - m.b + 22, 'text-anchor': 'middle' }, text));
   node.append(svg('text', { x: (m.l + W - m.r) / 2, y: H - 2, 'text-anchor': 'middle' }, xname));
-  if (high > 0) node.append(svg('text', { class: 'strong', x: m.l, y: 14 }, 'Two stops ahead ↑'));
-  if (low < 0) node.append(svg('text', { class: 'strong', x: W - m.r, y: H - m.b - 8, 'text-anchor': 'end' }, 'One stop ahead ↓'));
+  if (high > 0) node.append(svg('text', { class: 'strong', x: m.l, y: 14 }, 'Two stops ahead'));
+  if (low < 0) node.append(svg('text', { class: 'strong', x: W - m.r, y: H - m.b - 8, 'text-anchor': 'end' }, 'One stop ahead'));
   return { x, y, W, H, m };
 }
 

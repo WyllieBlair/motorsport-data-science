@@ -1,21 +1,26 @@
-<div class="poster {{side}}">
-<section class="intro in">
+<div class="in">
+<section class="intro">
+<div>
 <h1>{{heading}}</h1>
 <p class="lead">{{lead}}</p>
-<p class="actions"><a class="button" href="#projects">See all {{count}} projects</a><a href="#about">Contact</a></p>
-</section>
-<div class="art" aria-hidden="true"><div class="slope"></div><img class="hero" src="{{root}}assets/{{art}}" alt=""></div>
+<p class="actions"><a class="button" href="{{root}}{{first}}">{{first_words}}</a><a class="button quiet" href="#projects">Browse projects</a></p>
+<dl class="counts">
+<div><dt>Projects</dt><dd>{{count}}</dd></div>
+<div><dt>Browser tools</dt><dd>{{tools}}</dd></div>
+</dl>
 {{start}}
 </div>
-<div class="in">
+{{screen}}
+</section>
 <section class="all" id="projects">
-<h2>All {{count}} projects</h2>
+<h2>Projects</h2>
 <div class="finder" role="search" hidden>
-<label for="find">Search<input id="find" type="search" autocomplete="off"></label>
-<label class="only" id="try"><input type="checkbox" id="only-tools"> Only the {{tools}} you can try here</label>
+<label for="find"><span class="unseen">Filter projects</span><input id="find" type="search" autocomplete="off" placeholder="Filter: {{examples}}"></label>
+<label class="only"><input type="checkbox" id="only-tools"> With a browser tool</label>
+<output id="shown" for="find only-tools"></output>
 </div>
 {{projects}}
-<p class="none" role="status" hidden>No project matches. Try a shorter word.</p>
+<p class="none" role="status" hidden>No match. <button type="button" class="button quiet" id="clear-find">Clear filters</button></p>
 </section>
 {{working_on}}
 {{about}}
