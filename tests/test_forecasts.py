@@ -17,14 +17,15 @@ RESULT = pd.DataFrame({"Driver": ["AAA", "BBB", "CCC", "DDD"], "Position": [2, 1
 def forecast(circuit, made):
     cars = [{"driver": d, "grid": i, "mean": float(i), "low": i, "high": i + 1, "podium": p}
             for i, (d, p) in enumerate([("AAA", 1.0), ("DDD", 1.0), ("BBB", 1.0), ("CCC", 1.0)], 1)]
-    return {"race": f"2027 {circuit}", "made": made, "starts": "2027-03-14T15:00:00+00:00", "cars": cars}
+    return {"race": f"2027 {circuit}", "made": made, "starts": "2027-03-14T15:00:00+00:00", "cars": cars,
+            "orders": ["ABCD"] * 8 + ["BACD"] * 2}
 
 
 def test_only_finishers_are_ranked_but_a_podium_that_retires_still_costs():
     found = score.score_before(forecast("Here", "2027-03-13T00:00:00+00:00"), RESULT)
     assert found["PlacesOut"] == pytest.approx(2 / 3) and found["Cars"] == 3
     assert found["PodiumError"] == pytest.approx(1 / 4)
-    assert found["InRange"] == pytest.approx(1 / 3)  # only AAA, forecast first or second
+    assert found["InRange"] == pytest.approx(1 / 3)  # only CCC, third of the three that finished
 
 
 def test_a_race_with_no_forecast_or_a_late_one_is_missed(tmp_path, monkeypatch):

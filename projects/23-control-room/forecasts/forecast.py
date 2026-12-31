@@ -15,6 +15,7 @@ import json
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +34,8 @@ import chances  # noqa: E402
 from pace_history import calendar, race_rows  # noqa: E402
 
 RUNS = 2000
+KEPT = 400  # simulated races saved with the forecast, so that it can be scored among the cars that finish
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"  # one for each place on the grid
 RIVAL_MARGIN = 10  # cars use any plan within this many seconds of the quickest, as in the simulator
 
 
@@ -86,12 +89,16 @@ def before(year: int, circuit: str, fresh: bool = True) -> dict:
         retirement_rate=saved["season"]["retirement_rate"], **{k: v for k, v in facts.items() if k != "years"})
     plans = candidates(race)
     best = clean_air_time(race, plans[0])
-    places = simulate(race, [p for p in plans if clean_air_time(race, p) <= best + RIVAL_MARGIN], RUNS)
-    low, high = np.percentile(places, [10, 90], axis=0)
-    cars = [{"driver": d, "grid": i + 1, "mean": round(float(places[:, i].mean()), 2), "low": int(low[i]), "high": int(high[i]),
+    rivals = [p for p in plans if clean_air_time(race, p) <= best + RIVAL_MARGIN]
+    places = simulate(race, rivals, RUNS)
+    # The place a car can expect if it finishes. A retirement would drag every range to the back.
+    finishing = simulate(replace(race, retirement_rate=0.0), rivals, RUNS)
+    low, high = np.percentile(finishing, [10, 90], axis=0)
+    cars = [{"driver": d, "grid": i + 1, "mean": round(float(finishing[:, i].mean()), 2), "low": int(low[i]), "high": int(high[i]),
              **{name: round(float((places[:, i] <= n).mean()), 3) for name, n in (("win", 1), ("podium", 3), ("points", 10))}}
             for i, d in enumerate(race.drivers)]
-    return {"race": f"{year} {circuit}", "cars": sorted(cars, key=lambda c: c["mean"])}
+    return {"race": f"{year} {circuit}", "cars": sorted(cars, key=lambda c: c["mean"]),
+            "orders": ["".join(LETTERS[i] for i in run.argsort()) for run in finishing[:KEPT]]}
 
 
 def during(year: int, circuit: str, folder: Path) -> None:

@@ -33,6 +33,7 @@ CODE = [
     "docs/control-room/engine.js", "docs/control-room/model.json", "docs/pit-wall/engine.js", "docs/pit-wall/model.json",
     "projects/23-control-room/live-race/races.mjs", "projects/23-control-room/live-race/chances.py",
     "projects/23-control-room/forecasts/during.mjs", "projects/23-control-room/forecasts/forecast.py",
+    "projects/23-control-room/forecasts/score.py",
     "projects/23-control-room/forecasts/frozen/stop-model.json", "projects/23-control-room/forecasts/frozen/prerace.json",
     "projects/23-control-room/forecasts/frozen/answer.json",
     "projects/23-control-room/simulator/pace_history.py", "projects/23-control-room/simulator/prerace.py",

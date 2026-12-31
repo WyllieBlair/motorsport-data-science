@@ -32,7 +32,7 @@ The control room keeps what it learned from 2023 and 2024. The pit stop model an
 
 ## Scores
 
-Among the cars that finish: average places out against the starting grid, and how often the 80% range held. For a podium, the Brier score of every car. During a race: average places out for both versions and for the running order.
+Among the cars that finish: average places out against the starting grid, and how often the 80% range held. Each forecast keeps 400 of its simulated races, so they can be ranked again without the cars that retired. The scoring script is frozen too. For a podium, the Brier score of every car. During a race: average places out for both versions and for the running order.
 
 ## Limits
 
