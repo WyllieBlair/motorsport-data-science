@@ -6,11 +6,11 @@
 
 ![The Juice Shop score board after the lab: 9 of 172 challenges solved, one of them for finding the score board itself](../../docs/assets/juice-shop.png)
 
-Everything ran in local containers on my own machine. No attack traffic left it, and no real company, person or system was involved.
+Everything ran in isolated containers on one machine, a cloud computer I was using. No attack traffic left it, and no real company, person or system was involved.
 
 ## Why it matters
 
-Real breaches are rarely one clever exploit. They are a chain of small, dull mistakes, each of which looks survivable on its own. Finding a flaw is only part of a security job. You also have to prove it, explain why the code is wrong and show that the fix works.
+A break-in is often a chain of small, dull mistakes, each of which looks survivable on its own. Finding a flaw is only part of a security job. You also have to prove it, explain why the code is wrong and show that the fix works.
 
 ## Results
 
@@ -69,7 +69,7 @@ CUSTOMERS 8 records, total annual fee 324000
 | Weakness | Fix |
 |---|---|
 | SQL injection in the login and search | Parameterised queries |
-| MD5 password hashes | Salted, slow PBKDF2 hashes |
+| MD5 password hashes | Slow PBKDF2 hashes, each with its own random salt |
 | Admin's web password reused on the server | A unique, strong password |
 | Engineer's web password reused on the internal server | A unique, strong password |
 | Python with root's powers | Removed |
@@ -82,6 +82,8 @@ The same script against the fixed build:
 [3] portal SSH BLOCKED (the old admin password does not work)
 >>> OUTCOME: the chain was stopped before the customer database.
 ```
+
+A later review found that my first fix used the username as the salt, so I changed it to a random one and ran both builds again. The results were the same.
 
 Stopping the first step hides whether the later fixes work. So a separate check logs in with the new passwords and confirms that the old one is refused on the internal server and the way to root is gone. If one fix had been missed, the next would still break the chain.
 
@@ -99,7 +101,7 @@ Stopping the first step hides whether the later fixes work. So a separate check 
 
 ### The build machine could not install system packages
 
-My first design used OpenSSH and a `sudo` mistake. The cloud machine I build on cannot reach the Debian mirrors, so every image failed. I rebuilt all three hosts with only Python packages, and used a SUID interpreter in place of the `sudo` trick.
+My first design used OpenSSH and a `sudo` mistake. The cloud machine cannot reach the Debian mirrors, so every image failed. I rebuilt all three hosts with only Python packages, and used a SUID interpreter in place of the `sudo` trick.
 
 ### The injections came back as noise
 
@@ -124,6 +126,12 @@ One step shows that the attacker cannot reach the internal server directly. Its 
 ## Next steps
 
 Build a small, deliberately vulnerable API of my own and fix it commit by commit, so each change can be read next to the flaw it closes.
+
+## Sources
+
+- [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/): the practice shop.
+- [OWASP Top 10](https://owasp.org/Top10/2025/0x00_2025-Introduction/): where these mistakes rank among web flaws.
+- OWASP, [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html): why MD5 is unsafe for passwords, and how many PBKDF2 rounds to use.
 
 ## Reproduce it
 

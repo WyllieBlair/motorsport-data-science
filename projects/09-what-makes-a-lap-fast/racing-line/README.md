@@ -4,7 +4,7 @@ _The full notes for one part of [What makes a lap fast](../README.md)._
 
 **Question:** how do the shortest, smoothest and fastest lines differ, and do different cars need different lines?
 
-**Answer:** in a simple car model, the shortest line is by far the slowest of the three, 15.4 seconds a lap behind the fastest on average. The smoothest line looks much like the fastest but gives away 2.7 seconds. The fastest line also explains the speed of real pole laps best, though only narrowly. Different cars do need different lines: a Supercar loses 2.5 seconds a lap on average by following the fastest line for an F1 car.
+**Answer:** in a simple car model, the shortest line is by far the slowest of the three, 15.3 seconds a lap behind the fastest on average. The smoothest line looks much like the fastest but gives away 2.6 seconds. The fastest line also explains the speed of real pole laps best, though only narrowly. Different cars do need different lines: a Supercar loses 2.5 seconds a lap on average by following the fastest line for an F1 car.
 
 [Follow the lines round 23 circuits, 11 of them Australian, in an F1 car or a Supercar on the interactive map](../../../docs/racing-line/index.html).
 
@@ -22,8 +22,8 @@ The path through a corner decides how fast a car can go. Racing drivers learn it
 
 | Line | What it minimises | Average time lost | Range | Length against the fastest |
 |---|---|---|---|---|
-| Shortest | Distance | 15.4 s | 7.8 to 24.4 s | 63 m shorter |
-| Smoothest | Total curvature | 2.7 s | 0.9 to 4.2 s | 8 m shorter |
+| Shortest | Distance | 15.3 s | 7.8 to 24.4 s | 63 m shorter |
+| Smoothest | Total curvature | 2.6 s | 0.9 to 4.2 s | 8 m shorter |
 | Fastest | Lap time | 0 | | |
 
 - **Distance is cheap and corner speed is not.** Saving 63 metres is worth about a second at racing speed, and the tighter corners cost far more than that.
@@ -86,7 +86,7 @@ It has a mass of 1,450 kg including driver and fuel. Power and drag were fitted 
 
 A single point can switch from a left turn to a right turn at once, and a real car cannot. The car here can only gain or lose turning speed at a limited rate. That limit was fitted to the real pole laps along with the rest of the car, and came out at 1.7 radians per second squared.
 
-With it, the average gap between the smoothest and fastest lines fell from 3.0 to 2.7 seconds, and the shortest line fell further behind, from 13.7 to 15.4, because it flicks from one inside edge to the next. The limit did not predict real laps noticeably better: the speed error of the fastest line stayed at 11.3 km/h. It makes the lines more realistic, but the data cannot prove it.
+With it, the average gap between the smoothest and fastest lines fell from 3.0 to 2.6 seconds, and the shortest line fell further behind, from 13.7 to 15.3, because it flicks from one inside edge to the next. The limit did not predict real laps noticeably better: the speed error of the fastest line stayed at 11.3 km/h. It makes the lines more realistic, but the data cannot prove it.
 
 ## How I built it
 

@@ -3,10 +3,11 @@
   "order": 15,
   "stage": "After the flag",
   "row": {
-    "figure": "1.6",
-    "measure": "places higher for Fords, before allowing for teams and drivers",
+    "figure": "0.8",
+    "measure": "places in favour of Holden and Chevrolet from the car alone, give or take 1.2, so close to level",
     "basis": "Every season from 2003 to 2026"
   },
+  "card": "Compares Ford with Holden and Chevrolet over 24 Supercars seasons, after allowing for the teams and drivers.",
   "question": "Is Ford against Holden and Chevrolet a fair fight in Supercars?",
   "plain": "Fords finished ahead of Holdens and Chevrolets on average, but the best teams and drivers were not spread evenly between them. Once that is allowed for, the cars look close to equal. The number of each on the grid also makes a difference.",
   "status": "First results",

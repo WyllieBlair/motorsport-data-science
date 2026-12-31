@@ -98,9 +98,14 @@ In the fake invoice shift, the attacker steals an IT account from the first comp
 
 ## Next steps
 
-- Test the same kind of ranking on real alerts. Microsoft's GUIDE dataset has a million incidents labelled by real analysts, and the AIT alert dataset has real detection tools watching staged attacks.
+- Test the same kind of ranking on real alerts. Microsoft's [GUIDE dataset](https://arxiv.org/abs/2407.09017) has a million labelled incidents from real companies, and the AIT alert dataset has real detection tools watching staged attacks.
 - Let the ranking learn from the alerts you close during a shift.
 - Add an attacker that notices when it is being blocked, and changes its plan.
+
+## Sources
+
+- [MITRE ATT&CK](https://attack.mitre.org): the attack methods each rule is matched to.
+- Microsoft, [AI-Driven Guided Response for Security Operation Centers](https://arxiv.org/abs/2407.09017) (2024): the same ranking problem on real alerts.
 
 ## Reproduce it
 
