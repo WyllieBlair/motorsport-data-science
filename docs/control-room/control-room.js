@@ -4,7 +4,7 @@ import { advise, hindsight, isDry, legal, outlook, simulate, standIn } from './e
 
 const FIRST = 3; // the lap the visitor takes over after
 const STATUS = { GREEN: 'Green', SC: 'Safety car', VSC: 'Virtual safety car', RED: 'Red flag' };
-const COLOUR = { SOFT: '#c2410c', MEDIUM: '#b07d00', HARD: '#025f73' };
+const COLOUR = { SOFT: '#c2410c', MEDIUM: '#b07d00', HARD: '#4a2c9b' };
 
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(done => setTimeout(done, ms));
@@ -185,7 +185,7 @@ function drawStrip(view, me) {
   const { width, add } = canvas('strip', 130), pad = 22, mid = 72;
   const cars = view.rows.filter(r => Number.isFinite(r.gap) || r === me), far = Math.max(10, ...cars.map(r => r.behind));
   const x = gap => pad + (width - 2 * pad) * gap / far;
-  add('line', { x1: pad, x2: width - pad, y1: mid, y2: mid, stroke: '#c3d5db', 'stroke-width': 2 });
+  add('line', { x1: pad, x2: width - pad, y1: mid, y2: mid, stroke: '#d6cfee', 'stroke-width': 2 });
   const step = [5, 10, 20, 30, 60].find(s => far / s <= Math.max(3, width / 110)) ?? 120;
   for (let t = 0; t <= far; t += step) add('text', { x: x(t), y: 118, 'text-anchor': t ? 'middle' : 'start', class: 'tick' }, t ? `+${t} s` : 'Leader');
   const taken = [-99, -99, -99];
@@ -199,7 +199,7 @@ function drawStrip(view, me) {
   };
   for (const r of cars) {
     const mine = r === me;
-    add('circle', { cx: x(r.behind), cy: mid, r: mine ? 10 : 6, fill: mine ? '#f2a61a' : COLOUR[r.tyre] ?? '#4a636b', stroke: mine ? '#001f27' : '#f8f8ff', 'stroke-width': 2 });
+    add('circle', { cx: x(r.behind), cy: mid, r: mine ? 10 : 6, fill: mine ? '#ed2024' : COLOUR[r.tyre] ?? '#5b5478', stroke: mine ? '#1b1446' : '#ffffff', 'stroke-width': 2 });
     label(r, mine);
   }
   $('stripname').textContent = `${chosen} is ${me.behind.toFixed(1)} seconds behind the leader. Dots are coloured by tyre.`;
@@ -212,7 +212,7 @@ function drawTyres(fit, tyre, age) {
   const x = a => left + (width - left - 12) * a / span, y = v => bottom - (bottom - 14) * (v - low) / (high - low);
   const step = high - low > 5 ? 2 : 1;
   for (let v = Math.ceil(low); v <= high; v += step) {
-    add('line', { x1: left, x2: width - 12, y1: y(v), y2: y(v), stroke: '#dbe6ea' });
+    add('line', { x1: left, x2: width - 12, y1: y(v), y2: y(v), stroke: '#e6e1f5' });
     add('text', { x: left - 8, y: y(v) + 5, 'text-anchor': 'end', class: 'tick' }, `${v > 0 ? '+' : ''}${v} s`);
   }
   for (const a of [0, 10, 20, 30, 40]) add('text', { x: x(a), y: bottom + 20, 'text-anchor': 'middle', class: 'tick' }, a);
@@ -223,7 +223,7 @@ function drawTyres(fit, tyre, age) {
     add('path', { d: `M${x(0)},${y(fit.offset[c])} L${x(span)},${y(Math.max(fit.offset[c] + before(c) * span, low))}`, stroke: COLOUR[c], 'stroke-width': 1.5, 'stroke-dasharray': '5 5', fill: 'none' });
     add('path', { d: `M${x(0)},${y(fit.offset[c])} L${x(span)},${y(loss(c, span))}`, stroke: COLOUR[c], 'stroke-width': 3, fill: 'none' });
   }
-  if (DRY.includes(tyre)) add('circle', { cx: x(Math.min(age, span)), cy: y(loss(tyre, Math.min(age, span))), r: 7, fill: '#f2a61a', stroke: '#001f27', 'stroke-width': 2 });
+  if (DRY.includes(tyre)) add('circle', { cx: x(Math.min(age, span)), cy: y(loss(tyre, Math.min(age, span))), r: 7, fill: '#ed2024', stroke: '#1b1446', 'stroke-width': 2 });
   $('tyre-text').textContent = `From ${fit.laps} clean laps so far, a ${title(tyre).toLowerCase()} tyre loses ${(fit.wear[tyre] ?? 0).toFixed(3)} s with every lap of age. The shaded band is the 80% range, and the dot is your car.`;
   $('tyresname').textContent = `Seconds lost a lap against tyre age. ${DRY.map(c => `${title(c)}: ${fit.wear[c].toFixed(3)} s a lap`).join('. ')}.`;
 }
@@ -278,7 +278,7 @@ function drawStints(rows) {
     for (let from = 1; from <= race.total;) {
       let to = from;
       while (to < race.total && car.tyre[to + 1] === car.tyre[from] && car.age[to + 1] > car.age[to]) to++;
-      add('rect', { x: x(from - 1) + 1, y, width: Math.max(x(to) - x(from - 1) - 2, 1), height: 30, fill: COLOUR[car.tyre[from]] ?? '#4a636b' });
+      add('rect', { x: x(from - 1) + 1, y, width: Math.max(x(to) - x(from - 1) - 2, 1), height: 30, fill: COLOUR[car.tyre[from]] ?? '#5b5478' });
       const room = x(to) - x(from - 1);
       if (room > 30) add('text', { x: x(from - 1) + 8, y: y + 20, style: 'fill:#fff;font-weight:700' }, room > 105 ? `${title(car.tyre[from])} ${to - from + 1}` : to - from + 1);
       from = to + 1;
@@ -293,11 +293,11 @@ function drawTrace(real, mine) {
   const high = Math.max(5, ...lead), low = Math.min(-5, ...lead), x = n => left + (width - left - 8) * n / race.total;
   const y = v => bottom - (bottom - 12) * (v - low) / (high - low), step = [5, 10, 20, 50].find(s => (high - low) / s <= 7) ?? 100;
   for (let v = Math.ceil(low / step) * step; v <= high; v += step) {
-    add('line', { x1: left, x2: width - 8, y1: y(v), y2: y(v), stroke: v ? '#dbe6ea' : '#4a636b' });
+    add('line', { x1: left, x2: width - 8, y1: y(v), y2: y(v), stroke: v ? '#e6e1f5' : '#5b5478' });
     add('text', { x: left - 8, y: y(v) + 5, 'text-anchor': 'end', class: 'tick' }, `${v > 0 ? '+' : ''}${v} s`);
   }
   for (let n = 0; n <= race.total; n += 10) add('text', { x: x(n), y: 236, 'text-anchor': 'middle', class: 'tick' }, n);
-  add('path', { d: lead.map((v, n) => (v === null ? '' : `${n},${v}`)).filter(Boolean).map((p, i) => { const [n, v] = p.split(',').map(Number); return `${i ? 'L' : 'M'}${x(n)},${y(v)}`; }).join(' '), fill: 'none', stroke: '#025f73', 'stroke-width': 3 });
+  add('path', { d: lead.map((v, n) => (v === null ? '' : `${n},${v}`)).filter(Boolean).map((p, i) => { const [n, v] = p.split(',').map(Number); return `${i ? 'L' : 'M'}${x(n)},${y(v)}`; }).join(' '), fill: 'none', stroke: '#4a2c9b', 'stroke-width': 3 });
   add('text', { x: left + 6, y: 24, 'font-weight': 600 }, 'You are ahead of the real car');
   add('text', { x: left + 6, y: bottom - 8, 'font-weight': 600 }, 'You are behind it');
   $('tracename').textContent = `At the flag you are ${Math.abs(lead[race.total] ?? 0).toFixed(1)} seconds ${lead[race.total] >= 0 ? 'ahead of' : 'behind'} the real car.`;

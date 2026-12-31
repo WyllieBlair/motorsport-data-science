@@ -75,15 +75,15 @@ function draw(upTo) {
   const values = near.map(value), low = Math.min(...values), high = Math.max(...values, low + 1);
   const x = t => left + (width - left - 12) * (t - from) / (end - from), y = v => bottom - 14 - (bottom - 44) * (v - low) / (high - low);
   for (const v of [low, high]) {
-    add('line', { x1: left, x2: width - 12, y1: y(v), y2: y(v), stroke: '#dbe6ea' });
+    add('line', { x1: left, x2: width - 12, y1: y(v), y2: y(v), stroke: '#e6e1f5' });
     add('text', { x: left - 8, y: y(v) + 5, 'text-anchor': 'end', class: 'tick' }, lie.random ? hex(v) : v);
   }
   for (let t = 0; t <= end - START; t += 5) add('text', { x: x(START + t), y: bottom + 22, 'text-anchor': 'middle', class: 'tick' }, t ? `${t} s` : '0');
   for (const fake of [false, true]) {
     const dots = near.filter(m => m.fake === fake && m.time <= upTo).map(m => `M${x(m.time).toFixed(1)},${y(value(m)).toFixed(1)}h0`).join('');
-    add('path', { d: dots || 'M0,0', fill: 'none', stroke: fake ? '#b07d00' : '#025f73', 'stroke-width': fake ? 6 : 4, 'stroke-linecap': 'round' });
+    add('path', { d: dots || 'M0,0', fill: 'none', stroke: fake ? '#b07d00' : '#4a2c9b', 'stroke-width': fake ? 6 : 4, 'stroke-linecap': 'round' });
   }
-  add('line', { x1: x(START), x2: x(START), y1: 8, y2: bottom, stroke: '#4a636b', 'stroke-width': 2, 'stroke-dasharray': '5 5' });
+  add('line', { x1: x(START), x2: x(START), y1: 8, y2: bottom, stroke: '#5b5478', 'stroke-width': 2, 'stroke-dasharray': '5 5' });
   $('caption').textContent = lie.random ? 'Each dot is a message, placed by its sender\'s number. Only some of the real ones are drawn.'
     : `Each dot is a message from sender ${hex(lie.id)}. Its height is the value of byte ${lie.byte + 1}, the part you are faking${lie.byte ? '' : ', together with seven others'}.`;
 }

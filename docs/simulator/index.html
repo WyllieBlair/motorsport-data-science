@@ -13,24 +13,24 @@
 <meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/strategy-simulator.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<link rel="preload" href="../assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 <script src="../assets/switch.js"></script>
 <style>
 form{display:flex;flex-wrap:wrap;gap:16px;margin-top:24px}
 label{display:grid;gap:6px;font-weight:600;font-size:16px;flex:0 1 280px}
-select{font:600 17px Montserrat,system-ui,sans-serif;height:50px;padding:0 12px;border:2px solid var(--rule);border-radius:var(--radius);background:var(--navy);color:var(--white);width:100%}
+select{font:600 17px Archivo,system-ui,sans-serif;height:50px;padding:0 12px;border:2px solid var(--rule);border-radius:var(--radius);background:var(--ink);color:var(--white);width:100%}
 .panel+.panel{margin-top:28px}
 .panel h2{margin-top:0}
 main{padding-bottom:64px}
-.plan{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 150px;gap:12px 36px;align-items:center;padding:24px 0;border-top:1px solid #c3d5db}
+.plan{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 150px;gap:12px 36px;align-items:center;padding:24px 0;border-top:1px solid #d6cfee}
 .name{font-weight:700}
 .stints{display:flex;gap:3px;margin-top:10px}
-.stints span{background:#cfe2e8;font-size:14px;font-weight:600;line-height:30px;text-align:center;border-radius:6px;overflow:hidden;white-space:nowrap}
+.stints span{background:#ddd5f5;font-size:14px;font-weight:600;line-height:30px;text-align:center;border-radius:6px;overflow:hidden;white-space:nowrap}
 .bars{display:flex;align-items:flex-end;height:96px;border-bottom:1px solid var(--muted)}
 .bars div{flex:1;height:100%;display:flex;align-items:flex-end;padding:0 1px}
-.bars i{display:block;width:100%;background:var(--teal);border-radius:3px 3px 0 0}
-.bars div:hover i{background:var(--navy)}
+.bars i{display:block;width:100%;background:var(--purple);border-radius:3px 3px 0 0}
+.bars div:hover i{background:var(--ink)}
 @media(prefers-reduced-motion:no-preference){
 .bars i{animation:grow .5s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:bottom}
 @keyframes grow{from{transform:scaleY(0)}}
@@ -38,45 +38,30 @@ main{padding-bottom:64px}
 .ticks{display:flex;font-size:14px;color:var(--muted)}
 .axis{font-size:14px;color:var(--muted);text-align:center}
 .ticks span{flex:1;text-align:center}
-.ticks b{color:var(--navy);background:var(--sunset);border-radius:4px;padding:0 5px}
+.ticks b{color:var(--ink);background:var(--accent);border-radius:4px;padding:0 5px}
 .stats{font-size:16px;line-height:1.45}
 .stats strong{display:block;font-size:32px;line-height:1.1}
-#tip{position:fixed;pointer-events:none;background:var(--navy);color:var(--white);font-size:14px;padding:4px 10px;border-radius:6px;transform:translate(-50%,-140%);white-space:nowrap}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--white);font-size:14px;padding:4px 10px;border-radius:6px;transform:translate(-50%,-140%);white-space:nowrap}
 @media(max-width:820px){.plan{grid-template-columns:minmax(0,1fr)}.stats strong{display:inline;font-size:22px;margin-right:6px}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<!-- header -->
 <header class="bar"><div class="in">
-<a class="brand" href="../">Wyllie Blair <span>Motorsport data science</span></a>
+<a class="brand" href="../">Wyllie Blair</a>
+<nav aria-label="Main"><a href="../projects/">Projects</a><a href="../#about">About</a></nav>
+<div class="sides" role="group" aria-label="The two sides of this site">
+<a class="this-side" aria-current="true" href="../"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 16V1h14v9H3M10 1v9M3 5.5h14"/></svg>Motorsport</a>
 <a class="portfolio-switch" data-to="security" href="../security/"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M5 7V5a5 4 0 0 1 10 0v2M3 8.2h14v6.6H3Z"/></svg>Cyber security</a>
-<nav aria-label="Main">
-<!-- links -->
-<details class="menu" name="menu"><summary>All projects</summary><div class="menu-panel">
-<div><strong>Setting up the car</strong><ul><li><a href="../projects/car-dynamics/">Car dynamics</a></li><li><a href="../projects/handling-balance/">Handling balance</a></li><li><a href="../projects/sensor-anomaly-detection/">Sensor anomaly detection</a></li><li><a href="../projects/racing-line/">Racing line optimisation</a></li><li><a href="../projects/lap-time-simulation/">Lap time simulation</a></li><li><a href="../projects/driving-style/">Driving style analysis</a></li></ul></div>
-<div><strong>Qualifying</strong><ul><li><a href="../projects/qualifying-telemetry/">Qualifying telemetry comparison</a></li><li><a href="../projects/lap-comparison/">Lap comparison tool</a></li></ul></div>
-<div><strong>The race</strong><ul><li><a href="../projects/control-room/">Strategy control room</a></li><li><a href="../projects/pit-wall-dashboard/">Pit wall dashboard</a></li><li><a href="../projects/undercut-analysis/">Pit stop and undercut analysis</a></li><li><a href="../projects/pit-stop-prediction/">Pit stop prediction with machine learning</a></li><li><a href="../projects/tyre-degradation/">Tyre degradation model</a></li><li><a href="../projects/strategy-simulator/">Race strategy simulator</a></li><li><a href="../projects/endurance-strategy/">Endurance strategy under uncertainty</a></li></ul></div>
-<div><strong>After the flag</strong><ul><li><a href="../projects/driver-vs-car/">Driver versus car performance</a></li><li><a href="../projects/results-database/">Motorsport results database</a></li><li><a href="../projects/race-pace/">Race pace report</a></li><li><a href="../projects/supercars-parity/">Supercars parity</a></li></ul></div>
-</div></details>
-<details class="menu" name="menu"><summary>Try it yourself</summary><div class="menu-panel"><ul>
-<li><a href="../control-room/">Strategy control room</a></li>
-<li><a href="../pit-wall/">Pit wall dashboard</a></li>
-<li><a href="./" aria-current="page">Race strategy simulator</a></li>
-<li><a href="../stops/">One stop or two?</a></li>
-<li><a href="../lap-comparison/">Lap comparison</a></li>
-<li><a href="../racing-line/">Racing line map</a></li>
-<li><a href="../car-dynamics/">What limits the car?</a></li>
-<li><a href="../driver-swap/">Driver swap</a></li>
-<li><a href="../sensor-check/">Break a sensor</a></li>
-<li><a href="../tyre-fit/">Fit the tyre wear</a></li>
-</ul></div></details>
-<a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a>
-<a class="wide" href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a>
-<!-- /links -->
-</nav>
-</div></header>
+</div>
+</div><div class="progress" aria-hidden="true"></div></header>
+<!-- /header -->
 <main class="in" id="main">
 <div class="title">
+<!-- crumb -->
+<p class="crumb"><a href="../projects/">All projects</a></p>
+<!-- /crumb -->
 <h1>Race strategy simulator</h1>
 <p class="lead">Which pit plan gives a driver the best chance? Each one is raced 1,000 times, using only what was known before the real race.</p>
 <!-- help -->

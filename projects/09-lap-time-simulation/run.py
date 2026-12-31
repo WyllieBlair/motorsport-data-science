@@ -35,7 +35,7 @@ TYRES = HERE / "tyres.csv"  # the compounds taken to each race, from the race pa
 SEASONS = [2023, 2024, 2025]
 MARKS = dict(zip(SEASONS, "^os"))
 ASSETS = HERE.parents[1] / "docs" / "assets"
-NAVY, TEAL, WHITE, ACCENT, GRID = "#001F27", "#025F73", "#F8F8FF", "#F2A61A", "#DCE4EA"
+NAVY, PURPLE, WHITE, ACCENT, GRID = "#1b1446", "#4a2c9b", "#ffffff", "#ed2024", "#e2ddf0"
 
 
 def load_dry(name: str, year: int) -> Circuit | None:
@@ -91,7 +91,7 @@ def plot_grip(table: pd.DataFrame, path: Path) -> None:
     for i, name in enumerate(order):
         own = percent[table["Circuit"] == name]
         ax.plot([own.min(), own.max()], [i, i], color=GRID, lw=5, zorder=1, solid_capstyle="round")
-    shades = {3: ACCENT, 4: "#8FB8C4", 5: TEAL, 6: NAVY}
+    shades = {3: ACCENT, 4: "#a892e6", 5: PURPLE, 6: NAVY}
     kinds = {3: "hardest range", 4: "middle range", 5: "softest range", 6: "softest of all"}
     for (compound, year), rows in table.groupby(["Compound", "Year"]):
         ax.scatter(percent[rows.index], y[rows.index], s=75, marker=MARKS[year], color=shades[compound], edgecolor=NAVY,
@@ -119,7 +119,7 @@ def plot_wing(table: pd.DataFrame, path: Path) -> None:
     rows = table.sort_values("DragWorth").reset_index(drop=True)
     fig, ax = plt.subplots(figsize=(8, 1.4 + 0.36 * len(rows)), layout="constrained", facecolor=WHITE)
     style(ax)
-    ax.barh(rows.index, rows["DragWorth"], height=0.64, color=TEAL)
+    ax.barh(rows.index, rows["DragWorth"], height=0.64, color=PURPLE)
     for i, value in rows["DragWorth"].items():
         ax.text(value + 0.3, i, f"{value:.0f}%", va="center", color=NAVY)
     ax.set_yticks(rows.index, rows["Circuit"])
@@ -134,7 +134,7 @@ def plot_sensitivity(table: pd.DataFrame, path: Path) -> None:
     names = list(CHANGES)
     values = rows[names].to_numpy()
     fig, ax = plt.subplots(figsize=(8, 1.4 + 0.36 * len(rows)), layout="constrained", facecolor=WHITE)
-    shades = matplotlib.colors.LinearSegmentedColormap.from_list("teal", ["#E3EEF1", TEAL])
+    shades = matplotlib.colors.LinearSegmentedColormap.from_list("purple", ["#ece7fa", PURPLE])
     ax.imshow(values, aspect="auto", cmap=shades, vmin=0, origin="lower")
     for (i, j), value in np.ndenumerate(values):
         ax.text(j, i, f"{value:.2f}", ha="center", va="center",
@@ -154,7 +154,7 @@ def plot_trace(c: Circuit, speed: np.ndarray, path: Path) -> None:
     km = np.linspace(0, c.step.sum() / 1000, len(c.speed))
     fig, ax = plt.subplots(figsize=(10, 4.2), layout="constrained", facecolor=WHITE)
     style(ax, "y")
-    ax.plot(km, c.speed * 3.6, color=TEAL, lw=2, label=f"{c.driver}'s pole lap, {c.pole:.2f} s")
+    ax.plot(km, c.speed * 3.6, color=PURPLE, lw=2, label=f"{c.driver}'s pole lap, {c.pole:.2f} s")
     ax.plot(km, c.compare(speed) * 3.6, color=ACCENT, lw=1.8,
             label=f"Simulated without using {c.name}, {float(lap_time(speed, c.step)):.2f} s")
     ax.set_xlim(0, km[-1])

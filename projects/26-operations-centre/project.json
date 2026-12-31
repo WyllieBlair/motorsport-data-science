@@ -2,9 +2,7 @@
   "title": "Security operations centre",
   "side": "security",
   "order": 0.5,
-  "tool": "Security operations centre",
   "row": {
-    "answer": "Take a shift and find out. Sort the alerts, trace the attacker and shut them out, then see what you missed.",
     "figure": "0 of 500",
     "measure": "busy shifts lost data with the ranking model, against 60 with the most serious alerts first",
     "basis": "Simulated break-ins at a made-up company"

@@ -3,7 +3,6 @@
   "order": 5.4,
   "stage": "Setting up the car",
   "row": {
-    "answer": "Its rear tyres slip more on the brakes at every corner of Imola. On the throttle it changes from corner to corner.",
     "figure": "24 of 24",
     "measure": "corner entries where the car needed less steering than the bend should",
     "basis": "29 of my iRacing laps, 3 sessions"

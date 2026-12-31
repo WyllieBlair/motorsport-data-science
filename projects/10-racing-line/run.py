@@ -36,8 +36,8 @@ HERE = Path(__file__).parent
 CAR = HERE.parent / "09-lap-time-simulation" / "results"
 ASSETS = HERE.parents[1] / "docs" / "assets"
 MAP = HERE.parents[1] / "docs" / "racing-line" / "circuits"
-NAVY, TEAL, WHITE, ACCENT, GRID = "#001F27", "#025F73", "#F8F8FF", "#F2A61A", "#DCE4EA"
-COLOURS = {"Shortest": "#7A8B99", "Smoothest": ACCENT, "Fastest": TEAL}
+NAVY, PURPLE, WHITE, ACCENT, GRID = "#1b1446", "#4a2c9b", "#ffffff", "#ed2024", "#e2ddf0"
+COLOURS = {"Shortest": "#8a84a0", "Smoothest": ACCENT, "Fastest": PURPLE}
 
 
 def marked(circuit: carfit.Circuit) -> lines.Track:
@@ -135,10 +135,10 @@ def plot_corner(circuit: carfit.Circuit, offsets: dict, car: Car, path: Path, na
         grid = fig.add_gridspec(2, 2, width_ratios=[1, 1.9])
         left, place, right = fig.add_subplot(grid[:, 0]), fig.add_subplot(grid[0, 1]), fig.add_subplot(grid[1, 1])
     outer, inner = (track.points(edge)[near] for edge in (track.high + lines.HALF_CAR, track.low - lines.HALF_CAR))
-    left.fill(*np.vstack([outer, inner[::-1]]).T, color="#E4E9ED", lw=0)
+    left.fill(*np.vstack([outer, inner[::-1]]).T, color="#e6e2ef", lw=0)
     along = (np.arange(len(near)) - reach) * lines.STEP
     place.fill_between(along, track.low[near] - lines.HALF_CAR, track.high[near] + lines.HALF_CAR,
-                       color="#E4E9ED", lw=0)
+                       color="#e6e2ef", lw=0)
     for ax in (place, right):
         style(ax, "y")
         ax.set_xlim(along[0], along[-1])
@@ -172,7 +172,7 @@ def plot_losses(table: pd.DataFrame, path: Path) -> None:
         for at, value in zip(y, loss[f"Time {name}"]):
             ax.annotate(f"{value:.1f}", (value, at), xytext=(7, 0), textcoords="offset points", va="center",
                         fontsize=9, color=NAVY)
-    ax.axvline(0, color=TEAL, lw=3, label="Fastest line")
+    ax.axvline(0, color=PURPLE, lw=3, label="Fastest line")
     ax.set_yticks(y, loss.index)
     ax.set_xlabel("Seconds a lap slower than the fastest line", color=NAVY)
     fig.legend(loc="outside upper left", ncols=3, frameon=False, labelcolor=NAVY)

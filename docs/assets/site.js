@@ -1,21 +1,53 @@
 {
 const still=matchMedia('(prefers-reduced-motion:reduce)');
-for(const menu of document.querySelectorAll('.menu')){
-  document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}
+
+// The decision at the top of a homepage: choose first, then see what the model says.
+const moment=document.querySelector('.moment');
+if(moment){
+  const calls=moment.querySelector('.calls'),verdict=moment.querySelector('.verdict');
+  calls.hidden=false;verdict.hidden=true;
+  calls.addEventListener('click',e=>{
+    const call=e.target.dataset.call;
+    if(!call)return;
+    verdict.querySelectorAll('[data-call]').forEach(s=>{s.hidden=s.dataset.call!==call});
+    calls.hidden=true;verdict.hidden=false;verdict.focus({preventScroll:true});
   });
 }
 
-// On a phone, long lists on the homepage start with one project and a button for the rest.
-for(const list of document.querySelectorAll('.rows')){
-  const count=list.querySelectorAll('li').length;
-  if(count<2)continue;
-  const more=document.createElement('button');
-  more.type='button';more.className='more';more.textContent=count===2?'Show both projects':`Show all ${count} projects`;
-  more.addEventListener('click',()=>{list.classList.remove('folded');list.querySelector('li:nth-child(2) a')?.focus({preventScroll:true})});
-  list.classList.add('folded');list.append(more);
+// Search the projects, and on the full list show only the ones with something to try.
+const find=document.getElementById('find');
+if(find){
+  const rows=[...document.querySelectorAll('.board li')],only=document.getElementById('only-tools');
+  const none=document.querySelector('.none');
+  find.closest('.search').hidden=false;
+  if(only)only.closest('.only').hidden=false;
+  if(rows.length){
+    const show=()=>{
+      const words=find.value.toLowerCase().split(/\s+/).map(w=>w.replace(/s$/,'')).filter(Boolean); // tyres finds tyre
+      for(const row of rows){
+        const text=`${row.dataset.about} ${row.textContent} ${row.closest('.board').querySelector('h2').textContent}`.toLowerCase();
+        row.hidden=only?.checked&&!row.querySelector('.try')||!words.every(w=>text.includes(w));
+      }
+      for(const board of document.querySelectorAll('.board'))board.hidden=!board.querySelector('li:not([hidden])');
+      none.hidden=rows.some(row=>!row.hidden);
+    };
+    const linked=()=>{
+      let asked='';
+      try{asked=decodeURIComponent(location.hash.match(/^#find=(.*)/)?.[1]??'')}catch{} // a broken link searches for nothing
+      if(asked)find.value=asked;
+      if(only&&location.hash==='#try')only.checked=true;
+      show();
+    };
+    find.addEventListener('input',show);only?.addEventListener('change',show);addEventListener('hashchange',linked);
+    document.querySelector('.topics .course')?.addEventListener('click',()=>{find.value='';only.checked=false;show()});
+    linked();
+  }else find.addEventListener('keydown',e=>{ // the motorsport homepage sends a search to the full list
+    if(e.key==='Enter'&&find.value.trim())location.href=`projects/#find=${encodeURIComponent(find.value.trim())}`;
+  });
 }
+
+// On a wide screen there is room for the side lists of a project page to stay open.
+if(matchMedia('(min-width:821px)').matches)for(const list of document.querySelectorAll('.course,.contents'))list.open=true;
 
 // On a phone, the race and driver menus fold into one line that says what is chosen.
 for(const picker of document.querySelectorAll('.title form,.title .picks,#f1')){
@@ -69,7 +101,7 @@ if(links.length){
   mark();
 }
 
-// Drive the car around the homepage lap in real time.
+// Drive the car around the lap on the lap comparison page in real time.
 const lap=document.getElementById('lap-data')?.closest('.lap'); // other pages use the id "lap" too
 if(lap){
   const data=JSON.parse(document.getElementById('lap-data').textContent);

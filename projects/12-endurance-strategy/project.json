@@ -3,7 +3,6 @@
   "order": 10,
   "stage": "The race",
   "row": {
-    "answer": "Stop under caution once at least 30% of the fuel is used. That comes close to the best possible policy.",
     "figure": "4 min",
     "measure": "saved over 24 hours",
     "basis": "Simulated races only"

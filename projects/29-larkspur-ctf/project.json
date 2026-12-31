@@ -2,10 +2,8 @@
   "title": "The Larkspur job",
   "order": 3,
   "side": "security",
-  "tool": "Capture the flag",
   "question": "Can you break into a vault that was built to be broken into?",
   "row": {
-    "answer": "Try it. A capture the flag challenge with a story, where each answer is the key to the next file.",
     "figure": "5",
     "measure": "locked stages, from network forensics to a forged radio order",
     "basis": "Each one solved by a script that only had the public files"

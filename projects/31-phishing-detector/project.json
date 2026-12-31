@@ -4,12 +4,10 @@
   "order": 7,
   "question": "Can a model spot phishing it has never seen, and say why?",
   "status": "First results",
-  "tool": "Check a message for phishing",
   "demo": "phishing-check/",
   "plain": "Phishing messages pretend to be from someone you trust. I trained a model on old emails to recognise how they are worded, then tested it on newer ones. It catches most phishing and shows the words that gave it away, but it also flags some real account notices, because phishing copies them.",
   "finding": "On real emails from 2021 to 2026, the model caught 69% of phishing but also flagged 22% of honest mail, mostly real account notices. Counting warning words caught 14% and flagged 10%.",
   "row": {
-    "answer": "It caught most of the newer phishing, but it also flagged about one honest email in five.",
     "figure": "69%",
     "measure": "of newer phishing caught",
     "basis": "261 real emails, 2021 to 2026"

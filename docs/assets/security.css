@@ -1,46 +1,18 @@
-/* The cyber security side: the same brand colours, the other way round. */
-body{color-scheme:light;--soft:#4a636b;--line:#c3d5db;--rule:#025f73;background:var(--white);color:var(--navy)}
-.bar,footer{background:var(--white)}
-.bar{border-color:var(--line)}
-.bar nav a:hover{color:var(--teal)}
-:focus-visible{outline-color:var(--teal)}
-.portfolio-switch{border:2px solid var(--sunset);font-weight:700}
-.portfolio-switch:hover,.button:hover{background:var(--navy);border-color:var(--navy);color:var(--white)}
-.quiet{color:var(--navy)}
-.track{stroke:#c3d5db}
-.walls .edge{stroke:var(--navy)}
+/* The cyber security side: the same design with a blue highlight and a darker top. */
+:root{--accent:#3f9bd5;--mark:#d9ecf8;--press:#3f9bd5;--on-press:#1b1446}
+.banner,main>.title{--line:#5b4fa0;--purple:#1b1446;--ink:#4a2c9b}
+.banner .search input{color:#1b1446}
+main>.title .button:hover{color:#1b1446}
 .walls g{animation:none}
-.lap figcaption{display:block}
-.lap figcaption{min-height:236px}
-.hero{align-items:start}
+.encrypted .lap figcaption{display:block;min-height:236px}
+.encrypted p:first-child{margin-top:0}
 #cipher-status{min-height:3.2em;max-width:60ch}
 .lap .cipher-values{margin:12px 0 0}
 .cipher-values b{display:block;font-size:22px;font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums}
 #cipher-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 #cipher-actions .button{font-family:inherit;font-size:16px;cursor:pointer;margin:0}
-.stage:last-child{padding-bottom:64px}
-.stage ol{border-color:var(--navy)}
-.reached b{color:var(--navy)}
-.stage .empty{max-width:none;margin:0;padding-top:20px;border-top:2px solid var(--navy)}
 @media(max-width:640px){
-.bar:not(:has(.menu)) .in{flex-wrap:nowrap}
-.bar:not(:has(.menu)) :is(.brand,nav){width:auto}
 #cipher-status{min-height:4.8em}
 .cipher-values b{font-size:19px}
 #cipher-actions .button{padding:12px 14px;font-size:15px}
 }
-@media(max-width:359px){.portfolio-switch svg{display:none}}
-/* Project pages, menus and the list of finished projects. */
-.menu-panel{background:var(--white)}
-.menu-panel strong,.bar .menu summary:hover,.menu-panel [aria-current]{color:var(--teal)}
-header.title{color:var(--white)}
-header.title .pill:not(.interactive,.in-progress){color:var(--white)}
-header.title .interactive{color:var(--navy)}
-header.title .quiet{color:var(--white)}
-header.title .button:hover{background:var(--white);border-color:var(--white);color:var(--navy)}
-header.title :focus-visible{outline-color:var(--white)}
-.contents a:hover,.contents a[aria-current]{color:var(--teal)}
-.stage li:hover{background:#e6f0f4}
-.stage .rows .figure{color:var(--navy)}
-.page .panel{padding:0}
-.how li::before{background:var(--navy);color:var(--white)}

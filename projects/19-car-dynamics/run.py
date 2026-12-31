@@ -29,8 +29,8 @@ from racelab.laptime import G, Car
 HERE = Path(__file__).parent
 PROJECTS, DOCS = HERE.parent, HERE.parents[1] / "docs"
 LAPS = DOCS / "car-dynamics" / "circuits"
-NAVY, TEAL, WHITE, ACCENT, GRID, GREY = "#001F27", "#025F73", "#F8F8FF", "#F2A61A", "#DCE4EA", "#7A8B99"
-COLOURS = {"Power": TEAL, "Brakes": ACCENT, "Corner": GREY}
+NAVY, PURPLE, WHITE, ACCENT, GRID, GREY = "#1b1446", "#4a2c9b", "#ffffff", "#ed2024", "#e2ddf0", "#8a84a0"
+COLOURS = {"Power": PURPLE, "Brakes": ACCENT, "Corner": GREY}
 NAMES = {"Power": "Flat out: held back by power and drag", "Brakes": "Braking", "Corner": "In a corner: held back by grip"}
 BANDS = np.array([60, 100, 140, 180, 220, 260, 300])  # km/h
 RACE_LAPS = {"Sakhir": 57, "Suzuka": 53, "Shanghai": 56, "Montreal": 70, "Spielberg": 71, "Silverstone": 52,
@@ -136,7 +136,7 @@ def plot_speed(table: pd.DataFrame) -> None:
     fig, ax = plt.subplots(figsize=(9.5, 5), layout="constrained", facecolor=WHITE)
     style(ax, "y")
     looks = {"Cornering": (NAVY, "Cornering", "o"), "Slowing": (ACCENT, "Slowing down", "s"),
-             "SpeedingUp": (TEAL, "Speeding up", "^")}
+             "SpeedingUp": (PURPLE, "Speeding up", "^")}
     for name, (colour, label, marker) in looks.items():
         ax.plot(middle, table[name], color=colour, lw=2.6, marker=marker, ms=8, markeredgecolor=NAVY, label=label)
     ax.plot(middle, table["Downforce"], color=GREY, lw=2, ls="--", label="Downforce pressing the car down (estimated)")
@@ -155,7 +155,7 @@ def plot_wear(table: pd.DataFrame) -> None:
     line = np.polyfit(work, table["Wear"], 1)
     ends = np.array([work.min(), work.max()])
     ax.plot(ends, np.polyval(line, ends), color=GREY, lw=2, ls="--")
-    ax.scatter(work, table["Wear"], s=90, color=TEAL, edgecolor=NAVY, zorder=3)
+    ax.scatter(work, table["Wear"], s=90, color=PURPLE, edgecolor=NAVY, zorder=3)
     for name, row in table.iterrows():
         # Three circuits sit close together, so their names go round them.
         place, side = {"Spielberg": ((-9, 0), "right"), "Hungaroring": ((0, 15), "center"),

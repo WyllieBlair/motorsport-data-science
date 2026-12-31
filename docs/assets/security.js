@@ -1,7 +1,7 @@
-// Encrypt the homepage lap in the browser and redraw its wall from the result.
+// Encrypt a real lap in the browser and redraw its wall from the result.
 {
 const HEIGHT=.34; // wall height per km/h, as in scripts/build_site.py
-const COLOURS=[[15,90,108],[95,167,181],[239,220,174],[242,166,26]];
+const COLOURS=[[74,44,155],[139,112,214],[226,188,214],[237,32,36]];
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 const $=id=>document.getElementById(id),lap=JSON.parse($('cipher-data').textContent);
 const pieces=[...document.querySelectorAll('.walls g')].map(g=>({g,i:+g.style.getPropertyValue('--i'),paths:g.children}));
@@ -69,8 +69,11 @@ const wrong=async()=>{
 if(crypto.subtle){
   $('cipher-toggle').addEventListener('click',()=>locked?decrypt():encrypt());
   $('cipher-wrong').addEventListener('click',wrong);
-  // Let visitors see the real lap first, once the switch animation has cleared.
-  setTimeout(async()=>{await encrypt();$('cipher-actions').hidden=false},
-    still.matches?0:document.documentElement.classList.contains('switching')?1900:700);
+  // Let visitors see the real lap first, once they reach it.
+  new IntersectionObserver((entries,seen)=>{
+    if(!entries.at(-1).isIntersecting)return;
+    seen.disconnect();
+    setTimeout(async()=>{await encrypt();$('cipher-actions').hidden=false},still.matches?0:700);
+  },{threshold:.5}).observe(document.querySelector('.lap'));
 }
 }

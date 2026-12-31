@@ -3,7 +3,6 @@
   "order": 6,
   "stage": "Setting up the car",
   "row": {
-    "answer": "Checking the speed sensor against the engine caught nearly every 5% error, for one false alarm per car in about five races.",
     "figure": "18 s",
     "measure": "typical time to catch a 5% error",
     "basis": "A season it had never seen"

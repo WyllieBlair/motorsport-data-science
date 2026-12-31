@@ -4,7 +4,7 @@
 
 **Answer:** take a shift and find out. The page puts you at the desk of a made-up company with about 40 false alarms a day and, usually, one attacker. In 500 simulated break-ins on busy days, an analyst working through alerts in the ranking model's order never let the attacker take data. With the most serious rules first, data was taken in 60 of the 500. With the oldest first, it was 194.
 
-![The operations centre partway through a shift, with a case built around one infected computer](../../docs/assets/operations-centre.png)
+![The operations centre partway through a shift, with an alert open about one infected computer](../../docs/assets/operations-centre.png)
 
 [Start a shift](../../docs/operations-centre/index.html).
 

@@ -2,39 +2,39 @@ main{padding-bottom:64px}
 form{display:flex;flex-wrap:wrap;gap:16px;margin-top:24px}
 label{display:grid;gap:6px;font-weight:600;font-size:16px;flex:1 1 200px;max-width:300px}
 label[for=race]{flex:2 1 300px;max-width:460px}
-select{font:600 17px Montserrat,system-ui,sans-serif;height:50px;padding:0 12px;border:2px solid var(--rule);border-radius:var(--radius);background:var(--navy);color:var(--white);width:100%}
+select{font:600 17px Archivo,system-ui,sans-serif;height:50px;padding:0 12px;border:2px solid var(--rule);border-radius:var(--radius);background:var(--ink);color:var(--white);width:100%}
 .panel{margin:0 0 28px}
 p.panel{max-width:none}
 .panel h2{margin:0 0 12px}
 .lapbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
-.lapbar input{flex:1 1 260px;height:32px;accent-color:var(--teal)}
-.lapbar .button{margin:0;min-width:104px;font:700 17px Montserrat,system-ui,sans-serif;cursor:pointer}
-.step{width:44px;height:44px;border:2px solid var(--teal);border-radius:var(--radius);background:none;color:var(--navy);font:700 20px Montserrat,system-ui,sans-serif;cursor:pointer}
-.step:hover{background:#dcebf0}
+.lapbar input{flex:1 1 260px;height:32px;accent-color:var(--purple)}
+.lapbar .button{margin:0;min-width:104px;font:700 17px Archivo,system-ui,sans-serif;cursor:pointer}
+.step{width:44px;height:44px;border:2px solid var(--purple);border-radius:var(--radius);background:none;color:var(--ink);font:700 20px Archivo,system-ui,sans-serif;cursor:pointer}
+.step:hover{background:#ece7fa}
 #lapname{min-width:108px;font-variant-numeric:tabular-nums}
-.status{padding:3px 12px;border-radius:var(--radius);font-size:14px;font-weight:700;border:2px solid var(--teal)}
-.status.SC,.status.VSC{background:var(--sunset);border-color:var(--sunset)}
-.status.RED{background:var(--navy);border-color:var(--navy);color:var(--white)}
+.status{padding:3px 12px;border-radius:var(--radius);font-size:14px;font-weight:700;border:2px solid var(--purple)}
+.status.SC,.status.VSC{background:var(--accent);border-color:var(--accent)}
+.status.RED{background:var(--ink);border-color:var(--ink);color:var(--white)}
 #answer{min-height:2.3em;margin:0}
-#strip{height:150px;overflow:visible;font:600 14px Montserrat,system-ui,sans-serif}
-#strip text{fill:var(--navy)}
+#strip{height:150px;overflow:visible;font:600 14px Archivo,system-ui,sans-serif}
+#strip text{fill:var(--ink)}
 #strip .tick{fill:var(--muted);font-weight:500}
 #strip .car{cursor:pointer}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;font-size:15px;max-width:none;margin:8px 0 0}
-.key i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--teal);border:2px solid var(--teal)}
+.key i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--purple);border:2px solid var(--purple)}
 .key span{display:inline-flex;align-items:center;gap:8px}
-.key .now{background:var(--sunset);border-color:var(--navy)}
-.key .then{background:var(--white);border:3px solid var(--sunset)}
+.key .now{background:var(--accent);border-color:var(--ink)}
+.key .then{background:var(--white);border:3px solid var(--accent)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px;align-items:start}
-.call{padding:16px 0;border-top:1px solid #c3d5db}
+.call{padding:16px 0;border-top:1px solid #d6cfee}
 .call:first-child{padding-top:0;border:0}
 .call h3{font-size:16px;font-weight:600;color:var(--muted)}
 .call strong{display:block;font-size:26px;line-height:1.2;margin:4px 0;font-variant-numeric:tabular-nums}
 .call p{margin:0;font-size:16px;line-height:1.45}
 #order tr{cursor:pointer}
-#order tr:hover{background:#eaf3f6}
-#order tr.chosen{background:#fbe3b3}
-#order button{font:700 16px Montserrat,system-ui,sans-serif;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+#order tr:hover{background:#f3f0fb}
+#order tr.chosen{background:var(--mark)}
+#order button{font:700 16px Archivo,system-ui,sans-serif;background:none;border:0;padding:0;color:inherit;cursor:pointer}
 .split th,.split td{padding:7px 14px 7px 4px}
 .split .panel{padding:clamp(18px,2.4vw,32px)}
 @media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr);gap:0}}

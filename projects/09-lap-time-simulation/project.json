@@ -3,7 +3,6 @@
   "order": 13,
   "stage": "Setting up the car",
   "row": {
-    "answer": "Grip matters most everywhere, but the best wing depends on the track. At Monza the same trade is worth only 11%.",
     "figure": "41%",
     "measure": "more drag is worth taking for 10% more downforce at the Hungaroring",
     "basis": "Simple car model, 12 circuits"

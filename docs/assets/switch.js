@@ -5,7 +5,7 @@
 // car pulls the track off the new page behind it.
 // It loads in the head, so the new page is covered before it is first drawn.
 {
-const NAVY='#001f27',TEAL='#025f73',PALE='#5fa7b5',SAND='#efdcae',SUNSET='#f2a61a',WHITE='#f8f8ff';
+const NAVY='#1b1446',PURPLE='#4a2c9b',PALE='#9b82d8',SAND='#efdcae',RED='#ed2024',WHITE='#ffffff';
 const KEY='portfolio-switch';
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 const clamp=x=>Math.min(Math.max(x,0),1),ease=x=>1-(1-clamp(x))**3,mix=(a,b,f)=>a+(b-a)*f;
@@ -42,7 +42,7 @@ const security={covered:1000,end:2450,make(ctx,width,height,scale,link){
   field.ctx.textAlign='center';field.ctx.textBaseline='middle';field.ctx.font=mono(step*.46);
   const byte=(c,r,beat)=>{
     field.ctx.fillStyle=NAVY;field.ctx.fillRect(c*step,r*step,step+1,step+1);
-    field.ctx.fillStyle=random(c+beat,r)<.12?PALE:TEAL;
+    field.ctx.fillStyle=random(c+beat,r)<.12?PALE:PURPLE;
     field.ctx.fillText(hex(c+r*61,beat),(c+.5)*step,(r+.5)*step);
   };
   for(let r=0;r<rows;r++)for(let c=0;c<columns;c++)byte(c,r,0);
@@ -56,7 +56,7 @@ const security={covered:1000,end:2450,make(ctx,width,height,scale,link){
     ctx.translate(.3,0);ctx.scale(1-1.9*open,1);ctx.translate(-.3,0); // swings around its right leg
     ctx.beginPath();ctx.moveTo(-.3,.16);ctx.lineTo(-.3,-.1);ctx.arc(0,-.1,.3,Math.PI,0);ctx.lineTo(.3,.3);
     ctx.lineWidth=.12;ctx.strokeStyle=WHITE;ctx.stroke();ctx.restore();
-    ctx.fillStyle=SUNSET;ctx.beginPath();ctx.roundRect(-.5,-.3,1,.8,.05);ctx.fill();
+    ctx.fillStyle=RED;ctx.beginPath();ctx.roundRect(-.5,-.3,1,.8,.05);ctx.fill();
     ctx.translate(0,.03);keyhole();ctx.fillStyle=NAVY;ctx.fill();
     if(open>0){ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=clamp(open*1.5);ctx.fill()}
     ctx.restore();
@@ -74,7 +74,7 @@ const security={covered:1000,end:2450,make(ctx,width,height,scale,link){
         const since=t-delay(l.left,l.top)*360;
         if(since<0)continue;
         const shown=l.width*ease(since/160),font=Math.min(l.height*.62,64);
-        ctx.fillStyle=TEAL;ctx.fillRect(l.left-2,l.top,shown+4,l.height);
+        ctx.fillStyle=PURPLE;ctx.fillRect(l.left-2,l.top,shown+4,l.height);
         ctx.save();ctx.beginPath();ctx.rect(l.left,l.top,shown,l.height);ctx.clip();
         ctx.font=mono(font);ctx.fillStyle=WHITE;
         let text='';
@@ -97,7 +97,7 @@ const security={covered:1000,end:2450,make(ctx,width,height,scale,link){
     ctx.fillStyle=NAVY;ctx.fillRect(width/2-gap*4.3,y-letter*1.1,gap*8.6,letter*2.2);
     for(let i=0;i<8;i++){
       const found=t>=1060+i*70;
-      ctx.fillStyle=found?SUNSET:PALE;
+      ctx.fillStyle=found?RED:PALE;
       ctx.fillText(found?hex(i,5):hex(i,Math.floor(now/60)%997),width/2+(i-3.5)*gap,y);
       ctx.fillRect(width/2+(i-3.5)*gap-letter*.65,y+letter*.75,letter*1.3,2);
     }
@@ -136,7 +136,7 @@ const motorsport={covered:1080,end:2300,make(ctx,width,height,scale){
     for(const [x,y] of [...points].reverse())ctx.lineTo(x,-y);
     ctx.closePath();ctx.fill();
   };
-  const paints=[[SUNSET,NAVY],[WHITE,TEAL],[PALE,NAVY],[TEAL,SUNSET],[SAND,TEAL]];
+  const paints=[[RED,NAVY],[WHITE,PURPLE],[PALE,NAVY],[PURPLE,RED],[SAND,PURPLE]];
   const drawCar=(nose,middle,i)=>{
     const [paint,trim]=paints[i%paints.length];
     ctx.save();ctx.translate(nose-unit*2.8,middle);ctx.scale(unit,unit);
@@ -152,7 +152,7 @@ const motorsport={covered:1080,end:2300,make(ctx,width,height,scale){
     shape(paint,[[2.28,1],[2.72,1],[2.72,.93],[2.28,.93]]);
     shape(trim,[[-2.75,.72],[-2.35,.72]]);shape(paint,[[-2.8,.76],[-2.3,.76],[-2.3,.68],[-2.8,.68]]);
     ctx.fillStyle='#101517';ctx.beginPath();ctx.ellipse(.3,0,.46,.23,0,0,7);ctx.fill(); // cockpit
-    ctx.fillStyle=paint===SUNSET?WHITE:SUNSET;ctx.beginPath();ctx.arc(.15,0,.15,0,7);ctx.fill(); // helmet
+    ctx.fillStyle=paint===RED?WHITE:RED;ctx.beginPath();ctx.arc(.15,0,.15,0,7);ctx.fill(); // helmet
     ctx.strokeStyle='#101517';ctx.lineWidth=.07;ctx.beginPath();ctx.arc(.2,0,.27,-1.9,1.9);ctx.moveTo(.47,0);ctx.lineTo(.85,0);ctx.stroke(); // halo
     ctx.restore();
   };

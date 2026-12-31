@@ -32,8 +32,8 @@ NAMES = {"Yas Marina Circuit": "Yas Marina"}
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "tyre-degradation.png"
 DROP_FIGURE = SITE_FIGURE.with_name("tyre-late-drop.png")
-INK, MUTED, TEAL, PAPER, GRID = "#001f27", "#4a636b", "#025f73", "#f8f8ff", "#d3e0e5"
-SUNSET = "#f2a61a"
+INK, MUTED, PURPLE, PAPER, GRID = "#1b1446", "#5b5478", "#4a2c9b", "#ffffff", "#e6e1f5"
+RED = "#ed2024"
 
 
 def contrast(result, weights: dict[str, float]) -> tuple[float, float]:
@@ -122,8 +122,8 @@ def temperature_effect(races: pd.DataFrame) -> str:
 def plot_late(table: pd.DataFrame, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(8, 4), layout="constrained", facecolor=PAPER)
     ax.set_facecolor(PAPER)
-    for name, label, colour, marker in (("Stop", "Before a pit stop", TEAL, "o"),
-                                        ("Flag", "Stint that ran on, usually to the flag", SUNSET, "s")):
+    for name, label, colour, marker in (("Stop", "Before a pit stop", PURPLE, "o"),
+                                        ("Flag", "Stint that ran on, usually to the flag", RED, "s")):
         rows = table[table["Ended"] == name].sort_values("ToGo")
         shift = -0.05 if name == "Stop" else 0.05
         ax.errorbar(rows["ToGo"] + shift, rows["Excess"], [rows["Excess"] - rows["Low"], rows["High"] - rows["Excess"]],
@@ -149,8 +149,8 @@ def plot(circuits: pd.DataFrame, races: pd.DataFrame, path: Path) -> None:
     where = rows["Circuit"].map(dict(zip(rows["Circuit"], rows.index)))
     dots = races[races["Circuit"].isin(rows["Circuit"])]
     ax.scatter(dots["Wear"], dots["Circuit"].map(dict(zip(rows["Circuit"], where))), s=26,
-               facecolor=PAPER, edgecolor=TEAL, lw=1.2, zorder=2, label="One race")
-    ax.scatter(rows["Mean"], where, s=80, color=TEAL, zorder=3, label="All races at the circuit")
+               facecolor=PAPER, edgecolor=PURPLE, lw=1.2, zorder=2, label="One race")
+    ax.scatter(rows["Mean"], where, s=80, color=PURPLE, zorder=3, label="All races at the circuit")
     ax.axvline(0, color=MUTED, lw=1)
     ax.set_yticks(where, rows["Circuit"].replace(NAMES), color=INK)
     ax.set_ylim(-0.7, len(rows) - 0.3)

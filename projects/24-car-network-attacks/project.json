@@ -5,7 +5,6 @@
   "question": "Can a car tell when someone is faking its messages?",
   "status": "First results",
   "row": {
-    "answer": "Usually, if the fakes are added beside the real messages. If the attacker silences the real sender first, most fakes on the second car got through.",
     "figure": "196 of 200",
     "measure": "attacks caught when fakes were added, against 39 of 200 when they replaced the real messages",
     "basis": "A second car, with attacks added by code"
@@ -15,6 +14,5 @@
   "image": "assets/car-network-attacks.png",
   "alt": "Which of three checks caught each recorded attack. Timing caught all 16 recordings with added fakes but only 1 of 13 where fakes replaced real messages. Range missed every reverse light attack. The agreement check caught all 13 replacements.",
   "demo": "fool-the-car/",
-  "tool": "Fool the car",
   "terms": ["CAN bus", "Sender", "Decision tree", "False alarm"]
 }

@@ -4,7 +4,6 @@
   "order": 14,
   "stage": "The race",
   "row": {
-    "answer": "The first lap is the risky one. Each later lap is about 0.9%, and circuits differ less than their reputations.",
     "figure": "16%",
     "measure": "chance of a full safety car on lap 1",
     "basis": "352 races since 2010"

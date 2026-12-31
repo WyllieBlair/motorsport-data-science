@@ -21,7 +21,7 @@ from racelab.vision import smooth, undistort
 HERE = Path(__file__).parent
 ASSETS = HERE.parents[1] / "docs" / "assets"
 FRAMES = HERE.parents[1] / "data" / "racecar" / "frames"
-NAVY, TEAL, WHITE, ACCENT, GRID = "#001F27", "#025F73", "#F8F8FF", "#F2A61A", "#DCE4EA"
+NAVY, PURPLE, WHITE, ACCENT, GRID = "#1b1446", "#4a2c9b", "#ffffff", "#ed2024", "#e2ddf0"
 
 FAR = 140  # metres: the longest range tested
 NEW_PASS = 3.0  # seconds without the car in view that start a new pass
