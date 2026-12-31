@@ -32,6 +32,9 @@ PyPI to build the images.
 | `intranet/` | the internal server: SSH, the root-only customer database, the SUID privesc |
 | `attacker/` | `scan.py` (port scanner), `exploit.py` (the full chain), `verify.py` (defender check) |
 | `common/sshsrv.py` | the small SSH service both servers run |
+| `common/ship.py`, `common/watch.py` | send log events to the log server; watch a command's programs and file reads |
+| `logs/`, `staff/` | the log server and network watcher; the program that plays an ordinary working day |
+| `docker-compose.watch.yml`, `run_watched.sh` | add logging, watchers and staff on top of the base lab, and record a day |
 
 `MODE=vuln` (default) or `MODE=hardened` switches every host between the
 original holes and the fixed build. The evidence from a real run of both is in

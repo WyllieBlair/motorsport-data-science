@@ -1,0 +1,28 @@
+title: SQL in the portal username box
+id: 2d9a602f-1ed6-5230-8b6a-a69a47528442
+name: sql_injection_login
+status: experimental
+description: A username that closes the quote and carries on with SQL.
+author: Apex Pit Systems lab
+date: 2026-12-31
+tags:
+    - attack.t1190
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: /login
+    quote:
+        cs-username|contains: "'"
+    sql:
+        cs-username|contains:
+            - ' or '
+            - ' and '
+            - 'union'
+            - '--'
+            - '/\*'
+            - ';'
+    condition: selection and quote and sql
+falsepositives:
+    - None expected, because no username holds a quote
+level: high

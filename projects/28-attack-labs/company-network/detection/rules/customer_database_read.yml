@@ -1,0 +1,24 @@
+title: Customer database opened by an unexpected program
+id: 221f3b57-1141-5e2c-a097-01680c6370da
+name: customer_database_read
+status: experimental
+description: Something other than the fee report or the backup opened the customer database.
+author: Apex Pit Systems lab
+date: 2026-12-31
+tags:
+    - attack.t1005
+logsource:
+    category: file_access
+    product: linux
+detection:
+    selection:
+        TargetFilename: /opt/apex/customers.db
+        outcome: opened
+    expected:
+        CommandLine|contains:
+            - /opt/apex/report.py
+            - /opt/apex/backup.py
+    condition: selection and not expected
+falsepositives:
+    - A one-off query by an engineer
+level: critical
