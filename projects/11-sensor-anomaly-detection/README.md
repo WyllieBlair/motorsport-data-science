@@ -57,6 +57,58 @@ Setting the levels on more races helped most, because a rare false alarm is only
 
 Not every false alarm is a mistake. On lap 64 in Austria in 2024 the alarm went off for both Max Verstappen and Lando Norris, on the lap they collided.
 
+## Which sensor has failed?
+
+The check above knows that two sensors disagree, but not which one is wrong. That needs a third opinion, so I added one: how far the car's position moves.
+
+![Share of faults put down to the right sensor within a minute](../../docs/assets/which-sensor.png)
+
+On ten 2025 races the project had never used, the new method named a sensor in 2,673 of 3,192 added faults, and 99% of those names were right. It covers the speed sensor, the engine speed and the position. It is not better at everything: small errors and random spikes are still hard, and at its planned setting it raised more false alarms than the earlier check.
+
+### How it works
+
+1. **Three opinions.** Speed comes from the speed sensor, from the engine and gear, and from the distance between positions.
+2. **A Kalman filter** tracks the car's likely speed. It weighs each reading by how noisy that sensor usually is.
+3. **Ten filters run side by side.** One assumes every sensor is healthy. Each of the others assumes that one sensor is failing in one way: off by an amount that changes slowly, wrong now and then, or giving nothing but nonsense.
+4. **The best explanation wins.** Evidence adds up for whichever assumption predicts the readings best. The alarm goes off when it is strong enough, and a sensor is named once it is well ahead of the other two.
+5. **The speed is not lost.** The winning filter corrects for the bad sensor or ignores it, so its own speed can stand in.
+
+Each car's gear ratios, the delay between its two data feeds and the roughness of its data are learned from the opening laps. The filters also allow for tyres changing size as they wear.
+
+### How it was tested
+
+I wrote the plan down and committed it before looking at the test races: every unused 2025 race, and six from 2026. The alarm levels of both methods were set on the same 149 car races. The earlier check cannot name a sensor, so I gave it a simple vote: 20 seconds after its alarm, blame the sensor left out of the pair that agrees best.
+
+At the planned setting the filters raised 29 false alarms in 76 car races, against 8 for the earlier check. That is not a fair race, so the table and chart use a level at which both raise 8. I added that comparison after seeing the result. Times are typical (median) seconds on the 2025 races:
+
+| Fault | Earlier check, alarm | Filters, alarm | Filters, sensor named |
+|---|---|---|---|
+| Speed stuck at one value | 3.8 | 6.7 | 6.7 |
+| Speed drops to zero | 0.2 | 3.4 | 3.4 |
+| Speed reads 5% low | 21.4 | 8.4 | 9.2 |
+| Speed drifts by 0.5 km/h each second | 34.9 | 27.4 | 27.4 |
+| Speed spikes, one sample in ten | 44.7 | 60.8 | 60.8 |
+| Engine speed stuck | 14.0 | 15.4 | 16.4 |
+| Engine speed drops to zero | 1.6 | 10.0 | 10.0 |
+| Engine speed reads 5% low | 26.6 | 9.6 | 11.7 |
+| Engine speed drifts at the same rate | 32.3 | 29.2 | 31.0 |
+| Position stuck | Not covered | 5.8 | 5.8 |
+| Position drops to zero | Not covered | 4.9 | 4.9 |
+
+- **Obvious faults are still best left to simple limits.** They catch a stuck or dead speed sensor sooner.
+- **The two work well together.** When the earlier check raised the alarm and the filters only named the sensor, 99% of names were right with no extra false alarms. The simple vote was right 86% of the time.
+- **The replacement speed is useful.** With the speed sensor reading 5% low, it was typically 1.7 km/h out instead of 10. With the sensor stuck or dead, it was about 8 km/h out.
+
+### Where it fails
+
+- **Small errors.** At 3% low, the filters named the speed sensor within a minute only 25% of the time, against 55% for the earlier check and vote. At 2% neither is any use, and at the planned setting most of the few names given were wrong.
+- **Random spikes in engine speed** are almost never caught. Position faults that drift or spike are mostly missed too.
+- **2026 races.** At the planned setting 93% of names were right, but there were 59 false alarms in 41 car races, against 26 for the earlier check.
+
+### The first test failed
+
+An earlier version was tested on 14 other races. It named the right sensor, but raised 60 false alarms in 60 car races from 2025, ten times its target. I used those races to find the causes, so they could no longer count as a test, and the results above come from 16 fresh ones. The first results are kept in [`results/`](results/which-sensor-first-test.csv).
+
 ## Method
 
 1. **Use one sensor to check another.** In a given gear, road speed is a fixed multiple of engine speed. The multiples are learned from each car's opening laps, and a gear is only trusted once it has 200 good samples.
@@ -97,18 +149,35 @@ A frozen reading is normal at the pit lane speed limit and suspicious at racing 
 
 With saved data the interactive page worked. On the live service it opened on a driver who had stopped on the first lap, so there was nothing to break. It now skips early retirements, and new pages are now tried on live data too.
 
+### Evidence that never faded
+
+In the first test of the filters, all eight cars in Montreal raised a false alarm as soon as watching began. On the car I traced, rough position data on the opening lap had built up evidence against the position feed, and nothing ever cleared it. Watching now starts from zero, and only evidence that builds up faster than it did on the opening laps counts.
+
+### Part throttle looked like an engine fault
+
+Behind a safety car, or while coasting, the engine and road speed can differ by several percent on a healthy car. The filters took that for a fault. They now use the engine only above 60% throttle. For the same number of false alarms, the alarm level could then drop by a third, so real faults were caught sooner.
+
+### The position feed ran a second late
+
+At Suzuka in 2024 my first version put the positions about a second out from the speeds, because it searched too narrow a range and learned from a car parked under a red flag. The delay is now measured only while the car is moving.
+
+### The 2026 feed freezes
+
+Many 2026 false alarms are not the method's mistake. At Suzuka the feed often repeats old readings or goes silent for a moment, and 36 of the 44 alarms there in the first test came within 20 seconds of that. That happens by chance about a quarter of the time. Repeated rows are now dropped, which helped only a little.
+
 ## Limits
 
-- **Added faults are cleaner than real ones**, and only the speed sensor is tested.
-- The check cannot tell which sensor has failed. A bad engine speed reading would look the same.
+- **Added faults are cleaner than real ones.**
+- The check in the interactive page cannot tell which sensor has failed. The filters can, but they are not in the page yet.
+- The filters assume that only one sensor fails at a time, and that the reported gear is right.
 - Public telemetry has about four samples a second. A team sees far more, and could react faster.
 - Nothing is checked in the opening laps, in first gear or at low engine speeds. The engine check also skips gears that are rarely used.
 - Every method still raises more false alarms than its target on new races.
-- The 2025 rounds have now been used, so the next change needs other races for a fair test.
+- Every 2025 round and twelve from 2026 have now been used, so the next change needs other races for a fair test.
 
 ## Next steps
 
-Cover a second sensor, such as engine speed or throttle, so that the check can say which one has failed.
+Use simple limits for obvious faults and the filters for the rest, then bring the naming to the interactive page.
 
 ## Sources
 
@@ -121,6 +190,7 @@ Install the repo as described in the [main README](../../README.md), then from t
 
 ```bash
 python run.py
+python which_sensor.py
 ```
 
-The first run downloads the telemetry from [OpenF1](https://openf1.org), which takes several minutes. The checks are in [`src/racelab/sensors.py`](../../src/racelab/sensors.py).
+The first run downloads the telemetry from [OpenF1](https://openf1.org), which takes several minutes. The checks are in [`src/racelab/sensors.py`](../../src/racelab/sensors.py), and the filters in [`src/racelab/isolate.py`](../../src/racelab/isolate.py). The second script downloads far more, about half an hour's worth.
