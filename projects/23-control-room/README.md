@@ -70,13 +70,11 @@ I tested this on 36 dry races from 2023 and 2024, each season forecast from the 
 
 It knows much better who is about to stop, and by the flag that makes no difference. The current version cried wolf twice as often as it should. Fixing that left the finishing order no better (0.01 places worse, 95% interval 0.03 worse to 0.004 better). Nearly every car stops sooner or later, so moving a stop by a few laps changes little by the end.
 
-So the page still runs the current version. Both are frozen for 2027, where the joined one gets a fair chance to prove me wrong. [Full notes and code](live-race).
+So the page still runs the current version. [Full notes and code](live-race).
 
-## Frozen for 2027
+## Why there are no 2027 forecasts yet
 
-Every race up to 2026 has been used to build or test these models, so 2027 is the only fair test left. Before the season I froze three things: the simulator's forecast after qualifying, and both versions of the control room. [The scripts](forecasts) refuse to run if any file behind a forecast has changed, refuse to forecast a race that has started, and count a race with no forecast as missed.
-
-No 2027 race has been forecast yet. Forecasts during a race will be made by replaying it afterwards, because OpenF1 closes its free access while cars are on track.
+Every race up to 2026 has been used to build or test these models, so only new races would be a fair test. I froze the models and wrote [the scripts](forecasts) to forecast and score 2027 races, then put it on hold. The models leave out too much that decides a real weekend, such as weather, car upgrades and team orders.
 
 ## Where would a stop put the car?
 
@@ -218,7 +216,7 @@ The notes for each part list the rest.
 
 ## Next steps
 
-- Forecast every 2027 race with the [frozen models](#frozen-for-2027), and publish the misses too.
+- Take in more of what decides a race, starting with weather, before [forecasting new ones](#why-there-are-no-2027-forecasts-yet).
 - Let the model run every car to the flag and count how often its calls beat the team's.
 
 ## Sources

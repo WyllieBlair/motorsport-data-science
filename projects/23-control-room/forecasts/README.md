@@ -4,7 +4,7 @@ _The full notes for one part of [Race strategy control room](../README.md)._
 
 **Question:** do these models work on races nobody has seen?
 
-**Answer:** not known yet. Everything is frozen and ready, and no 2027 race has been run.
+**Answer:** not known. The models are frozen and the scripts work, but the forecasts are on hold, because the models leave out too much that decides a race, such as weather, car upgrades and team orders. No 2027 race has been forecast.
 
 ## Why freeze them?
 
