@@ -8,7 +8,7 @@ if(lap){
   const legs=[...lap.querySelectorAll('.leg')],now=document.querySelector('.at-corner'),readings=[...now.children];
   const NEAR=1.3; // seconds either side of a corner
   let t=0,near=-1,pointed=-1,lit=-1,held=false;
-  // The last reading stays up until the next corner, so there is time to read it.
+  // On a small screen the last reading stays up until the next corner, so there is time to read it.
   const light=()=>{
     const n=pointed<0?near:pointed;
     if(n===lit)return;
@@ -27,17 +27,13 @@ if(lap){
   // The reading must not change under someone about to press its link.
   for(const[name,on]of[['pointerenter',true],['pointerleave',false],['focusin',true],['focusout',false]])now.addEventListener(name,()=>{held=on});
 
-  const car=id('car'),button=id('drive'),line=(a,b)=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');id('driven').append(l);join(l,a,b);return l};
-  const join=(l,a,b)=>{['x1','y1','x2','y2'].forEach((k,i)=>l.setAttribute(k,(i<2?a:b)[i%2]));l.classList.toggle('braking',a[3]>0)};
-  const steps=drive.slice(1).map((b,i)=>line(drive[i],b)),tip=line(drive[0],drive[0]);
-  let done=0,told=-1,last=0,frame=0,seen=true,playing=!still;
-  const paint=n=>{for(;done<n;done++)steps[done].classList.add('done');while(done>n)steps[--done].classList.remove('done')};
+  const car=id('car'),button=id('drive');
+  let told=-1,last=0,frame=0,seen=true,playing=!still;
   const draw=()=>{
-    const f=Math.min(t/every,steps.length-.001),i=Math.floor(f),a=drive[i],b=drive[i+1],here=[0,1,2].map(k=>a[k]+(f-i)*(b[k]-a[k]));
-    car.setAttribute('cx',here[0]);car.setAttribute('cy',here[1]);
-    paint(i);join(tip,a,here);
+    const f=Math.min(t/every,drive.length-1.001),i=Math.floor(f),a=drive[i],b=drive[i+1],x=b[0]-a[0],y=b[1]-a[1];
+    car.setAttribute('transform',`translate(${a[0]+(f-i)*x} ${a[1]+(f-i)*y}) rotate(${Math.atan2(y,x)*180/Math.PI})`);
     if(Math.abs(t-told)>.08){
-      told=t;id('speed').textContent=`${Math.round(here[2])} km/h`;id('clock').textContent=`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
+      told=t;
       near=turns.reduce((best,at,n)=>Math.abs(at-t)<Math.abs(turns[best]-t)?n:best,0);
       if(near>=rows.length||Math.abs(turns[near]-t)>NEAR)near=-1;
       light();
@@ -50,7 +46,6 @@ if(lap){
   new IntersectionObserver(([e])=>{seen=e.isIntersecting;run()}).observe(lap); // rest while it is off the screen
   button.hidden=false;
   draw();label();
-  if(still)paint(steps.length); // the whole lap, already driven
 }
 
 // A link to a piece of work under way opens it.
