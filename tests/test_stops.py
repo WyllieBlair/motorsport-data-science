@@ -16,7 +16,7 @@ needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node
 
 @needs_node
 def test_engine():
-    tests = ROOT / "projects" / "07-strategy-simulator" / "stops.test.mjs"
+    tests = ROOT / "projects" / "23-control-room" / "simulator" / "stops.test.mjs"
     run = subprocess.run(["node", "--test", str(tests)], capture_output=True, text=True, check=False)
     assert run.returncode == 0, run.stdout + run.stderr
 

@@ -9,6 +9,7 @@ Usage: python scripts/phone_charts.py [--download]
 
 import argparse
 import importlib.util
+import re
 import sys
 import textwrap
 from pathlib import Path
@@ -80,7 +81,7 @@ def project(folder: str, script: str = "run.py"):
     """A project's script as a module, and a reader for its saved results."""
     path = PROJECTS / folder / script
     sys.path.insert(0, str(path.parent))
-    spec = importlib.util.spec_from_file_location(f"{script[:-3]}_{folder[:2]}", path)
+    spec = importlib.util.spec_from_file_location(f"{script[:-3]}_{re.sub(r'[^a-z0-9]', '_', folder)}", path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
@@ -91,21 +92,21 @@ def from_results() -> None:
     run, read = project("01-results-database")
     run.plot(read("1-titles-changed-by-dropped-scores"), run.SITE_FIGURE)
 
-    run, read = project("02-race-pace")
+    run, read = project("04-tyres-and-race-pace/race-pace")
     races = read("races")
     races = races[races["Excluded"].isna()]
     run.plot_overview(races, run.ASSETS / "race-pace.png")
     run.plot_winners(races[races["Year"] == races["Year"].max()], run.ASSETS / "race-pace-latest.png")
     run.plot_seasons(read("season"), run.ASSETS / "race-pace-season.png")
 
-    run, read = project("03-qualifying-telemetry")
+    run, read = project("21-comparing-laps/qualifying")
     shares, sources, strong = read("shares"), read("sources"), read("strengths")
     run.plot_shares(shares[shares["Year"].astype(str) == "All"], run.ASSETS / "qualifying-telemetry-season.png")
     run.plot_habits(sources[sources["Of"] == "Where time is gained"],
                     strong[strong["Holds"]].sort_values("Gain", ascending=False),
                     run.ASSETS / "qualifying-telemetry-habits.png")
 
-    run, read = project("04-tyre-degradation")
+    run, read = project("04-tyres-and-race-pace/tyre-wear")
     races = read("races")
     run.plot(read("circuits", index_col="Circuit"), races[races["Excluded"].isna()], run.SITE_FIGURE)
     run.plot_late(read("late-drop"), run.DROP_FIGURE)
@@ -113,37 +114,37 @@ def from_results() -> None:
     run, read = project("05-driver-vs-car")
     run.plot(read("drivers"), run.SITE_FIGURE)
 
-    run, read = project("06-undercut-analysis")
+    run, read = project("23-control-room/undercut")
     known = read("exchanges")
     known["Needed"] = known["GapBefore"] + known["Penalty"] - known["RivalPenalty"]
     model = run.fit_model(known[known["Year"].isin(run.FIT)])
     run.plot_gain(known, model, run.ASSETS / "undercut-gain.png")
     run.plot_success(run.by_gap(known, model), run.ASSETS / "undercut-success.png")
 
-    run, read = project("09-lap-time-simulation")
+    run, read = project("09-what-makes-a-lap-fast/lap-time-simulation")
     table = read("sensitivity")
     run.plot_wing(table, run.ASSETS / "lap-time-simulation.png")
     run.LABELS = {name: label.replace("downforce", "down-\nforce").replace(" ", "\n") for name, label in run.LABELS.items()}
     run.plot_sensitivity(table, run.ASSETS / "lap-time-sensitivity.png")
     run.plot_grip(read("grip"), run.ASSETS / "lap-time-grip.png")
 
-    run, read = project("10-racing-line")
+    run, read = project("09-what-makes-a-lap-fast/racing-line")
     run.plot_losses(read("lines"), run.ASSETS / "racing-line-losses.png")
-    cars, read = project("10-racing-line", "compare_cars.py")
+    cars, read = project("09-what-makes-a-lap-fast/racing-line", "compare_cars.py")
     cars.plot(read("cars"), cars.ASSETS / "racing-line-cars.png")
 
     run, read = project("11-sensor-anomaly-detection")
     caught = read("detection")
     run.plot(caught[caught["Version"] == run.CHOSEN], run.SITE_FIGURE)
 
-    run, read = project("12-endurance-strategy")
+    run, read = project("23-control-room/endurance")
     run.plot(read("plans"), run.SITE_FIGURE)
 
     run, read = project("15-supercars-parity")
     run.plot(read("seasons"), run.SITE_FIGURE)
     run.plot_grid(read("cars-on-the-grid"), run.GRID_FIGURE)
 
-    run, read = project("19-car-dynamics")
+    run, read = project("09-what-makes-a-lap-fast/car-dynamics")
     circuits = read("circuits", index_col="Circuit")
     run.plot_limits(circuits)
     run.plot_speed(read("forces-by-speed", index_col="Speed"))
@@ -154,7 +155,7 @@ def from_results() -> None:
     scores = scores[scores["Season"] == "Both"].set_index("Method")
     run.plot_scores(scores, scores["StopRate"].iloc[0])
 
-    run, read = project("22-handling-balance")
+    run, read = project("18-my-own-driving/handling-balance")
     run.plot_corners(read("extra-steering", index_col=["Corner", "Session"]), run.ASSETS / "handling-balance.png")
 
     run, read = project("32-vulnerability-priority")
@@ -172,12 +173,12 @@ def from_results() -> None:
 
 
 def from_downloads() -> None:
-    run, _ = project("03-qualifying-telemetry")
+    run, _ = project("21-comparing-laps/qualifying")
     session, rows = run.tm.load_session(2024, "Monza")
     run.plot_example(session, next(r for r in rows if r["Kind"] == "Front two"), "Monza", 2024,
                      run.ASSETS / "qualifying-telemetry.png", narrow=True)
 
-    run, read = project("10-racing-line")
+    run, read = project("09-what-makes-a-lap-fast/racing-line")
     years = pd.read_csv(run.CAR / "validation.csv", index_col="Circuit")["Year"]
     car = run.Car(**read("car", index_col="Property")["Value"])
     circuit = run.carfit.load("Hungaroring", years["Hungaroring"])

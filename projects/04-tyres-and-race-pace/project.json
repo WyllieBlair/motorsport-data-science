@@ -1,0 +1,22 @@
+{
+  "title": "Tyres and race pace",
+  "order": 5,
+  "stage": "The race",
+  "replaces": {
+    "tyre-degradation": "how-fast-do-tyres-wear",
+    "race-pace": "who-was-really-quickest"
+  },
+  "row": {
+    "figure": "44 of 74",
+    "measure": "races won by the car with the best pace, once tyres, fuel and traffic are taken out",
+    "basis": "Dry races, 2023 to 2026"
+  },
+  "question": "How fast do tyres wear, and who was really quickest once that is taken out?",
+  "plain": "Tyres get slower as they age, while the car gets quicker as it burns fuel, and the two hide each other in the lap times. I separated them to see how fast tyres wear. Taking both out also shows how fast each driver really was, and the winner was not always the quickest.",
+  "status": "First results",
+  "finding": "Tyres get about 0.05 to 0.06 seconds slower with every lap they age, and the circuit matters far more than the type of tyre. With tyres, fuel and traffic taken out, the winner had the best pace in 44 of 74 dry races, and most were too close to call.",
+  "image": "assets/race-pace.png",
+  "alt": "The winner's pace against the quickest other driver in 74 races, one row per season. In 2023 the winner was quickest in 15 of 17 races, in 2024 in seven of 19, in 2025 in 12 of 20 and in 2026 in 10 of 18.",
+  "demo": "tyre-fit/",
+  "terms": ["Tyre compound", "Tyre degradation", "Stint", "Clean lap", "Pace", "Safety car", "95% interval", "Regression", "Rank correlation"]
+}

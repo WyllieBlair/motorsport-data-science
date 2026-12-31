@@ -24,7 +24,7 @@ from racelab.results_db import DATABASE, build
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "driver-vs-car.png"
-OTHER_PACE = HERE.parent / "02-race-pace" / "results" / "pace.csv"
+OTHER_PACE = HERE.parent / "04-tyres-and-race-pace" / "race-pace" / "results" / "pace.csv"
 INK, MUTED, DARK, RED = "#111111", "#666666", "#404040", "#ed2024"
 FIRST, LAST = 2006, 2026  # knockout qualifying began in 2006
 FIRST_TEST = 2012

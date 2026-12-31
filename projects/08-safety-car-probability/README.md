@@ -62,7 +62,7 @@ It still makes little difference to a prediction. Only 23 of the 251 safety cars
 
 ## Next steps
 
-Use a rain forecast and the type of circuit, such as street or permanent, which could say more than a circuit's own record. The [strategy simulator](../07-strategy-simulator) does not use a separate chance for lap 1 yet, and could.
+Use a rain forecast and the type of circuit, such as street or permanent, which could say more than a circuit's own record. The [strategy simulator](../23-control-room/README.md#which-plan-should-we-start-with) does not use a separate chance for lap 1 yet, and could.
 
 ## Reproduce it
 

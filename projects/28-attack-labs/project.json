@@ -1,0 +1,21 @@
+{
+  "title": "Attack labs",
+  "side": "security",
+  "order": 4,
+  "replaces": {
+    "juice-shop-lab": "one-application-eight-flaws",
+    "network-lab": "a-whole-network-one-chain"
+  },
+  "question": "How far can an attacker get on small, ordinary mistakes, and what stops them?",
+  "status": "First results",
+  "plain": "I attacked two practice targets on my own machine: an online shop built to be insecure, and a small fake company I made. The shop shows common mistakes one at a time. In the company, I joined five of them into a full break-in, then fixed them and ran the same attack again to prove it no longer works.",
+  "finding": "In a company network I built, 5 weak settings took an outside attacker from the login page to the whole customer list. After the fixes, the same attack was stopped at the first step. In a practice shop, I exploited similar mistakes one at a time and wrote up the fixes.",
+  "row": {
+    "figure": "5",
+    "measure": "weak settings were enough to get from the web login to the customer list",
+    "basis": "A two-server company network, built and attacked in local containers"
+  },
+  "image": "assets/juice-shop.png",
+  "alt": "The Juice Shop score board after the lab: 9 of 172 challenges solved, one of them for finding the score board itself.",
+  "terms": ["SQL injection", "Cross-site scripting", "JSON Web Token", "Hash", "Poison null byte", "Password reuse", "Lateral movement", "Privilege escalation", "SUID", "Network segmentation"]
+}

@@ -1,4 +1,4 @@
-# Strategy control room
+# Race strategy control room
 
 **Question:** could you have run the race better than the team did?
 
@@ -6,30 +6,38 @@
 
 ![The control room during the 2025 Japanese Grand Prix](../../docs/assets/control-room.png)
 
-[Take over a race](../../docs/control-room/index.html).
+[Take over a race](../../docs/control-room/index.html), [replay one from the pit wall](../../docs/pit-wall/index.html), [compare plans before the start](../../docs/simulator/index.html) or [weigh one stop against two](../../docs/stops/index.html).
 
 ## Why it matters
 
-This is the job of a race strategist in one screen: decide with incomplete information, keep checking the model against what the tyres are doing, then explain the decision afterwards. It joins up the separate strategy projects on this site and adds the parts they were missing, which are learning during the race and a debrief at the end.
+A race strategist makes the same few decisions every weekend, with incomplete information: how many stops to plan, when to make them, whether to go before a rival, and what to do when the safety car comes out. Each one is small enough to measure. Together they decide a race.
 
-## What you can do
+## Results
 
-1. **Take over** any car that finished on the lead lap of a dry 2025 or 2026 Grand Prix, from lap 3.
-2. **Decide** each lap: stay out, or stop for softs, mediums or hards. "Run to the next decision" skips ahead until the flag changes, a car close by stops or the model starts to want a stop, for ten laps at most.
-3. **Compare** at the flag: your stints against the team's, the gap between the two races lap by lap, and what each of your calls was expected to cost. The debrief can be downloaded.
+I took the job one question at a time and tested each answer on real races where I could.
 
-## How it works
+| Decision | What I found | Tested on |
+|---|---|---|
+| How will the race end from here? | 1.4 places out on average, against 1.8 for the running order | 40 dry races, 2025 and 2026 |
+| Where would a stop put the car? | 1.02 places out, against 2.2 for assuming the usual drop | 896 green flag stops, 2025 and 2026 |
+| What is stopping before a rival worth? | About 1.0 second, plus 1.3 for each further lap the rival waits | 220 exchanges, 2025 and 2026 |
+| How many stops should we plan? | The usual number in 27 of 40 races, against 23 for copying the last race there | 40 dry races, 2025 and 2026 |
+| When should a 24-hour car stop under caution? | Once 30% of the fuel is used, which saves about 4 minutes | 1,000 simulated races, no real ones |
+
+The pieces feed each other. The value of an undercut goes into the pit wall's forecasts. The control room then takes its running order, gaps and cost of a stop from the pit wall and its overtaking from the simulator, and adds a tyre model that learns during the race.
+
+**The clearest lesson is where a model stops helping.** Early in a race the control room beats the running order easily. With a quarter of the race left, counting who still has to stop does about as well.
+
+## Making the calls during a race
+
+You take over any car that finished on the lead lap of a dry 2025 or 2026 Grand Prix, from lap 3. Each lap you stay out or stop for softs, mediums or hards. At the flag, the debrief compares your stints with the team's and shows what each call was expected to cost.
 
 1. **Live tyre model.** A Bayesian regression explains every clean lap so far by fuel, tyre type, tyre age, driver and running close behind another car. It starts from what 2023 and 2024 showed about the circuit, then moves as laps come in. It also says how unsure it is.
-2. **Rivals.** Each rival is given likely plans from the same tyre model, with random differences in the number and timing of stops.
-3. **The rest of the race.** Each simulated race draws one possible truth about tyres and pace, then runs the field lap by lap with overtaking, safety cars and retirements. Every option meets the same luck, so the differences come from the plan.
-4. **Your car.** Until your calls differ from the team's, you are in the real race. After that a stand-in takes over. Each lap is the driver's real lap with the difference in tyres added or removed, so a quick or poor lap stays quick or poor. Laps when the real car stopped come from the model.
+2. **Rivals.** Each is given likely plans from the same tyre model, with random differences in the number and timing of stops.
+3. **The rest of the race.** Each simulated race draws one possible truth about tyres and pace, then runs the field lap by lap with overtaking, safety cars and retirements. Every option meets the same luck.
+4. **Your car.** Until your calls differ from the team's, you are in the real race. After that a stand-in drives: each lap is the driver's real one with the difference in tyres added or removed.
 
-Advice only uses laps finished by that point. A test changes the rest of the race and checks that the advice stays the same.
-
-## How good are the forecasts?
-
-Everything was learned from 36 dry races in 2023 and 2024. Each car was forecast a quarter, half and three quarters of the way through 40 dry races in 2025 and 2026. The table shows the average number of places out.
+Average number of places out, for forecasts made at three points of each race:
 
 | Point in the race | Control room | Running order | Running order, with stops still owed | Without learning during the race | In the 80% range |
 |---|---|---|---|---|---|
@@ -38,59 +46,150 @@ Everything was learned from 36 dry races in 2023 and 2024. Each car was forecast
 | Three quarters through | 0.99 | 1.13 | 1.03 | 1.14 | 85% |
 | All | 1.36 | 1.78 | 1.72 | 1.54 | 85% |
 
-- **It helps most early on.** Over a whole race it beat the running order in 36 of 40 races, by 0.41 places a car (95% interval 0.31 to 0.53).
-- **Late in the race it adds almost nothing.** With a quarter of the race left, counting who still has to stop does about as well.
-- **Learning during the race matters.** Ignoring the race's own laps made forecasts 0.18 places worse.
-- **Its chances mean what they say, roughly.** Cars given a 70% to 90% chance of a podium got one 83% of the time.
+- **It beat the running order in 36 of 40 races,** by 0.41 places a car (95% interval 0.31 to 0.53).
+- **Its chances roughly mean what they say.** Cars given a 70% to 90% chance of a podium got one 83% of the time.
 - **It expects too many stops,** 0.80 more a car against 0.71 in reality.
+- **The stand-in is believable.** Given the team's own stops in 451 real drives, its finish time was typically 3.7 seconds out, and its place was within one in 71%. That is a kind test, because most of its laps are real ones.
+- **It often agrees with the teams.** Before 508 real green flag stops, the team's choice was within a quarter of a place of the model's best option 60% of the time. That doesn't show who was right.
 
-The other strategy projects had already used these seasons, and this one reuses their pit stop costs and overtaking measure, both learned from earlier seasons. So the races are new to this model but not to me.
+[Full notes and code](live-race).
 
-**One change came after the first test,** to the longest stint the model may plan. It moved the error from 1.39 to 1.36 places on the test races and from 1.41 to 1.42 on the earlier ones, so treat it as a repair rather than a proven gain. The reason is under [Problems I ran into](#problems-i-ran-into).
+## Where would a stop put the car?
 
-## How good is the stand-in?
+This is the question a strategist asks most. The [pit wall dashboard](../../docs/pit-wall/index.html) answers it for any driver on any lap of a 2025 or 2026 race.
 
-I gave the stand-in the team's own stops in 451 real drives and compared it with what happened. Its finish time was typically 3.7 seconds out, with no lean either way. It took the same place in 51% of drives, and was within one in 71%.
+![The dashboard on lap 18 of the 2025 Japanese Grand Prix](../../docs/assets/pit-wall.png)
 
-That is a kind test, because most of its laps are real laps. A plan very different from the team's will be less certain.
+It rebuilds the order and gaps from line crossing times, works out what a stop costs in this race, gives each rival a chance of stopping on the same lap, then counts the cars likely to be in front. It also shows the undercut chance, traffic, penalties still to serve and the same stop under a safety car.
 
-## Does it agree with the teams?
+| Stops | Number | Forecast, places out | Usual drop, places out | Within one place | In the 80% range |
+|---|---|---|---|---|---|
+| Green flag, 2025 | 505 | 1.12 | 2.55 | 78% | 80% |
+| Green flag, 2026 | 391 | 0.88 | 1.78 | 84% | 83% |
+| Green flag, a lap or more down | 90 | 0.52 | 1.21 | 94% | 88% |
+| Safety car | 99 | 1.41 | 1.97 | 66% | 70% |
+| Virtual safety car | 99 | 1.03 | 2.04 | 78% | 84% |
 
-Before 508 real green flag stops, the team's choice was within a quarter of a place of the model's best option 60% of the time. This doesn't show who was right. Teams know about damage, tyre temperatures and rivals' radio messages, and the model doesn't.
+Safety cars are the weak spot. Teams tend to stop together or not at all, and the model treats each one separately.
+
+[Full notes and code](pit-wall).
+
+## What is stopping first worth?
+
+Passing on track is hard, so teams try to pass in the pits. A car on fresh tyres can gain enough while its rival stays out to be in front once both have stopped. This is an undercut.
+
+![Seconds gained by stopping first, against the laps the rival waited](../../docs/assets/undercut-gain.png)
+
+The chance that the car behind comes out ahead, from 2023 and 2024 races:
+
+| Gap before the stop | Before the rival answers | If it answers 1 lap later | 2 laps later | 3 laps later |
+|---|---|---|---|---|
+| 0.5 s | 85% | 75% | 84% | 90% |
+| 1.0 s | 75% | 62% | 73% | 83% |
+| 2.0 s | 46% | 32% | 45% | 58% |
+| 3.0 s | 19% | 12% | 19% | 29% |
+
+The first column is what a team can know when it decides. Just over half of rivals answered on the next lap. Staying out longer than the rival did not pay on average.
+
+On 2025 and 2026 races the model had not seen, its error in the seconds gained was 2.33, against 2.87 for one average per circuit. For whether an undercut worked, its Brier score was 0.179 once the rival's answer was known and 0.201 before, against 0.248 for always giving the past success rate. Lower is better.
+
+![How often undercuts worked, against the model's chance, by gap](../../docs/assets/undercut-success.png)
+
+[Full notes and code](undercut).
+
+## Which plan should we start with?
+
+The [strategy simulator](../../docs/simulator/index.html) runs the whole field lap by lap, 1,000 times for each pit plan, to show the range of finishing places a plan leads to.
+
+![Three pit plans compared for one driver](../../docs/assets/strategy-simulator.png)
+
+What helped most was not a better tyre or overtaking model, but knowing who is quick. Qualifying is one lap on low fuel, so I added each driver's race pace from earlier that season. Average places out, among the cars that finished:
+
+| Version | 22 new races | 18 races at the usual circuits | Usual number of stops, all 40 |
+|---|---|---|---|
+| Qualifying only | 2.46 | 1.93 | 27 |
+| **With recent form** | **2.25** | **1.75** | **27** |
+| Form and measured overtaking | 2.21 | 1.77 | 29 |
+| Starting grid | 2.41 | 1.95 | |
+| Same stops as the last race there | | | 23 |
+
+- **It beats the grid only slightly.** The gain was 0.16 places on the new races, but the interval (-0.03 to 0.34) includes no gain. Over all 40 it was 0.17 (0.04 to 0.31).
+- **Practice did not help.** Long runs in practice got no weight in the best mix, in any of three seasons. Teams don't say how much fuel they carry.
+- **Neither did a late drop in tyre grip.** Measured overtaking made things worse until recent form was added, and still adds nothing clear.
+
+**One stop or two?** A [second page](../../docs/stops/index.html) lets you set the tyre wear, the lap and the gaps around you. As a yes or no answer it barely beats always saying one stop: 25 right against 24, over 39 races. What it adds is how sure to be. When it gave two stops under a 20% chance, 10 of 12 races were one-stops.
+
+[Full notes and code](simulator).
+
+## What if the race lasts 24 hours?
+
+In endurance racing the big question is what to do when the field slows behind the safety car. A stop then costs less, but going too early wastes a stop and waiting too long wastes the caution.
+
+![Seconds saved over 24 hours, by how much fuel is used before a caution stop](../../docs/assets/endurance-strategy.png)
+
+I modelled a top-class car at the Rolex 24 at Daytona and used dynamic programming to find the best possible policy. Then I looked for a rule a person could use:
+
+| Plan | Seconds saved | Stops | Stops under caution |
+|---|---|---|---|
+| Best possible policy | 268 | 27.8 | 11.8 |
+| Caution stop from 30% used | 262 | 28.1 | 12.1 |
+| Caution stop from 50% used | 245 | 25.7 | 8.9 |
+| Caution stop from 80% used | 131 | 23.6 | 4.2 |
+| Ignore cautions | 0 | 23.1 | 1.2 |
+
+Changing the assumptions one at a time, the best share of fuel stayed between 20% and 50%. The saving moved much more, from 130 to 383 seconds. Short fills added only about 4 seconds.
+
+**Drivers.** A fixed rota of four stints in a row fits the limit of four hours in six on paper, but broke it in 31% of simulated races.
+
+This part has not been checked against real races. IMSA's terms restrict using its timing data, so it rests on published summary figures and some assumed costs.
+
+[Full notes, inputs and code](endurance).
 
 ## How I built it
 
-1. **Start from the job.** A race strategist decides during the race, keeps watch on rivals and explains the calls afterwards. The page was planned around those three things.
-2. **Build on what was tested.** The order, gaps and cost of a stop come from the pit wall dashboard. Overtaking and pit costs come from earlier projects too. New here are the tyre model that learns, the stand-in car and the debrief.
-3. **Choose a model that can learn in the browser.** A Bayesian regression can be refitted after every lap in a moment, and it says how unsure it is. That doubt then feeds the simulated races.
-4. **One engine, two uses.** The page and the test over 40 races run the same file.
-5. **Test the parts.** The tests check that the model finds a known wear rate, that heavier wear asks for more stops, and that copying the team's calls gives back the real race.
+1. **One decision at a time.** Each question above was its own project first, with its own test. The control room came last and joins them.
+2. **One engine, two uses.** The browser and the backtest run the same file, so the version I tested is the version you see.
+3. **Give every plan the same luck.** Plans meet the same safety cars and retirements, so the difference between two of them comes from the plans.
+4. **Guard against hindsight.** A replay can easily peek at the future. Tests rewrite the rest of the race and check that the advice stays the same.
+5. **Test on later seasons.** Settings came from 2023 and 2024, then were tried on 2025 and 2026. Several parts reused those later races, so they are new to each model but not to me.
 
 ## Problems I ran into
 
+### The upgrades made the simulator worse
+
+A late drop in tyre grip and measured overtaking were meant to make it more realistic. On ten 2025 races, the version with both was 2.27 places out, against 2.09 without. The cars were in the wrong order of speed, so easier passing just moved them to the wrong places faster. Adding each driver's recent race pace fixed the cause.
+
+### It assumed nobody else would stop
+
+The first pit wall moved one car and held the rest still. When rivals stopped on the same lap, the real place was 1.3 better than forecast on average. Each rival now has its own chance of stopping.
+
+### Stops that were not stops
+
+The timing source records a trip through the pit lane as a stop even when the car keeps its tyres. In Montreal in 2025 and Baku in 2026, the whole field was sent through behind a safety car. Leaving those out moved the pit wall's error from 0.99 to 1.02 places. It is a slightly worse score, and the right one.
+
+### The undercut model was too hopeful about big gaps
+
+It worked out the chance of success from the average gain and its scatter. For gaps over two seconds it said 37%, when only 24% worked. I replaced it with a model fitted directly to whether each attempt worked.
+
 ### The stand-in car got stuck
 
-Once you make a different call, a stand-in has to drive your race. In the first version it could pass only if it was quicker by a fixed amount, so it sat behind slower cars and finished about 5 seconds too slow. A real driver gets a chance every lap. I now add up those chances lap by lap, and the car goes past once it would more likely than not have managed it. The typical error is 3.7 seconds, with no lean either way.
+At first it could pass only if it was quicker by a fixed amount, so it sat behind slower cars and finished about 5 seconds too slow. I now add up the chance of passing lap by lap. The typical error is 3.7 seconds, with no lean either way.
 
 ### It ruled out what teams really did
 
-The model may not plan a stint longer than anyone has managed. At some circuits the longest stint in 2023 and 2024 was short, so one-stop plans were banned. I noticed when it would not consider one at Suzuka in 2025. The limit is now a long stint anywhere, if that is longer.
+The model may not plan a stint longer than anyone has managed. At some circuits the longest stint in 2023 and 2024 was short, so one-stop plans were banned. I noticed when it would not consider one at Suzuka in 2025. I fixed that after the first test. It moved the error from 1.39 to 1.36 places, so treat it as a repair rather than a proven gain.
 
-### Closing a leak from the future
-
-The dashboard code I built on worked out the usual lap time from the whole race. There it mainly helps tell which cars are still running, but advice on lap 10 must not know about lap 50. Here it is worked out from the laps finished so far, and a test changes the rest of the race to check that the advice stays the same.
-
-### Late in the race it adds little
-
-A complicated model should beat a simple count everywhere. This one does not. With a quarter of the race left, counting who still has to stop does about as well. I left that comparison in the table, because it shows where the model is worth using.
+The notes for each part list the rest.
 
 ## Limits
 
 - **Rivals don't react to you.** They drive the race they really drove. A real rival would answer your stop.
-- **Tyre wear is a straight line.** The [tyre project](../04-tyre-degradation) looked for a sudden late drop and found no clear gain from adding one.
-- **Every new set is treated as fresh,** and all three types as available. The data doesn't show which sets a team had left.
-- **Dry races only,** and only for cars that finished on the lead lap.
+- **Dry races only.** Weather, red flags and team orders are left out.
+- **Tyre wear is a straight line,** and every new set is treated as fresh. The data doesn't show which sets a team had left.
 - **Safety cars are an average chance,** the same at every circuit.
+- **Teams choose when to stop,** so the undercut results are not a fair sample. One exchange is typically 1.6 seconds away from the prediction.
+- **It replays past races.** OpenF1 closes free access while a session is running.
+- **Nobody has tested the screens with users,** so nothing here shows that they help anyone decide.
 
 ## Next steps
 
@@ -100,11 +199,16 @@ A complicated model should beat a simple count everywhere. This one does not. Wi
 
 ## Reproduce it
 
-Install the repo as described in the [main README](../../README.md). You also need [Node](https://nodejs.org) 22 or later. From this folder:
+Install the repo as described in the [main README](../../README.md). You also need [Node](https://nodejs.org) 22 or later. Then, from this folder:
 
 ```bash
-python ../14-pit-wall-dashboard/fetch.py
-node run.mjs
+python pit-wall/fetch.py       # four seasons, about 20 minutes the first time
+python undercut/run.py
+node pit-wall/run.mjs
+python simulator/run.py        # about 15 minutes
+python simulator/stops_model.py
+python endurance/run.py        # downloads nothing
+node live-race/run.mjs
 ```
 
-The download takes about 20 minutes the first time and the test takes about 30 seconds. The page and the test share [`docs/control-room/engine.js`](../../docs/control-room/engine.js). Every forecast is in [`results/forecasts.csv`](results/forecasts.csv).
+Each part's notes explain its options and list its result files. Timing data comes from [OpenF1](https://openf1.org).
