@@ -143,6 +143,13 @@ Requesting pages quickly got them refused. The reader now fetches them slowly, w
 
 Compare lap times instead of finishing places, which would show much smaller gaps. That is not possible yet: Supercars' [website terms](https://www.supercars.com/supercars-digital-properties-terms-of-use-and-conditions) allow copying for personal use only, and no openly licensed timing was found. It would need Supercars' permission.
 
+## Sources
+
+- Wikipedia, [Supercars Championship](https://en.wikipedia.org/wiki/Supercars_Championship) season pages: finishing places, teams and makes.
+- Motorsport.com, [2019 cuts to the Mustang](https://au.motorsport.com/v8supercars/news/supercars-mustang-parity-aero-changes/4374335/), and Speedcafe, [2023 changes](https://speedcafe.com/supercars-announces-mustang-aero-changes-after-parity-review/).
+- Supercars, [Triple Eight's move to Ford for 2026](https://supercars.com/news/triple-eight-ford-supercars-2026-partnership-red-bull-ampol-gen3-deal-news).
+- Speedcafe, [how parity reviews work](https://speedcafe.com/supercars-news-2025-new-parity-review-system-update-explained-2026-ford-mustang-chevrolet-camaro-toyota-supra/).
+
 ## Reproduce it
 
 Install the repo as described in the [main README](../../README.md), then from this folder:

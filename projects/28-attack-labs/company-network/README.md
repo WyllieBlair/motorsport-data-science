@@ -4,13 +4,13 @@ _The full notes for one part of [Attack labs](../README.md)._
 
 **Question:** could one SQL injection bug end with the whole customer list stolen?
 
-**Answer:** yes. I built a small company network, broke into it, then fixed it and attacked it again. In the original build, 5 ordinary misconfigurations chained together — a SQL injection bug, md5 password hashes, a reused password, a flat path to the internal server, and a SUID interpreter — to carry an outside attacker from a public login box all the way to the customer database (8 customer records, worth £324,000 a year in the fictional data). After the fixes, the same scripted attack was stopped at the very first step.
+**Answer:** yes. I built a small company network, broke into it, then fixed it and attacked it again. In the original build, 5 ordinary misconfigurations chained together — a SQL injection bug, md5 password hashes, two reused passwords, and a SUID interpreter — to carry an outside attacker from a public login box all the way to the customer database (8 customer records, worth £324,000 a year in the fictional data). After the fixes, the same scripted attack was stopped at the very first step.
 
 Everything runs in isolated local containers. No attack traffic leaves the lab, and no real company, person or system is involved. The company, "Apex Pit Systems", and all of its staff and customers are invented.
 
 ## Why it matters
 
-Real breaches are rarely one clever exploit. They are a chain of small, dull mistakes, each of which looks survivable on its own: a login that trusts user input, passwords stored with a weak hash, one person reusing a password, a server that is a little too reachable, a file with the wrong permissions. This lab builds exactly that kind of network, walks the chain end to end, and then shows that fixing each link turns a full breach into a dead end. It is the clearest way I know to show an employer that I understand how attacks actually work and, more importantly, how to stop them.
+A break-in is often a chain of small, dull mistakes, each of which looks survivable on its own: a login that trusts user input, passwords stored with a weak hash, one person reusing a password, a file with the wrong permissions. This lab builds exactly that kind of network, walks the chain end to end, and then shows that fixing each link turns a full breach into a dead end.
 
 ## The network
 
@@ -75,7 +75,7 @@ I fixed each link in the chain. The `hardened` build applies all of them (it is 
 | # | Weakness | Fix |
 |---|---|---|
 | 1 | SQL injection in the login and search | Parameterised queries (the user's text can never be SQL) |
-| 2 | md5 password hashes | Salted, slow PBKDF2 hashes |
+| 2 | md5 password hashes | Slow PBKDF2 hashes (600,000 rounds), each with its own random salt |
 | 3 | Admin's web password reused for SSH | A unique, strong SSH password |
 | 4 | Engineer's web password reused on the intranet | A unique, strong SSH password |
 | 5 | SUID-root interpreter on the intranet | Removed |
@@ -109,7 +109,7 @@ The lab is plain Docker Compose. Each host is a small Python program, so the who
 - The SSH services use the `asyncssh` library rather than OpenSSH, only because the build environment cannot install system packages. They speak the real SSH protocol, and the weaknesses they carry — password authentication, password reuse, commands that drop to an unprivileged user who then finds a SUID escape — are exactly the ones a real server would have.
 - The **attacker** box carries a hand-written TCP port scanner (so the lab needs no `nmap`), `requests` for the web exploit, and `paramiko` for SSH. The whole chain is one script, `exploit.py`, which runs unchanged against both builds and reports how far it got.
 
-The libraries are pinned to current, patched versions. None of the lab's weaknesses come from an out-of-date dependency: they are all the deliberate, application-level mistakes above (the SQL injection, the weak hashing, the reused passwords, the flat path inward and the SUID interpreter).
+The libraries are pinned to current, patched versions. None of the lab's weaknesses come from an out-of-date dependency: they are all the deliberate, application-level mistakes above (the SQL injection, the weak hashing, the reused passwords and the SUID interpreter).
 
 ## Problems I ran into
 
@@ -124,6 +124,10 @@ The injected `UNION SELECT` shared the search query's `LIKE '%...%'`, so my firs
 ### The segmentation check crashed instead of reporting
 
 The step that proves the attacker cannot reach the intranet directly tried to open a socket to a host its network cannot even resolve, which raises a DNS error rather than a connection failure. I had to catch that case explicitly, otherwise the "this is working as intended" step looked like a bug.
+
+### My fixed passwords had a predictable salt
+
+The first hardened build used the username as the salt. That stops two people with the same password sharing a hash, but anyone who knows the usernames could prepare guesses in advance. Each password now has its own random salt, with the 600,000 rounds [OWASP recommends](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). I ran both builds again and got the same results.
 
 ## Limits
 

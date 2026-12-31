@@ -1,6 +1,7 @@
 {
   "control-room": {
     "project": "control-room",
+    "why": "Strategists decide with incomplete information. This shows what one stop is worth, and how unsure any forecast is.",
     "name": "Strategy control room",
     "section": "making-the-calls-during-a-race",
     "steps": [
@@ -8,11 +9,12 @@
       "Press \"Run to next decision\". When it pauses, choose to stop for tyres or stay out.",
       "At the flag, see whether you finished higher than the real team did."
     ],
-    "rule": "you must use at least two types of tyre, so plan at least one stop.",
+    "rule": "you must use at least two types of tyre, so plan at least one stop. Monte Carlo and Lusail in 2025 had stricter rules, which this page does not apply.",
     "words": ["Stint", "Tyre compound", "Tyre degradation", "Safety car", "Virtual safety car", "Undercut"]
   },
   "pit-wall": {
     "project": "control-room",
+    "why": "A stop is only as good as the gap you rejoin in, so a strategist needs this answer before every call.",
     "section": "where-would-a-stop-put-the-car",
     "name": "Pit wall dashboard",
     "steps": [
@@ -24,6 +26,7 @@
   },
   "simulator": {
     "project": "control-room",
+    "why": "Luck moves the result as well as the plan. Running each plan many times shows the spread, not only the average.",
     "section": "which-plan-should-we-start-with",
     "name": "Strategy simulator",
     "steps": [
@@ -35,6 +38,7 @@
   },
   "stops": {
     "project": "control-room",
+    "why": "A stop usually costs 20 to 30 seconds, so a second one pays only if fresh tyres win that time back.",
     "section": "which-plan-should-we-start-with",
     "name": "One stop or two",
     "steps": [
@@ -46,6 +50,7 @@
   },
   "lap-comparison": {
     "project": "comparing-laps",
+    "why": "A lap time says how fast a driver was. This shows where the time went, which is the first step to asking why.",
     "name": "Lap comparison",
     "section": "where-did-this-lap-lose-time",
     "steps": [
@@ -57,6 +62,7 @@
   },
   "racing-line": {
     "project": "what-makes-a-lap-fast",
+    "why": "A car with more downforce gains more by carrying speed, so copying another car's line can cost seconds a lap.",
     "section": "which-way-round",
     "name": "Racing line map",
     "steps": [
@@ -68,6 +74,7 @@
   },
   "car-dynamics": {
     "project": "what-makes-a-lap-fast",
+    "why": "Knowing the limit at each point tells an engineer which change to the car would help there.",
     "name": "Grip and force map",
     "section": "what-holds-the-car-back",
     "steps": [
@@ -79,6 +86,7 @@
   },
   "driver-swap": {
     "project": "driver-vs-car",
+    "why": "Results mix the driver with the car. Separating them suggests how far a better seat could move someone, though no real mid-season move has tested it.",
     "name": "Driver swap",
     "steps": [
       "Choose a driver, and the driver whose seat they take.",
@@ -89,6 +97,7 @@
   },
   "sensor-check": {
     "project": "sensor-anomaly-detection",
+    "why": "A wrong reading can mislead a team without anyone noticing, and too many false alarms teach people to ignore the real ones.",
     "name": "Sensor fault test",
     "steps": [
       "Choose how the speed sensor should go wrong, and when.",
@@ -99,6 +108,7 @@
   },
   "tyre-fit": {
     "project": "tyres-and-race-pace",
+    "why": "A team has to separate the two before it can say how long a set of tyres will last.",
     "name": "Tyre wear fit",
     "section": "how-fast-do-tyres-wear",
     "steps": [
@@ -110,6 +120,7 @@
   },
   "fool-the-car": {
     "project": "car-network-attacks",
+    "why": "These messages carry no proof of who sent them, so a car has to spot lies from how the messages behave.",
     "name": "CAN attack test",
     "steps": [
       "Choose the lie you want the car to believe.",
@@ -120,6 +131,7 @@
   },
   "patch-first": {
     "project": "vulnerability-priority",
+    "why": "Teams can fix only a few of the holes waiting, and the severity score alone is a weak guide to which will be attacked.",
     "name": "Patch priority test",
     "steps": [
       "Read the eight security holes. This is all anyone knew that morning.",
@@ -130,6 +142,7 @@
   },
   "ctf": {
     "project": "larkspur-ctf",
+    "why": "Each stage uses a kind of mistake that has broken real products, so solving it shows why the defence exists.",
     "name": "Larkspur challenge",
     "steps": [
       "Try the warm-up to see what a flag looks like.",
@@ -140,6 +153,7 @@
   },
   "operations-centre": {
     "project": "operations-centre",
+    "why": "Most alerts are harmless and time is short, so the skill is choosing what to read first.",
     "name": "Operations centre",
     "steps": ["Start a shift. Open an alert, read what happened and check it against the logs.", "Close it as a false alarm, or add it to your case and switch off what the attacker is using.", "End the shift to see what really happened, what you stopped and what you missed."],
     "rule": "your time is limited. Reading an alert takes 8 minutes, a call 10, switching something off 5 and a search 2.",
@@ -147,12 +161,14 @@
   },
   "honeypot": {
     "project": "honeypot",
+    "why": "What intruders type tells defenders which passwords, addresses and downloads to block.",
     "name": "Honeypot terminal",
     "steps": ["Try passwords until one works.", "Do what an attacker would. Use the buttons, or type your own commands.", "Leave, and read what the trap worked out about you."],
     "words": ["Honeypot", "SSH", "Shell"]
   },
   "phishing-check": {
     "project": "phishing-detector",
+    "why": "Seeing which words and links look wrong teaches you more than a score, and lets you disagree with it.",
     "name": "Phishing checker",
     "steps": [
       "Paste a message, or pick a made-up one.",

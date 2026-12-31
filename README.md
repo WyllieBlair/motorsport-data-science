@@ -67,13 +67,14 @@ Each project's page is made from its own folder, so projects can be worked on se
 - `side` set to `security` puts a project on the cyber security side. It then needs no `stage`, and `order` is its place in that side's list.
 - `replaces` keeps old links working when projects are combined. It lists each old page's name with the section of this page that took its place, and the build puts a redirect at the old address.
 - `archived` set to `true` takes a project off the site and keeps its folder. Links to it then go to GitHub.
-- `plain` is two to four sentences in everyday words, for someone who knows neither racing nor data science. It opens the project's page.
+- `card` is one or two sentences, up to about 150 characters, on what the project is. It is the summary on the homepages.
+- `plain` is two to four sentences in everyday words, for someone who knows neither racing nor data science. It opens the project's page as "What it does". The build then moves the README's "Why it matters" section above the answer, so every page starts in plain English and gets more technical as it goes. End the README with a short `## Sources` list.
 - `terms` lists words to explain at the top of the project's page. Their meanings are in `scripts/templates/glossary.json`.
 - `README.md` becomes the project's page. Start it with the title, a `**Question:**` line and an `**Answer:**` line, then use `##` sections. Include `How I built it` and `Problems I ran into`, using only problems that really happened. Relative links and images are adjusted for the site. `Why it matters`, `Results`, `Method` and `Limits` stay open on the page, with the first section of findings, and the others fold under their headings.
 
 The site is laid out like a forum: projects are grouped into boards, and each project page reads like a tutorial with the rest of its board beside it. The motorsport side has a short homepage and one page listing every project, `/projects/`. The cyber security side does both on `/security/`. Each homepage has a decision for the visitor to make. Its numbers come from a real run of the control room or the operations centre, and are written by hand in `home.html` and `security.html`, so check them again if either model changes.
 
-The About me section on the homepage comes from `scripts/templates/about.json`: `text` is a list of paragraphs and `linkedin` a profile address. The LinkedIn link appears once the address is filled in.
+The About me section on the homepage comes from `scripts/templates/about.json`: `intro` is the line under the heading of each homepage, `text` a list of paragraphs, `qualifications` a list and `linkedin` a profile address. Keep phone numbers, email addresses and the names of other people out of it. The LinkedIn link appears once the address is filled in.
 
 The Working on sections, one for each side of the site, come from `scripts/templates/working-on.json`. Each entry has a `title`, what it is `about`, its `stage` (`Idea`, `Planned`, `Building`, `Testing` or `Finished`), what is happening `now`, its end `goal` and, if it continues a project, that `project`'s folder.
 
@@ -87,7 +88,7 @@ python -m http.server -d docs
 
 The site is published with only the packages in `requirements-site.txt`, and each file must match its hash there. Keep scripts in their own files, because the pages block code written into them. A README may not contain scripts or pictures from other sites, and the build stops if one does.
 
-Each interactive page has its own folder in `docs/`. When you add one, describe how to use it in `scripts/templates/tools.json`. A second page for the same project also needs a `name` there. `section` is the part of the project's page that explains the tool. `build_site.py` writes the header, the link back to the list and those instructions into every interactive page, between the `header`, `crumb` and `help` comments. Commit the pages it changes.
+Each interactive page has its own folder in `docs/`. When you add one, describe how to use it in `scripts/templates/tools.json`, and say in `why` what it matters for. A second page for the same project also needs a `name` there. `section` is the part of the project's page that explains the tool. `build_site.py` writes the header, the link back to the list and those instructions into every interactive page, between the `header`, `crumb` and `help` comments. Commit the pages it changes.
 
 The links at the top right switch between motorsport and cyber security. The marker under the chosen side slides across, using the browser's own page transitions, so no script is needed. Both homepages are made from `scripts/templates/home.html`.
 

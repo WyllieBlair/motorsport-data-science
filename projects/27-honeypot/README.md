@@ -138,6 +138,11 @@ Correcting the rules after the first test got them to 87 of the same 88 kinds. O
 
 Put the honeypot on a rented server for a few weeks. The [setup steps](deploy/README.md) cover how to do that safely.
 
+## Sources
+
+- Sedlar and others, [CyberLab honeynet dataset](https://doi.org/10.5281/zenodo.3687527) (2020).
+- [AsyncSSH](https://asyncssh.readthedocs.io): the SSH library.
+
 ## Reproduce it
 
 Install the repo as described in the [main README](../../README.md), then from this folder:

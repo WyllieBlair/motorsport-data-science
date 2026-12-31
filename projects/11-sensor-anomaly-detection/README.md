@@ -12,19 +12,9 @@
 
 A failing sensor can end a race or hide a real fault. Too many false alarms are just as harmful, because engineers stop listening.
 
-## Method
+## Results
 
-1. **Use one sensor to check another.** In a given gear, road speed is a fixed multiple of engine speed. The multiples are learned from each car's opening laps, and a gear is only trusted once it has 200 good samples.
-2. **Watch for five signs:**
-    - Simple limits: an impossible jump in speed, or a reading that stays frozen.
-    - Engine check: a gap between speed and engine over a few seconds, a small lasting bias, or many scattered bad samples.
-3. **Allow for quirks in the data.** The gear is reported slightly late and the match breaks down under braking, so the check waits two samples and skips braking.
-4. **Use separate alarm levels for unusual running.** Slow laps, and moments just after a low gear, get their own levels. A reading that stays frozen is normal at the pit lane speed limit, but suspicious at racing speed.
-5. **Set the alarm levels** on 89 car races from twelve 2024 rounds, allowing each method the same number of false alarms: one per ten car races.
-
-Every check uses only the past, so it could run live.
-
-## How it was tested
+The engine check compares road speed with engine speed and gear. Simple limits look at the speed sensor alone.
 
 The telemetry is real. The faults are added by code, so the right answer is known. Five faults of each kind were added to each of 46 car races from six 2025 rounds (Sakhir, Suzuka, Miami, Spielberg, Monza and Singapore), giving 230 of each. Every choice was made on 2024 races before the 2025 ones were used.
 
@@ -67,6 +57,18 @@ Setting the levels on more races helped most, because a rare false alarm is only
 
 Not every false alarm is a mistake. On lap 64 in Austria in 2024 the alarm went off for both Max Verstappen and Lando Norris, on the lap they collided.
 
+## Method
+
+1. **Use one sensor to check another.** In a given gear, road speed is a fixed multiple of engine speed. The multiples are learned from each car's opening laps, and a gear is only trusted once it has 200 good samples.
+2. **Watch for five signs:**
+    - Simple limits: an impossible jump in speed, or a reading that stays frozen.
+    - Engine check: a gap between speed and engine over a few seconds, a small lasting bias, or many scattered bad samples.
+3. **Allow for quirks in the data.** The gear is reported slightly late and the match breaks down under braking, so the check waits two samples and skips braking.
+4. **Use separate alarm levels for unusual running.** Slow laps, and moments just after a low gear, get their own levels. A reading that stays frozen is normal at the pit lane speed limit, but suspicious at racing speed.
+5. **Set the alarm levels** on 89 car races from twelve 2024 rounds, allowing each method the same number of false alarms: one per ten car races.
+
+Every check uses only the past, so it could run live.
+
 ## How I built it
 
 1. **Find a second opinion.** One sensor alone cannot say that it reads 5% low. The engine can, because the gears tie its speed to the road speed.
@@ -107,6 +109,11 @@ With saved data the interactive page worked. On the live service it opened on a 
 ## Next steps
 
 Cover a second sensor, such as engine speed or throttle, so that the check can say which one has failed.
+
+## Sources
+
+- [OpenF1](https://openf1.org/docs): timing, tyres and car data, sampled about 3.7 times a second, from 2023 on.
+- [Sensor Fault Detection and Signal Restoration in Intelligent Vehicles](https://pmc.ncbi.nlm.nih.gov/articles/PMC6695637/) (2019): the wider problem of catching faulty sensors in cars.
 
 ## Reproduce it
 

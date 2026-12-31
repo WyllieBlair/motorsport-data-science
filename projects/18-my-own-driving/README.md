@@ -2,7 +2,7 @@
 
 **Question:** where do I lose time on a lap, and what is the car doing there?
 
-**Answer:** at Imola, mostly in a rushed Acque Minerali, the fifth corner, which cost 0.15 seconds on average. On my quickest laps I came off the throttle later there, touched the brake more lightly the first time and got back to full throttle sooner. The car has a pattern too: under braking its rear tyres slipped more than its front ones in 24 of 24 corner entries.
+**Answer:** at Imola, mostly in a rushed Acque Minerali, the fifth of the eight corners I split the lap into, which cost 0.15 seconds on average. On my quickest laps I came off the throttle later there, touched the brake more lightly the first time and got back to full throttle sooner. The car has a pattern too: under braking its rear tyres slipped more than its front ones in 24 of 24 corner entries.
 
 ![Seconds lost or gained in each corner of Imola, split by cause](../../docs/assets/driving-style-causes.png)
 
@@ -158,6 +158,12 @@ With 80 pairs of habit and corner, a few would look important by luck. I used wi
 - Drive two sessions that differ only in rear wing or anti-roll bar, and check that the balance moves the way the change should.
 
 I have left out a comparison with a much quicker driver, because their track and weather would not match mine.
+
+## Sources
+
+- [Garage 61](https://garage61.net): my own laps, downloaded with my own account.
+- Milliken and Milliken, [Race Car Vehicle Dynamics](https://saemobilus.sae.org/content/r-146/) (SAE): the standard text on grip, load and balance.
+- Kegelman and others, [Insights into vehicle trajectories at the handling limits](https://ddl.stanford.edu/publications/journal/insights-vehicle-trajectories-handling-limits-analysing-open-data-race-car) (2017): how skilled drivers vary from lap to lap in real, older race cars.
 
 ## Reproduce it
 

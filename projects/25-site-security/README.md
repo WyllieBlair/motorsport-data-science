@@ -79,6 +79,11 @@ One line of the new publishing setup was not valid, so the site would have stopp
 - Run the attacks again whenever a new interactive page is added.
 - Ask someone else to try, and publish what they find once it is fixed.
 
+## Sources
+
+- MDN, [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP).
+- [zizmor](https://docs.zizmor.sh/), [Bandit](https://bandit.readthedocs.io/) and [pip-audit](https://pypi.org/project/pip-audit/): the ready-made checkers.
+
 ## Reproduce it
 
 Install [Playwright](https://playwright.dev/) for Node.js and build the site as described in the [main README](../../README.md), then from this folder:

@@ -10,7 +10,7 @@
 
 ## Why it matters
 
-A lap time mixes several things together: how quick the car is, how old its tyres are, how much fuel it carries and who is in the way. A team has to pull them apart. How fast tyres fade decides when a stop is worth its 20 seconds or more, and true pace says more about the next race than the result does.
+A lap time mixes several things together: how quick the car is, how old its tyres are, how much fuel it carries and who is in the way. A team has to pull them apart. How fast tyres fade decides when a stop is worth the 20 to 30 seconds it usually costs, and true pace says more about the next race than the result does.
 
 ## Results
 
@@ -156,6 +156,12 @@ A slow lap that was never recorded flattered that driver in the plain average. A
 - Use these pace levels in the driver versus car project, which has a simpler measure that agrees closely with this one.
 
 Earlier seasons cannot be added, because OpenF1 starts in 2023.
+
+## Sources
+
+- [OpenF1](https://openf1.org/docs): timing, tyres and car data, sampled about 3.7 times a second, from 2023 on.
+- Pirelli, [Bahrain Grand Prix preview](https://press.pirelli.com/pirelli-bahrain-grand-prix-preview/) (2016): the rough asphalt at Sakhir.
+- Heilmeier and others, [Application of Monte Carlo Methods to Consider Probabilistic Effects in a Race Simulation](https://www.mdpi.com/2076-3417/10/12/4229) (2020): the published approach closest to this simulator.
 
 ## Reproduce it
 

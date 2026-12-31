@@ -1,6 +1,6 @@
 {
   "80% range": "A range the model expects to hold the real result 8 times in 10.",
-  "95% interval": "The range of values that fit the data. If it includes zero, there may be no real effect.",
+  "95% interval": "The range of values that fit the data. If the interval for a difference includes zero, there may be no real difference.",
   "Backtest": "Running a model on past races, with only what was known beforehand, to see how it would have done.",
   "Brier score": "How far off a set of predicted chances was. Lower is better, and 0 is perfect.",
   "CAN bus": "The shared network that a car's computers use to talk to each other. Every message reaches every computer on it.",
@@ -51,7 +51,7 @@
   "Patch": "An update that closes a security hole.",
   "Phishing": "A message that pretends to be from someone you trust, to steal a password, money or information, or to make you open something harmful.",
   "Pit wall": "Where a team's strategists sit during a race, beside the track.",
-  "Poison null byte": "A hidden end-of-text character used to trick a security check and the file system into reading a web address differently.",
+  "Poison null byte": "A hidden end-of-text character used to trick a security check and the file system into reading a file name differently.",
   "Pole": "First place on the starting grid, won by the quickest lap in qualifying.",
   "Policy": "A complete rule for what to do in every situation.",
   "Privilege escalation": "Turning a limited account into an all-powerful one (root or administrator) on a machine.",

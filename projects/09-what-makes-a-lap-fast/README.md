@@ -2,7 +2,7 @@
 
 **Question:** what holds a Formula 1 car back on a lap, and where is there time to find?
 
-**Answer:** on 12 pole laps, drivers were flat out for 47% to 75% of the time, held back only by power and drag. Yet in a simple car model, improving grip by 1% is worth more than improving anything else by 1%, at every circuit. The path matters too: the shortest line is 15.4 seconds a lap slower than the fastest one.
+**Answer:** on 12 pole laps, drivers were flat out for 47% to 75% of the time, held back only by power and drag. Yet in a simple car model, improving grip by 1% is worth more than improving anything else by 1%, at every circuit. The path matters too: the shortest line is 15.3 seconds a lap slower than the fastest one.
 
 ![Share of pole lap time spent flat out, in corners and braking at 12 circuits](../../docs/assets/car-dynamics.png)
 
@@ -20,7 +20,7 @@ I asked three questions, each building on the one before.
 |---|---|
 | What holds the car back? | Power, for 47% to 75% of a pole lap. Waiting for grip takes 14% to 30%, and braking 11% to 24% |
 | What is worth improving? | Grip first, then weight. The best wing depends on the circuit |
-| Which way round? | The fastest line is 2.7 seconds a lap quicker than the smoothest, and different cars need different lines |
+| Which way round? | The fastest line is 2.6 seconds a lap quicker than the smoothest, and different cars need different lines |
 
 The three share one car. It is fitted to the speed of real pole laps, because teams do not publish what theirs can do. The parts also check each other: circuits where drivers are flat out longest tend to be the ones where the model gains most from extra power, and circuits that work the tyres harder tend to [wear them faster](../04-tyres-and-race-pace/README.md#why-do-some-circuits-wear-tyres-faster).
 
@@ -99,8 +99,8 @@ The fastest line swings back across the track between these two corners, so it c
 
 | Line | What it minimises | Average time lost | Range | Length against the fastest |
 |---|---|---|---|---|
-| Shortest | Distance | 15.4 s | 7.8 to 24.4 s | 63 m shorter |
-| Smoothest | Total curvature | 2.7 s | 0.9 to 4.2 s | 8 m shorter |
+| Shortest | Distance | 15.3 s | 7.8 to 24.4 s | 63 m shorter |
+| Smoothest | Total curvature | 2.6 s | 0.9 to 4.2 s | 8 m shorter |
 | Fastest | Lap time | 0 | | |
 
 ![Seconds a lap slower than the fastest line, at 12 circuits](../../docs/assets/racing-line-losses.png)
@@ -158,7 +158,7 @@ For six circuits I worked out the centre and edges from my own iRacing laps. I t
 ## Limits
 
 - **One simple car for every circuit.** It is a single point, with no suspension, tyre temperature or weight transfer. Real teams change wings.
-- **Fitted, not measured.** Some properties can stand in for each other, such as power and drag, so the car is a useful stand-in for a real one.
+- **Fitted, not measured.** Some properties can stand in for each other, such as power and drag. The fitted car has about 780 horsepower, while F1 engines are usually said to make [around 1,000](https://www.redbull.com/au-en/how-much-horsepower-do-f1-cars-have) at their peak. Use it to compare changes, not as a description of a real car.
 - **Speed arrives about four times a second,** so short peaks are blurred and real forces are higher than shown.
 - **The lines are good, not perfect.** The searches finished up to 0.9 seconds apart at 11 circuits and 2.3 at Austin, so a slightly faster line may exist. Kerbs, camber and hills are left out.
 - **Widths in Australia are estimates,** and the Supercar comes from a simulator.
@@ -170,6 +170,14 @@ For six circuits I worked out the centre and edges from my own iRacing laps. I t
 - Give the car a grip for each tyre compound, and look for a reason behind Interlagos.
 - Add a roughness score for each circuit's asphalt, which could explain why Sakhir wears tyres so fast.
 - Let the car use the kerbs. No open data source used here says how wide each one is.
+
+## Sources
+
+- [OpenF1](https://openf1.org/docs): timing, tyres and car data, sampled about 3.7 times a second, from 2023 on.
+- [TUM racetrack database](https://github.com/TUMFTM/racetrack-database): track centre lines and widths.
+- Milliken and Milliken, [Race Car Vehicle Dynamics](https://saemobilus.sae.org/content/r-146/) (SAE): the standard text on grip, load and balance.
+- Heilmeier and others, [Minimum curvature trajectory planning and control for an autonomous race car](https://portal.fis.tum.de/en/publications/minimum-curvature-trajectory-planning-and-control-for-an-autonomo/) (2020): the method behind the smoothest line.
+- Pirelli's tyre choices for [Sakhir](https://www.formula1.com/en/latest/article/what-tyres-will-the-teams-and-drivers-have-for-the-2025-bahrain-grand-prix.7gnHbNpm0OJQIjPqsWoyof) and [Suzuka](https://www.formula1.com/en/latest/article/what-tyres-will-the-teams-and-drivers-have-for-the-2025-japanese-grand-prix.5dxDtDqIkRerswA1JSKpDC).
 
 ## Reproduce it
 

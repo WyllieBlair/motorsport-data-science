@@ -8,6 +8,7 @@
     "measure": "busy shifts lost data with the ranking model, against 60 with the most serious alerts first",
     "basis": "Simulated break-ins at a made-up company"
   },
+  "card": "A playable shift as a security analyst at a simulated company. Sort the alerts, trace the break-in and shut the attacker out.",
   "question": "Could you spot a break-in among the false alarms, and stop it in time?",
   "plain": "This is a playable version of a security analyst's job. Alerts arrive all day at a made-up company, and nearly all of them are harmless. You decide which are real, follow the attacker's trail and switch off what they are using. At the end you see what really happened.",
   "status": "First results",

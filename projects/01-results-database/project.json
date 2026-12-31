@@ -7,6 +7,7 @@
     "measure": "drivers' season points match the official table",
     "basis": "Every season since 1950"
   },
+  "card": "Every F1 race since 1950 in one SQL database, checked by rebuilding each championship from the race results.",
   "question": "Can one tested SQL database answer questions across every F1 season?",
   "plain": "I put every Formula 1 race since 1950 into one database, then checked it by working out each championship again from the race results. It almost always matches the official table, so it can be trusted to answer questions about any season.",
   "status": "First results",

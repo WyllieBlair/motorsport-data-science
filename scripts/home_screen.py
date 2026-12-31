@@ -25,10 +25,10 @@ def beside(points: list[list[float]], i: int, away: float) -> tuple[float, float
 
 def entries(projects: list[dict], work: list[dict], root: str) -> list[dict]:
     """What each corner stands for: every finished project, then the work under way."""
-    listed = [{"title": p["title"], "href": f'{root}projects/{p["slug"]}/', "figure": p["row"]["figure"], "text": p["row"]["measure"],
+    listed = [{"title": p["title"], "href": f'{root}projects/{p["slug"]}/', "figure": p["row"]["figure"], "text": p["row"]["measure"], "card": p["card"],
                "stage": p["stage"].lower().replace(" ", "-")}
               for p in projects]
-    listed += [{"title": w["title"], "href": f"#work-{n}", "figure": w["stage"], "text": w["about"], "new": True}
+    listed += [{"title": w["title"], "href": f"#work-{n}", "figure": w["stage"], "text": w["about"], "card": w["about"], "new": True}
                for n, w in enumerate(work, 1)]
     return listed
 
@@ -75,13 +75,13 @@ def circuit(listed: list[dict]) -> str:
 
 
 def standings(listed: list[dict]) -> str:
-    """The same projects as a plain list, each with its result or, for work under way, its stage."""
+    """The same projects as a plain list, each with what it is."""
     seen: set[str] = set()
     rows = []
     for e in listed:
         stage, tag = e.get("stage", ""), "p" if "new" in e else "h3"
         rows.append(f'<li value="{len(rows) + 1}"{f' id="{stage}"' if stage and stage not in seen else ""}><{tag}><a href="{e["href"]}">{escape(e["title"])}</a></{tag}>'
-                    f'<p class="result"><b>{escape(e["figure"])}</b>{"" if "new" in e else escape(e["text"])}</p></li>')
+                    f'<p class="card">{escape(e["card"])}</p></li>')
         seen.add(stage)
     return f'<ol class="standings" role="list">{"".join(rows)}</ol>'
 
@@ -93,17 +93,17 @@ def capture(projects: list[dict], root: str, links: list[list[tuple[str, str]]])
         result = p["row"]
         rows.append(f'<li data-about="{escape(" ".join([p["plain"], *p["terms"]]))}"{" class='on'" if n == 1 else ""}><span>{n}</span>'
                     f'<h3><a href="{root}projects/{p["slug"]}/">{escape(p["title"])}</a></h3>'
-                    f'<span>{escape(p["kind"])}</span><p>{escape(p["question"])}</p></li>')
+                    f'<span>{escape(p["kind"])}</span><p>{escape(p["card"])}</p></li>')
         opens = "".join(f'<a class="try" href="{escape(url)}">Open {escape(words[0].lower() + words[1:] if words[1:2].islower() else words)}</a>' for url, words in tools)
         details.append(f"""<article{"" if n == 1 else " hidden"}>
 <details open><summary>Result: {escape(result["figure"])}</summary><p>{escape(result["measure"])}</p></details>
 <details open><summary>Tested on</summary><p>{escape(result["basis"])}</p></details>
-<details><summary>Summary</summary><p>{escape(p["plain"])}</p></details>
+<details><summary>In plain English</summary><p>{escape(p["plain"])}</p></details>
 <p class="opens"><a href="{root}projects/{p["slug"]}/">Read the project</a>{opens}</p></article>""")
     return f"""<div class="capture">
 <div class="filter" role="search" hidden><label for="find" class="unseen">Filter projects</label>
 <input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Filter, such as phishing or logs"></div>
-<div class="packets"><p class="heads" aria-hidden="true"><span>No.</span><span>Project</span><span>Type</span><span>Question</span></p>
+<div class="packets"><p class="heads" aria-hidden="true"><span>No.</span><span>Project</span><span>Type</span><span>Summary</span></p>
 <ol>{"".join(rows)}</ol><p class="none" role="status" hidden>No project matches.</p></div>
 <div class="details">{"".join(details)}</div>
 <pre class="bytes" aria-hidden="true"></pre>
