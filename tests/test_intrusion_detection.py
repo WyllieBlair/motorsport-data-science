@@ -11,12 +11,19 @@ from pathlib import Path
 import pytest
 
 DETECTION = Path(__file__).parents[1] / "projects/28-attack-labs/company-network/detection"
-sys.path.insert(0, str(DETECTION))
-
 pytest.importorskip("sigma", reason="pip install pysigma pysigma-backend-sqlite")
 
+# Other projects have a detect.py and a score.py too, so load these two and then step aside.
+NAMES = ("detect", "score")
+others = {name: sys.modules.pop(name) for name in NAMES if name in sys.modules}
+sys.path.insert(0, str(DETECTION))
 from detect import find_alerts, load_day  # noqa: E402
 from score import STEPS, score_day  # noqa: E402
+
+sys.path.remove(str(DETECTION))
+for name in NAMES:
+    del sys.modules[name]
+sys.modules.update(others)
 
 DAYS = sorted(DETECTION.glob("days/*.json.gz"))
 ATTACK = [d for d in DAYS if d.name.startswith("hit-")]
