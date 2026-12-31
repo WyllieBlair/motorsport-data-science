@@ -76,21 +76,29 @@ def test_simulator_gives_the_same_chances_as_training():
         again = Race(**{**vars(race), "seconds": seconds, "event": event})
         batch = um.collate([sequence(again)], [1])
         with torch.no_grad():
-            events, times = model(batch)
+            events, passing, times = model(batch)
         known, timed = batch["event"][0] >= 0, batch["bin"][0] >= 0
         total = np.zeros((LAPS, CARS))
         total += torch.where(known, events[0].log_softmax(-1).gather(-1, batch["event"][0].clamp(min=0)[..., None])[..., 0], 0).numpy()
         total += torch.where(timed, times[0].log_softmax(-1).gather(-1, batch["bin"][0].clamp(min=0)[..., None])[..., 0], 0).numpy()
+        side = batch["passed"][0]
+        total += torch.where(side >= 0, torch.nn.functional.logsigmoid(passing[0] * (2 * side - 1)), 0).numpy()
         by_car = np.zeros((LAPS, CARS))
         np.put_along_axis(by_car, batch["order"][0].numpy(), total, 1)
-        assert np.allclose(by_car[start:LAPS - 1, :N], played["likely"][i, start:LAPS - 1], atol=1e-3)
+        # Laps begun after the flag are taken out, so compare up to the first of those.
+        cut = ((event < 0) & (played["likely"][i] != 0)).any(1)
+        end = int(np.argmax(cut)) if cut.any() else LAPS
+        assert end - start >= 4
+        assert np.allclose(by_car[start:end, :N], played["likely"][i, start:end], atol=1e-3)
 
 
 def test_calls_fix_the_stops():
     _, um, model = small_model()
-    played = um.simulate(model, made_up(), 1, 3, copies=4, calls={0: {8}})
-    stopped = played["event"][:, 3:, 0] == PIT
-    assert not np.delete(stopped, 4, axis=1).any()
+    played = um.simulate(model, made_up(), 1, 3, copies=12, calls={0: 8})
+    stopped = played["event"][:, 3:8, 0] == PIT
+    assert not stopped[:, :4].any()
+    got_there = np.isfinite(played["seconds"][:, 6, 0])
+    assert got_there.any() and stopped[got_there, 4].all()
 
 
 def test_finishing_order():

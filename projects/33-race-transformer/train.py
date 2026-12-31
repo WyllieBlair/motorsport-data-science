@@ -63,6 +63,8 @@ def main():
     ask.add_argument("--rate", type=float, default=1e-3)
     ask.add_argument("--decay", type=float, default=0.05)
     ask.add_argument("--recent", type=float, default=0.0, help="extra weight on recent seasons")
+    ask.add_argument("--leader", type=float, default=4.0)
+    ask.add_argument("--passing", type=float, default=2.0)
     ask.add_argument("--batch", type=int, default=4)
     ask.add_argument("--seed", type=int, default=0)
     ask.add_argument("--minutes", type=float, default=1e9)
@@ -81,7 +83,7 @@ def main():
     check = [i for i, r in enumerate(races) if r.year in a.check]
     chance = np.exp(a.recent * np.array([races[i].year - a.until for i in learn]) / 10)
     chance /= chance.sum()
-    model = um.RaceModel(um.Shape(a.width, 4, a.blocks, 2, a.dropout))
+    model = um.RaceModel(um.Shape(a.width, 4, a.blocks, 2, a.dropout, last_year=a.until))
     decayed = [p for p in model.parameters() if p.ndim > 1]
     other = [p for p in model.parameters() if p.ndim < 2]
     tune = torch.optim.AdamW([{"params": decayed, "weight_decay": a.decay}, {"params": other, "weight_decay": 0}], lr=a.rate)
@@ -94,7 +96,8 @@ def main():
         with torch.no_grad():
             both = [um.losses(model, um.collate([rows[i]], [where[i]])) for i in check]
         model.train()
-        return [float(torch.cat([b[k] for b in both]).mean()) for k in (0, 1)]
+        event, passes, lap = (torch.cat([b[k] for b in both]) for k in range(3))
+        return [float(event.mean()), float((passes.sum() + lap.sum()) / len(lap))]
 
     log, start, total, best = [], time.time(), [], np.inf
     for step in range(steps):
@@ -102,13 +105,17 @@ def main():
             group["lr"] = a.rate * um.cosine(step, steps)
         some = dice.choice(learn, a.batch, replace=False, p=chance)
         hidden = [NO_CIRCUIT if dice.random() < 0.1 else where[i] for i in some]
-        event, lap = um.losses(model, um.collate([rows[i] for i in some], hidden))
-        loss = event.mean() + lap.mean()
+        batch = um.collate([rows[i] for i in some], hidden)
+        event, passes, lap = um.losses(model, batch)
+        # The leader sets the pace for everyone, so a safety car starts and ends with that one lap time.
+        leads = (batch["bin"] >= 0).nonzero()[:, 2] == 0
+        weight = torch.where(leads, a.leader, 1.0)
+        loss = event.mean() + a.passing * passes.mean() + (lap * weight).sum() / weight.sum()
         tune.zero_grad()
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         tune.step()
-        total.append([float(event.mean().detach()), float(lap.mean().detach())])
+        total.append([float(event.detach().mean()), float((passes.detach().sum() + lap.detach().sum()) / len(lap))])
         if (step + 1) % (len(learn) // a.batch) == 0:
             seen = score() if check else [0, 0]
             log.append({"step": step + 1, "learn": np.mean(total, 0).tolist(), "check": seen, "minutes": (time.time() - start) / 60})

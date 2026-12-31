@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.openf1.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Race futures | Wyllie Blair</title>
+<meta name="description" content="Pause a real Grand Prix on any lap, choose when a driver stops, and let an AI trained on 29 seasons of F1 play out what could follow.">
+<meta property="og:title" content="Race futures | Wyllie Blair">
+<meta property="og:description" content="Pause a real Grand Prix on any lap, choose when a driver stops, and let an AI trained on 29 seasons of F1 play out what could follow.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/race-futures/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/race-futures.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="race-futures.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<!-- header -->
+<header class="bar"><div class="in">
+<a class="brand" href="../">Wyllie Blair</a>
+<nav aria-label="Main"><a href="../#projects">Projects</a><a href="../#about">About</a></nav>
+<nav class="sides" aria-label="Field of work">
+<a href="../" aria-current="true">Motorsport</a>
+<a href="../security/">Cyber security</a>
+</nav>
+</div></header>
+<!-- /header -->
+<main class="in" id="main">
+<div class="title">
+<!-- crumb -->
+<p class="crumb"><a href="../#projects">All projects</a></p>
+<!-- /crumb -->
+<h1>Race futures</h1>
+<p class="lead">Pause a real Grand Prix, choose when a driver stops, and see how the rest of the race could go. The AI playing it has only ever seen lap times and pit stops.</p>
+<!-- help -->
+<p class="why"><strong>Why it matters:</strong> One forecast hides the risk. Playing the race out many times shows how good or bad a call could turn out, with a safety car and without.</p>
+<details class="guide"><summary>How to use it, and key terms</summary>
+<ol class="how" aria-label="How to use it"><li>Pick a race and a driver, and drag the slider to the lap where you want to pause.</li><li>Choose two calls to compare. The AI plays 120 futures for each.</li><li>Compare the average finish with the bad day. The better call on average is sometimes the riskier one.</li></ol>
+<p class="behind"><a href="../projects/race-transformer/#judging-a-pit-stop-by-its-risk">Method and test results</a></p>
+<dl class="words"><div><dt>Pit wall</dt><dd>Where a team&#x27;s strategists sit during a race, beside the track.</dd></div><div><dt>Safety car</dt><dd>A car sent out to slow the field after an incident. Pit stops cost less time while it is out.</dd></div><div><dt>Undercut</dt><dd>Stopping before a rival, to gain time on fresh tyres while they stay out on old ones.</dd></div></dl></details>
+<!-- /help -->
+<form id="pick">
+<label for="year">Season<select id="year"></select></label>
+<label for="race">Race<select id="race"></select></label>
+<label for="driver">Driver<select id="driver"></select></label>
+</form>
+</div>
+<p id="message" class="panel" role="status">Loading the race from OpenF1…</p>
+<div id="room" hidden>
+<section class="panel" aria-label="Your two calls">
+<label class="pause" for="lap"><span>Pause after lap <output id="lap-now" for="lap"></output></span><input type="range" id="lap" min="1"></label>
+<p id="now"></p>
+<div class="calls">
+<label for="call-a">First call<select id="call-a"></select></label>
+<label for="call-b">Second call<select id="call-b"></select></label>
+</div>
+<h2 id="verdict" aria-live="polite"></h2>
+<p id="progress"></p>
+<div class="scroll" tabindex="0"><table id="sums">
+<thead><tr><th></th><th class="num" id="head-a"></th><th class="num" id="head-b"></th></tr></thead>
+<tbody></tbody>
+</table></div>
+</section>
+<section class="panel">
+<h2>Every place, lap by lap</h2>
+<div class="pair">
+<figure><figcaption id="name-a"></figcaption><svg id="map-a" role="img" aria-labelledby="map-a-t"><title id="map-a-t">Places with the first call</title></svg></figure>
+<figure><figcaption id="name-b"></figcaption><svg id="map-b" role="img" aria-labelledby="map-b-t"><title id="map-b-t">Places with the second call</title></svg></figure>
+</div>
+<p class="reading">The solid line is the real race up to the pause. After it, the brighter a square, the more futures had the driver in that place on that lap. The numbers on the right are the chance of finishing there.</p>
+<button type="button" class="button quiet" id="truth" aria-pressed="false">Show what really happened</button>
+</section>
+<section class="panel">
+<h2>Watch one future</h2>
+<p id="one-note"></p>
+<div class="actions"><button type="button" class="button" id="play">Play</button><button type="button" class="button quiet" id="another">Another future</button></div>
+<label class="pause" for="at"><span>Lap <output id="at-now" for="at"></output></span><input type="range" id="at"></label>
+<ol id="tower"></ol>
+</section>
+</div>
+<section class="panel">
+<h2>How far to trust it</h2>
+<p id="trust"></p>
+<p>It does not know the tyre type, the weather, damage or team orders. It learned from calls that teams chose to make, so a stop at a strange time asks it about something it has rarely seen, and the answer means less.</p>
+<p><a href="../projects/race-transformer/">Read how it works, the tests and the limits</a></p>
+</section>
+</main>
+<footer><div class="in">
+<p class="reach"><strong>Wyllie Blair</strong> <a href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a> <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a></p>
+<p>Your browser loads the timing data straight from <a href="https://openf1.org">OpenF1</a>. The model learned from <a href="https://github.com/jolpica/jolpica-f1">Jolpica F1</a> results (CC BY-NC-SA 4.0). This is an independent student project, not associated with Formula 1 or any team.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script type="module" src="race-futures.js"></script>
+</body>
+</html>

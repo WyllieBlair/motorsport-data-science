@@ -32,6 +32,7 @@ INPUTS = ["last_lap", "last_was_pit", "pace", "gap_ahead", "close_ahead", "gap_b
           "place", "since_stop", "stops", "to_go", "share_done", "grid", "quali", "no_quali", "driver_form",
           "team_form", "cars_left", "refuelling", "year", "first_lap", "field_speed", "lap_length", "field_change"]
 LATE_INPUTS = ["level", "level_close", "none_ahead"]  # known once the car ahead has finished the lap
+MARKS = 3  # lap times that matter to a car: drawing level with the car ahead, its last lap, and its usual pace
 
 
 @dataclass
@@ -182,6 +183,17 @@ class Field:
                 out[i] = np.median(seen)
         return out
 
+    def marks(self, column: np.ndarray, front: np.ndarray, usual: np.ndarray) -> np.ndarray:
+        """copies x MARKS, as laps against the field on a log scale. NaN if there is no car ahead."""
+        rows = np.arange(self.copies)
+        needed = (front - self.total[rows, column]) / usual
+        with np.errstate(all="ignore"):
+            level = np.where(needed > 0.05, np.log(needed), np.nan)
+            recent = self.recent[rows, column]
+            counts = np.isfinite(recent).sum(-1)
+            pace = np.where(counts > 0, np.nansum(recent, -1) / np.maximum(counts, 1), 0)
+        return np.stack([level, self.last[rows, column], pace], axis=-1).astype(np.float32)
+
     def late(self, column: np.ndarray, front: np.ndarray, usual: np.ndarray) -> np.ndarray:
         """copies x LATE_INPUTS. `front` is the race time of the car ahead after this lap, NaN if there is none."""
         rows = np.arange(self.copies)
@@ -214,6 +226,11 @@ class Field:
         self.lap += 1
 
 
+def inside(level: np.ndarray) -> np.ndarray:
+    """The lap that would draw level, kept within the range that lap times are described in."""
+    return np.clip(level, EDGES[0] + 1e-4, EDGES[-1] - 1e-4)
+
+
 def to_bin(ratio: np.ndarray) -> np.ndarray:
     return np.clip(np.searchsorted(EDGES, ratio, side="right") - 1, 0, BINS - 1)
 
@@ -222,12 +239,14 @@ def sequence(race: Race, last_year: int = 2024) -> dict[str, np.ndarray]:
     """One race as model inputs and targets. Within a lap, cars come in running order.
 
     x: laps x cars x INPUTS, by column. order: laps x cars. The rest are laps x cars in
-    running order: event and bin (-1 where unknown), late, and what each car did (`did`).
+    running order: event, bin and passed (-1 where unknown), late, marks, and what each car did (`did`).
     """
     field, laps = Field(race, last_year=last_year), race.laps
     out = {"x": np.zeros((laps, CARS, len(INPUTS)), np.float32), "order": np.zeros((laps, CARS), np.int64),
            "alive": np.zeros((laps, CARS), bool), "event": np.full((laps, CARS), -1), "bin": np.full((laps, CARS), -1),
-           "late": np.zeros((laps, CARS, len(LATE_INPUTS)), np.float32), "did": np.zeros((laps, CARS, 2), np.float32)}
+           "late": np.zeros((laps, CARS, len(LATE_INPUTS)), np.float32), "did": np.zeros((laps, CARS, 2), np.float32),
+           "marks": np.full((laps, CARS, MARKS), np.nan, np.float32),
+           "passed": np.full((laps, CARS), -1)}
     for t in range(laps):
         seconds, event = np.full(CARS, np.nan), np.full(CARS, -1)
         seconds[:field.n], event[:field.n] = race.seconds[t], race.event[t]
@@ -239,10 +258,14 @@ def sequence(race: Race, last_year: int = 2024) -> dict[str, np.ndarray]:
                 break
             usual = field.usual_now(done[:, :i])
             out["late"][t, i] = field.late(np.array([c]), front, usual)[0]
+            out["marks"][t, i] = field.marks(np.array([c]), front, usual)[0]
             out["event"][t, i] = event[c]
             if np.isfinite(seconds[c]):
                 ratio = np.log(seconds[c] / usual[0])
+                level = float(inside(out["marks"][t, i, 0]))
                 out["bin"][t, i] = to_bin(ratio)
+                if np.isfinite(level):
+                    out["passed"][t, i] = ratio < level
                 out["did"][t, i] = np.clip(ratio, -0.5, 1) * 10, np.clip(np.log(seconds[c] / field.usual[0]), -0.5, 1) * 5
                 front[0] = (field.total[0, c] if t else 0) + seconds[c]
                 if event[c] != PIT:

@@ -17,6 +17,7 @@ from racelab.unfold import OUT, PIT
 
 HERE = Path(__file__).parent
 SHARES = (0, 0.25, 0.5, 0.75)
+KEEP = (0.95, 0.99)  # chosen on 2023 and 2024
 SLOW = 1.12  # the field this much slower than its usual pace counts as slowed by a safety car
 
 
@@ -31,12 +32,12 @@ def field_slow(seconds):
 
 
 def one(job):
-    path, race, share, copies, dates = job
+    path, race, share, copies, keep = job
     torch.set_num_threads(1)
     models = [um.load(p) for p in path]
     start = round(share * race.laps)
     n = copies // len(models)
-    parts = [um.simulate(m, race, um.circuit_id(kept["circuits"], race.circuit), start, n, seed=i)
+    parts = [um.simulate(m, race, um.circuit_id(kept["circuits"], race.circuit), start, n, seed=i, keep=keep[0], leader_keep=keep[1])
              for i, (m, kept) in enumerate(models)]
     played = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
     real = um.finish(race.seconds[None], race.event[None])
@@ -77,12 +78,13 @@ def main():
     ask.add_argument("--years", type=int, nargs="+", default=[2023, 2024])
     ask.add_argument("--copies", type=int, default=100)
     ask.add_argument("--every", type=int, default=1)
+    ask.add_argument("--keep", type=float, nargs=2, default=KEEP, help="share of the chance to draw lap times from: followers, leader")
     ask.add_argument("--save")
     a = ask.parse_args()
     db = sqlite3.connect(Path(unfold.__file__).parents[2] / "data" / "f1.sqlite")
     races = [r for r in unfold.load(db, min(a.years), max(a.years)) if r.year in a.years][::a.every]
     paths = [HERE / "data" / f"{name}.pt" for name in a.name]
-    jobs = [(paths, r, s, a.copies, None) for r in races for s in SHARES]
+    jobs = [(paths, r, s, a.copies, a.keep) for r in races for s in SHARES]
     with Pool(4) as pool:
         done = pool.map(one, jobs, chunksize=2)
     rows = pd.DataFrame([r for d in done for r in d[0]])

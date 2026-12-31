@@ -13,9 +13,12 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from racelab.unfold import BINS, CARS, EDGES, INPUTS, LATE_INPUTS, NO_CIRCUIT, OUT, PIT, Field, Race
+from racelab.unfold import BINS, CARS, EDGES, INPUTS, LATE_INPUTS, MARKS, NO_CIRCUIT, OUT, PIT, Field, Race, inside
 
 MOST_LAPS = 90
+LOW, HIGH = (torch.tensor(x, dtype=torch.float32) for x in (EDGES[:-1], EDGES[1:]))
+MIDDLES = torch.tensor((EDGES[1:] + EDGES[:-1]) / 2, dtype=torch.float32)
+WIDTHS = (0.0015, 0.005, 0.02)
 
 
 @dataclass
@@ -26,6 +29,7 @@ class Shape:
     write_blocks: int = 2  # writing the lap in running order
     dropout: float = 0.1
     circuits: int = 80
+    last_year: int = 2024  # the last season it learned from; later ones look like this one
 
 
 class Attention(nn.Module):
@@ -78,6 +82,8 @@ class RaceModel(nn.Module):
         self.event_head = nn.Linear(d, 3)
         self.event_in = nn.Embedding(4, d)
         self.time_head = nn.Sequential(nn.Linear(d, 2 * d), nn.GELU(), nn.Linear(2 * d, BINS))
+        self.pass_head = nn.Sequential(nn.Linear(d + 1, d), nn.GELU(), nn.Linear(d, 1))
+        self.near = nn.Linear(d, MARKS * (len(WIDTHS) + 1))
         self.apply(self._start)
 
     @staticmethod
@@ -99,6 +105,24 @@ class RaceModel(nn.Module):
             h = think(cars(h.reshape(b * t, c, -1), mask=seen).view(b, t, c, -1))
         return h
 
+    def passing(self, h, event, marks):
+        """Score for finishing the lap in front of the car that was ahead."""
+        level = marks[..., :1].nan_to_num(0.0).clamp(-0.05, 0.05) * 50
+        return self.pass_head(torch.cat([h + self.event_in(event), level], -1))[..., 0]
+
+    def times(self, h, event, marks, passed):
+        """Scores for each lap time, once it is known whether the car passes (-1 if nobody was ahead).
+
+        Bumps and steps placed at the car's own marks let it sit behind a rival or repeat a lap.
+        """
+        h = h + self.event_in(event)
+        far = MIDDLES - marks.nan_to_num(9.0)[..., None]
+        shapes = torch.stack([torch.sigmoid(far / 0.001), *(torch.exp(-(far / w) ** 2) for w in WIDTHS)], dim=-2)
+        scores = self.time_head(h) + torch.einsum("...ms,...msb->...b", self.near(h).unflatten(-1, (MARKS, -1)), shapes)
+        level = marks[..., :1].double().clamp(EDGES[0] + 1e-4, EDGES[-1] - 1e-4).float()
+        barred = ((passed == 1)[..., None] & (LOW >= level)) | ((passed == 0)[..., None] & (HIGH <= level))
+        return scores.masked_fill(barred, -1e9)
+
     def write_in(self, view, before, before_event, late, place):
         return view + self.did(before) + self.did_event(before_event) + self.late(late) + self.place(place)
 
@@ -114,21 +138,23 @@ class RaceModel(nn.Module):
         for attend, think in zip(self.write, self.write_think):
             h = think(attend(h, causal=True))
         h = self.end(h).view(b, t, c, -1)
-        return self.event_head(h), self.time_head(h + self.event_in(torch.where(event < 0, 3, event)))
+        event = torch.where(event < 0, 3, event)
+        return self.event_head(h), self.passing(h, event, batch["marks"]), self.times(h, event, batch["marks"], batch["passed"])
 
 
 def losses(model, batch):
-    """Average surprise per event and per lap time, in nats."""
-    events, times = model(batch)
-    known, timed = batch["event"] >= 0, batch["bin"] >= 0
+    """Surprise, in nats, at each event, each pass or failure to pass, and each lap time."""
+    events, passing, times = model(batch)
+    known, chased, timed = batch["event"] >= 0, batch["passed"] >= 0, batch["bin"] >= 0
     event = F.cross_entropy(events[known], batch["event"][known], reduction="none")
+    passes = F.binary_cross_entropy_with_logits(passing[chased], batch["passed"][chased].float(), reduction="none")
     time = F.cross_entropy(times[timed], batch["bin"][timed], reduction="none")
-    return event, time
+    return event, passes, time
 
 
 def collate(rows: list[dict], circuits: list[int]) -> dict[str, torch.Tensor]:
     longest = max(len(r["x"]) for r in rows)
-    fill = {"event": -1, "bin": -1}
+    fill = {"event": -1, "bin": -1, "passed": -1}
     out = {}
     for key in rows[0]:
         parts = [np.concatenate([r[key], np.full((longest - len(r[key]), *r[key].shape[1:]), fill.get(key, 0),
@@ -136,6 +162,15 @@ def collate(rows: list[dict], circuits: list[int]) -> dict[str, torch.Tensor]:
         out[key] = torch.from_numpy(np.stack(parts))
     out["circuit"] = torch.tensor(circuits)
     return out
+
+
+def trim(logits: torch.Tensor, keep: float) -> torch.Tensor:
+    """Rule out the least likely outcomes, keeping the likeliest that together hold `keep` of the chance."""
+    if keep >= 1:
+        return logits
+    chance, order = logits.softmax(-1).sort(-1, descending=True)
+    out = (chance.cumsum(-1) - chance) >= keep
+    return logits.masked_fill(torch.zeros_like(out).scatter(-1, order, out), -1e9)
 
 
 def pick(logits: torch.Tensor, dice: torch.Generator) -> tuple[np.ndarray, np.ndarray]:
@@ -146,17 +181,19 @@ def pick(logits: torch.Tensor, dice: torch.Generator) -> tuple[np.ndarray, np.nd
 
 @torch.no_grad()
 def simulate(model: RaceModel, race: Race, circuit: int, start: int, copies: int = 100, seed: int = 0,
-             calls: dict[int, set[int]] | None = None) -> dict[str, np.ndarray]:
+             calls: dict[int, int] | None = None, until: int | None = None,
+             keep: float = 1.0, leader_keep: float = 1.0) -> dict[str, np.ndarray]:
     """Play the race from after lap `start` to the flag, `copies` times.
 
-    Only laps up to `start` are read from `race`. `calls` fixes one or more cars' stops from
-    there on: {column: laps on which it pits}. Gives each lap's times and events, the race
+    Only laps up to `start` are read from `race`. `calls` fixes one or more cars' next
+    stop, as {column: lap}: no stop before that lap, then the model decides again. `until`
+    ends the simulation after that lap, with places as they are then. Gives each lap's times and events, the race
     time, and the finishing order.
     """
     model.eval()
     dice, uniform = torch.Generator().manual_seed(seed), np.random.default_rng(seed)
     shape, laps = model.shape, race.laps
-    field = Field(race, 1)
+    field = Field(race, 1, shape.last_year)
     past = []
     for t in range(start):
         past.append((field.inputs()[0], field.running[0].copy()))
@@ -179,7 +216,8 @@ def simulate(model: RaceModel, race: Race, circuit: int, start: int, copies: int
     all_seconds[:, :start, :field.n], all_events[:, :start, :field.n] = race.seconds[:start], race.event[:start]
     likely = np.zeros((copies, laps, CARS))
     over = np.full(copies, np.inf)  # when the winner takes the flag
-    for t in range(start, laps):
+    ends = min(laps, until or laps)
+    for t in range(start, ends):
         order = field.order()
         x, alive = torch.from_numpy(field.inputs())[:, None], torch.from_numpy(field.running)[:, None]
         view = model.look(x, alive, where, t, caches)[:, 0]
@@ -198,15 +236,22 @@ def simulate(model: RaceModel, race: Race, circuit: int, start: int, copies: int
                 h = think(attend(h, cache=cache))
             h = model.end(h[:, 0])
             chance = model.event_head(h)
-            for column, stops in (calls or {}).items():
-                mine = torch.from_numpy(c == column)
-                chance[mine, PIT] = 1e9 if t + 1 in stops else -1e9
+            for column, stop in (calls or {}).items():
+                if t + 1 <= stop:
+                    chance[torch.from_numpy(c == column), PIT] = 1e9 if t + 1 == stop else -1e9
             did, sure = pick(chance, dice)
-            k, sure_lap = pick(model.time_head(h + model.event_in(torch.from_numpy(did))), dice)
-            ratio = uniform.uniform(EDGES[k], EDGES[k + 1])
+            marks, event_now = field.marks(c, front, usual), torch.from_numpy(did)
+            level = inside(marks[:, 0].astype(float))
+            score = model.passing(h, event_now, torch.from_numpy(marks))
+            passed, sure_pass = pick(torch.stack([torch.zeros_like(score), score], -1), dice)
+            passed, sure_pass = np.where(np.isfinite(level), passed, -1), np.where(np.isfinite(level), sure_pass, 0)
+            k, sure_lap = pick(trim(model.times(h, event_now, torch.from_numpy(marks), torch.from_numpy(passed)),
+                                    keep if i else leader_keep), dice)
+            ratio = uniform.uniform(np.where(passed == 0, np.fmax(EDGES[k], level), EDGES[k]),
+                                    np.where(passed == 1, np.fmin(EDGES[k + 1], level), EDGES[k + 1]))
             lap = np.where(here & (did != OUT), usual * np.exp(ratio), np.nan)
             went = np.isfinite(lap)
-            likely[rows, t, c] = np.where(here, sure, 0) + np.where(went, sure_lap, 0)
+            likely[rows, t, c] = np.where(here, sure, 0) + np.where(went, sure_lap + sure_pass, 0)
             seconds[rows, c], event[rows, c] = lap, np.where(here, did, -1)
             done[:, i] = np.where(did == PIT, np.nan, lap)
             so_far = field.total[rows, c] if t else 0
@@ -221,7 +266,7 @@ def simulate(model: RaceModel, race: Race, circuit: int, start: int, copies: int
         all_seconds[:, t], all_events[:, t] = seconds, event
         field.advance(seconds, event)
     n = field.n
-    return {**finish(all_seconds[..., :n], all_events[..., :n]), "likely": likely[..., :n]}
+    return {**finish(all_seconds[:, :ends, :n], all_events[:, :ends, :n]), "likely": likely[:, :ends, :n]}
 
 
 def spread(field: Field, copies: int) -> Field:
@@ -259,7 +304,7 @@ def save(path, model: RaceModel, circuits: dict[str, int], **about) -> None:
 
 def load(path) -> tuple[RaceModel, dict]:
     kept = torch.load(path, weights_only=True)
-    model = RaceModel(Shape(**kept["shape"]))
+    model = RaceModel(Shape(**{"last_year": kept["settings"]["until"], **kept["shape"]}))
     model.load_state_dict(kept["weights"])
     return model.eval(), kept
 
