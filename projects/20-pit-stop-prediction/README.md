@@ -10,7 +10,7 @@ Each row is a car, and darker means a stop looks more likely. This race was pick
 
 ## Why it matters
 
-An [undercut](../06-undercut-analysis) works only if you stop before your rival does. Teams therefore spend much of a race guessing when the cars around them will come in. The answer depends on many things at once, such as tyres, gaps, laps left and what everyone else has just done. That mix is where machine learning should beat a simple rule, so it was worth testing whether it does.
+An [undercut](../23-control-room/README.md#what-is-stopping-first-worth) works only if you stop before your rival does. Teams therefore spend much of a race guessing when the cars around them will come in. The answer depends on many things at once, such as tyres, gaps, laps left and what everyone else has just done. That mix is where machine learning should beat a simple rule, so it was worth testing whether it does.
 
 ## Does it beat simpler methods?
 
@@ -93,7 +93,7 @@ When cars stopped at the same circuit in another season sounds like a useful clu
 
 ## Next steps
 
-- Use these chances in the [pit wall dashboard](../14-pit-wall-dashboard), which has a simpler guess at whether a rival will stop.
+- Use these chances in the [pit wall dashboard](../23-control-room/README.md#where-would-a-stop-put-the-car), which has a simpler guess at whether a rival will stop.
 - Correct the overconfidence, and check that on 2027 races, since 2025 and 2026 have now been used.
 
 ## Reproduce it
@@ -101,7 +101,7 @@ When cars stopped at the same circuit in another season sounds like a useful clu
 Install the repo as described in the [main README](../../README.md), then from this folder:
 
 ```bash
-python ../14-pit-wall-dashboard/fetch.py
+python ../23-control-room/pit-wall/fetch.py
 python run.py
 ```
 

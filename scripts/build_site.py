@@ -326,12 +326,23 @@ def home_page(side: str, projects: list[dict]) -> str:
     return page(side, root, HOMES[side], title, description, content)
 
 
-def moved_page() -> str:
-    """The full list used to have its own address. Old links to it still work."""
+def moved_page(address: str = "../#projects", title: str = "All projects", words: str = "All projects are on the homepage") -> str:
+    """What stays at an old address, so links to it still work. The list of projects once had its own page."""
     return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
             """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">"""
-            '<meta http-equiv="refresh" content="0; url=../#projects"><title>All projects | Wyllie Blair</title></head>'
-            '<body><p><a href="../#projects">All projects are on the homepage</a></p></body></html>\n')
+            f'<meta http-equiv="refresh" content="0; url={escape(address)}"><title>{escape(title)} | Wyllie Blair</title></head>'
+            f'<body><p><a href="{escape(address)}">{escape(words)}</a></p></body></html>\n')
+
+
+def moved_projects(projects: list[dict]) -> dict[str, str]:
+    """The old address of each project that is now part of another, with a page that leads to its section there."""
+    pages = {}
+    for project in projects:
+        for old, section in project.get("replaces", {}).items():
+            if old in pages or old in {p["slug"] for p in projects}:
+                raise ValueError(f"{project['folder'].name}: {old} already has a page")
+            pages[old] = moved_page(f"../{project['slug']}/#{section}", project["title"], f"This is now part of {project['title']}")
+    return pages
 
 
 def project_page(projects: list[dict], index: int) -> str:
@@ -379,8 +390,9 @@ def tool_page(html: str, tool: str, projects: list[dict]) -> str:
     crumb = f'<p class="crumb"><a href="../{LISTS[project["side"]]}">All projects</a></p>'
     steps = "".join(f"<li>{escape(step, quote=False)}</li>" for step in about_tool["steps"])
     rule = f'<p class="rule"><strong>The rule:</strong> {escape(about_tool["rule"])}</p>\n' if "rule" in about_tool else ""
+    section = f'#{about_tool["section"]}' if "section" in about_tool else ""
     help_text = (f'<ol class="how" aria-label="How to use it">{steps}</ol>\n{rule}'
-                 f'<p class="behind"><a href="../projects/{project["slug"]}/">How it works, and how well it does</a></p>\n{terms(about_tool["words"])}')
+                 f'<p class="behind"><a href="../projects/{project["slug"]}/{section}">How it works, and how well it does</a></p>\n{terms(about_tool["words"])}')
     for name, block in {"header": header(project["side"], "../"), "crumb": crumb, "help": help_text}.items():
         html, found = re.subn(rf"(<!-- {name} -->\n).*?(<!-- /{name} -->)", lambda m, block=block: f"{m[1]}{block}\n{m[2]}", html, flags=re.DOTALL)
         if not found:
@@ -411,6 +423,9 @@ def build(out: Path = DOCS) -> list[Path]:
         path.write_text(html, encoding="utf-8")
     (out / "404.html").write_text(missing_page(), encoding="utf-8")
     (out / "projects" / "index.html").write_text(moved_page(), encoding="utf-8")
+    for old, html in moved_projects([*projects, *security]).items():
+        (out / "projects" / old).mkdir(exist_ok=True)
+        (out / "projects" / old / "index.html").write_text(html, encoding="utf-8")
     return list(pages)
 
 

@@ -1,0 +1,169 @@
+# Tyres and race pace
+
+**Question:** how fast do tyres wear, and who was really quickest once that is taken out?
+
+**Answer:** tyres lose about 0.05 to 0.06 seconds with every lap they age, and the circuit matters far more than the compound. With tyres, fuel and traffic taken out, the winner had the quickest pace in only 44 of 74 dry races from 2023 to 2026.
+
+![The winner's pace against the quickest other driver in 74 races from 2023 to 2026](../../docs/assets/race-pace.png)
+
+[Fit a real race by hand](../../docs/tyre-fit/index.html).
+
+## Why it matters
+
+A lap time mixes several things together: how quick the car is, how old its tyres are, how much fuel it carries and who is in the way. A team has to pull them apart. How fast tyres fade decides when a stop is worth its 20 seconds or more, and true pace says more about the next race than the result does.
+
+## Results
+
+One model answers both questions. It measures how lap time changes with tyre age, fuel and traffic, and what is left over is each driver's pace.
+
+- **Tyres:** average wear ran from 0.02 seconds a lap in Montreal to 0.12 at Sakhir. Mediums wore faster than hards. For softs the data cannot say.
+- **Pace:** the winner was clearly quickest in 11 races and clearly beaten on pace in five. Most were too close to call.
+- **Taking tyres out makes pace steadier.** The gap between two drivers should be similar in both halves of a race. After the adjustment it was, more often than before, in every season.
+
+## How fast do tyres wear?
+
+![Seconds lost per lap of tyre age at each circuit](../../docs/assets/tyre-degradation.png)
+
+Cars get faster as fuel burns off and slower as tyres wear, and both happen every lap. Within one stint the two cannot be told apart. Drivers stop on different laps, though, so tyres of different ages run on the same lap. The model uses that overlap.
+
+| Compound | Seconds lost per lap | 95% interval | Spread between races | Races |
+|---|---|---|---|---|
+| Soft | 0.062 | 0.044 to 0.080 | 0.039 | 32 |
+| Medium | 0.061 | 0.052 to 0.070 | 0.028 | 72 |
+| Hard | 0.052 | 0.044 to 0.059 | 0.025 | 62 |
+
+Comparing compounds within the same race removes the effect of the circuit:
+
+| Comparison | Extra wear per lap | 95% interval | Races |
+|---|---|---|---|
+| Medium minus hard | 0.013 | 0.007 to 0.020 | 60 |
+| Soft minus medium | 0.002 | -0.007 to 0.011 | 30 |
+| Soft minus hard | 0.007 | -0.006 to 0.019 | 20 |
+
+- **It predicts drivers it has not seen,** but only a little better than one trend shared by every tyre: 0.521 seconds of error a lap against 0.544.
+- **Last year barely helps.** Earlier races at the same circuit missed by 0.026 seconds a lap, and the average of all circuits by 0.028.
+- **A hot track did not clearly wear tyres faster,** and neither did the new 2026 cars.
+
+**Is there a sudden drop before a stop?** Lap times do fall away from the trend, by 0.24 seconds on the last lap before the in lap. But stints that ran on, usually to the flag, show nearly the same: 0.20 seconds. So this is probably not a cliff that forces teams to stop.
+
+![Seconds slower than the trend over the last five laps of a stint](../../docs/assets/tyre-late-drop.png)
+
+[Full notes and code](tyre-wear).
+
+## Why do some circuits wear tyres faster?
+
+A tyre wears where it slides, and it slides more the closer it is to its limit. So a lap with long, fast corners should cost more rubber. My work on [what makes a lap fast](../09-what-makes-a-lap-fast/README.md#what-holds-the-car-back) gives the forces on a real pole lap, and from them a score for how hard each circuit works the tyres.
+
+![Measured tyre wear against the work done by the tyres on one lap, at 11 circuits](../../docs/assets/tyre-work.png)
+
+Circuits that work the tyres harder do tend to wear them faster, with a rank correlation of 0.65. Predicting each circuit from the other ten, tyre work missed by 0.018 seconds a lap on average, against 0.027 for using their average.
+
+Sakhir is the exception: it wears tyres twice as fast as its corners suggest. Its [rough, granite-based asphalt](https://press.pirelli.com/pirelli-bahrain-grand-prix-preview/) is a likely reason. Eleven circuits is a small sample, so treat this as a good lead and not a law.
+
+## Who was really quickest?
+
+How often the winner was also the quickest driver, on three measures of pace:
+
+| Season | Races | All laps | Clean laps | Adjusted | Clearly quickest | Clearly beaten |
+|---|---|---|---|---|---|---|
+| 2023 | 17 | 14 | 12 | 15 | 4 | 1 |
+| 2024 | 19 | 13 | 10 | 7 | 3 | 1 |
+| 2025 | 20 | 19 | 9 | 12 | 1 | 1 |
+| 2026 | 18 | 16 | 12 | 10 | 3 | 2 |
+| **All** | **74** | **62** | **43** | **44** | **11** | **5** |
+
+- **All laps** is the average of the whole race, stops and safety cars included. It mostly repeats the result.
+- **Clean laps** is the median without pit laps, safety cars and outliers. It still favours newer tyres and less fuel.
+- **Adjusted** takes out tyre compound, tyre age, fuel and traffic with the tyre model. The last two columns and the charts use this one.
+
+The five winners who were clearly not the quickest:
+
+| Race | Winner | Quicker driver | Gap per lap |
+|---|---|---|---|
+| 2023 Lusail | VER | NOR | 0.62 s |
+| 2024 Spielberg | RUS | VER | 0.35 s |
+| 2025 Lusail | VER | PIA | 0.37 s |
+| 2026 Madring | ANT | NOR | 0.39 s |
+| 2026 Las Vegas | VER | PIA | 0.37 s |
+
+![The winner's pace against the quickest other driver in each measured race of 2026](../../docs/assets/race-pace-latest.png)
+
+The driver with the best average pace was Verstappen in 2023, Norris in 2024 and 2025, and Antonelli in 2026.
+
+![The ten quickest drivers of each season by average gap to the quickest driver](../../docs/assets/race-pace-season.png)
+
+**Does the adjustment help?** The average change in a driver's gap between the two halves of a race, with the adjustment learned from the other drivers only:
+
+| Season | Clean laps | Adjusted | Races where adjusted was steadier |
+|---|---|---|---|
+| 2023 | 0.34 s | 0.27 s | 13 of 17 |
+| 2024 | 0.40 s | 0.24 s | 19 of 19 |
+| 2025 | 0.36 s | 0.26 s | 17 of 20 |
+| 2026 | 0.37 s | 0.31 s | 14 of 18 |
+
+[Full notes and code](race-pace), with [every race](race-pace/results/races.csv).
+
+## Method
+
+1. **Choose races.** Of the 93 with timing from 2023 to 2026, 74 are used. Eight were wet, and in most of the others nearly everyone stopped together, so tyres and fuel could not be separated.
+2. **Clean:** drop first laps, pit laps, laps not run under green, wet tyres and laps over 3% slower than the driver's median.
+3. **Fit:** one regression per race, with a pace level for each driver and compound, a shared effect for each race lap (fuel and track evolution), a traffic effect and a wear rate for each compound.
+4. **Average the wear** with a model that lets races differ for real, not only by luck.
+5. **Read off the pace,** comparing drivers on the same tyre, tyre age and race lap, in clear air. Refitting 1,000 times on resampled ten-lap blocks shows which gaps are clear.
+
+The tests simulate races where the wear and each driver's pace are known, and check that the model finds them.
+
+## How I built it
+
+1. **Simulated races first.** If the model could not find an answer I had put there, a real result would mean nothing.
+2. **Three real races, then all 74.** Pooling them was needed to tell a real gain from luck.
+3. **Hold out whole drivers.** Holding out random laps would have been too easy, because the model would already know that driver's pace.
+4. **Reuse it for pace.** The lap cleaning and the regression are shared, so both parts agree on what a representative lap is.
+5. **Build pace on one season.** The method was developed on 2024, then run unchanged on 2023, 2025 and 2026.
+
+## Problems I ran into
+
+### The first data source closed
+
+I planned to use Formula 1's own live timing archive. By the time I needed real races, it asked for a login. I moved to OpenF1, which is free and open, and wrote a small reader that saves every answer. Every later F1 project uses it.
+
+### Some races cannot be measured at all
+
+When everyone stops at about the same time, tyre age and fuel rise and fall together. The model still gives an answer, which is worse than giving none. I added a check and left out races below a cut-off. It was set after seeing how the races compared, so the closest calls are listed under Limits.
+
+### Stints that never happened
+
+The source starts a new stint whenever a car drives through the pit lane, even on the same tyres. Tyre age gives it away, because it carries on counting. Stints are now joined unless the tyres really changed. I reran everything, and only the last digits moved.
+
+### Missing laps made slow drivers look quick
+
+A slow lap that was never recorded flattered that driver in the plain average. A lap missing for one driver is now left out for everyone, laps under a red flag are dropped, and drivers who retired early get no average.
+
+## Limits
+
+- **Pace shown, not pace available.** A leader with a safe gap slows down to save tyres, so winners can look slower than they could have gone.
+- **Driver and car together.** This does not separate the two. The [driver versus car project](../05-driver-vs-car) does.
+- **Soft, medium and hard are relative.** Pirelli brings a different set to each circuit, and OpenF1 does not record which.
+- **Fuel loads are not public.** Lap number stands in for fuel, so it also absorbs changes in the track.
+- **Wear is treated as a straight line,** and teams stop when tyres fade, so the worst laps are often never seen.
+- **Traffic is judged only at the finish line,** which matters most in Monte Carlo.
+- **Most circuits have two to four races,** so their order is uncertain. Two races gave negative wear, probably from a changing track.
+- **Some races only just made the cut:** Monza and Monte Carlo in 2026 were kept, and Kuala Lumpur 2026 and Jeddah 2023 were not.
+
+## Next steps
+
+- Measure traffic all the way round the lap, from the cars' positions on track.
+- Use these pace levels in the driver versus car project, which has a simpler measure that agrees closely with this one.
+
+Earlier seasons cannot be added, because OpenF1 starts in 2023.
+
+## Reproduce it
+
+Install the repo as described in the [main README](../../README.md), then from this folder:
+
+```bash
+python tyre-wear/run.py
+python race-pace/run.py
+```
+
+The first run of each downloads timing data, which takes 10 to 20 minutes. The models are in [`src/racelab/tyres.py`](../../src/racelab/tyres.py) and [`src/racelab/pace.py`](../../src/racelab/pace.py).

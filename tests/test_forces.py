@@ -12,7 +12,7 @@ from racelab.forces import forces, tyre_work, without_blinks
 from racelab.laptime import G, Car
 from racelab.telemetry import Trace
 
-TESTS = Path(__file__).parents[1] / "projects" / "19-car-dynamics" / "engine.test.mjs"
+TESTS = Path(__file__).parents[1] / "projects" / "09-what-makes-a-lap-fast" / "car-dynamics" / "engine.test.mjs"
 CAR = Car(grip=2.0, downforce=5.0, drag=1.5, power=6e5, mass=800.0, open_drag=0.8)
 SPEED, RADIUS, DENSITY = 50.0, 100.0, 1.2
 

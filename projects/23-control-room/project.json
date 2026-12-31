@@ -1,25 +1,24 @@
 {
-  "title": "Strategy control room",
+  "title": "Race strategy control room",
   "order": 0.5,
   "stage": "The race",
+  "replaces": {
+    "pit-wall-dashboard": "where-would-a-stop-put-the-car",
+    "undercut-analysis": "what-is-stopping-first-worth",
+    "strategy-simulator": "which-plan-should-we-start-with",
+    "endurance-strategy": "what-if-the-race-lasts-24-hours"
+  },
   "row": {
     "figure": "1.4",
     "measure": "places out on average when it forecasts the finish",
     "basis": "40 dry races in 2025 and 2026"
   },
   "question": "Could you have run the race better than the team did?",
-  "plain": "This is a playable version of a race strategist's job. You take over a driver in a real race and decide when to stop, with forecasts of where each choice leads. At the end you see how you did against the real team.",
+  "plain": "This is a playable version of a race strategist's job. You take over a driver in a real race and decide when to stop, with forecasts of where each choice leads. Behind it are the smaller questions a strategist asks: where a stop would put the car, whether to go before a rival, and how many stops to plan.",
   "status": "First results",
   "finding": "Make the pit calls in a real Grand Prix with a tyre model that learns during the race and a simulation of what comes next. Over 40 races its forecasts of the finish were 1.4 places out on average, against 1.8 for the running order.",
   "image": "assets/control-room.png",
   "alt": "The control room during the 2025 Japanese Grand Prix, with Norris second and the model saying to stop next lap for hard tyres.",
   "demo": "control-room/",
-  "terms": [
-    "Pit wall",
-    "Stint",
-    "Green flag",
-    "Safety car",
-    "Virtual safety car",
-    "80% range"
-  ]
+  "terms": ["Pit wall", "Stint", "Undercut", "Grid", "Green flag", "Safety car", "Virtual safety car", "Caution", "80% range", "95% interval", "Brier score", "Backtest", "Policy", "Dynamic programming"]
 }

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-TESTS = Path(__file__).parents[1] / "projects" / "23-control-room" / "engine.test.mjs"
+TESTS = Path(__file__).parents[1] / "projects" / "23-control-room" / "live-race" / "engine.test.mjs"
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node")

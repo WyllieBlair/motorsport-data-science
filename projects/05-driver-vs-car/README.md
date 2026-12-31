@@ -74,7 +74,7 @@ For each season from 2012, the model used only earlier seasons to predict the ga
 - **Changing careers did not improve predictions.** The average error was the same to within 0.001. The likely reason is that the direction of the next step cannot be read from past results.
 - The model's 80% ranges held the real gap 90% of the time in qualifying and 86% in race pace, so they are wider than needed, and 79% in finishes.
 
-**A second measure.** The [race pace report](../02-race-pace) also adjusts for tyres and traffic, in dry races since 2023. For 42 pairs of teammates, its season gaps and these have a correlation of 0.94, so the simpler measure loses little.
+**A second measure.** The [race pace report](../04-tyres-and-race-pace/README.md#who-was-really-quickest) also adjusts for tyres and traffic, in dry races since 2023. For 42 pairs of teammates, its season gaps and these have a correlation of 0.94, so the simpler measure loses little.
 
 ## How I built it
 

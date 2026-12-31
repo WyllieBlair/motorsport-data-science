@@ -2,7 +2,7 @@
 
 Writes tables to results/ and the figures to docs/assets/.
 
-Usage: python ../14-pit-wall-dashboard/fetch.py && python run.py
+Usage: python ../23-control-room/pit-wall/fetch.py && python run.py
        python run.py --develop   # 2023 and 2024 only, which is how the settings were chosen
 """
 
