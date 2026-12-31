@@ -6,14 +6,6 @@
       "stage": "Planned",
       "now": "Not started yet. The first job is getting one lap into MoTeC with every channel reading correctly.",
       "goal": "A MoTeC workbook that shows where a session's lap time went and what the car was doing there, ready for an engineer to open."
-    },
-    {
-      "title": "Modelling 2027 races before they happen",
-      "about": "Every race in my data has been used to build or test my strategy model, so the only fair test left is races nobody has seen.",
-      "stage": "Testing",
-      "now": "The model is tested on 40 past races. Its settings are locked, and so is the code that will score it. No 2027 race has been forecast yet.",
-      "goal": "Forecasts published before each race and scored afterwards, including the ones it gets wrong.",
-      "project": "23-control-room"
     }
   ],
   "security": [

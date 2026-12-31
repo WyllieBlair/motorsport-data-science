@@ -107,7 +107,7 @@ A complicated model should beat a simple count everywhere. This one does not. Wi
 
 ## Next steps
 
-- Forecast 2027 races with the [frozen models](../forecasts).
+- Take in more of what decides a race, starting with weather, before [forecasting new ones](../forecasts).
 - Let the model run every car to the flag and count how often its calls beat the team's.
 
 ## Reproduce it
