@@ -48,7 +48,18 @@ def require_frozen() -> dict:
     return manifest
 
 
-def before(year: int, circuit: str) -> dict:
+def earlier(job: tuple[int, int, str]) -> pd.DataFrame | None:
+    """One earlier race of the season, or nothing if the source has no timing for it."""
+    try:
+        return race_rows(job)
+    except openf1.HTTPError as error:
+        if error.code != 404:
+            raise
+        print("No timing for", job[2])
+        return None
+
+
+def before(year: int, circuit: str, fresh: bool = True) -> dict:
     """The finishing order the simulator expects, from qualifying and earlier races that season."""
     saved = read("prerace.json")
     if circuit not in saved["circuits"]:
@@ -56,14 +67,18 @@ def before(year: int, circuit: str) -> dict:
     facts = saved["circuits"][circuit]
     rounds = calendar(year)
     jobs = [(year, i, c) for i, c in enumerate(rounds, 1) if i < rounds.index(circuit) + 1]
+    key = openf1.session_key(year, circuit, "Qualifying")
+    for endpoint in ("starting_grid", "session_result"):  # penalties can change these until the race
+        if fresh:
+            openf1.cache_path(endpoint, session_key=key).unlink(missing_ok=True)
     grid = openf1.qualifying(year, circuit)
     now = grid[["Driver", "QualiGap"]].rename(columns={"QualiGap": "QualiPace"}).assign(
         RacePace=np.nan, Year=year, Round=len(jobs) + 1, Circuit=circuit)
     with ProcessPoolExecutor() as pool:
-        season = pd.concat([*pool.map(race_rows, jobs), now], ignore_index=True)
+        season = pd.concat([*(t for t in pool.map(earlier, jobs) if t is not None), now], ignore_index=True)
     model = FormModel(**saved["form"])
     expected = predict(season, model)[season["Round"] == len(jobs) + 1].to_numpy()
-    result = openf1.get("session_result", session_key=openf1.session_key(year, circuit, "Qualifying"))
+    result = openf1.get("session_result", session_key=key)
     pole = min(t for times in result["duration"] if isinstance(times, list) for t in times if t)
     race = RaceModel(
         drivers=tuple(grid["Driver"]), pace=pole * (expected - expected.min()), pace_sd=pole * model.sd,
@@ -111,7 +126,9 @@ def main() -> None:
     if options.when == "during":
         during(options.year, options.circuit, folder)
         return
-    openf1.cache_path("sessions", year=options.year, session_name="Race").unlink(missing_ok=True)  # dates can move
+    if not options.rehearse:  # dates can move
+        for kind in ("Race", "Qualifying"):
+            openf1.cache_path("sessions", year=options.year, session_name=kind).unlink(missing_ok=True)
     sessions = openf1.get("sessions", year=options.year, session_name="Race")
     start = pd.Timestamp(sessions.loc[sessions["circuit_short_name"] == options.circuit, "date_start"].iloc[0])
     now = pd.Timestamp.now(tz="UTC")
@@ -121,7 +138,7 @@ def main() -> None:
     if path.exists() and not options.rehearse:
         raise SystemExit("This race already has a forecast, and it can't be replaced.")
     forecast = {"made": now.isoformat(timespec="seconds"), "starts": start.isoformat(), "frozen": manifest["frozen"],
-                **before(options.year, options.circuit)}
+                **before(options.year, options.circuit, fresh=not options.rehearse)}
     path.write_text(json.dumps(forecast, indent=1) + "\n", encoding="utf-8")
     print(pd.DataFrame(forecast["cars"]).to_string(index=False), "\n", path)
 
