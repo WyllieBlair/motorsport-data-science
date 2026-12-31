@@ -1,0 +1,26 @@
+{
+  "title": "AI that plays out a race",
+  "order": 1,
+  "stage": "The race",
+  "card": "A transformer, the design behind chatbots, trained on 29 seasons of F1 laps. It plays out the rest of a race, so a pit call can be judged by its risk.",
+  "question": "Can an AI learn how a race unfolds from lap times alone?",
+  "plain": "Chatbots learn language by guessing the next word. I trained the same kind of model on Formula 1 laps instead, so it guesses what every car does next. Run it to the flag many times and you see the many ways a race could end, and how risky a pit stop is.",
+  "status": "First results",
+  "demo": "race-futures/",
+  "terms": [
+    "Machine learning",
+    "Neural network",
+    "Safety car",
+    "Pit wall",
+    "Brier score",
+    "80% range"
+  ],
+  "finding": "An AI trained on 29 seasons of F1 lap times plays a race out lap by lap. On 47 races it had never seen, it was 1.5 places out on average for cars that finished, against 2.0 for assuming the running order stays the same.",
+  "image": "assets/race-futures.png",
+  "alt": "The race futures page. Two pit stop calls are compared, with a chart for each showing how often the driver was in every place on every lap.",
+  "first": "How it plays a race",
+  "open": [
+    "Judging a pit stop by its risk",
+    "Did it work out what a safety car is?"
+  ]
+}

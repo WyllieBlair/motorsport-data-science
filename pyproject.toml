@@ -13,6 +13,7 @@ dependencies = ["lxml>=6.2.1", "matplotlib>=3.11.2", "numpy>=2.4.6", "pandas>=3.
 
 [project.optional-dependencies]
 vision = ["ai-edge-litert>=2.5.0", "opencv-python-headless>=5.1.0.95", "rosbags>=0.11.11"]
+races = ["torch>=2.12"]
 honeypot = ["asyncssh>=2.25.0"]
 dev = ["asyncssh>=2.25.0", "pytest>=9.2.0", "markdown>=3.11.5", "pysigma>=2.6.0", "pysigma-backend-sqlite>=2.4.0"]
 

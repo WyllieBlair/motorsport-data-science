@@ -1,0 +1,996 @@
+Year,RaceId,Race,Lap,Driver,Before,Forecast,Low,High,Actual,Seconds,ActualSeconds
+2025,1127,Chinese Grand Prix,10,gasly,12,18.0,17.0,18.0,18,221.664,219.567
+2025,1127,Chinese Grand Prix,11,tsunoda,8,17.0,15.0,17.0,15,222.69,220.191
+2025,1127,Chinese Grand Prix,11,ocon,10,17.0,15.0,18.0,16,221.036,219.18
+2025,1127,Chinese Grand Prix,11,doohan,15,18.0,17.0,18.0,18,222.675,219.269
+2025,1127,Chinese Grand Prix,12,hadjar,8,16.0,13.0,17.0,17,221.447,220.59
+2025,1127,Chinese Grand Prix,12,antonelli,7,13.0,12.0,16.0,14,220.362,221.278
+2025,1127,Chinese Grand Prix,13,max_verstappen,6,12.0,10.0,16.0,11,220.746,217.862
+2025,1127,Chinese Grand Prix,13,hamilton,4,10.0,7.0,11.0,10,218.678,219.116
+2025,1127,Chinese Grand Prix,14,piastri,1,4.0,2.9,5.0,4,217.65,220.156
+2025,1127,Chinese Grand Prix,14,russell,3,6.0,4.9,9.0,6,218.751,217.282
+2025,1127,Chinese Grand Prix,15,norris,1,4.0,2.9,6.0,4,218.632,218.926
+2025,1127,Chinese Grand Prix,15,leclerc,3,6.0,4.0,8.0,8,215.251,217.997
+2025,1127,Chinese Grand Prix,17,sainz,6,18.0,17.0,18.0,18,219.8,221.496
+2025,1127,Chinese Grand Prix,18,lawson,11,18.0,17.0,19.0,18,221.656,219.938
+2025,1127,Chinese Grand Prix,20,albon,3,13.0,11.0,14.0,14,220.436,222.857
+2025,1127,Chinese Grand Prix,20,hulkenberg,16,19.0,19.0,19.0,19,223.05,223.1
+2025,1127,Chinese Grand Prix,26,bearman,8,17.0,16.0,17.0,17,220.429,218.679
+2025,1127,Chinese Grand Prix,26,bortoleto,18,19.0,19.0,19.0,19,224.135,220.215
+2025,1127,Chinese Grand Prix,30,lawson,16,18.0,17.0,18.0,18,218.428,218.3
+2025,1127,Chinese Grand Prix,33,hadjar,11,16.0,15.0,16.0,16,218.625,216.529
+2025,1127,Chinese Grand Prix,35,tsunoda,8,15.0,14.0,16.0,15,218.544,217.528
+2025,1127,Chinese Grand Prix,36,stroll,7,14.0,13.0,16.0,14,218.535,216.929
+2025,1127,Chinese Grand Prix,37,hamilton,5,6.0,6.0,7.0,6,218.012,215.953
+2025,1127,Chinese Grand Prix,46,tsunoda,14,17.0,16.0,18.1,19,215.34,242.621
+2025,1128,Japanese Grand Prix,9,stroll,19,20.0,20.0,20.0,20,211.128,213.153
+2025,1128,Japanese Grand Prix,15,doohan,18,19.0,19.0,20.0,19,211.823,211.824
+2025,1128,Japanese Grand Prix,19,russell,5,11.0,10.0,13.0,13,208.214,208.668
+2025,1128,Japanese Grand Prix,20,piastri,3,8.0,7.0,10.0,9,208.127,208.394
+2025,1128,Japanese Grand Prix,21,max_verstappen,1,5.0,4.0,7.0,5,206.727,209.298
+2025,1128,Japanese Grand Prix,21,norris,2,6.0,4.0,7.0,6,206.063,209.831
+2025,1128,Japanese Grand Prix,21,leclerc,4,8.5,4.9,11.0,10,206.653,209.034
+2025,1128,Japanese Grand Prix,22,hulkenberg,16,19.0,18.0,20.0,19,211.49,211.207
+2025,1128,Japanese Grand Prix,23,bearman,8,16.0,15.0,17.0,16,209.702,210.847
+2025,1128,Japanese Grand Prix,23,tsunoda,13,17.0,15.0,18.0,17,209.475,210.975
+2025,1128,Japanese Grand Prix,24,albon,4,13.0,12.0,14.0,13,208.88,212.683
+2025,1128,Japanese Grand Prix,24,gasly,12,16.5,15.0,17.0,18,209.266,217.007
+2025,1128,Japanese Grand Prix,24,alonso,8,16.0,15.0,17.0,15,211.458,214.083
+2025,1128,Japanese Grand Prix,25,hadjar,3,9.0,8.0,11.1,10,208.556,211.804
+2025,1128,Japanese Grand Prix,30,hamilton,2,7.0,7.0,7.0,7,207.329,208.548
+2025,1128,Japanese Grand Prix,30,stroll,20,20.0,20.0,20.0,20,210.066,209.342
+2025,1128,Japanese Grand Prix,31,antonelli,1,6.0,6.0,7.0,6,205.99,210.983
+2025,1128,Japanese Grand Prix,31,bortoleto,13,19.0,19.0,19.0,19,209.208,212.168
+2025,1128,Japanese Grand Prix,32,ocon,12,18.0,17.0,19.0,18,208.975,210.969
+2025,1128,Japanese Grand Prix,33,lawson,10,17.0,16.0,18.0,16,208.915,210.691
+2025,1128,Japanese Grand Prix,33,sainz,11,18.0,17.0,19.0,17,209.434,209.214
+2025,1129,Bahrain Grand Prix,5,hulkenberg,20,20.0,20.0,20.0,20,222.623,219.582
+2025,1129,Bahrain Grand Prix,6,hadjar,16,19.0,18.0,20.0,20,223.147,221.158
+2025,1129,Bahrain Grand Prix,8,ocon,12,18.0,17.0,19.0,18,220.6,220.226
+2025,1129,Bahrain Grand Prix,9,doohan,11,18.0,16.0,19.0,18,222.63,221.613
+2025,1129,Bahrain Grand Prix,10,gasly,5,14.0,11.9,16.0,15,222.653,222.075
+2025,1129,Bahrain Grand Prix,10,norris,3,11.0,10.0,13.2,14,219.515,224.385
+2025,1129,Bahrain Grand Prix,10,max_verstappen,7,14.0,13.0,16.0,17,222.29,223.211
+2025,1129,Bahrain Grand Prix,11,tsunoda,9,17.0,12.0,19.1,19,221.734,222.927
+2025,1129,Bahrain Grand Prix,12,antonelli,4,13.0,7.0,19.0,14,220.707,221.599
+2025,1129,Bahrain Grand Prix,12,stroll,12,20.0,19.0,20.0,20,223.658,220.591
+2025,1129,Bahrain Grand Prix,13,russell,2,6.0,3.9,8.0,6,219.921,219.182
+2025,1129,Bahrain Grand Prix,13,bortoleto,12,20.0,19.0,20.0,20,224.235,222.067
+2025,1129,Bahrain Grand Prix,14,piastri,1,3.0,2.0,4.0,3,218.826,220.153
+2025,1129,Bahrain Grand Prix,14,sainz,5,18.0,16.0,19.0,16,223.978,221.211
+2025,1129,Bahrain Grand Prix,14,lawson,9,19.0,18.0,20.0,19,223.93,224.792
+2025,1129,Bahrain Grand Prix,14,bearman,7,18.0,16.0,19.0,17,224.167,219.885
+2025,1129,Bahrain Grand Prix,16,alonso,7,20.0,18.0,20.0,19,224.327,221.856
+2025,1129,Bahrain Grand Prix,16,albon,5,17.0,16.0,18.0,16,223.011,221.974
+2025,1129,Bahrain Grand Prix,17,leclerc,1,6.0,5.0,7.1,4,220.393,219.377
+2025,1129,Bahrain Grand Prix,17,hamilton,2,12.0,10.0,13.0,11,222.42,219.571
+2025,1129,Bahrain Grand Prix,26,max_verstappen,9,18.0,16.0,20.0,19,220.913,222.533
+2025,1129,Bahrain Grand Prix,27,antonelli,8,15.0,13.0,18.0,15,219.942,220.705
+2025,1129,Bahrain Grand Prix,27,ocon,7,15.0,13.0,17.1,14,221.375,220.433
+2025,1129,Bahrain Grand Prix,27,hulkenberg,17,20.0,19.9,20.0,20,222.958,221.273
+2025,1129,Bahrain Grand Prix,28,gasly,5,10.0,9.0,11.0,10,220.113,219.349
+2025,1129,Bahrain Grand Prix,28,doohan,9,17.0,14.0,18.0,17,219.968,219.922
+2025,1129,Bahrain Grand Prix,28,hadjar,14,19.0,18.0,20.0,19,222.416,220.262
+2025,1129,Bahrain Grand Prix,44,sainz,16,20.0,19.0,20.0,20,220.049,236.221
+2025,1130,Saudi Arabian Grand Prix,18,bearman,13,18.0,17.0,18.0,18,213.206,211.713
+2025,1130,Saudi Arabian Grand Prix,19,piastri,2,7.0,5.9,8.0,6,209.508,207.056
+2025,1130,Saudi Arabian Grand Prix,19,antonelli,5,12.0,11.0,14.0,11,212.202,210.808
+2025,1130,Saudi Arabian Grand Prix,19,alonso,12,17.0,16.0,18.0,17,214.678,211.067
+2025,1130,Saudi Arabian Grand Prix,20,russell,3,7.0,4.9,10.0,6,211.225,207.123
+2025,1130,Saudi Arabian Grand Prix,20,lawson,11,16.0,15.0,18.0,16,213.324,209.653
+2025,1130,Saudi Arabian Grand Prix,21,max_verstappen,1,4.0,2.0,5.0,5,210.178,212.332
+2025,1130,Saudi Arabian Grand Prix,21,sainz,7,14.0,11.9,15.0,14,213.574,213.612
+2025,1130,Saudi Arabian Grand Prix,22,albon,8,16.0,13.0,17.1,14,213.912,211.692
+2025,1130,Saudi Arabian Grand Prix,23,hamilton,4,8.0,8.0,9.0,8,211.158,209.667
+2025,1130,Saudi Arabian Grand Prix,29,leclerc,1,5.0,4.0,5.0,5,208.151,206.556
+2025,1130,Saudi Arabian Grand Prix,32,doohan,17,18.0,17.0,18.0,18,214.775,211.778
+2025,1130,Saudi Arabian Grand Prix,33,hulkenberg,12,17.0,16.0,17.0,17,212.144,207.675
+2025,1130,Saudi Arabian Grand Prix,34,norris,1,5.0,5.0,5.0,5,207.455,205.972
+2025,1130,Saudi Arabian Grand Prix,34,hadjar,7,10.0,10.0,11.0,10,209.949,207.489
+2025,1130,Saudi Arabian Grand Prix,39,stroll,12,18.0,17.0,18.0,17,214.135,210.102
+2025,1131,Miami Grand Prix,19,bortoleto,13,18.0,18.0,19.0,18,207.73,204.968
+2025,1131,Miami Grand Prix,20,stroll,14,18.0,18.0,19.0,18,207.758,204.85
+2025,1131,Miami Grand Prix,22,hadjar,12,16.0,15.9,17.0,16,207.32,204.338
+2025,1131,Miami Grand Prix,23,ocon,11,16.0,15.0,17.0,16,207.77,205.591
+2025,1131,Miami Grand Prix,25,antonelli,4,10.0,9.0,10.1,9,205.466,205.405
+2025,1131,Miami Grand Prix,25,sainz,7,11.0,10.0,13.0,11,205.158,203.06
+2025,1131,Miami Grand Prix,26,max_verstappen,3,7.0,6.0,9.0,5,203.842,202.446
+2025,1131,Miami Grand Prix,26,albon,5,9.0,7.0,11.0,9,205.726,202.548
+2025,1131,Miami Grand Prix,27,tsunoda,7,13.0,10.0,16.0,12,205.028,212.486
+2025,1131,Miami Grand Prix,36,hulkenberg,11,16.0,15.0,16.0,14,207.503,202.166
+2025,1132,Emilia Romagna Grand Prix,9,gasly,14,20.0,18.9,20.0,20,190.256,191.805
+2025,1132,Emilia Romagna Grand Prix,10,leclerc,9,17.0,15.9,18.0,17,189.055,189.205
+2025,1132,Emilia Romagna Grand Prix,10,lawson,14,19.0,17.9,20.0,20,189.294,191.652
+2025,1132,Emilia Romagna Grand Prix,11,russell,3,14.0,10.0,16.0,16,190.19,192.979
+2025,1132,Emilia Romagna Grand Prix,11,sainz,6,14.0,11.0,16.2,17,189.539,192.124
+2025,1132,Emilia Romagna Grand Prix,12,alonso,4,15.5,12.0,19.0,15,191.02,190.489
+2025,1132,Emilia Romagna Grand Prix,12,bortoleto,12,19.0,14.9,20.0,20,192.329,193.518
+2025,1132,Emilia Romagna Grand Prix,13,piastri,2,9.0,6.0,11.1,12,189.048,191.329
+2025,1132,Emilia Romagna Grand Prix,14,stroll,5,16.0,12.0,19.0,17,191.576,192.366
+2025,1132,Emilia Romagna Grand Prix,22,colapinto,9,20.0,19.0,20.0,20,191.614,193.076
+2025,1133,Monaco Grand Prix,12,hulkenberg,12,19.0,19.0,19.0,18,179.375,175.022
+2025,1133,Monaco Grand Prix,13,colapinto,14,19.0,18.0,19.0,19,180.608,175.979
+2025,1133,Monaco Grand Prix,14,hadjar,5,8.0,7.0,8.0,8,174.84,173.843
+2025,1133,Monaco Grand Prix,16,alonso,5,8.0,7.0,8.0,7,171.944,174.451
+2025,1133,Monaco Grand Prix,16,ocon,7,8.0,7.9,8.0,8,172.682,173.741
+2025,1133,Monaco Grand Prix,17,stroll,14,19.0,17.9,19.0,18,178.796,177.388
+2025,1133,Monaco Grand Prix,17,bearman,16,19.0,18.0,19.0,19,177.056,176.292
+2025,1133,Monaco Grand Prix,18,hamilton,5,5.0,5.0,7.0,5,172.676,169.904
+2025,1133,Monaco Grand Prix,19,norris,1,4.0,2.0,4.0,3,174.555,170.287
+2025,1133,Monaco Grand Prix,19,hadjar,6,8.0,8.0,14.1,8,174.099,172.499
+2025,1133,Monaco Grand Prix,20,piastri,2,4.0,2.0,5.0,4,172.56,171.734
+2025,1133,Monaco Grand Prix,22,leclerc,1,3.0,2.0,3.0,3,171.537,172.511
+2025,1133,Monaco Grand Prix,26,bortoleto,15,19.0,16.8,19.0,18,181.061,176.384
+2025,1133,Monaco Grand Prix,26,colapinto,17,19.0,16.0,19.0,19,178.315,175.809
+2025,1133,Monaco Grand Prix,28,max_verstappen,1,4.0,3.0,5.0,4,170.692,171.222
+2025,1133,Monaco Grand Prix,28,ocon,7,10.0,7.0,11.0,10,176.299,173.493
+2025,1133,Monaco Grand Prix,31,lawson,8,10.0,9.9,10.0,10,173.158,172.732
+2025,1133,Monaco Grand Prix,32,albon,8,9.0,9.0,10.0,10,172.624,175.23
+2025,1133,Monaco Grand Prix,35,bortoleto,18,19.0,18.0,19.0,19,,173.854
+2025,1133,Monaco Grand Prix,40,lawson,8,9.0,9.0,9.0,8,,173.35
+2025,1133,Monaco Grand Prix,40,albon,9,9.0,9.0,9.0,9,206.261,173.554
+2025,1133,Monaco Grand Prix,44,hulkenberg,14,18.0,18.0,18.0,18,,174.695
+2025,1133,Monaco Grand Prix,48,piastri,3,4.0,3.0,5.0,4,170.454,169.489
+2025,1133,Monaco Grand Prix,48,sainz,9,9.0,9.0,9.0,9,,171.837
+2025,1133,Monaco Grand Prix,49,leclerc,2,3.0,2.0,3.0,3,171.069,169.077
+2025,1133,Monaco Grand Prix,50,norris,1,2.0,1.0,3.1,2,172.852,169.13
+2025,1133,Monaco Grand Prix,53,sainz,9,10.0,9.0,10.0,9,,172.147
+2025,1133,Monaco Grand Prix,53,russell,10,10.0,10.0,10.0,10,,168.715
+2025,1133,Monaco Grand Prix,56,hamilton,5,5.0,5.0,5.0,5,173.479,175.034
+2025,1133,Monaco Grand Prix,62,russell,10,10.0,10.0,10.0,11,,171.839
+2025,1133,Monaco Grand Prix,64,stroll,14,14.0,14.0,14.0,18,,175.121
+2025,1133,Monaco Grand Prix,68,russell,11,11.0,11.0,11.0,11,,169.196
+2025,1133,Monaco Grand Prix,69,antonelli,12,12.0,12.0,12.0,18,,173.624
+2025,1133,Monaco Grand Prix,71,antonelli,18,18.0,18.0,18.0,18,,170.521
+2025,1133,Monaco Grand Prix,73,tsunoda,12,12.0,12.0,12.0,17,,171.393
+2025,1134,Spanish Grand Prix,6,albon,14,19.0,18.0,19.0,19,186.534,193.924
+2025,1134,Spanish Grand Prix,8,bearman,14,18.0,17.0,18.0,17,186.553,183.855
+2025,1134,Spanish Grand Prix,8,tsunoda,18,18.0,18.0,19.0,19,187.584,185.995
+2025,1134,Spanish Grand Prix,9,hulkenberg,10,15.0,13.9,16.0,15,186.402,184.746
+2025,1134,Spanish Grand Prix,9,sainz,15,18.0,17.0,19.0,19,188.317,194.626
+2025,1134,Spanish Grand Prix,10,gasly,8,13.0,12.0,15.0,14,185.485,184.508
+2025,1134,Spanish Grand Prix,13,max_verstappen,2,8.0,7.9,9.0,8,185.314,183.23
+2025,1134,Spanish Grand Prix,14,colapinto,13,19.0,18.0,19.0,19,189.571,185.849
+2025,1134,Spanish Grand Prix,15,alonso,11,18.0,17.0,19.0,19,188.826,188.245
+2025,1134,Spanish Grand Prix,16,hamilton,4,9.0,8.0,9.0,9,185.118,185.519
+2025,1134,Spanish Grand Prix,17,leclerc,3,7.0,6.0,8.0,7,184.179,184.324
+2025,1134,Spanish Grand Prix,18,lawson,8,15.0,14.0,16.0,16,185.174,187.489
+2025,1134,Spanish Grand Prix,19,hadjar,6,11.0,10.0,13.0,10,186.634,185.467
+2025,1134,Spanish Grand Prix,19,bortoleto,10,19.0,18.0,19.0,19,187.538,189.254
+2025,1134,Spanish Grand Prix,20,russell,4,7.0,7.0,7.1,7,186.126,183.357
+2025,1134,Spanish Grand Prix,20,ocon,10,19.0,18.0,19.0,19,188.447,188.058
+2025,1134,Spanish Grand Prix,21,norris,2,3.0,3.0,4.0,3,184.07,184.704
+2025,1134,Spanish Grand Prix,21,antonelli,5,8.0,7.0,11.0,8,187.089,186.43
+2025,1134,Spanish Grand Prix,22,piastri,1,2.0,1.0,3.0,2,184.735,183.914
+2025,1134,Spanish Grand Prix,24,tsunoda,12,19.0,18.9,19.0,19,185.982,184.702
+2025,1134,Spanish Grand Prix,26,albon,14,19.0,18.0,19.0,19,186.062,212.087
+2025,1134,Spanish Grand Prix,29,max_verstappen,1,4.0,4.0,5.0,4,182.585,180.788
+2025,1134,Spanish Grand Prix,31,gasly,10,17.0,16.0,17.0,17,184.593,185.806
+2025,1134,Spanish Grand Prix,34,sainz,13,17.0,17.0,17.0,18,186.395,186.441
+2025,1134,Spanish Grand Prix,35,bearman,10,16.0,15.0,16.0,16,187.446,185.742
+2025,1134,Spanish Grand Prix,39,colapinto,18,18.0,18.0,18.0,18,,185.998
+2025,1134,Spanish Grand Prix,40,leclerc,4,6.0,6.0,6.0,6,183.183,184.32
+2025,1134,Spanish Grand Prix,41,russell,6,7.0,7.0,8.0,7,183.601,179.799
+2025,1134,Spanish Grand Prix,42,alonso,11,12.0,12.0,12.0,16,186.642,183.986
+2025,1134,Spanish Grand Prix,43,ocon,14,14.0,13.0,14.0,17,,183.722
+2025,1134,Spanish Grand Prix,44,lawson,10,10.0,10.0,10.0,13,184.338,184.328
+2025,1134,Spanish Grand Prix,44,tsunoda,12,12.0,12.0,12.0,17,,185.682
+2025,1134,Spanish Grand Prix,45,hulkenberg,9,9.0,9.0,9.0,9,185.714,184.741
+2025,1134,Spanish Grand Prix,46,hamilton,4,7.0,6.0,7.1,7,183.839,184.904
+2025,1134,Spanish Grand Prix,47,max_verstappen,3,3.0,3.0,4.0,3,180.843,179.473
+2025,1134,Spanish Grand Prix,48,norris,2,2.0,2.0,3.0,2,179.845,180.399
+2025,1134,Spanish Grand Prix,48,hadjar,8,8.0,8.0,8.0,8,183.177,182.532
+2025,1134,Spanish Grand Prix,49,piastri,1,1.0,1.0,2.0,1,180.569,180.93
+2025,1134,Spanish Grand Prix,49,antonelli,6,7.0,7.0,7.0,7,182.055,184.508
+2025,1134,Spanish Grand Prix,49,bortoleto,10,14.0,14.0,14.0,17,182.806,182.515
+2025,1135,Canadian Grand Prix,12,max_verstappen,2,8.0,6.9,11.2,9,172.561,172.158
+2025,1135,Canadian Grand Prix,13,russell,1,6.0,3.0,7.1,6,172.535,171.107
+2025,1135,Canadian Grand Prix,13,hadjar,12,20.0,18.0,20.0,20,174.174,176.961
+2025,1135,Canadian Grand Prix,14,antonelli,1,7.0,3.7,9.0,7,173.386,172.866
+2025,1135,Canadian Grand Prix,14,colapinto,10,17.5,13.9,19.0,19,174.761,175.894
+2025,1135,Canadian Grand Prix,15,hamilton,2,8.0,2.9,10.1,10,172.527,175.151
+2025,1135,Canadian Grand Prix,15,alonso,5,14.0,8.9,17.1,18,175.801,175.223
+2025,1135,Canadian Grand Prix,16,piastri,1,6.0,4.0,7.0,7,172.239,172.529
+2025,1135,Canadian Grand Prix,18,bearman,12,20.0,19.0,20.0,20,174.705,175.111
+2025,1135,Canadian Grand Prix,19,hulkenberg,7,16.0,14.9,18.0,17,175.493,174.659
+2025,1135,Canadian Grand Prix,23,albon,12,20.0,19.0,20.0,20,176.46,178.068
+2025,1135,Canadian Grand Prix,24,stroll,13,19.0,18.0,20.0,19,174.655,173.433
+2025,1135,Canadian Grand Prix,28,leclerc,3,6.0,5.0,7.0,6,170.728,170.969
+2025,1135,Canadian Grand Prix,29,norris,1,5.0,5.0,6.0,5,170.61,170.383
+2025,1135,Canadian Grand Prix,37,max_verstappen,2,6.0,5.9,6.0,6,169.703,170.643
+2025,1135,Canadian Grand Prix,38,antonelli,2,6.0,5.0,7.0,6,170.525,170.172
+2025,1135,Canadian Grand Prix,38,lawson,15,20.0,18.9,20.0,20,182.373,174.761
+2025,1135,Canadian Grand Prix,42,russell,1,3.0,1.0,4.0,4,169.053,170.83
+2025,1135,Canadian Grand Prix,45,piastri,1,6.0,5.0,6.0,6,169.199,169.25
+2025,1135,Canadian Grand Prix,45,hamilton,7,8.0,7.0,8.1,7,174.5,170.77
+2025,1135,Canadian Grand Prix,47,norris,1,4.5,1.0,6.0,6,174.076,169.594
+2025,1135,Canadian Grand Prix,49,bortoleto,13,18.0,17.0,18.0,18,,174.401
+2025,1135,Canadian Grand Prix,50,alonso,8,11.0,10.0,12.0,12,173.968,171.142
+2025,1135,Canadian Grand Prix,51,stroll,16,18.0,17.0,19.0,19,,182.514
+2025,1135,Canadian Grand Prix,53,leclerc,1,6.0,6.0,6.0,6,168.65,170.179
+2025,1135,Canadian Grand Prix,53,gasly,16,17.0,16.0,17.0,17,,172.323
+2025,1135,Canadian Grand Prix,56,tsunoda,12,15.0,13.0,15.0,15,201.892,174.064
+2025,1135,Canadian Grand Prix,57,ocon,8,11.0,10.0,12.1,10,170.443,174.975
+2025,1135,Canadian Grand Prix,57,sainz,10,11.5,11.0,13.0,11,166.755,172.129
+2025,1136,Austrian Grand Prix,11,bearman,11,17.0,17.0,17.0,17,165.45,162.698
+2025,1136,Austrian Grand Prix,12,gasly,7,16.0,15.0,17.0,16,164.267,165.33
+2025,1136,Austrian Grand Prix,12,hulkenberg,16,17.0,16.0,17.0,17,165.054,162.586
+2025,1136,Austrian Grand Prix,13,albon,6,13.5,12.0,15.0,13,163.384,161.645
+2025,1136,Austrian Grand Prix,13,colapinto,10,16.0,15.0,17.0,17,166.18,166.257
+2025,1136,Austrian Grand Prix,18,russell,5,13.0,11.0,16.0,11,165.386,163.126
+2025,1136,Austrian Grand Prix,18,tsunoda,10,16.0,16.0,16.0,16,165.281,162.702
+2025,1136,Austrian Grand Prix,19,ocon,9,15.0,14.0,16.0,15,165.153,164.626
+2025,1136,Austrian Grand Prix,20,norris,1,4.0,3.0,5.0,4,164.024,161.797
+2025,1136,Austrian Grand Prix,21,bortoleto,5,13.0,9.9,15.0,13,165.394,164.305
+2025,1136,Austrian Grand Prix,24,piastri,1,4.0,3.0,4.0,4,162.22,163.057
+2025,1136,Austrian Grand Prix,25,leclerc,2,5.0,2.0,6.0,6,163.831,162.408
+2025,1136,Austrian Grand Prix,26,hamilton,1,6.0,4.9,7.0,6,164.301,161.541
+2025,1136,Austrian Grand Prix,26,stroll,9,16.0,16.0,16.0,16,166.545,167.637
+2025,1136,Austrian Grand Prix,28,hadjar,8,15.0,15.0,16.0,15,165.229,163.118
+2025,1136,Austrian Grand Prix,30,tsunoda,14,16.0,16.0,16.0,16,163.954,176.547
+2025,1136,Austrian Grand Prix,32,lawson,5,12.0,11.0,13.0,12,164.51,164.478
+2025,1136,Austrian Grand Prix,33,alonso,5,12.0,11.0,13.1,12,163.949,163.815
+2025,1136,Austrian Grand Prix,38,gasly,10,15.0,14.9,15.0,15,163.322,163.911
+2025,1136,Austrian Grand Prix,39,colapinto,14,14.0,14.0,14.0,16,165.074,163.099
+2025,1136,Austrian Grand Prix,39,bearman,9,13.0,12.0,13.1,13,163.256,162.322
+2025,1136,Austrian Grand Prix,42,hulkenberg,7,11.0,11.0,11.0,11,162.305,161.507
+2025,1136,Austrian Grand Prix,45,russell,5,10.0,8.9,10.0,9,162.696,161.062
+2025,1136,Austrian Grand Prix,49,leclerc,3,4.0,3.0,4.0,4,161.63,161.233
+2025,1136,Austrian Grand Prix,49,bortoleto,5,10.0,9.0,10.0,10,164.349,163.517
+2025,1136,Austrian Grand Prix,50,hamilton,4,4.0,4.0,4.0,4,161.443,159.677
+2025,1136,Austrian Grand Prix,50,ocon,6,9.0,9.0,10.0,11,162.442,162.295
+2025,1136,Austrian Grand Prix,52,norris,1,2.0,1.0,2.0,2,162.346,160.077
+2025,1136,Austrian Grand Prix,53,piastri,1,2.0,1.0,2.0,2,160.447,159.345
+2025,1136,Austrian Grand Prix,53,stroll,13,14.0,14.0,14.0,16,163.603,162.833
+2025,1136,Austrian Grand Prix,60,tsunoda,15,15.0,15.0,15.0,16,,174.671
+2025,1137,British Grand Prix,9,antonelli,14,17.0,16.0,17.0,17,238.915,225.315
+2025,1137,British Grand Prix,9,hulkenberg,10,16.0,13.0,17.0,16,236.29,230.551
+2025,1137,British Grand Prix,10,russell,13,12.0,3.9,15.1,13,222.651,227.298
+2025,1137,British Grand Prix,10,leclerc,15,11.5,4.9,15.0,14,212.513,228.668
+2025,1137,British Grand Prix,10,hadjar,16,14.5,4.0,17.0,16,221.894,232.668
+2025,1137,British Grand Prix,10,stroll,11,12.0,7.0,16.0,11,225.77,226.972
+2025,1137,British Grand Prix,10,bearman,17,15.5,8.9,17.0,17,221.443,232.024
+2025,1137,British Grand Prix,11,max_verstappen,2,3.0,1.0,5.2,2,235.492,237.411
+2025,1137,British Grand Prix,11,piastri,1,2.0,1.0,4.0,1,236.3,232.087
+2025,1137,British Grand Prix,11,norris,3,4.0,2.0,6.0,4,234.543,238.186
+2025,1137,British Grand Prix,11,hamilton,4,6.0,3.9,10.0,8,234.823,236.528
+2025,1137,British Grand Prix,11,alonso,7,7.0,3.9,13.0,10,234.408,236.994
+2025,1137,British Grand Prix,11,gasly,6,9.0,6.0,14.1,9,240.879,236.243
+2025,1137,British Grand Prix,11,sainz,8,9.0,1.9,15.0,12,234.864,237.822
+2025,1137,British Grand Prix,11,tsunoda,11,11.0,8.0,14.1,13,235.613,239.606
+2025,1137,British Grand Prix,37,alonso,8,14.0,13.0,15.0,15,226.504,236.939
+2025,1137,British Grand Prix,38,russell,8,13.0,11.0,14.0,14,222.424,238.7
+2025,1137,British Grand Prix,41,max_verstappen,7,12.0,11.0,14.1,9,232.64,227.249
+2025,1137,British Grand Prix,41,hamilton,4,8.0,6.0,8.1,6,223.73,229.325
+2025,1137,British Grand Prix,41,gasly,6,13.0,12.0,15.0,10,240.536,228.756
+2025,1137,British Grand Prix,41,sainz,9,12.0,11.9,14.1,11,227.494,224.335
+2025,1137,British Grand Prix,41,tsunoda,13,15.0,14.0,15.0,15,234.285,247.324
+2025,1137,British Grand Prix,41,stroll,5,12.0,11.0,12.0,8,232.995,225.376
+2025,1137,British Grand Prix,41,bearman,11,12.0,12.0,15.0,12,226.552,224.831
+2025,1137,British Grand Prix,42,leclerc,8,7.0,4.0,9.1,14,219.386,243.97
+2025,1137,British Grand Prix,42,albon,11,9.5,6.0,14.0,8,221.794,223.385
+2025,1137,British Grand Prix,42,ocon,12,12.0,8.0,13.1,13,231.045,232.23
+2025,1137,British Grand Prix,42,hulkenberg,3,3.0,3.0,5.0,3,220.467,220.171
+2025,1137,British Grand Prix,43,piastri,1,1.0,1.0,2.1,2,247.347,227.114
+2025,1137,British Grand Prix,44,norris,2,2.0,1.9,2.0,1,216.828,216.851
+2025,1138,Belgian Grand Prix,20,hadjar,19,20.0,20.0,20.0,20,236.804,240.65
+2025,1138,Belgian Grand Prix,26,sainz,18,19.0,19.0,19.0,19,233.201,237.54
+2025,1138,Belgian Grand Prix,28,colapinto,17,18.0,18.0,19.0,19,235.23,235.686
+2025,1138,Belgian Grand Prix,29,alonso,15,17.0,16.0,17.0,17,234.542,234.553
+2025,1138,Belgian Grand Prix,30,antonelli,14,16.0,14.0,16.1,16,231.735,233.192
+2025,1138,Belgian Grand Prix,32,hulkenberg,10,14.0,12.9,16.0,15,233.912,235.598
+2025,1139,Hungarian Grand Prix,5,hulkenberg,17,20.0,19.0,20.0,20,188.088,186.666
+2025,1139,Hungarian Grand Prix,13,colapinto,18,20.0,19.9,20.0,20,188.17,196.037
+2025,1139,Hungarian Grand Prix,14,ocon,15,19.0,18.0,20.0,19,188.358,188.589
+2025,1139,Hungarian Grand Prix,14,albon,16,19.0,19.0,20.0,18,188.731,186.741
+2025,1139,Hungarian Grand Prix,15,sainz,12,17.0,15.9,18.0,17,186.898,185.976
+2025,1139,Hungarian Grand Prix,17,max_verstappen,7,15.0,14.0,16.0,16,186.488,184.808
+2025,1139,Hungarian Grand Prix,18,piastri,2,5.0,4.0,5.0,5,183.921,183.582
+2025,1139,Hungarian Grand Prix,19,leclerc,1,3.0,2.0,5.0,3,184.572,183.635
+2025,1139,Hungarian Grand Prix,19,russell,3,5.0,3.0,7.1,6,183.718,184.566
+2025,1139,Hungarian Grand Prix,20,tsunoda,14,20.0,20.0,20.0,20,188.782,188.952
+2025,1139,Hungarian Grand Prix,21,antonelli,11,19.0,17.9,19.0,19,187.846,189.56
+2025,1139,Hungarian Grand Prix,30,bearman,9,20.0,19.0,20.0,20,188.27,186.766
+2025,1139,Hungarian Grand Prix,31,norris,1,4.0,4.0,4.0,4,184.557,185.526
+2025,1139,Hungarian Grand Prix,32,gasly,12,20.0,19.0,20.0,20,187.404,186.335
+2025,1139,Hungarian Grand Prix,33,hadjar,10,19.0,18.9,20.0,19,186.924,185.192
+2025,1139,Hungarian Grand Prix,35,colapinto,15,20.0,20.0,20.0,20,186.975,191.1
+2025,1139,Hungarian Grand Prix,36,stroll,7,12.0,10.0,13.0,12,186.099,186.078
+2025,1139,Hungarian Grand Prix,37,tsunoda,16,19.0,19.0,19.0,19,186.445,185.896
+2025,1139,Hungarian Grand Prix,38,albon,13,18.0,17.0,18.0,18,186.663,186.69
+2025,1139,Hungarian Grand Prix,39,alonso,5,7.0,6.0,8.1,8,187.586,188.139
+2025,1139,Hungarian Grand Prix,40,leclerc,1,4.0,4.0,4.0,4,183.193,182.003
+2025,1139,Hungarian Grand Prix,40,bortoleto,6,9.0,8.0,11.0,8,187.104,185.436
+2025,1139,Hungarian Grand Prix,40,lawson,7,12.0,10.0,13.1,12,186.454,186.31
+2025,1139,Hungarian Grand Prix,41,hulkenberg,10,17.0,17.0,17.0,19,186.486,195.492
+2025,1139,Hungarian Grand Prix,42,hamilton,7,16.0,15.0,16.0,16,186.056,187.54
+2025,1139,Hungarian Grand Prix,43,russell,2,4.0,4.0,4.0,4,183.393,182.755
+2025,1139,Hungarian Grand Prix,45,piastri,1,3.0,3.0,3.1,3,183.026,181.885
+2025,1139,Hungarian Grand Prix,48,max_verstappen,5,10.0,9.0,11.0,9,184.677,182.455
+2025,1139,Hungarian Grand Prix,51,sainz,12,15.0,13.0,15.0,18,187.772,184.293
+2025,1140,Dutch Grand Prix,8,stroll,18,20.0,20.0,20.0,20,176.517,171.305
+2025,1140,Dutch Grand Prix,18,alonso,13,20.0,19.0,20.0,20,177.7,170.073
+2025,1140,Dutch Grand Prix,19,tsunoda,11,19.0,17.0,20.0,18,175.979,173.452
+2025,1140,Dutch Grand Prix,19,colapinto,15,20.0,19.0,20.0,19,176.318,171.893
+2025,1140,Dutch Grand Prix,19,hulkenberg,16,20.0,18.9,20.0,20,176.007,173.283
+2025,1140,Dutch Grand Prix,40,alonso,13,17.0,16.0,17.0,17,175.205,168.408
+2025,1140,Dutch Grand Prix,51,sainz,18,19.0,19.0,19.0,19,,210.285
+2025,1140,Dutch Grand Prix,51,antonelli,6,8.0,8.0,8.0,8,173.28,166.254
+2025,1140,Dutch Grand Prix,60,bortoleto,13,18.0,16.0,18.0,18,173.884,171.91
+2025,1141,Italian Grand Prix,9,lawson,15,19.0,18.0,19.0,19,193.833,193.972
+2025,1141,Italian Grand Prix,18,bearman,11,19.0,17.0,19.0,19,192.458,194.202
+2025,1141,Italian Grand Prix,19,tsunoda,10,18.0,17.0,19.0,19,193.681,194.07
+2025,1141,Italian Grand Prix,20,bortoleto,7,16.0,14.9,18.0,17,193.248,195.466
+2025,1141,Italian Grand Prix,20,alonso,8,15.0,14.0,18.1,15,192.03,193.656
+2025,1141,Italian Grand Prix,27,russell,5,12.0,11.0,13.0,12,193.061,192.141
+2025,1141,Italian Grand Prix,28,antonelli,7,14.0,12.0,16.0,14,192.715,191.695
+2025,1141,Italian Grand Prix,30,sainz,7,16.0,15.0,16.0,16,191.351,191.657
+2025,1141,Italian Grand Prix,32,hadjar,9,16.0,15.0,16.0,16,191.05,191.334
+2025,1141,Italian Grand Prix,33,leclerc,4,6.0,5.0,7.1,6,191.255,189.992
+2025,1141,Italian Grand Prix,33,colapinto,12,18.0,18.0,18.0,18,193.144,193.298
+2025,1141,Italian Grand Prix,37,max_verstappen,1,3.0,2.0,4.0,3,189.887,189.781
+2025,1141,Italian Grand Prix,38,hamilton,4,9.0,5.9,12.1,9,192.66,189.956
+2025,1141,Italian Grand Prix,41,albon,4,10.0,8.9,12.0,10,191.691,189.095
+2025,1141,Italian Grand Prix,45,piastri,2,3.0,3.0,4.0,3,189.629,188.011
+2025,1141,Italian Grand Prix,46,norris,1,2.0,2.0,4.0,3,189.195,192.273
+2025,1141,Italian Grand Prix,49,stroll,8,15.0,15.0,15.2,18,188.915,205.081
+2025,1141,Italian Grand Prix,49,gasly,12,18.0,17.0,18.0,17,190.17,190.908
+2025,1142,Azerbaijan Grand Prix,15,albon,18,19.0,19.0,19.0,19,237.532,233.908
+2025,1142,Azerbaijan Grand Prix,16,colapinto,13,19.0,17.0,19.0,19,240.244,247.608
+2025,1142,Azerbaijan Grand Prix,18,antonelli,4,12.0,10.0,12.0,12,234.017,233.289
+2025,1142,Azerbaijan Grand Prix,19,leclerc,7,12.0,11.0,13.0,12,232.649,232.779
+2025,1142,Azerbaijan Grand Prix,20,lawson,3,11.0,9.0,12.0,10,233.983,233.276
+2025,1142,Azerbaijan Grand Prix,21,alonso,10,17.0,16.0,18.0,18,235.559,240.086
+2025,1142,Azerbaijan Grand Prix,26,bortoleto,9,16.0,14.9,18.0,16,235.132,234.34
+2025,1142,Azerbaijan Grand Prix,27,sainz,2,6.0,5.0,8.0,6,232.69,232.298
+2025,1142,Azerbaijan Grand Prix,28,bearman,13,18.0,17.0,18.0,18,234.961,233.817
+2025,1142,Azerbaijan Grand Prix,29,hadjar,7,12.0,10.0,14.0,10,235.656,232.366
+2025,1142,Azerbaijan Grand Prix,35,gasly,16,19.0,18.9,19.0,19,235.741,235.375
+2025,1142,Azerbaijan Grand Prix,36,hamilton,5,9.0,9.0,10.0,9,233.083,230.245
+2025,1142,Azerbaijan Grand Prix,36,hulkenberg,13,17.0,17.0,18.0,17,235.774,233.052
+2025,1142,Azerbaijan Grand Prix,37,norris,4,8.0,5.9,8.1,8,231.243,230.942
+2025,1142,Azerbaijan Grand Prix,37,stroll,11,16.0,15.0,17.0,17,235.858,236.455
+2025,1142,Azerbaijan Grand Prix,38,tsunoda,3,7.5,5.0,8.1,6,232.477,232.248
+2025,1142,Azerbaijan Grand Prix,39,russell,2,3.0,2.0,4.0,2,230.767,228.579
+2025,1142,Azerbaijan Grand Prix,40,max_verstappen,1,1.0,1.0,1.0,1,230.829,230.279
+2025,1143,Singapore Grand Prix,13,tsunoda,17,20.0,19.9,20.0,19,223.598,222.137
+2025,1143,Singapore Grand Prix,13,bortoleto,15,20.0,19.0,20.0,20,225.024,228.356
+2025,1143,Singapore Grand Prix,14,colapinto,13,18.0,16.0,19.0,18,223.978,218.769
+2025,1143,Singapore Grand Prix,19,max_verstappen,2,7.0,6.0,8.0,7,220.11,216.323
+2025,1143,Singapore Grand Prix,20,hadjar,9,18.0,16.0,19.0,17,224.542,220.838
+2025,1143,Singapore Grand Prix,21,leclerc,4,9.0,8.0,10.1,9,220.44,217.561
+2025,1143,Singapore Grand Prix,23,bearman,8,17.0,15.0,19.0,15,221.274,217.494
+2025,1143,Singapore Grand Prix,24,hamilton,5,9.0,8.0,11.0,8,220.918,218.217
+2025,1143,Singapore Grand Prix,24,gasly,15,20.0,19.9,20.0,20,225.339,219.273
+2025,1143,Singapore Grand Prix,25,russell,1,3.0,2.0,4.0,3,219.111,216.276
+2025,1143,Singapore Grand Prix,25,antonelli,4,7.0,6.0,8.0,7,220.501,216.857
+2025,1143,Singapore Grand Prix,25,hulkenberg,9,18.0,16.9,19.0,18,222.207,218.781
+2025,1143,Singapore Grand Prix,26,norris,2,4.0,2.0,6.0,4,219.451,214.651
+2025,1143,Singapore Grand Prix,27,piastri,1,4.0,4.0,5.0,4,220.204,218.873
+2025,1143,Singapore Grand Prix,27,alonso,5,13.0,11.0,15.0,15,222.414,227.859
+2025,1143,Singapore Grand Prix,30,ocon,10,20.0,19.0,20.0,20,222.266,219.496
+2025,1143,Singapore Grand Prix,38,stroll,9,20.0,19.0,20.0,20,223.205,220.142
+2025,1143,Singapore Grand Prix,42,albon,11,19.0,17.9,19.0,20,225.91,225.017
+2025,1143,Singapore Grand Prix,44,hulkenberg,15,19.0,15.9,20.0,20,217.3,244.414
+2025,1143,Singapore Grand Prix,46,hamilton,7,7.0,7.0,7.0,7,220.828,212.324
+2025,1143,Singapore Grand Prix,48,lawson,9,13.0,12.0,13.0,19,222.07,222.525
+2025,1143,Singapore Grand Prix,50,sainz,9,12.0,11.0,12.0,14,248.44,217.256
+2025,1143,Singapore Grand Prix,51,gasly,17,19.0,18.0,20.0,20,265.547,220.531
+2025,1144,United States Grand Prix,14,bortoleto,13,19.0,18.0,19.0,19,223.023,223.81
+2025,1144,United States Grand Prix,22,leclerc,3,9.0,8.0,9.0,9,221.527,222.058
+2025,1144,United States Grand Prix,24,ocon,16,19.0,18.0,19.0,19,224.229,222.621
+2025,1144,United States Grand Prix,27,gasly,13,18.0,17.0,19.0,19,224.206,224.497
+2025,1144,United States Grand Prix,28,stroll,12,17.0,16.0,18.0,16,223.815,221.044
+2025,1144,United States Grand Prix,28,hadjar,17,19.0,19.0,19.0,19,223.97,221.081
+2025,1144,United States Grand Prix,29,tsunoda,6,10.0,9.0,11.0,11,221.542,222.498
+2025,1144,United States Grand Prix,30,piastri,4,8.0,7.0,8.0,7,221.861,220.39
+2025,1144,United States Grand Prix,30,bearman,8,11.0,10.0,12.0,9,223.077,219.794
+2025,1144,United States Grand Prix,30,alonso,10,14.0,13.0,15.0,14,222.568,222.633
+2025,1144,United States Grand Prix,30,lawson,11,15.0,15.0,17.0,15,223.414,221.359
+2025,1144,United States Grand Prix,31,hamilton,3,5.0,3.9,7.0,6,220.531,221.087
+2025,1144,United States Grand Prix,31,antonelli,12,17.0,12.9,18.0,18,222.106,224.81
+2025,1144,United States Grand Prix,32,norris,2,3.0,2.0,4.0,4,220.398,220.988
+2025,1144,United States Grand Prix,32,colapinto,12,19.0,19.0,19.0,19,224.129,223.213
+2025,1144,United States Grand Prix,33,max_verstappen,1,1.0,1.0,2.0,1,221.225,219.713
+2025,1144,United States Grand Prix,33,russell,3,7.0,5.9,10.0,6,223.795,219.47
+2025,1144,United States Grand Prix,33,hulkenberg,5,9.5,6.0,10.0,9,223.488,220.638
+2025,1144,United States Grand Prix,36,bortoleto,15,19.0,19.0,19.0,19,223.012,220.019
+2025,1144,United States Grand Prix,36,albon,10,18.0,17.0,18.0,17,221.274,220.58
+2025,1145,Mexico City Grand Prix,17,sainz,13,19.0,19.0,19.0,19,190.028,189.689
+2025,1145,Mexico City Grand Prix,20,alonso,13,19.0,18.9,19.0,19,190.794,193.919
+2025,1145,Mexico City Grand Prix,22,antonelli,6,13.0,12.0,14.0,13,188.225,186.692
+2025,1145,Mexico City Grand Prix,23,hamilton,3,9.0,7.0,10.1,14,187.743,200.899
+2025,1145,Mexico City Grand Prix,24,piastri,7,14.0,12.0,14.0,13,189.213,188.228
+2025,1145,Mexico City Grand Prix,24,bearman,3,11.5,9.0,13.0,9,189.26,187.809
+2025,1145,Mexico City Grand Prix,25,russell,5,10.0,6.0,13.0,10,188.527,187.338
+2025,1145,Mexico City Grand Prix,26,stroll,11,17.0,15.9,19.0,18,189.621,188.656
+2025,1145,Mexico City Grand Prix,27,ocon,5,14.0,12.9,14.0,14,189.097,188.939
+2025,1145,Mexico City Grand Prix,31,leclerc,2,3.0,2.0,4.0,3,188.952,188.845
+2025,1145,Mexico City Grand Prix,33,gasly,17,18.0,17.9,18.0,18,193.683,190.258
+2025,1145,Mexico City Grand Prix,34,norris,1,1.0,1.0,2.0,1,188.704,187.421
+2025,1145,Mexico City Grand Prix,34,hadjar,10,16.0,15.0,16.0,15,189.042,188.157
+2025,1145,Mexico City Grand Prix,36,tsunoda,9,14.0,14.0,15.0,15,189.957,197.399
+2025,1145,Mexico City Grand Prix,37,max_verstappen,2,8.0,8.0,9.0,8,190.079,188.154
+2025,1145,Mexico City Grand Prix,37,bortoleto,11,15.0,14.0,15.0,14,188.677,186.37
+2025,1145,Mexico City Grand Prix,41,albon,12,16.0,15.0,16.0,16,189.929,186.711
+2025,1145,Mexico City Grand Prix,43,stroll,11,14.0,14.0,15.0,15,187.139,187.906
+2025,1145,Mexico City Grand Prix,46,sainz,9,13.0,13.0,13.0,14,186.345,193.801
+2025,1145,Mexico City Grand Prix,47,hamilton,7,10.0,9.0,11.0,9,189.02,187.794
+2025,1145,Mexico City Grand Prix,47,antonelli,5,9.0,8.0,9.0,8,185.713,188.642
+2025,1145,Mexico City Grand Prix,47,piastri,6,9.0,8.0,9.0,7,185.822,185.706
+2025,1145,Mexico City Grand Prix,48,russell,4,6.0,5.0,8.0,5,185.419,185.016
+2025,1145,Mexico City Grand Prix,48,bearman,3,5.0,5.0,7.1,4,186.002,185.161
+2025,1145,Mexico City Grand Prix,48,colapinto,16,17.0,16.0,17.0,17,,189.244
+2025,1145,Mexico City Grand Prix,56,sainz,13,14.0,13.0,14.0,15,186.852,181.169
+2025,1146,São Paulo Grand Prix,14,hamilton,16,18.0,18.0,18.0,18,174.271,172.949
+2025,1146,São Paulo Grand Prix,17,bearman,6,16.0,15.0,17.0,15,172.027,171.94
+2025,1146,São Paulo Grand Prix,17,sainz,10,17.0,16.0,18.0,18,173.273,174.489
+2025,1146,São Paulo Grand Prix,18,hadjar,5,15.0,12.0,17.0,15,173.582,174.248
+2025,1146,São Paulo Grand Prix,18,gasly,7,17.0,14.0,18.0,16,173.605,171.887
+2025,1146,São Paulo Grand Prix,19,lawson,5,16.0,13.9,17.1,16,173.514,172.226
+2025,1146,São Paulo Grand Prix,21,antonelli,3,10.0,6.9,11.1,11,171.637,172.078
+2025,1146,São Paulo Grand Prix,24,tsunoda,8,18.0,16.0,18.0,18,172.302,183.981
+2025,1146,São Paulo Grand Prix,28,alonso,8,17.0,16.0,18.0,17,173.796,173.643
+2025,1146,São Paulo Grand Prix,29,stroll,10,18.0,16.0,18.0,18,172.976,173.16
+2025,1146,São Paulo Grand Prix,29,colapinto,9,17.0,16.0,18.0,16,172.443,172.365
+2025,1146,São Paulo Grand Prix,30,norris,1,2.5,1.0,4.0,4,171.609,171.596
+2025,1146,São Paulo Grand Prix,32,hamilton,14,18.0,18.0,18.0,18,172.296,181.556
+2025,1146,São Paulo Grand Prix,34,russell,2,7.0,5.0,10.1,6,171.892,170.617
+2025,1146,São Paulo Grand Prix,34,max_verstappen,4,11.0,8.0,13.0,11,170.734,170.681
+2025,1146,São Paulo Grand Prix,35,albon,7,16.0,14.9,17.0,16,174.533,172.392
+2025,1146,São Paulo Grand Prix,36,hulkenberg,4,15.0,13.0,16.0,14,172.496,171.05
+2025,1146,São Paulo Grand Prix,37,hadjar,7,17.0,15.0,17.0,17,170.827,170.844
+2025,1146,São Paulo Grand Prix,38,piastri,1,3.0,3.0,4.0,7,172.187,183.56
+2025,1146,São Paulo Grand Prix,38,sainz,10,17.0,16.0,17.0,17,171.489,169.317
+2025,1146,São Paulo Grand Prix,39,gasly,7,15.0,14.0,17.0,16,170.937,170.87
+2025,1146,São Paulo Grand Prix,42,bearman,4,10.0,9.0,11.0,11,170.184,171.822
+2025,1146,São Paulo Grand Prix,43,colapinto,13,17.0,16.0,17.0,17,171.823,174.274
+2025,1146,São Paulo Grand Prix,46,alonso,11,16.0,16.0,17.0,16,170.534,170.719
+2025,1146,São Paulo Grand Prix,47,antonelli,2,5.0,5.0,6.0,6,170.829,172.042
+2025,1146,São Paulo Grand Prix,47,tsunoda,16,17.0,17.0,17.0,17,172.283,182.153
+2025,1146,São Paulo Grand Prix,47,ocon,7,15.0,15.0,16.0,14,171.16,173.152
+2025,1146,São Paulo Grand Prix,48,russell,2,5.0,5.0,6.1,6,170.08,168.921
+2025,1146,São Paulo Grand Prix,50,norris,1,3.0,2.0,3.0,3,169.416,170.344
+2025,1146,São Paulo Grand Prix,51,piastri,3,5.0,5.0,6.1,7,165.924,169.536
+2025,1146,São Paulo Grand Prix,54,stroll,12,16.0,16.0,16.0,16,171.383,170.674
+2025,1146,São Paulo Grand Prix,54,max_verstappen,1,4.0,4.0,5.0,4,168.829,167.831
+2025,1146,São Paulo Grand Prix,55,albon,9,15.0,14.0,15.0,15,170.132,169.499
+2025,1147,Las Vegas Grand Prix,13,albon,13,17.0,16.0,18.0,18,217.476,226.396
+2025,1147,Las Vegas Grand Prix,14,albon,14,18.0,18.0,18.0,18,229.978,266.108
+2025,1147,Las Vegas Grand Prix,20,hadjar,6,11.0,11.0,11.1,11,215.559,214.986
+2025,1147,Las Vegas Grand Prix,21,piastri,5,10.0,9.0,10.1,10,214.211,211.974
+2025,1147,Las Vegas Grand Prix,22,norris,2,4.0,3.0,5.0,4,213.462,213.045
+2025,1147,Las Vegas Grand Prix,22,sainz,3,9.0,7.9,10.0,10,215.778,215.602
+2025,1147,Las Vegas Grand Prix,24,leclerc,2,9.0,7.0,10.0,9,213.173,212.349
+2025,1147,Las Vegas Grand Prix,25,max_verstappen,1,1.0,1.0,3.0,1,213.656,211.457
+2025,1147,Las Vegas Grand Prix,25,colapinto,14,18.0,17.0,18.0,17,220.971,217.104
+2025,1147,Las Vegas Grand Prix,27,ocon,7,14.0,13.0,15.1,13,215.989,215.236
+2025,1147,Las Vegas Grand Prix,27,tsunoda,14,16.0,15.9,18.0,16,214.808,212.918
+2025,1147,Las Vegas Grand Prix,28,lawson,15,18.0,17.9,18.0,18,217.12,216.233
+2025,1147,Las Vegas Grand Prix,29,hamilton,5,10.0,10.0,12.0,10,215.634,216.605
+2025,1147,Las Vegas Grand Prix,30,hulkenberg,4,10.0,9.0,12.1,9,216.59,214.011
+2025,1147,Las Vegas Grand Prix,34,albon,16,18.0,18.0,18.0,18,213.874,231.877
+2025,1148,Qatar Grand Prix,24,piastri,1,5.0,2.0,7.2,5,197.976,198.437
+2025,1148,Qatar Grand Prix,24,stroll,16,19.0,18.9,19.0,19,203.646,199.829
+2025,1148,Qatar Grand Prix,25,norris,1,5.0,1.0,11.1,5,200.429,197.673
+2025,1148,Qatar Grand Prix,40,bearman,18,19.0,19.0,19.0,19,198.424,211.287
+2025,1148,Qatar Grand Prix,42,piastri,1,3.0,3.0,4.1,3,196.609,195.355
+2025,1148,Qatar Grand Prix,44,norris,1,5.0,4.0,5.0,5,198.047,196.414
+2025,1148,Qatar Grand Prix,49,stroll,10,18.0,17.0,18.0,18,197.003,202.827
+2025,1149,Abu Dhabi Grand Prix,7,hulkenberg,18,20.0,19.0,20.0,20,202.603,200.494
+2025,1149,Abu Dhabi Grand Prix,8,hamilton,13,19.0,18.0,20.0,18,203.849,200.749
+2025,1149,Abu Dhabi Grand Prix,8,albon,15,20.0,18.0,20.0,20,203.571,201.334
+2025,1149,Abu Dhabi Grand Prix,13,gasly,16,20.0,19.9,20.0,20,205.076,205.082
+2025,1149,Abu Dhabi Grand Prix,14,russell,5,14.0,12.0,16.0,13,201.409,201.534
+2025,1149,Abu Dhabi Grand Prix,14,hadjar,8,18.0,16.0,19.0,18,203.457,203.004
+2025,1149,Abu Dhabi Grand Prix,14,bearman,12,19.0,18.0,19.0,19,203.998,202.917
+2025,1149,Abu Dhabi Grand Prix,15,bortoleto,7,14.0,10.9,16.0,15,201.931,201.514
+2025,1149,Abu Dhabi Grand Prix,15,colapinto,16,20.0,19.0,20.0,20,205.129,204.193
+2025,1149,Abu Dhabi Grand Prix,16,norris,3,9.0,7.0,11.0,9,201.185,202.041
+2025,1149,Abu Dhabi Grand Prix,16,leclerc,4,10.0,7.9,11.1,10,200.665,202.206
+2025,1149,Abu Dhabi Grand Prix,16,alonso,5,12.5,10.0,16.0,14,202.29,203.176
+2025,1149,Abu Dhabi Grand Prix,18,sainz,7,19.0,18.0,19.1,18,204.339,202.808
+2025,1149,Abu Dhabi Grand Prix,19,ocon,3,16.5,15.9,17.0,17,203.648,202.861
+2025,1149,Abu Dhabi Grand Prix,21,lawson,6,19.0,18.0,20.0,20,204.083,213.571
+2025,1149,Abu Dhabi Grand Prix,23,max_verstappen,1,2.0,2.0,2.0,2,199.857,200.288
+2025,1149,Abu Dhabi Grand Prix,31,hamilton,8,19.0,18.0,19.0,19,201.679,200.111
+2025,1149,Abu Dhabi Grand Prix,32,tsunoda,6,16.0,14.9,17.1,18,199.518,206.83
+2025,1149,Abu Dhabi Grand Prix,32,antonelli,11,20.0,19.0,20.0,20,201.614,203.539
+2025,1149,Abu Dhabi Grand Prix,33,albon,14,20.0,19.0,20.0,20,200.907,200.493
+2025,1149,Abu Dhabi Grand Prix,39,leclerc,4,5.0,4.0,5.0,5,198.843,198.416
+2025,1149,Abu Dhabi Grand Prix,40,norris,3,4.0,3.0,5.0,3,205.478,198.335
+2025,1149,Abu Dhabi Grand Prix,40,gasly,16,20.0,19.0,20.0,19,202.099,202.253
+2025,1149,Abu Dhabi Grand Prix,40,colapinto,19,20.0,20.0,20.0,20,203.521,203.275
+2025,1149,Abu Dhabi Grand Prix,41,piastri,1,2.0,2.0,3.0,2,199.747,201.09
+2025,1149,Abu Dhabi Grand Prix,42,stroll,6,17.0,15.0,18.0,17,200.705,201.1
+2025,1149,Abu Dhabi Grand Prix,42,hulkenberg,11,18.0,17.9,18.0,18,201.376,199.455
+2026,1150,Australian Grand Prix,9,colapinto,15,20.0,19.0,20.0,20,196.101,202.693
+2026,1150,Australian Grand Prix,25,leclerc,1,4.0,3.0,4.0,4,189.275,187.151
+2026,1150,Australian Grand Prix,26,stroll,17,17.0,17.0,17.0,17,,216.38
+2026,1150,Australian Grand Prix,28,hamilton,1,4.0,4.0,5.0,4,188.579,188.713
+2026,1150,Australian Grand Prix,33,lawson,14,14.0,13.0,15.0,14,222.341,205.034
+2026,1150,Australian Grand Prix,33,bortoleto,9,10.0,9.0,11.0,11,193.526,197.521
+2026,1150,Australian Grand Prix,33,albon,12,14.0,12.0,14.0,12,225.641,200.948
+2026,1150,Australian Grand Prix,33,sainz,13,14.0,14.0,15.0,15,215.469,212.882
+2026,1150,Australian Grand Prix,34,norris,5,6.0,5.0,8.0,8,218.724,202.166
+2026,1150,Australian Grand Prix,34,stroll,17,17.0,16.0,17.0,17,,1263.781
+2026,1150,Australian Grand Prix,39,stroll,17,17.0,17.0,17.0,17,,198.861
+2026,1150,Australian Grand Prix,41,max_verstappen,5,7.0,6.0,8.0,6,192.977,186.857
+2026,1150,Australian Grand Prix,43,perez,16,16.0,16.0,16.0,16,,198.471
+2026,1150,Australian Grand Prix,45,sainz,15,15.0,15.0,15.0,15,,207.98
+2026,1150,Australian Grand Prix,46,colapinto,14,14.0,14.0,14.0,14,,193.22
+2026,1151,Chinese Grand Prix,29,ocon,7,14.0,13.0,15.1,15,220.376,223.563
+2026,1151,Chinese Grand Prix,31,alonso,17,17.0,17.0,17.0,17,223.342,233.934
+2026,1151,Chinese Grand Prix,32,colapinto,8,13.5,12.0,14.0,13,220.358,226.936
+2026,1151,Chinese Grand Prix,35,hulkenberg,8,12.0,11.0,13.0,16,220.403,237.123
+2026,1151,Chinese Grand Prix,42,arvid_lindblad,12,14.0,12.0,14.0,14,221.041,220.665
+2026,1151,Chinese Grand Prix,46,ocon,12,12.0,12.0,13.1,15,259.328,244.437
+2026,1152,Japanese Grand Prix,16,norris,5,8.0,8.0,9.0,8,211.887,212.703
+2026,1152,Japanese Grand Prix,16,bearman,15,18.0,18.0,19.0,19,213.632,216.235
+2026,1152,Japanese Grand Prix,17,leclerc,3,7.0,6.0,9.2,7,210.497,211.785
+2026,1152,Japanese Grand Prix,17,colapinto,13,17.5,17.0,19.0,17,213.79,216.143
+2026,1152,Japanese Grand Prix,18,piastri,1,4.5,3.0,6.0,6,210.879,211.864
+2026,1152,Japanese Grand Prix,18,arvid_lindblad,10,16.0,14.9,17.0,16,212.913,217.946
+2026,1152,Japanese Grand Prix,19,hadjar,10,15.0,14.0,17.0,15,211.856,213.696
+2026,1152,Japanese Grand Prix,19,ocon,9,15.0,14.0,16.0,14,213.64,215.818
+2026,1152,Japanese Grand Prix,19,bottas,22,22.0,22.0,22.0,22,221.45,222.232
+2026,1152,Japanese Grand Prix,45,albon,17,18.0,18.0,18.0,18,213.218,214.255
+2026,1152,Japanese Grand Prix,46,albon,17,18.0,18.0,20.0,19,224.877,234.151
+2026,1152,Japanese Grand Prix,47,albon,18,20.0,19.0,20.0,20,,237.119
+2026,1152,Japanese Grand Prix,48,albon,19,20.0,19.0,20.0,20,247.764,246.838
+2026,1152,Japanese Grand Prix,49,albon,20,20.0,20.0,20.0,20,,245.869
+2026,1153,Miami Grand Prix,20,russell,5,12.0,11.0,12.1,12,208.174,205.087
+2026,1153,Miami Grand Prix,21,leclerc,3,11.0,9.0,12.0,11,208.147,207.479
+2026,1153,Miami Grand Prix,21,stroll,18,18.0,18.0,18.0,18,214.475,211.972
+2026,1153,Miami Grand Prix,21,bottas,17,18.0,17.0,18.0,17,214.77,214.445
+2026,1153,Miami Grand Prix,26,antonelli,2,4.0,3.0,6.0,4,205.485,203.485
+2026,1153,Miami Grand Prix,26,bearman,11,14.0,13.0,15.0,14,210.414,208.222
+2026,1153,Miami Grand Prix,27,norris,1,3.0,2.0,5.0,3,207.395,205.657
+2026,1153,Miami Grand Prix,27,hamilton,5,10.0,8.0,11.0,8,208.407,207.265
+2026,1153,Miami Grand Prix,27,albon,10,13.0,12.0,14.0,12,210.545,207.562
+2026,1153,Miami Grand Prix,28,piastri,2,7.0,4.9,8.1,7,207.167,206.485
+2026,1153,Miami Grand Prix,28,sainz,9,11.0,10.0,13.1,11,210.477,208.394
+2026,1153,Miami Grand Prix,28,arvid_lindblad,13,16.0,15.0,16.0,16,212.844,209.95
+2026,1153,Miami Grand Prix,29,perez,15,16.0,16.0,17.1,16,214.773,212.135
+2026,1153,Miami Grand Prix,30,bottas,18,18.0,18.0,18.0,18,214.873,211.363
+2026,1153,Miami Grand Prix,31,colapinto,4,8.0,8.0,9.0,8,209.509,208.158
+2026,1153,Miami Grand Prix,31,ocon,9,13.0,12.0,13.0,13,212.024,209.79
+2026,1153,Miami Grand Prix,32,bortoleto,9,13.0,13.0,14.1,13,211.727,209.301
+2026,1153,Miami Grand Prix,37,stroll,17,17.0,17.0,17.0,17,,210.571
+2026,1153,Miami Grand Prix,41,alonso,15,15.0,15.0,15.0,16,,211.136
+2026,1154,Canadian Grand Prix,3,bottas,15,21.0,17.0,21.0,21,191.163,194.598
+2026,1154,Canadian Grand Prix,9,bottas,21,21.0,21.0,21.0,21,208.023,185.469
+2026,1154,Canadian Grand Prix,12,piastri,13,16.0,12.0,17.0,19,173.705,193.529
+2026,1154,Canadian Grand Prix,14,stroll,18,19.0,18.0,19.0,19,182.314,182.022
+2026,1154,Canadian Grand Prix,15,norris,9,11.0,9.9,12.0,14,172.48,181.95
+2026,1154,Canadian Grand Prix,15,perez,17,18.0,17.0,18.1,18,201.419,180.379
+2026,1154,Canadian Grand Prix,16,ocon,13,16.0,15.0,17.0,17,184.967,183.553
+2026,1154,Canadian Grand Prix,18,bortoleto,15,16.0,15.0,17.0,17,180.249,179.522
+2026,1154,Canadian Grand Prix,20,hulkenberg,12,14.0,13.0,15.0,14,173.284,183.078
+2026,1154,Canadian Grand Prix,20,alonso,14,15.0,14.0,17.0,17,194.486,181.474
+2026,1154,Canadian Grand Prix,49,bottas,16,16.0,16.0,16.0,16,,219.092
+2026,1154,Canadian Grand Prix,49,stroll,15,15.0,15.0,15.0,15,,202.567
+2026,1154,Canadian Grand Prix,62,hadjar,5,5.0,5.0,5.0,5,172.526,182.539
+2026,1155,Monaco Grand Prix,3,alonso,17,18.0,18.0,21.0,18,182.845,182.361
+2026,1155,Monaco Grand Prix,4,perez,14,17.0,17.0,20.1,16,180.605,182.098
+2026,1155,Monaco Grand Prix,4,stroll,17,18.5,17.0,21.0,18,183.572,182.527
+2026,1155,Monaco Grand Prix,9,ocon,15,16.0,15.0,17.0,15,177.799,179.214
+2026,1155,Monaco Grand Prix,9,perez,16,21.0,18.0,21.0,18,176.304,173.707
+2026,1155,Monaco Grand Prix,12,hulkenberg,12,14.5,13.0,15.0,14,179.128,175.028
+2026,1155,Monaco Grand Prix,28,hamilton,2,3.0,3.0,3.0,3,175.887,174.999
+2026,1155,Monaco Grand Prix,31,russell,5,9.0,7.9,10.0,8,179.067,176.095
+2026,1155,Monaco Grand Prix,32,hadjar,4,8.0,6.9,9.0,8,179.363,181.312
+2026,1155,Monaco Grand Prix,35,leclerc,2,3.0,3.0,3.0,3,174.67,179.926
+2026,1155,Monaco Grand Prix,35,colapinto,12,15.0,13.9,15.0,15,,181.272
+2026,1155,Monaco Grand Prix,37,antonelli,1,1.0,1.0,1.0,1,173.652,175.809
+2026,1155,Monaco Grand Prix,43,albon,10,10.0,10.0,12.0,9,,181.343
+2026,1155,Monaco Grand Prix,43,bortoleto,19,19.0,19.0,19.0,18,,179.78
+2026,1155,Monaco Grand Prix,44,lawson,9,9.0,9.0,9.0,8,,182.303
+2026,1155,Monaco Grand Prix,45,gasly,5,7.0,7.0,7.0,7,183.483,180.832
+2026,1155,Monaco Grand Prix,48,piastri,4,6.0,6.0,6.0,6,184.609,180.387
+2026,1155,Monaco Grand Prix,52,sainz,9,10.0,9.0,10.0,10,,178.468
+2026,1156,Barcelona Grand Prix,11,hamilton,2,7.0,6.0,7.0,7,188.843,188.628
+2026,1156,Barcelona Grand Prix,11,lawson,8,19.0,17.0,19.0,18,192.902,195.945
+2026,1156,Barcelona Grand Prix,12,russell,1,5.0,4.0,6.0,5,189.132,188.428
+2026,1156,Barcelona Grand Prix,12,max_verstappen,5,9.0,8.0,11.0,8,189.874,189.591
+2026,1156,Barcelona Grand Prix,12,colapinto,12,18.0,16.0,19.1,18,192.239,193.542
+2026,1156,Barcelona Grand Prix,12,perez,19,21.0,20.0,21.0,21,195.451,197.817
+2026,1156,Barcelona Grand Prix,13,norris,3,6.0,3.9,6.0,6,187.372,188.497
+2026,1156,Barcelona Grand Prix,13,hulkenberg,8,14.0,12.0,16.0,15,192.717,194.649
+2026,1156,Barcelona Grand Prix,13,ocon,14,19.0,17.0,20.0,18,195.055,195.557
+2026,1156,Barcelona Grand Prix,13,albon,17,20.0,18.9,21.0,20,195.502,196.553
+2026,1156,Barcelona Grand Prix,14,antonelli,1,5.0,3.9,6.0,4,189.373,187.904
+2026,1156,Barcelona Grand Prix,14,piastri,4,7.0,4.9,9.1,8,187.589,191.283
+2026,1156,Barcelona Grand Prix,14,gasly,11,15.0,13.0,16.0,15,191.775,192.544
+2026,1156,Barcelona Grand Prix,14,sainz,12,15.0,14.0,17.0,17,192.287,194.765
+2026,1156,Barcelona Grand Prix,14,bottas,20,21.0,20.0,21.0,21,199.862,212.988
+2026,1156,Barcelona Grand Prix,15,hadjar,8,10.0,8.0,12.0,11,189.378,190.317
+2026,1156,Barcelona Grand Prix,15,bortoleto,13,18.0,16.9,19.1,19,194.254,194.627
+2026,1156,Barcelona Grand Prix,16,leclerc,1,6.0,6.0,6.0,6,188.515,189.889
+2026,1156,Barcelona Grand Prix,18,bearman,10,17.0,16.0,19.1,20,191.929,195.683
+2026,1156,Barcelona Grand Prix,21,alonso,20,20.0,20.0,20.0,20,,199.002
+2026,1156,Barcelona Grand Prix,22,arvid_lindblad,9,16.0,14.0,17.1,16,193.133,194.455
+2026,1156,Barcelona Grand Prix,27,hamilton,2,6.0,5.0,7.0,7,187.422,186.881
+2026,1156,Barcelona Grand Prix,29,max_verstappen,4,7.0,7.0,7.0,7,188.447,189.756
+2026,1156,Barcelona Grand Prix,29,albon,18,18.0,18.0,18.0,18,,195.815
+2026,1156,Barcelona Grand Prix,30,sainz,13,14.0,13.9,15.0,16,193.871,193.804
+2026,1156,Barcelona Grand Prix,31,perez,17,17.0,17.0,17.0,19,,197.045
+2026,1156,Barcelona Grand Prix,32,hadjar,8,8.0,8.0,9.0,8,189.39,188.727
+2026,1156,Barcelona Grand Prix,33,bortoleto,13,14.0,13.0,14.0,16,,193.651
+2026,1156,Barcelona Grand Prix,34,colapinto,11,11.0,11.0,11.0,12,189.913,191.283
+2026,1156,Barcelona Grand Prix,34,ocon,15,14.0,14.0,15.0,16,,197.63
+2026,1156,Barcelona Grand Prix,34,albon,17,17.0,17.0,17.0,19,,949.24
+2026,1156,Barcelona Grand Prix,35,norris,3,6.0,5.0,7.0,5,187.861,187.261
+2026,1156,Barcelona Grand Prix,35,lawson,9,10.0,9.0,10.0,12,191.512,193.137
+2026,1156,Barcelona Grand Prix,36,russell,1,4.0,3.0,5.0,4,188.62,187.369
+2026,1156,Barcelona Grand Prix,36,piastri,6,7.0,7.0,7.0,7,189.576,189.284
+2026,1156,Barcelona Grand Prix,37,antonelli,1,4.0,2.9,5.0,4,187.877,185.788
+2026,1156,Barcelona Grand Prix,37,arvid_lindblad,10,10.5,10.0,12.0,14,186.901,191.367
+2026,1156,Barcelona Grand Prix,50,albon,18,18.0,18.0,18.0,18,,199.912
+2026,1156,Barcelona Grand Prix,53,bortoleto,15,15.0,15.0,15.0,16,,193.757
+2026,1156,Barcelona Grand Prix,55,sainz,13,14.0,13.0,14.0,16,,192.853
+2026,1156,Barcelona Grand Prix,58,hadjar,8,8.0,8.0,8.0,8,,188.107
+2026,1156,Barcelona Grand Prix,58,ocon,16,16.0,16.0,16.0,16,,192.81
+2026,1157,Austrian Grand Prix,12,hamilton,2,11.0,10.0,11.0,11,168.289,166.74
+2026,1157,Austrian Grand Prix,13,leclerc,5,11.0,10.9,11.0,11,167.8,167.528
+2026,1157,Austrian Grand Prix,13,gasly,13,20.0,18.0,20.0,20,170.062,169.775
+2026,1157,Austrian Grand Prix,14,sainz,15,20.0,18.0,20.0,20,170.832,170.484
+2026,1157,Austrian Grand Prix,17,bortoleto,10,16.0,14.0,16.1,15,168.724,168.842
+2026,1157,Austrian Grand Prix,18,max_verstappen,2,7.0,6.0,8.0,6,165.366,165.17
+2026,1157,Austrian Grand Prix,18,hadjar,6,10.0,9.0,10.0,9,166.834,166.116
+2026,1157,Austrian Grand Prix,18,arvid_lindblad,9,12.5,11.0,14.0,12,168.35,167.451
+2026,1157,Austrian Grand Prix,18,ocon,13,19.0,18.0,20.0,19,171.044,171.525
+2026,1157,Austrian Grand Prix,18,albon,15,20.0,19.0,20.0,20,171.695,170.762
+2026,1157,Austrian Grand Prix,19,russell,1,4.0,2.9,5.0,3,167.232,166.158
+2026,1157,Austrian Grand Prix,19,piastri,4,7.0,6.0,8.0,7,166.762,167.789
+2026,1157,Austrian Grand Prix,19,lawson,8,9.5,9.0,11.0,10,168.808,169.51
+2026,1157,Austrian Grand Prix,20,colapinto,13,19.0,17.9,20.0,20,170.886,171.3
+2026,1157,Austrian Grand Prix,21,norris,2,8.0,8.0,8.0,8,167.655,168.359
+2026,1157,Austrian Grand Prix,21,hulkenberg,9,15.0,14.0,16.0,15,168.376,168.504
+2026,1157,Austrian Grand Prix,33,ocon,15,15.0,15.0,16.0,17,,173.018
+2026,1157,Austrian Grand Prix,37,leclerc,4,8.0,8.0,8.0,8,166.702,166.736
+2026,1157,Austrian Grand Prix,37,albon,16,16.0,16.0,16.0,17,,169.95
+2026,1157,Austrian Grand Prix,38,gasly,12,13.0,13.0,13.0,14,169.265,167.388
+2026,1157,Austrian Grand Prix,40,hadjar,6,8.0,8.0,8.0,8,165.524,163.555
+2026,1157,Austrian Grand Prix,42,hamilton,5,7.0,7.0,8.0,7,164.654,164.497
+2026,1157,Austrian Grand Prix,42,piastri,4,7.0,7.0,7.1,6,164.915,164.574
+2026,1157,Austrian Grand Prix,43,russell,1,3.0,2.0,4.0,3,166.127,164.061
+2026,1157,Austrian Grand Prix,44,bortoleto,11,12.0,12.0,12.0,12,165.969,167.527
+2026,1157,Austrian Grand Prix,45,lawson,10,11.0,11.0,11.0,10,165.459,167.574
+2026,1157,Austrian Grand Prix,45,bearman,14,14.0,14.0,14.0,15,,167.829
+2026,1157,Austrian Grand Prix,45,hulkenberg,12,11.0,11.0,11.0,13,167.14,166.671
+2026,1157,Austrian Grand Prix,46,arvid_lindblad,9,9.0,9.0,9.1,10,165.762,167.916
+2026,1157,Austrian Grand Prix,46,colapinto,15,14.0,13.9,14.0,17,,168.656
+2026,1157,Austrian Grand Prix,47,norris,4,8.0,8.0,8.0,8,167.271,165.441
+2026,1157,Austrian Grand Prix,49,max_verstappen,1,3.0,2.0,3.0,3,165.654,164.514
+2026,1157,Austrian Grand Prix,49,alonso,18,18.0,18.0,18.0,18,,188.699
+2026,1157,Austrian Grand Prix,51,antonelli,1,3.0,3.0,4.0,3,166.16,172.686
+2026,1157,Austrian Grand Prix,51,gasly,12,12.0,12.0,12.0,13,,169.964
+2026,1157,Austrian Grand Prix,59,leclerc,7,8.0,8.0,8.0,8,166.422,167.892
+2026,1158,British Grand Prix,14,albon,22,22.0,21.9,22.0,22,,226.779
+2026,1158,British Grand Prix,17,max_verstappen,5,8.0,7.0,9.1,7,213.682,207.875
+2026,1158,British Grand Prix,17,hulkenberg,15,18.0,17.0,18.0,18,215.27,212.372
+2026,1158,British Grand Prix,18,stroll,20,20.0,20.0,21.0,21,216.805,216.469
+2026,1158,British Grand Prix,19,hadjar,5,9.0,8.9,10.0,9,210.742,211.274
+2026,1158,British Grand Prix,20,sainz,13,16.0,15.0,17.0,16,213.271,221.165
+2026,1158,British Grand Prix,20,alonso,20,20.0,20.0,20.1,21,,224.258
+2026,1158,British Grand Prix,21,ocon,14,17.0,16.0,19.0,19,214.718,234.002
+2026,1158,British Grand Prix,21,perez,15,19.0,18.0,19.0,18,214.758,223.818
+2026,1158,British Grand Prix,22,colapinto,12,12.5,11.0,16.0,13,245.985,216.047
+2026,1158,British Grand Prix,23,hamilton,3,6.0,5.0,8.1,6,216.8,213.941
+2026,1158,British Grand Prix,23,russell,4,7.0,5.0,9.1,5,216.815,207.653
+2026,1158,British Grand Prix,23,gasly,11,13.0,11.0,15.0,14,213.849,217.795
+2026,1158,British Grand Prix,23,albon,22,22.0,21.9,22.0,22,,226.97
+2026,1158,British Grand Prix,25,leclerc,1,2.0,1.0,2.0,2,209.381,207.13
+2026,1158,British Grand Prix,26,bortoleto,10,10.0,10.0,11.2,10,211.19,209.783
+2026,1158,British Grand Prix,27,arvid_lindblad,9,9.5,9.0,10.0,9,210.185,209.896
+2026,1158,British Grand Prix,28,norris,3,6.0,6.0,7.1,7,207.479,208.801
+2026,1158,British Grand Prix,28,lawson,8,9.0,8.0,10.0,8,209.582,209.681
+2026,1158,British Grand Prix,29,bearman,15,16.0,16.0,18.0,18,212.099,213.117
+2026,1158,British Grand Prix,29,bottas,19,19.0,19.0,19.0,19,,217.512
+2026,1158,British Grand Prix,34,russell,4,7.0,5.9,7.0,7,213.224,207.471
+2026,1158,British Grand Prix,34,hulkenberg,13,14.5,13.0,15.0,15,210.277,215.252
+2026,1158,British Grand Prix,35,antonelli,1,2.0,2.0,2.0,2,208.892,206.786
+2026,1158,British Grand Prix,35,albon,22,22.0,22.0,22.0,22,,236.21
+2026,1158,British Grand Prix,36,piastri,13,13.0,13.0,14.0,16,211.105,215.951
+2026,1158,British Grand Prix,38,hadjar,7,7.0,6.0,10.0,7,256.541,225.649
+2026,1158,British Grand Prix,38,norris,5,7.0,5.0,8.0,6,254.42,222.252
+2026,1158,British Grand Prix,38,max_verstappen,3,4.0,3.0,7.0,4,255.185,221.714
+2026,1158,British Grand Prix,40,albon,21,21.0,21.0,21.0,21,,214.311
+2026,1158,British Grand Prix,41,antonelli,2,3.0,2.0,3.0,6,205.079,234.898
+2026,1158,British Grand Prix,43,antonelli,6,12.0,10.0,16.0,10,239.631,221.188
+2026,1159,Belgian Grand Prix,12,perez,18,21.0,19.0,21.0,21,245.897,290.045
+2026,1159,Belgian Grand Prix,14,gasly,9,15.0,12.9,16.0,15,242.223,244.599
+2026,1159,Belgian Grand Prix,14,sainz,16,17.0,16.9,18.0,18,243.981,257.851
+2026,1159,Belgian Grand Prix,15,lawson,8,14.0,11.0,15.0,13,242.843,243.571
+2026,1159,Belgian Grand Prix,15,colapinto,9,14.0,13.0,16.0,15,242.488,245.034
+2026,1159,Belgian Grand Prix,16,arvid_lindblad,7,11.0,9.0,15.0,12,243.037,245.223
+2026,1159,Belgian Grand Prix,16,ocon,16,17.0,16.0,18.0,17,244.752,245.418
+2026,1159,Belgian Grand Prix,17,max_verstappen,2,5.0,3.9,6.0,6,239.199,252.814
+2026,1159,Belgian Grand Prix,17,stroll,20,20.0,20.0,20.0,20,251.285,258.544
+2026,1159,Belgian Grand Prix,18,antonelli,1,5.0,2.0,6.0,5,240.903,251.596
+2026,1159,Belgian Grand Prix,18,albon,10,15.0,15.0,15.1,15,244.678,255.657
+2026,1159,Belgian Grand Prix,30,norris,4,7.0,7.0,7.0,8,239.705,244.903
+2026,1159,Belgian Grand Prix,31,alonso,19,19.0,19.0,19.0,19,,257.163
+2026,1159,Belgian Grand Prix,32,bottas,18,18.0,18.0,18.0,18,,251.922
+2026,1160,Hungarian Grand Prix,8,stroll,19,22.0,22.0,22.0,22,196.828,195.122
+2026,1160,Hungarian Grand Prix,13,hamilton,4,8.0,7.0,8.1,8,191.585,191.725
+2026,1160,Hungarian Grand Prix,14,max_verstappen,3,7.0,6.0,8.0,8,192.648,191.861
+2026,1160,Hungarian Grand Prix,15,colapinto,15,20.0,19.0,21.0,20,198.64,198.205
+2026,1160,Hungarian Grand Prix,16,leclerc,3,7.0,6.0,8.0,7,192.17,193.555
+2026,1160,Hungarian Grand Prix,16,piastri,1,4.5,3.0,5.0,4,192.647,193.243
+2026,1160,Hungarian Grand Prix,16,gasly,12,17.0,16.0,18.0,18,196.793,196.251
+2026,1160,Hungarian Grand Prix,17,norris,1,3.0,1.9,5.0,4,192.29,193.224
+2026,1160,Hungarian Grand Prix,17,ocon,14,19.0,17.9,20.0,20,197.419,197.92
+2026,1160,Hungarian Grand Prix,18,sainz,16,20.0,20.0,21.0,20,196.356,194.932
+2026,1160,Hungarian Grand Prix,19,hadjar,2,10.0,9.0,11.0,10,193.977,196.254
+2026,1160,Hungarian Grand Prix,19,hulkenberg,11,13.0,13.0,14.0,13,196.119,194.868
+2026,1160,Hungarian Grand Prix,20,arvid_lindblad,10,12.0,12.0,14.0,12,194.948,193.677
+2026,1160,Hungarian Grand Prix,21,lawson,7,10.5,10.0,13.0,11,195.172,196.265
+2026,1160,Hungarian Grand Prix,21,perez,21,21.0,21.0,21.0,21,201.548,201.089
+2026,1160,Hungarian Grand Prix,22,antonelli,1,6.0,6.0,6.0,6,191.662,193.048
+2026,1160,Hungarian Grand Prix,22,bearman,14,20.0,19.0,20.0,20,199.775,196.844
+2026,1160,Hungarian Grand Prix,26,albon,16,20.0,20.0,20.0,20,200.587,200.3
+2026,1160,Hungarian Grand Prix,27,russell,7,8.0,8.0,9.0,9,193.19,194.585
+2026,1160,Hungarian Grand Prix,29,bortoleto,8,14.0,13.0,14.0,14,195.643,196.048
+2026,1160,Hungarian Grand Prix,30,hamilton,4,7.0,6.0,7.0,7,191.633,192.19
+2026,1160,Hungarian Grand Prix,33,piastri,1,5.0,4.0,5.0,5,191.679,192.112
+2026,1160,Hungarian Grand Prix,34,alonso,14,15.0,14.9,16.0,19,197.293,196.842
+2026,1160,Hungarian Grand Prix,35,ocon,17,16.0,16.0,16.0,20,,198.174
+2026,1160,Hungarian Grand Prix,36,leclerc,3,7.0,6.0,7.0,7,193.075,192.736
+2026,1160,Hungarian Grand Prix,37,colapinto,15,15.0,15.0,15.0,17,,196.807
+2026,1160,Hungarian Grand Prix,37,stroll,14,14.0,14.0,14.0,16,202.416,196.167
+2026,1160,Hungarian Grand Prix,39,norris,1,3.0,2.0,4.0,3,190.44,190.033
+2026,1160,Hungarian Grand Prix,39,hulkenberg,11,12.0,12.0,13.0,12,194.205,192.211
+2026,1160,Hungarian Grand Prix,39,gasly,13,13.0,13.0,13.0,13,196.173,199.331
+2026,1160,Hungarian Grand Prix,41,max_verstappen,1,5.5,5.0,6.0,5,191.949,191.517
+2026,1160,Hungarian Grand Prix,42,hadjar,7,8.0,8.0,9.0,8,193.608,191.349
+2026,1160,Hungarian Grand Prix,42,lawson,9,11.0,10.0,12.0,11,192.802,192.142
+2026,1160,Hungarian Grand Prix,42,bearman,19,20.0,19.9,20.0,20,,195.288
+2026,1160,Hungarian Grand Prix,43,sainz,17,17.0,17.0,17.0,19,,202.828
+2026,1160,Hungarian Grand Prix,46,perez,21,21.0,21.0,21.0,21,,205.531
+2026,1160,Hungarian Grand Prix,53,antonelli,2,6.0,5.9,6.0,6,189.925,189.077
+2026,1160,Hungarian Grand Prix,54,russell,7,8.0,8.0,8.0,8,191.81,191.704
+2026,1160,Hungarian Grand Prix,54,sainz,19,19.0,19.0,19.0,20,,205.879
+2026,1160,Hungarian Grand Prix,54,albon,18,18.0,18.0,18.0,19,,208.453
+2026,1161,Dutch Grand Prix,8,colapinto,10,20.0,20.0,20.0,20,179.804,171.438
+2026,1161,Dutch Grand Prix,11,bortoleto,13,20.0,19.0,20.0,20,180.398,175.299
+2026,1161,Dutch Grand Prix,15,stroll,14,20.0,19.0,20.0,20,182.672,176.92
+2026,1161,Dutch Grand Prix,16,ocon,12,19.0,18.0,19.0,19,181.511,177.6
+2026,1161,Dutch Grand Prix,17,russell,4,9.0,7.0,10.0,7,177.765,173.807
+2026,1161,Dutch Grand Prix,18,piastri,3,7.0,5.9,9.2,7,177.616,176.427
+2026,1161,Dutch Grand Prix,18,gasly,8,14.0,13.0,15.2,13,179.612,177.371
+2026,1161,Dutch Grand Prix,18,tsunoda,10,16.0,14.0,19.0,14,179.72,176.367
+2026,1161,Dutch Grand Prix,19,hulkenberg,8,13.0,11.0,14.0,13,178.938,175.642
+2026,1161,Dutch Grand Prix,21,norris,2,4.0,3.9,6.1,3,176.899,173.85
+2026,1161,Dutch Grand Prix,21,antonelli,1,4.0,3.0,5.0,2,177.36,174.742
+2026,1161,Dutch Grand Prix,21,leclerc,3,7.0,6.0,7.0,6,176.168,175.668
+2026,1161,Dutch Grand Prix,21,lawson,5,9.0,7.0,9.0,9,179.029,176.747
+2026,1161,Dutch Grand Prix,21,colapinto,18,20.0,20.0,20.0,20,182.123,181.167
+2026,1161,Dutch Grand Prix,25,hamilton,1,6.0,6.0,6.0,6,176.403,173.893
+2026,1161,Dutch Grand Prix,26,albon,8,15.0,14.0,17.1,15,179.494,176.476
+2026,1161,Dutch Grand Prix,28,bottas,18,20.0,19.0,20.0,20,183.501,182.253
+2026,1161,Dutch Grand Prix,29,perez,18,19.0,18.0,19.0,19,,178.776
+2026,1161,Dutch Grand Prix,30,sainz,10,17.0,15.9,17.0,17,182.943,178.494
+2026,1161,Dutch Grand Prix,34,bortoleto,13,15.0,14.0,15.0,16,181.036,175.437
+2026,1161,Dutch Grand Prix,34,alonso,8,14.0,13.0,15.0,13,180.784,177.289
+2026,1161,Dutch Grand Prix,35,stroll,16,15.0,15.0,15.0,18,,174.752
+2026,1161,Dutch Grand Prix,36,arvid_lindblad,11,12.0,11.0,13.0,16,183.342,179.046
+2026,1161,Dutch Grand Prix,36,ocon,14,14.0,14.0,14.0,17,,176.551
+2026,1161,Dutch Grand Prix,40,russell,3,6.0,6.0,6.0,6,176.148,171.6
+2026,1161,Dutch Grand Prix,40,antonelli,1,5.0,4.0,6.0,4,176.367,171.973
+2026,1161,Dutch Grand Prix,43,leclerc,2,6.0,5.0,6.0,6,174.071,174.519
+2026,1161,Dutch Grand Prix,44,piastri,5,7.0,6.0,7.0,7,176.559,173.46
+2026,1161,Dutch Grand Prix,44,tsunoda,9,10.0,9.0,10.0,11,180.788,175.2
+2026,1161,Dutch Grand Prix,45,colapinto,17,18.0,18.0,18.0,18,,174.249
+2026,1161,Dutch Grand Prix,46,gasly,9,9.0,9.0,9.0,11,175.743,174.248
+2026,1161,Dutch Grand Prix,47,norris,1,3.0,3.0,4.0,3,175.279,170.985
+2026,1161,Dutch Grand Prix,47,lawson,7,7.0,7.0,7.0,7,175.999,174.673
+2026,1161,Dutch Grand Prix,48,hulkenberg,8,8.0,8.0,8.0,8,175.635,174.4
+2026,1161,Dutch Grand Prix,49,albon,13,14.0,13.0,14.0,16,,175.54
+2026,1161,Dutch Grand Prix,51,bottas,19,19.0,19.0,19.0,19,,192.121
+2026,1161,Dutch Grand Prix,52,perez,18,18.0,18.0,18.0,17,,199.65
+2026,1161,Dutch Grand Prix,65,sainz,14,14.0,14.0,14.0,17,,201.038
+2026,1162,Italian Grand Prix,12,lawson,11,21.0,21.0,21.0,21,201.116,209.236
+2026,1162,Italian Grand Prix,46,albon,14,17.0,17.0,17.0,17,203.471,201.584
+2026,1163,Spanish Grand Prix,23,sainz,15,18.0,18.0,20.0,20,228.129,248.154
+2026,1163,Spanish Grand Prix,28,russell,4,6.0,5.0,7.0,6,221.996,222.315
+2026,1163,Spanish Grand Prix,29,bottas,19,19.0,19.0,19.0,20,,235.585
+2026,1163,Spanish Grand Prix,31,sainz,19,19.0,18.9,20.0,19,,232.576
+2026,1163,Spanish Grand Prix,33,bearman,15,15.0,15.0,15.0,16,222.88,226.691
+2026,1163,Spanish Grand Prix,36,tsunoda,14,14.0,14.0,14.0,14,,225.557
+2026,1163,Spanish Grand Prix,37,alonso,17,17.0,17.0,17.0,17,,229.644
+2026,1163,Spanish Grand Prix,42,piastri,7,8.0,8.0,11.0,11,221.475,223.983
+2026,1163,Spanish Grand Prix,43,bottas,18,18.0,18.0,18.0,18,,230.561
+2026,1163,Spanish Grand Prix,43,bearman,16,16.0,16.0,16.0,16,,223.841
+2026,1163,Spanish Grand Prix,44,lawson,6,7.0,6.0,8.0,7,221.253,223.288
+2026,1163,Spanish Grand Prix,47,bortoleto,8,13.0,13.0,13.0,13,223.69,224.353
+2026,1163,Spanish Grand Prix,48,leclerc,1,4.0,3.0,5.0,4,219.385,222.143
+2026,1164,Azerbaijan Grand Prix,20,sainz,18,19.0,19.0,19.0,19,243.056,241.182
+2026,1164,Azerbaijan Grand Prix,26,bottas,20,20.0,20.0,20.0,20,,252.586
+2026,1165,Bahrain Grand Prix in Malaysia,15,bortoleto,9,21.0,20.0,21.0,21,236.81,244.951
+2026,1165,Bahrain Grand Prix in Malaysia,16,albon,16,21.0,20.0,21.0,20,237.314,234.039
+2026,1165,Bahrain Grand Prix in Malaysia,18,perez,15,21.0,21.0,21.0,21,233.889,238.317
+2026,1165,Bahrain Grand Prix in Malaysia,21,perez,21,21.0,21.0,21.0,21,234.362,236.584
+2026,1165,Bahrain Grand Prix in Malaysia,24,bearman,17,20.0,19.0,20.0,20,231.892,233.203
+2026,1165,Bahrain Grand Prix in Malaysia,25,gasly,16,19.0,18.9,20.0,20,232.901,232.821
+2026,1165,Bahrain Grand Prix in Malaysia,26,sainz,15,18.0,15.9,20.0,20,234.233,233.903
+2026,1165,Bahrain Grand Prix in Malaysia,28,leclerc,9,14.0,13.0,15.0,13,229.443,231.397
+2026,1165,Bahrain Grand Prix in Malaysia,28,stroll,13,15.0,14.9,15.0,15,231.799,232.575
+2026,1165,Bahrain Grand Prix in Malaysia,28,arvid_lindblad,11,15.0,15.0,15.0,14,230.779,232.474
+2026,1165,Bahrain Grand Prix in Malaysia,29,ocon,9,13.0,11.0,15.0,14,233.653,235.306
+2026,1165,Bahrain Grand Prix in Malaysia,29,albon,16,20.0,20.0,20.0,20,233.476,236.074
+2026,1165,Bahrain Grand Prix in Malaysia,30,lawson,6,11.0,9.9,14.0,11,232.468,233.995
+2026,1165,Bahrain Grand Prix in Malaysia,31,hamilton,5,7.0,6.0,7.1,7,229.516,229.345
+2026,1165,Bahrain Grand Prix in Malaysia,31,hadjar,4,6.0,5.0,7.0,6,230.051,233.158
+2026,1165,Bahrain Grand Prix in Malaysia,31,alonso,10,15.0,14.0,17.1,14,233.633,230.58
+2026,1165,Bahrain Grand Prix in Malaysia,31,colapinto,12,19.0,18.9,19.0,19,233.21,232.327
+2026,1165,Bahrain Grand Prix in Malaysia,32,russell,3,4.0,3.0,5.0,3,230.586,230.176
+2026,1165,Bahrain Grand Prix in Malaysia,32,hulkenberg,8,13.0,11.0,16.1,14,231.052,232.684
+2026,1165,Bahrain Grand Prix in Malaysia,33,max_verstappen,1,2.0,1.0,2.0,1,227.909,230.235
+2026,1165,Bahrain Grand Prix in Malaysia,33,antonelli,2,2.5,2.0,3.0,2,227.993,230.995
+2026,1165,Bahrain Grand Prix in Malaysia,33,piastri,4,8.0,6.9,11.1,9,227.069,229.707
+2026,1165,Bahrain Grand Prix in Malaysia,34,norris,4,13.0,8.0,18.0,9,237.083,231.339
+2026,1165,Bahrain Grand Prix in Malaysia,34,bortoleto,19,20.0,19.9,20.0,21,230.146,259.129
+2026,1165,Bahrain Grand Prix in Malaysia,37,gasly,16,18.0,17.0,18.0,18,229.099,233.757
+2026,1165,Bahrain Grand Prix in Malaysia,38,bearman,15,17.0,17.0,18.0,17,231.036,229.357
+2026,1165,Bahrain Grand Prix in Malaysia,39,perez,21,21.0,21.0,21.0,21,,240.477
+2026,1165,Bahrain Grand Prix in Malaysia,41,ocon,13,17.0,16.0,17.0,17,229.689,246.785
+2026,1166,Singapore Grand Prix,18,hamilton,3,8.0,7.0,10.0,7,223.694,218.624
+2026,1166,Singapore Grand Prix,21,perez,18,20.0,20.0,20.0,20,227.407,224.576
+2026,1166,Singapore Grand Prix,22,albon,17,19.0,18.0,19.0,19,226.667,223.302
+2026,1166,Singapore Grand Prix,23,antonelli,3,6.0,6.0,6.0,6,221.228,219.145
+2026,1166,Singapore Grand Prix,24,leclerc,2,5.0,4.0,6.0,4,222.719,220.448
+2026,1166,Singapore Grand Prix,26,arvid_lindblad,16,18.0,17.0,19.0,17,227.87,223.261
+2026,1166,Singapore Grand Prix,26,stroll,18,18.0,18.0,19.1,20,231.485,223.325
+2026,1166,Singapore Grand Prix,28,ocon,12,15.0,13.9,15.0,15,226.483,223.317
+2026,1166,Singapore Grand Prix,28,bottas,21,21.0,21.0,21.0,21,,235.788
+2026,1166,Singapore Grand Prix,29,gasly,9,14.0,11.9,14.0,13,224.939,221.892
+2026,1166,Singapore Grand Prix,30,hulkenberg,8,11.0,10.0,13.0,10,224.915,220.057
+2026,1166,Singapore Grand Prix,31,lawson,7,9.0,9.0,12.0,9,224.885,221.837
+2026,1166,Singapore Grand Prix,31,sainz,11,14.0,14.0,15.0,15,224.348,224.354
+2026,1166,Singapore Grand Prix,32,max_verstappen,1,2.0,1.0,4.0,1,223.982,218.916
+2026,1166,Singapore Grand Prix,32,norris,2,5.0,5.0,6.0,6,225.053,220.176
+2026,1166,Singapore Grand Prix,33,piastri,2,5.0,5.0,6.0,6,224.213,221.972
+2026,1166,Singapore Grand Prix,33,bearman,7,13.0,11.0,13.0,11,227.696,221.944
+2026,1166,Singapore Grand Prix,33,hadjar,11,16.0,14.0,17.0,15,227.48,222.294
+2026,1166,Singapore Grand Prix,35,alonso,13,17.0,16.9,17.0,17,226.907,222.646
+2026,1166,Singapore Grand Prix,37,albon,16,16.0,16.0,17.0,17,,248.046
+2026,1166,Singapore Grand Prix,41,piastri,6,6.0,6.0,11.0,6,221.678,216.673
+2026,1167,United States Grand Prix,13,max_verstappen,2,8.0,7.0,8.0,8,222.31,222.355
+2026,1167,United States Grand Prix,13,bearman,14,22.0,20.0,22.0,22,227.948,229.068
+2026,1167,United States Grand Prix,14,hamilton,4,8.0,7.0,10.0,8,225.527,222.859
+2026,1167,United States Grand Prix,15,leclerc,2,6.0,4.0,7.0,6,222.611,222.573
+2026,1167,United States Grand Prix,15,piastri,7,10.0,9.0,13.0,11,224.455,224.83
+2026,1167,United States Grand Prix,15,stroll,19,22.0,21.0,22.0,22,230.172,226.904
+2026,1167,United States Grand Prix,16,norris,5,8.0,6.9,10.1,9,223.738,225.156
+2026,1167,United States Grand Prix,16,albon,16,21.0,20.0,22.0,21,230.132,226.956
+2026,1167,United States Grand Prix,17,sainz,17,22.0,21.0,22.0,22,230.795,236.646
+2026,1167,United States Grand Prix,18,arvid_lindblad,12,16.0,15.0,18.0,16,229.27,225.517
+2026,1167,United States Grand Prix,21,ocon,11,16.0,14.0,16.0,16,226.303,227.711
+2026,1167,United States Grand Prix,22,russell,5,8.0,8.0,9.0,10,223.578,229.182
+2026,1167,United States Grand Prix,22,bearman,18,22.0,21.0,22.0,22,227.281,241.711
+2026,1167,United States Grand Prix,23,perez,17,21.0,20.9,22.0,21,227.928,228.647
+2026,1167,United States Grand Prix,24,antonelli,1,3.5,2.0,5.0,4,222.053,221.884
+2026,1167,United States Grand Prix,24,gasly,9,13.0,12.0,14.0,13,224.978,228.706
+2026,1167,United States Grand Prix,25,hadjar,3,6.0,6.0,7.0,6,224.505,226.685
+2026,1167,United States Grand Prix,25,lawson,8,11.0,10.0,13.0,11,224.897,224.843
+2026,1167,United States Grand Prix,26,bortoleto,12,16.0,15.0,17.0,17,225.776,226.264
+2026,1167,United States Grand Prix,28,alonso,10,14.0,14.0,15.0,14,225.995,225.335
+2026,1167,United States Grand Prix,29,hulkenberg,9,13.0,13.0,14.0,13,226.483,224.728
+2026,1167,United States Grand Prix,29,bottas,20,20.0,20.0,20.0,21,229.725,229.144
+2026,1167,United States Grand Prix,30,colapinto,16,19.0,19.0,19.0,19,228.071,230.7
+2026,1167,United States Grand Prix,31,max_verstappen,1,5.0,5.0,5.0,5,221.458,221.444
+2026,1167,United States Grand Prix,31,albon,16,18.0,17.0,18.0,18,227.11,225.993
+2026,1167,United States Grand Prix,38,hamilton,3,6.0,5.0,6.0,6,221.59,221.671
+2026,1167,United States Grand Prix,38,sainz,17,17.0,17.0,17.0,18,,227.786
+2026,1167,United States Grand Prix,39,leclerc,2,4.0,3.0,4.0,4,219.964,220.32
+2026,1167,United States Grand Prix,40,arvid_lindblad,11,15.0,14.9,15.0,15,224.55,223.844
+2026,1167,United States Grand Prix,41,stroll,16,16.0,16.0,16.0,17,,223.994
+2026,1167,United States Grand Prix,42,alonso,13,14.0,13.9,15.0,17,226.443,252.639
+2026,1168,Mexico City Grand Prix,3,alonso,19,22.0,22.0,22.0,21,190.397,190.453
+2026,1168,Mexico City Grand Prix,3,stroll,20,22.0,22.0,22.0,22,192.546,195.385
+2026,1168,Mexico City Grand Prix,11,lawson,18,20.0,20.0,20.0,20,187.836,187.156
+2026,1168,Mexico City Grand Prix,17,gasly,13,18.0,17.0,20.0,18,188.472,187.419
+2026,1168,Mexico City Grand Prix,18,albon,15,20.0,19.0,20.0,20,190.263,187.885
+2026,1168,Mexico City Grand Prix,26,piastri,7,10.0,9.0,11.1,12,186.636,188.734
+2026,1168,Mexico City Grand Prix,27,leclerc,1,5.5,4.0,6.0,6,185.97,191.225
+2026,1168,Mexico City Grand Prix,27,max_verstappen,2,6.0,5.0,6.0,5,185.668,184.767
+2026,1168,Mexico City Grand Prix,28,hamilton,2,6.0,4.0,6.0,6,184.512,185.565
+2026,1168,Mexico City Grand Prix,30,perez,15,19.0,18.9,19.0,19,190.098,195.894
+2026,1168,Mexico City Grand Prix,30,bottas,20,20.0,20.0,20.0,20,191.105,196.427
+2026,1168,Mexico City Grand Prix,31,hulkenberg,9,14.0,14.0,16.0,14,187.152,186.793
+2026,1168,Mexico City Grand Prix,33,russell,2,6.0,6.0,6.0,7,184.535,198.224
+2026,1168,Mexico City Grand Prix,34,colapinto,8,12.0,10.9,13.0,13,186.55,189.177
+2026,1168,Mexico City Grand Prix,35,arvid_lindblad,6,10.0,9.0,10.1,10,187.416,187.788
+2026,1168,Mexico City Grand Prix,35,ryo_hirakawa,17,18.0,18.0,18.0,18,188.612,188.638
+2026,1168,Mexico City Grand Prix,36,sainz,16,17.0,17.0,17.0,17,190.011,189.518
+2026,1168,Mexico City Grand Prix,38,bortoleto,9,15.0,15.0,15.0,15,188.245,187.223
+2026,1168,Mexico City Grand Prix,39,norris,2,5.0,5.0,5.0,5,185.435,188.73
+2026,1168,Mexico City Grand Prix,40,bearman,8,14.0,13.9,15.0,14,187.457,188.138
+2026,1168,Mexico City Grand Prix,41,hadjar,10,15.0,15.0,15.0,15,186.075,186.062
+2026,1168,Mexico City Grand Prix,41,albon,16,16.0,16.0,16.0,19,190.373,192.445
+2026,1168,Mexico City Grand Prix,42,lawson,13,14.0,14.0,15.0,15,188.028,194.957
+2026,1169,Brazilian Grand Prix,32,bortoleto,18,18.0,18.0,19.0,20,,179.645
+2026,1169,Brazilian Grand Prix,37,gasly,12,15.0,15.0,15.0,15,173.97,177.75
+2026,1169,Brazilian Grand Prix,38,hamilton,9,13.0,12.0,14.0,14,172.31,177.789
+2026,1169,Brazilian Grand Prix,42,albon,12,14.0,14.0,14.0,16,174.31,183.665
+2026,1169,Brazilian Grand Prix,44,hulkenberg,8,12.0,11.0,12.0,13,172.446,176.66
+2026,1169,Brazilian Grand Prix,45,sainz,17,17.0,17.0,17.0,20,,179.478
+2026,1169,Brazilian Grand Prix,45,arvid_lindblad,8,11.0,11.0,12.0,13,171.802,175.406
+2026,1169,Brazilian Grand Prix,45,max_verstappen,2,5.0,4.0,5.0,5,170.702,174.367
+2026,1169,Brazilian Grand Prix,46,alonso,10,11.0,10.0,14.0,14,172.092,176.908
+2026,1169,Brazilian Grand Prix,48,lawson,7,8.0,7.0,8.0,8,172.41,174.809
+2026,1169,Brazilian Grand Prix,48,bearman,15,16.0,16.0,16.0,18,,179.221
+2026,1169,Brazilian Grand Prix,49,norris,1,3.0,1.0,4.0,3,170.933,174.043
+2026,1169,Brazilian Grand Prix,49,rafael_camara,19,19.0,18.0,19.0,20,,183.868
+2026,1169,Brazilian Grand Prix,50,hadjar,2,5.0,4.0,6.0,6,172.259,174.5
+2026,1169,Brazilian Grand Prix,51,piastri,4,6.0,6.0,6.0,6,171.239,177.2
+2026,1169,Brazilian Grand Prix,53,antonelli,1,4.0,3.0,5.0,5,169.776,173.814
+2026,1169,Brazilian Grand Prix,53,colapinto,12,13.0,13.0,13.0,15,174.311,173.85
+2026,1169,Brazilian Grand Prix,59,rafael_camara,20,20.0,20.0,20.0,20,,194.943
+2026,1169,Brazilian Grand Prix,59,perez,19,19.0,19.0,19.0,19,198.727,190.067
+2026,1170,Las Vegas Grand Prix,17,lawson,21,21.0,21.0,21.0,20,,259.545
+2026,1171,Qatar Grand Prix,8,stroll,21,22.0,22.0,22.0,22,211.928,219.6
+2026,1171,Qatar Grand Prix,9,bortoleto,11,20.0,19.0,21.0,20,207.937,205.507
+2026,1171,Qatar Grand Prix,9,bottas,20,21.0,20.0,22.0,21,212.834,213.088
+2026,1171,Qatar Grand Prix,13,bearman,6,15.0,13.0,18.0,15,205.849,207.066
+2026,1171,Qatar Grand Prix,14,gasly,11,17.0,15.0,19.0,17,209.078,209.398
+2026,1171,Qatar Grand Prix,15,leclerc,2,9.0,7.9,9.0,11,203.876,214.436
+2026,1171,Qatar Grand Prix,16,hamilton,2,8.0,7.0,10.0,7,201.866,203.851
+2026,1171,Qatar Grand Prix,16,lawson,7,13.0,10.0,15.0,13,204.919,206.974
+2026,1171,Qatar Grand Prix,16,albon,12,19.0,18.0,21.0,19,209.442,207.513
+2026,1171,Qatar Grand Prix,18,alonso,9,17.0,15.0,19.0,18,206.143,208.207
+2026,1171,Qatar Grand Prix,21,perez,18,19.0,19.0,19.0,21,212.21,211.087
+2026,1171,Qatar Grand Prix,24,stroll,20,21.0,21.0,21.0,21,,276.716
+2026,1171,Qatar Grand Prix,27,colapinto,7,13.0,12.9,14.0,14,207.806,212.839
+2026,1171,Qatar Grand Prix,30,leclerc,8,12.0,10.0,12.0,10,204.947,202.29
+2026,1171,Qatar Grand Prix,30,bortoleto,9,15.0,13.9,16.0,14,207.496,206.355
+2026,1171,Qatar Grand Prix,30,bottas,19,20.0,20.0,20.0,20,,212.781
+2026,1171,Qatar Grand Prix,31,hadjar,7,9.0,8.0,11.1,9,203.976,206.064
+2026,1171,Qatar Grand Prix,31,max_verstappen,4,7.0,6.0,7.0,6,206.28,202.179
+2026,1171,Qatar Grand Prix,31,lawson,9,13.5,11.9,15.0,12,206.589,204.019
+2026,1171,Qatar Grand Prix,31,bearman,10,14.0,13.0,15.0,14,206.922,204.938
+2026,1171,Qatar Grand Prix,31,sainz,15,15.0,14.0,16.0,18,205.77,206.681
+2026,1171,Qatar Grand Prix,33,piastri,3,5.0,4.0,6.0,5,202.628,202.211
+2026,1171,Qatar Grand Prix,33,albon,17,17.0,17.0,17.0,19,203.958,221.795
+2026,1171,Qatar Grand Prix,34,russell,1,2.0,2.0,4.0,4,205.251,209.522
+2026,1171,Qatar Grand Prix,35,antonelli,1,2.0,1.0,3.0,2,202.682,199.907
+2026,1171,Qatar Grand Prix,37,hamilton,3,6.0,6.0,6.1,6,202.54,203.564
+2026,1171,Qatar Grand Prix,37,hulkenberg,9,13.0,12.9,14.0,14,203.183,203.012
+2026,1171,Qatar Grand Prix,37,rafael_camara,15,15.0,15.0,15.0,16,203.117,208.008
+2026,1171,Qatar Grand Prix,38,norris,1,5.0,5.0,5.0,5,204.131,201.025
+2026,1171,Qatar Grand Prix,41,gasly,10,14.0,14.0,14.0,14,203.521,206.108
+2026,1171,Qatar Grand Prix,45,perez,18,18.0,18.0,18.0,18,,212.918
+2026,1171,Qatar Grand Prix,46,colapinto,9,9.0,9.0,13.0,13,203.426,205.074
+2026,1172,Abu Dhabi Grand Prix,14,max_verstappen,2,9.0,8.0,9.0,9,202.105,200.863
+2026,1172,Abu Dhabi Grand Prix,14,colapinto,17,20.0,19.9,21.0,20,208.637,205.605
+2026,1172,Abu Dhabi Grand Prix,15,hadjar,3,7.0,5.0,9.0,9,199.614,202.271
+2026,1172,Abu Dhabi Grand Prix,15,antonelli,1,7.0,5.0,8.0,7,201.097,205.002
+2026,1172,Abu Dhabi Grand Prix,15,bortoleto,11,17.0,16.0,18.0,16,204.953,203.834
+2026,1172,Abu Dhabi Grand Prix,15,albon,15,19.0,18.0,20.0,19,206.698,206.174
+2026,1172,Abu Dhabi Grand Prix,15,alonso,18,20.0,19.0,21.0,20,206.67,204.496
+2026,1172,Abu Dhabi Grand Prix,16,hamilton,5,8.5,5.9,11.0,9,200.665,202.28
+2026,1172,Abu Dhabi Grand Prix,16,gasly,8,13.0,11.0,15.0,15,205.273,210.542
+2026,1172,Abu Dhabi Grand Prix,16,perez,21,21.0,21.0,21.0,21,212.649,210.334
+2026,1172,Abu Dhabi Grand Prix,18,sainz,12,16.0,15.0,18.0,17,206.605,207.426
+2026,1172,Abu Dhabi Grand Prix,19,russell,1,7.0,6.0,8.0,7,200.974,201.125
+2026,1172,Abu Dhabi Grand Prix,20,hulkenberg,10,15.0,14.0,15.0,15,203.969,204.591
+2026,1172,Abu Dhabi Grand Prix,21,leclerc,3,9.0,8.0,10.0,8,202.529,204.255
+2026,1172,Abu Dhabi Grand Prix,21,bearman,9,12.0,11.0,14.1,14,203.625,206.427
+2026,1172,Abu Dhabi Grand Prix,22,lawson,10,13.5,12.0,15.0,14,203.292,204.584
+2026,1172,Abu Dhabi Grand Prix,23,stroll,13,19.0,19.0,19.0,19,206.549,213.253
+2026,1172,Abu Dhabi Grand Prix,24,rafael_camara,12,19.0,18.0,19.0,18,208.386,208.131
+2026,1172,Abu Dhabi Grand Prix,30,bortoleto,12,18.0,17.0,18.0,18,205.288,205.342
+2026,1172,Abu Dhabi Grand Prix,31,antonelli,3,8.0,5.9,8.0,8,200.721,201.775
+2026,1172,Abu Dhabi Grand Prix,31,norris,2,8.0,7.0,8.0,7,202.288,202.004
+2026,1172,Abu Dhabi Grand Prix,32,russell,5,7.0,4.8,8.0,8,201.24,202.158
+2026,1172,Abu Dhabi Grand Prix,34,max_verstappen,2,8.0,6.9,8.0,8,202.652,201.265
+2026,1172,Abu Dhabi Grand Prix,34,piastri,1,3.0,3.0,5.0,3,202.357,202.786
+2026,1172,Abu Dhabi Grand Prix,34,colapinto,13,18.0,17.0,19.0,17,204.725,204.583
+2026,1172,Abu Dhabi Grand Prix,34,sainz,14,19.0,18.0,19.0,19,205.03,204.584
+2026,1172,Abu Dhabi Grand Prix,35,hadjar,4,8.0,7.0,8.0,8,205.243,202.926
+2026,1172,Abu Dhabi Grand Prix,36,hamilton,1,7.0,7.0,8.0,7,200.611,201.587
+2026,1172,Abu Dhabi Grand Prix,36,stroll,18,19.0,19.0,19.0,18,204.836,224.733
+2026,1172,Abu Dhabi Grand Prix,41,rafael_camara,15,17.0,16.0,17.0,17,202.559,205.855
+2026,1172,Abu Dhabi Grand Prix,42,albon,11,15.0,15.0,16.0,16,200.833,209.997

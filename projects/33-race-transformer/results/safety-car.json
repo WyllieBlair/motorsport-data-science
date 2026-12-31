@@ -1,0 +1,26 @@
+{
+  "laps": 2830,
+  "safety car laps": 132,
+  "what the model has worked out": {
+    "AUC": 0.99,
+    "average precision": 0.85,
+    "found": 0.78,
+    "right when it says so": 0.805
+  },
+  "field speed alone": {
+    "AUC": 0.941,
+    "average precision": 0.532,
+    "found": 0.417,
+    "right when it says so": 0.611
+  },
+  "the same network untrained": {
+    "AUC": 0.975,
+    "average precision": 0.697,
+    "found": 0.523,
+    "right when it says so": 0.758
+  },
+  "one unit": {
+    "unit": 41,
+    "AUC": 0.973
+  }
+}

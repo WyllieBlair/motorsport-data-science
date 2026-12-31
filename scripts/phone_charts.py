@@ -159,6 +159,9 @@ def from_results(narrow: bool = True) -> None:
     run.plot_speed(read("forces-by-speed", index_col="Speed"))
     run.plot_wear(circuits.dropna(subset="Wear"))
 
+    run, read = project("33-race-transformer", "charts.py")
+    run.main()
+
     run, read = project("20-pit-stop-prediction")
     scores = read("scores")
     scores = scores[scores["Season"] == "Both"].set_index("Method")
