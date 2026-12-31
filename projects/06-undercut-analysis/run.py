@@ -23,7 +23,7 @@ SWAPS = 5000  # resamples of whole races, for the intervals
 
 HERE = Path(__file__).parent
 ASSETS = HERE.parents[1] / "docs" / "assets"
-NAVY, PURPLE, WHITE, ACCENT, GRID = "#1b1446", "#4a2c9b", "#ffffff", "#ed2024", "#e2ddf0"
+NAVY, DARK, WHITE, ACCENT, GRID = "#111111", "#404040", "#ffffff", "#ed2024", "#dedede"
 
 
 def season(year: int) -> pd.DataFrame:
@@ -93,7 +93,7 @@ def plot_gain(table: pd.DataFrame, model, path: Path) -> None:
     style(ax)
     ax.axhline(0, color=NAVY, lw=1)
     jitter = np.random.default_rng(0).uniform(-0.16, 0.16, len(table))
-    ax.scatter(table["Wait"] + jitter, table["TyreGain"], s=20, color=PURPLE, alpha=0.35, lw=0,
+    ax.scatter(table["Wait"] + jitter, table["TyreGain"], s=20, color=DARK, alpha=0.35, lw=0,
                label="One exchange")
     waits = np.arange(1, MAX_WAIT + 1)
     ax.plot(waits, model.tyre_gain(waits), color=ACCENT, lw=3, zorder=3, label="Model")
@@ -113,7 +113,7 @@ def plot_success(groups: pd.DataFrame, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(8, 4.2), layout="constrained", facecolor=WHITE)
     style(ax)
     x = np.arange(len(groups))
-    ax.bar(x - 0.2, 100 * groups["Worked"], width=0.38, color=PURPLE, label="Worked")
+    ax.bar(x - 0.2, 100 * groups["Worked"], width=0.38, color=DARK, label="Worked")
     ax.bar(x + 0.2, 100 * groups["Chance"], width=0.38, color=ACCENT, label="Model's chance")
     for i, row in enumerate(groups.itertuples()):
         ax.text(i - 0.2, 100 * row.Worked + 1.5, f"{100 * row.Worked:.0f}%", ha="center", color=NAVY)

@@ -21,7 +21,7 @@ function draw(){
   const close=rows.filter(x=>x.mean-rows[0].mean<0.3).length;
   $('summary').textContent=close>1?`${close} plans are too close to call for ${full(d)}`
     :`Best plan for ${full(d)}: ${stops} stop${stops>1?'s':''}, finishing ${rows[0].mean.toFixed(1)} on average`;
-  $('actual').textContent=real?`In the real race, ${full(d)} was number ${real} of the cars that finished. That place is marked in red.`
+  $('actual').textContent=real?`In the real race, ${full(d)} was number ${real} of the cars that finished. That place is marked in black.`
     :`${full(d)} did not finish the real race.`;
   $('plans').replaceChildren(...rows.map(x=>{
     const row=make('div','plan'),left=make('div'),mid=make('div'),stats=make('div','stats');

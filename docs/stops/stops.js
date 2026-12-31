@@ -24,7 +24,7 @@ const clock = s => {
 const average = v => v.reduce((a, b) => a + b, 0) / v.length;
 const percent = p => p > 0.99 ? 'over 99%' : p < 0.01 ? 'under 1%' : `${Math.round(p * 100)}%`;
 const COUNT = ['No stops', 'One stop', 'Two stops'];
-const COLOURS = ['var(--purple)', 'var(--accent)'];
+const COLOURS = ['var(--ink)', 'var(--hot)'];
 const PACE = [[-0.5, '0.5 s faster'], [-0.25, '0.25 s faster'], [0, 'Same'], [0.25, '0.25 s slower'], [0.5, '0.5 s slower']];
 
 let model, circuit, usual;

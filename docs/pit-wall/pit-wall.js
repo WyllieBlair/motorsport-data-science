@@ -88,7 +88,7 @@ function drawStrip(view, me, after) {
     return e;
   };
   svg.replaceChildren(svg.querySelector('title'));
-  add('line', { x1: pad, x2: width - pad, y1: 84, y2: 84, stroke: '#d6cfee', 'stroke-width': 2 });
+  add('line', { x1: pad, x2: width - pad, y1: 84, y2: 84, stroke: '#dddddd', 'stroke-width': 2 });
   const step = [5, 10, 20, 30, 60].find(s => far / s <= Math.max(3, width / 110)) ?? 120;
   for (let t = 0; t <= far; t += step) {
     add('text', { x: x(t), y: 146, 'text-anchor': 'middle', class: 'tick' }, t ? `+${t} s` : 'Leader');
@@ -96,7 +96,7 @@ function drawStrip(view, me, after) {
   const taken = [-99, -99, -99]; // right-hand end of the last label on each row
   for (const r of cars) {
     const mine = r === me, group = add('g', { class: 'car' }), cx = x(r.behind);
-    const dot = add('circle', { cx, cy: 84, r: mine ? 9 : 6, fill: mine ? '#ed2024' : '#4a2c9b', stroke: mine ? '#1b1446' : '#ffffff', 'stroke-width': 2 });
+    const dot = add('circle', { cx, cy: 84, r: mine ? 9 : 6, fill: mine ? '#111111' : '#8c8c8c', stroke: mine ? '#111111' : '#ffffff', 'stroke-width': 2 });
     group.append(dot);
     const tip = document.createElementNS(NS, 'title');
     tip.textContent = `${r.name}, P${r.position}, ${r.behind ? `${secs(r.behind)} behind the leader` : 'leading'}`;
@@ -111,8 +111,8 @@ function drawStrip(view, me, after) {
   }
   if (after) {
     const from = x(me.behind), to = x(after.gap);
-    add('path', { d: `M${from} 97 Q${(from + to) / 2} 128 ${to} 99`, fill: 'none', stroke: '#ed2024', 'stroke-width': 3, 'stroke-dasharray': '6 5' });
-    add('circle', { cx: to, cy: 84, r: 9, fill: '#ffffff', stroke: '#ed2024', 'stroke-width': 4 });
+    add('path', { d: `M${from} 97 Q${(from + to) / 2} 128 ${to} 99`, fill: 'none', stroke: '#111111', 'stroke-width': 3, 'stroke-dasharray': '6 5' });
+    add('circle', { cx: to, cy: 84, r: 9, fill: '#ffffff', stroke: '#111111', 'stroke-width': 4 });
   }
   $('stripname').textContent = after
     ? `${me.name} is ${secs(me.behind)} behind the leader and would be ${secs(after.gap)} behind after a stop.` : 'Gaps to the leader';

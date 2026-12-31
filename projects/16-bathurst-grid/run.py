@@ -19,7 +19,7 @@ from racelab.supercars import LAST, bathurst
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "bathurst-grid.png"
-INK, MUTED, PURPLE, RED = "#1b1446", "#5f5a70", "#4a2c9b", "#ed2024"
+INK, MUTED, DARK, RED = "#111111", "#666666", "#404040", "#ed2024"
 FIRST = 1999
 ERAS = [(FIRST, 2008), (2009, 2017), (2018, LAST), (FIRST, LAST)]
 FIELD = 26  # a typical recent field
@@ -33,7 +33,7 @@ def plot(cars: pd.DataFrame, path: Path) -> None:
     others, winners = cars[cars["Place"].isin([2, 3])], cars[cars["Place"] == 1]
     ax.scatter(others["Year"], others["Grid"], facecolor="white", edgecolor=RED, lw=2, s=46, marker="D",
                label="Second and third")
-    ax.scatter(winners["Year"], winners["Grid"], color=PURPLE, s=80, zorder=3, label="Winner")
+    ax.scatter(winners["Year"], winners["Grid"], color=DARK, s=80, zorder=3, label="Winner")
     for row in winners[winners["Grid"] >= 15].itertuples():
         ax.annotate(row.Drivers.split(" / ")[0].split()[-1], (row.Year, row.Grid), (0, -17),
                     textcoords="offset points", ha="center", color=INK, fontsize=9)

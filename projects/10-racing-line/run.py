@@ -36,8 +36,8 @@ HERE = Path(__file__).parent
 CAR = HERE.parent / "09-lap-time-simulation" / "results"
 ASSETS = HERE.parents[1] / "docs" / "assets"
 MAP = HERE.parents[1] / "docs" / "racing-line" / "circuits"
-NAVY, PURPLE, WHITE, ACCENT, GRID = "#1b1446", "#4a2c9b", "#ffffff", "#ed2024", "#e2ddf0"
-COLOURS = {"Shortest": "#8a84a0", "Smoothest": ACCENT, "Fastest": PURPLE}
+NAVY, DARK, WHITE, ACCENT, GRID = "#111111", "#404040", "#ffffff", "#ed2024", "#dedede"
+COLOURS = {"Shortest": "#8c8c8c", "Smoothest": ACCENT, "Fastest": DARK}
 
 
 def marked(circuit: carfit.Circuit) -> lines.Track:
@@ -172,7 +172,7 @@ def plot_losses(table: pd.DataFrame, path: Path) -> None:
         for at, value in zip(y, loss[f"Time {name}"]):
             ax.annotate(f"{value:.1f}", (value, at), xytext=(7, 0), textcoords="offset points", va="center",
                         fontsize=9, color=NAVY)
-    ax.axvline(0, color=PURPLE, lw=3, label="Fastest line")
+    ax.axvline(0, color=DARK, lw=3, label="Fastest line")
     ax.set_yticks(y, loss.index)
     ax.set_xlabel("Seconds a lap slower than the fastest line", color=NAVY)
     fig.legend(loc="outside upper left", ncols=3, frameon=False, labelcolor=NAVY)

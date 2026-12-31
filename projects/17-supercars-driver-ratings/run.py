@@ -24,7 +24,7 @@ from racelab.supercars import FIRST, LAST, results as standings, season, season_
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "supercars-driver-ratings.png"
-INK, MUTED, PURPLE = "#1b1446", "#5f5a70", "#4a2c9b"
+INK, MUTED, DARK = "#111111", "#666666", "#404040"
 FIRST_TEST = 2010
 MIN_ROUNDS = 5  # in a season, to be rated in it
 
@@ -32,8 +32,8 @@ MIN_ROUNDS = 5  # in a season, to be rated in it
 def plot(table: pd.DataFrame, path: Path) -> None:
     rows = table.iloc[::-1].reset_index(drop=True)
     fig, ax = plt.subplots(figsize=(8, 7.5), layout="constrained")
-    ax.hlines(rows.index, rows["Low"], rows["High"], color=PURPLE, lw=2)
-    ax.scatter(rows["Places"], rows.index, color=PURPLE, s=60, zorder=3)
+    ax.hlines(rows.index, rows["Low"], rows["High"], color=DARK, lw=2)
+    ax.scatter(rows["Places"], rows.index, color=DARK, s=60, zorder=3)
     ax.axvline(0, color=MUTED, lw=1)
     ax.set_yticks(rows.index, rows["Driver"], color=INK)
     ax.set_xlabel("Finishing places against the average driver in the same car\n(right is better, bars show 95% ranges)",

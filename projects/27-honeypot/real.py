@@ -27,7 +27,7 @@ FIGURE = HERE.parents[1] / "docs" / "assets" / "honeypot-attacks.png"
 WRITING, FIRST_TEST, SECOND_TEST = ["2019-06-15", "2019-08-15", "2019-09-15"], ["2019-10-15", "2019-11-15", "2019-12-15"], ["2020-01-15", "2020-02-15"]
 COMMON = 100  # addresses that must have tried a password before it is listed
 BOT = "/var/tmp/.var03522123"  # a file only one program is known to write
-INK, PURPLE = "#1b1446", "#4a2c9b"
+INK, DARK = "#111111", "#404040"
 
 
 def kind(command: str) -> str:
@@ -67,7 +67,7 @@ def plot(outcomes: list[dict], path: Path = FIGURE) -> None:
     names = [row["Outcome"] for row in outcomes]
     for ax, column, title in ((axes[0], "VisitShare", "Share of visits"), (axes[1], "AddressShare", "Share of addresses")):
         values = [row[column] for row in outcomes]
-        ax.barh(names, values, 0.6, color=PURPLE)
+        ax.barh(names, values, 0.6, color=DARK)
         for y, value in enumerate(values):
             ax.text(value + 0.015, y, f"{value:.1%}" if value < 0.1 else f"{value:.0%}", va="center", color=INK, fontsize=11)
         ax.set_title(title, loc="left", color=INK, fontsize=12, fontweight="bold")

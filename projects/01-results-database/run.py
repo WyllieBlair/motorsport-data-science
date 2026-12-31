@@ -16,7 +16,7 @@ from racelab.results_db import build
 
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[1] / "docs" / "assets" / "results-database.png"
-INK, MUTED, PURPLE, RED = "#1b1446", "#5f5a70", "#4a2c9b", "#ed2024"
+INK, MUTED, DARK, RED = "#111111", "#666666", "#404040", "#ed2024"
 
 COMPARE = """
 SELECT s.year, d.name, s.position, s.points AS official, COALESCE(p.counted_points, 0) AS calculated
@@ -81,7 +81,7 @@ def plot(titles: pd.DataFrame, path: Path) -> None:
         names = [row.champion, row.most_points_scored_by]
         counted = [row.champion_counted, row.their_counted]
         total = [row.champion_total, row.their_total]
-        ax.bar(names, counted, color=PURPLE, width=0.6, label="Counted")
+        ax.bar(names, counted, color=DARK, width=0.6, label="Counted")
         dropped = [t - c for t, c in zip(total, counted)]
         ax.bar(names, dropped, bottom=counted, color=RED, width=0.6, label="Dropped")
         for i, (c, t, lost) in enumerate(zip(counted, total, dropped)):

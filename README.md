@@ -83,9 +83,7 @@ Each project's page is made from its own folder, so projects can be worked on se
 
 The site is laid out like a forum: projects are grouped into boards, and each project page reads like a tutorial with the rest of its board beside it. The motorsport side has a short homepage and one page listing every project, `/projects/`. The cyber security side does both on `/security/`. Each homepage has a decision for the visitor to make. Its numbers come from a real run of the control room or the operations centre, and are written by hand in `home.html` and `security.html`, so check them again if either model changes.
 
-The lap comparison page and the cyber security page draw a real qualifying lap, saved in `scripts/templates/hero-lap.json`. To show a different one, edit and run `scripts/fetch_hero_lap.py`.
-
-The About me section on the homepage comes from `scripts/templates/about.json`: `text` is a list of paragraphs and `linkedin` a profile address. The LinkedIn button appears once the address is filled in.
+The About me section on the homepage comes from `scripts/templates/about.json`: `text` is a list of paragraphs and `linkedin` a profile address. The LinkedIn link appears once the address is filled in.
 
 The Working on sections, one for each side of the site, come from `scripts/templates/working-on.json`. Each entry has a `title`, what it is `about`, its `stage` (`Idea`, `Planned`, `Building`, `Testing` or `Finished`), what is happening `now`, its end `goal` and, if it continues a project, that `project`'s folder.
 
@@ -101,9 +99,9 @@ The site is published with only the packages in `requirements-site.txt`, and eac
 
 Each interactive page has its own folder in `docs/`. When you add one, describe how to use it in `scripts/templates/tools.json`. A second page for the same project also needs a `name` there. `build_site.py` writes the header, the link back to the list and those instructions into every interactive page, between the `header`, `crumb` and `help` comments. Commit the pages it changes.
 
-The button in the header switches to the cyber security side, made from `scripts/templates/security.html`. Its two animations, a padlock on the way to cyber security and a race start on the way back, are in `docs/assets/switch.js`. Every interactive page needs that script too.
+The links at the top right switch between motorsport and cyber security. The line under them slides across, using the browser's own page transitions, so no script is needed. Both homepages are made from `scripts/templates/home.html`.
 
-The built pages (`docs/index.html`, `docs/projects/` and `docs/security/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`. The colours are white and purple (`#4a2c9b`), with one highlight: red (`#ed2024`) for motorsport and blue (`#3f9bd5`) for cyber security, set in `docs/assets/security.css`. The look relies on white space, thin lines and one solid panel, so keep the highlight for small marks. The font is Hanken Grotesk.
+The built pages (`docs/index.html`, `docs/projects/` and `docs/security/`) are not committed. The layout is in `scripts/templates/` and the styles are in `docs/assets/site.css`. The design is utilitarian and minimal: white, near-black text (`#111`), grey details (`#666`), space instead of boxes, and one accent (`#4a2c9b`) kept for actions and keyboard focus. Charts are black and grey, with colour only where it tells two things apart. The font is Inter, with the device's own monospace font for numbers and labels.
 
 ## Licence
 
