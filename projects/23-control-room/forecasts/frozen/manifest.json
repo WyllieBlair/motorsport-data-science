@@ -1,0 +1,27 @@
+{
+ "frozen": "2026-12-31T13:01:48+00:00",
+ "files": {
+  "docs/control-room/engine.js": "807bf3df23102b746df0605f4e5b7b8afe22cfada673bc53daddac863cd03efb",
+  "docs/control-room/model.json": "c62d0d5136e379ade6b998dcff9509f5b3b9ae65235e2b023392930a14f5d7d1",
+  "docs/pit-wall/engine.js": "8e54b985e9d7271be0e0e6057d0239faec94df75d2a71e122b8b8a61a0283439",
+  "docs/pit-wall/model.json": "5bd7a2ab3792f534585955f81338a113cf6f8160c3159abdd3814f01b0701b06",
+  "projects/23-control-room/live-race/races.mjs": "33c9a68e02231cb123a5e8691ce4fcfa5bfa0bb493044e99aaf2e8b639074f09",
+  "projects/23-control-room/live-race/chances.py": "96845da5b4fc6b8e3ec9ea46095615ee790de24d491e938be3290542c3ad7d56",
+  "projects/23-control-room/forecasts/during.mjs": "91d6a33f9ee131ef11cf2d1a5b1176bba3e8a2cb091c3572fdd741d119273ecb",
+  "projects/23-control-room/forecasts/forecast.py": "3e800099a1ecc4e28ce0f17ccd52b503fa1e93bb17ee73859f9246e455fed135",
+  "projects/23-control-room/forecasts/score.py": "ac8817d69b7de1b4c9ea41462258eddeaec806003b1b0ec62075df86e0790732",
+  "projects/23-control-room/forecasts/frozen/stop-model.json": "903ad22f0838848981fea73fcb67b88f904839384fbbbbd4ffa12d6b753d9f2f",
+  "projects/23-control-room/forecasts/frozen/prerace.json": "f2aba4e8e72cb7fce76e3f0789a96131715d2d8d6a54770ddaef1b5d94cdc1c2",
+  "projects/23-control-room/forecasts/frozen/answer.json": "fd4c50acd89641062aa137fe4aa9b69b82f2812464d837cc254e3382e7631d80",
+  "projects/23-control-room/simulator/pace_history.py": "d23c810fcc7972ff6ddeec8526bda1e1814f63c31eb7a7112456c20e751881f5",
+  "projects/23-control-room/simulator/prerace.py": "a7ac25d45b20c26066bf55c19fc2c8fdabee59df7122bec2490bcadba40ed93a",
+  "src/racelab/form.py": "04f3e871986b504e8f936bd3097ad967ba6031682ad5e542d29803156c91303d",
+  "src/racelab/frozen.py": "e7d44d7997530621f28361a63df736e097b390e01a679870c9bb8c80d4813620",
+  "src/racelab/openf1.py": "cd3f9ea3cfa2e55131bd2e5c6d12641c402d2ad372405d75fa5b052c36327b48",
+  "src/racelab/pace.py": "b7668e5ea0d816f901e094ee09450d85151363c657b86dcc47f45805ac9ad886",
+  "src/racelab/stops.py": "b98f54dc323d050e795b887c60ae484c13c2e685762c9f3b758dea23127c83c6",
+  "src/racelab/strategy.py": "abac70927b3f8a228686e63d51f6cbd930802458bd6d62c4e0392dfdc2a3241c",
+  "src/racelab/timing.py": "0d3a4530c9722fff37f382fac1c341c37b4df2406da22863bc81150abecf049d",
+  "src/racelab/tyres.py": "5a71241d3bc008bedf011607b142b257fba1f7cd37f91f2f2d4bd81305b0c144"
+ }
+}

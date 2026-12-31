@@ -15,6 +15,8 @@ MAX_WET = 0.05  # share of laps on wet-weather tyres
 
 def calendar(year: int) -> list[str]:
     sessions = openf1.get("sessions", year=year, session_name="Race").sort_values("date_start")
+    if "is_cancelled" in sessions:
+        sessions = sessions[~sessions["is_cancelled"].eq(True)]
     return [c for c in sessions["circuit_short_name"] if (year, c) not in NO_TIMING]
 
 

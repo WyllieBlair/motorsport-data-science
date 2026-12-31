@@ -91,6 +91,10 @@ When cars stopped at the same circuit in another season sounds like a useful clu
 - **Dry races only.** Eight races with more than 5% of laps on wet tyres are left out, three of them from the test seasons.
 - **Some tyre records are missing:** in a few races, above all Kuala Lumpur in 2026, a stop is known but the new tyres are not, so the tyre age the model sees afterwards is wrong.
 
+## Does it help run a race?
+
+I gave these chances to the [strategy control room](../23-control-room/README.md#would-knowing-when-rivals-stop-help), which had been guessing stops from its tyre model. It then said 12% of cars would stop within three laps, not 21%, when 10% did. Its forecast of the finishing order did not improve. Knowing a stop is coming is useful for the next few laps, not for the flag.
+
 ## Next steps
 
 - Use these chances in the [pit wall dashboard](../23-control-room/README.md#where-would-a-stop-put-the-car), which has a simpler guess at whether a rival will stop.

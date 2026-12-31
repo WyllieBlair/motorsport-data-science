@@ -56,8 +56,13 @@ def track_periods(messages: pd.DataFrame) -> list[tuple[str, float, float]]:
     return periods + ([(kind_now, since, np.inf)] if kind_now else [])
 
 
-def race_rows(laps: pd.DataFrame, periods: list[tuple[str, float, float]], teams: dict[str, str]) -> pd.DataFrame:
-    """One row per car per lap of one race: the inputs, and `Stop`, the target."""
+def race_rows(laps: pd.DataFrame, periods: list[tuple[str, float, float]], teams: dict[str, str],
+              forecast: bool = False) -> pd.DataFrame:
+    """One row per car per lap of one race: the inputs, and `Stop`, the target.
+
+    Rows just before a race is stopped can't be learned from or scored, so they are left out.
+    A forecast can't know that is coming, so `forecast` keeps them.
+    """
     laps = laps.drop_duplicates(["Driver", "LapNumber"], keep="last")
     ends = crossing_times(laps)
     ends = ends.reindex(range(1, int(ends.index.max()) + 1))
@@ -90,7 +95,7 @@ def race_rows(laps: pd.DataFrame, periods: list[tuple[str, float, float]], teams
                 continue
             window = slice(n + 1, n + 1 + AHEAD)
             until = np.nanmax(np.append(end[window, d], now))
-            if any(kind == "RED" and start < until and stop > now for kind, start, stop in periods):
+            if any(kind == "RED" and start < (now if forecast else until) and stop > now for kind, start, stop in periods):
                 continue  # tyres can be changed for free, which is not a pit stop
 
             seen = end <= now
@@ -142,6 +147,10 @@ def race_rows(laps: pd.DataFrame, periods: list[tuple[str, float, float]], teams
     return table
 
 
+def wet_share(laps: pd.DataFrame) -> float:
+    return float((~laps["Compound"].isin(DRY) & laps["Compound"].notna()).mean())
+
+
 def season_rows(year: int) -> pd.DataFrame:
     """Every dry race of a season."""
     sessions = openf1.get("sessions", year=year, session_name="Race")
@@ -157,8 +166,7 @@ def season_rows(year: int) -> pd.DataFrame:
                 raise
             print(f"{year} {circuit}: no timing")
             continue
-        wet = (~laps["Compound"].isin(DRY) & laps["Compound"].notna()).mean()
-        if wet > WET_SHARE:
+        if (wet := wet_share(laps)) > WET_SHARE:
             print(f"{year} {circuit}: left out, {wet:.0%} of laps on wet or unknown tyres")
             continue
         drivers = openf1.get("drivers", session_key=key)
