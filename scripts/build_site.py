@@ -14,7 +14,7 @@ from pathlib import Path
 
 import markdown
 
-from home_screen import capture, circuit, standings
+from home_screen import capture, circuit, entries, standings
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -309,7 +309,8 @@ def home_page(side: str, projects: list[dict]) -> str:
         heading, title = "Motorsport data science", "Wyllie Blair | Motorsport data science"
         description = f"{len(projects)} motorsport data science projects by Wyllie Blair, on race strategy, tyres, telemetry and drivers. {tools} tools run in your browser."
         opens = "".join(f'<li><a class="try" href="{escape(url)}">{escape(words)}</a></li>' for some in links for url, words in some)
-        listed = (f'<div class="circuit">{circuit(projects, root)}\n{standings(projects, root)}</div>'
+        corners = entries(projects, json.loads((TEMPLATES / "working-on.json").read_text(encoding="utf-8"))[side], root)
+        listed = (f'<div class="circuit">{circuit(corners)}\n{standings(corners)}</div>'
                   f'<section class="tools"><h2>Browser tools</h2><ul>{opens}</ul></section>')
     else:
         heading, title = "Cyber security", "Wyllie Blair | Cyber security"
