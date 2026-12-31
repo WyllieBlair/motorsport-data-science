@@ -48,7 +48,7 @@ if(lap){
   const label=()=>{button.textContent=playing?'Pause':'Play lap'};
   button.addEventListener('click',()=>{playing=!playing;label();run()});
   new IntersectionObserver(([e])=>{seen=e.isIntersecting;run()}).observe(lap); // rest while it is off the screen
-  button.hidden=id('red').hidden=false;
+  button.hidden=false;
   draw();label();
   if(still)paint(steps.length); // the whole lap, already driven
 }

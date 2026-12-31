@@ -91,10 +91,8 @@ input[type=range]::-moz-range-thumb{width:10px;height:24px;border:0;border-radiu
 #driven .done,#driven :last-child{opacity:1;transition:none}
 #driven .braking{stroke:var(--loss)}
 .lap figcaption{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;color:var(--muted)}
-.lap figcaption>:first-child{width:100%}
 .lap #speed{font-size:60px}
 .lap #clock{font-size:36px;fill:var(--muted)}
-#red::before{content:"";display:inline-block;width:16px;height:4px;margin-right:8px;background:var(--loss);vertical-align:middle}
 #drive{padding:4px 0;border:0;background:none;color:var(--ink);font:13px var(--font);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px;cursor:pointer}
 #drive:hover{color:var(--action)}
 .now{display:grid;align-self:start;padding-top:48px}

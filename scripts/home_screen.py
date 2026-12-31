@@ -65,7 +65,6 @@ def circuit(listed: list[dict]) -> str:
     start = track["line"]
     (ax, ay), (bx, by) = middle[int(start)], middle[int(start) + 1]
     turned = math.degrees(math.atan2(by - ay, bx - ax))
-    whole = round(track["time"] * 1000)
     passed = [round(min(range(len(track["lap"])), key=lambda i: math.dist(track["lap"][i][:2], track["middle"][at])) * track["every"], 1)
               for at in corners]  # when the car reaches each corner, in seconds
     data = {"every": track["every"], "time": track["time"], "turns": passed,
@@ -75,8 +74,7 @@ def circuit(listed: list[dict]) -> str:
 <path class="pit" d="{path(flip(track["pit"]))}"/><path class="track" fill-rule="evenodd" d="{band}"/>{"".join(legs)}
 <path class="line" d="M0 -12V12" transform="translate({ax:.1f} {ay:.1f}) rotate({turned:.0f})"/><g id="driven"></g><circle id="car" r="13" cx="{data["lap"][0][0]}" cy="{data["lap"][0][1]}"/>{"".join(marks)}
 <g id="live" transform="translate({wide * 0.52:.0f} {tall * 0.72:.0f})"><text id="speed"></text><text id="clock" y="66"></text></g></svg>
-<figcaption><span>Interlagos. {escape(track["driver"])}, {escape(track["session"])}, {whole // 60000}:{whole % 60000 / 1000:06.3f}</span>
-<span id="red" hidden>Red shows braking</span><button type="button" id="drive" hidden>Pause</button></figcaption>
+<figcaption>{escape(track["driver"])}, {escape(track["session"])} <button type="button" id="drive" hidden>Pause</button></figcaption>
 <script type="application/json" id="lap-data">{json.dumps(data, separators=(",", ":"), ensure_ascii=False)}</script></figure>"""
 
 
