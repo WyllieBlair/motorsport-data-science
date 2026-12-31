@@ -17,7 +17,7 @@ from racelab.unfold import OUT, PIT
 
 HERE = Path(__file__).parent
 SHARES = (0, 0.25, 0.5, 0.75)
-KEEP = (0.95, 0.99)  # chosen on 2023 and 2024
+KEEP = (0.9, 0.99)  # chosen on 2023 and 2024
 SLOW = 1.12  # the field this much slower than its usual pace counts as slowed by a safety car
 
 

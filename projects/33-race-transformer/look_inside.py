@@ -12,6 +12,7 @@ import sqlite3
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import torch
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
@@ -48,7 +49,7 @@ def main():
     first, last = min(a.fit[0], *a.years), max(a.fit[1], *a.years)
     _, events = cautions.history(db, first, last)
     known = {race: list(zip(own["Lap"], own["End"])) for race, own in events.groupby("Race")}
-    parts = {"fit": [], "test": []}
+    parts, labels = {"fit": [], "test": []}, {"fit": [], "test": []}
     for race in unfold.load(db, first, last):
         group = "test" if race.year in a.years else "fit" if a.fit[0] <= race.year <= a.fit[1] else None
         if not group:
@@ -59,11 +60,12 @@ def main():
         mine, speed = views(model, kept["circuits"], race, model.shape.last_year)
         raw, _ = views(blank, kept["circuits"], race, model.shape.last_year)
         parts[group].append((mine, speed, raw, out))
+        labels[group] += [(race.year, race.name, lap) for lap in range(race.laps)]
     fit, test = ([np.concatenate([p[k] for p in parts[g]]) for k in range(4)] for g in ("fit", "test"))
     found = {"laps": len(test[3]), "safety car laps": int(test[3].sum())}
     for k, name in enumerate(["what the model has worked out", "field speed alone", "the same network untrained"]):
         scale = StandardScaler().fit(fit[k])
-        rule = LogisticRegression(C=0.1, max_iter=3000).fit(scale.transform(fit[k]), fit[3])
+        rule = LogisticRegression(alpha=10, max_iter=3000).fit(scale.transform(fit[k]), fit[3])
         said = rule.predict_proba(scale.transform(test[k]))[:, 1]
         flagged = said > 0.5
         found[name] = {"AUC": round(roc_auc_score(test[3], said), 3), "average precision": round(average_precision_score(test[3], said), 3),
@@ -75,6 +77,8 @@ def main():
     found["one unit"] = {"unit": unit, "AUC": round(roc_auc_score(test[3], way * test[0][:, unit]), 3)}
     print(json.dumps(found, indent=2))
     if a.save:
+        trace = pd.DataFrame(labels["test"], columns=["Year", "Race", "Lap"]).assign(Unit=way * test[0][:, unit], SafetyCar=test[3].astype(int))
+        trace.round(3).to_csv(HERE / "results" / f"{a.save}.csv", index=False)
         (HERE / "results" / f"{a.save}.json").write_text(json.dumps(found, indent=2) + "\n")
 
 
