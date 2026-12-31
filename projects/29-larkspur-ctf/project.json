@@ -2,6 +2,7 @@
   "title": "The Larkspur job",
   "order": 3,
   "side": "security",
+  "kind": "CTF",
   "question": "Can you break into a vault that was built to be broken into?",
   "row": {
     "figure": "5",

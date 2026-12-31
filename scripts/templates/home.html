@@ -1,26 +1,7 @@
-<div class="in">
-<section class="intro">
-<div>
+<div class="in home">
 <h1>{{heading}}</h1>
-<p class="lead">{{lead}}</p>
-<p class="actions"><a class="button" href="{{root}}{{first}}">{{first_words}}</a><a class="button quiet" href="#projects">Browse projects</a></p>
-<dl class="counts">
-<div><dt>Projects</dt><dd>{{count}}</dd></div>
-<div><dt>Browser tools</dt><dd>{{tools}}</dd></div>
-</dl>
-{{start}}
-</div>
-{{screen}}
-</section>
-<section class="all" id="projects">
-<h2>Projects</h2>
-<div class="finder" role="search" hidden>
-<label for="find"><span class="unseen">Filter projects</span><input id="find" type="search" autocomplete="off" placeholder="Filter: {{examples}}"></label>
-<label class="only"><input type="checkbox" id="only-tools"> With a browser tool</label>
-<output id="shown" for="find only-tools"></output>
-</div>
+<section id="projects" aria-label="Projects">
 {{projects}}
-<p class="none" role="status" hidden>No match. <button type="button" class="button quiet" id="clear-find">Clear filters</button></p>
 </section>
 {{working_on}}
 {{about}}

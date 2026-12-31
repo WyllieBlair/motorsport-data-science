@@ -55,7 +55,7 @@ pytest -q
 
 Each project's README explains how to reproduce its results. Data is downloaded on first use and kept in `data/`. Code shared between projects is in `src/racelab/`.
 
-OpenF1's data is licensed CC BY-NC-SA 4.0, for non-commercial use. One race and two qualifying laps from it are kept in `docs/assets/saved/`, under the same licence, so the interactive pages still work while OpenF1 is closed. `scripts/fetch_saved_race.py` makes them. The track widths and lines in the project on what makes a lap fast come from the TUM racetrack database. The shapes of five Australian circuits are © OpenStreetMap contributors, under the ODbL.
+OpenF1's data is licensed CC BY-NC-SA 4.0, for non-commercial use. One race and two qualifying laps from it are kept in `docs/assets/saved/`, under the same licence, so the interactive pages still work while OpenF1 is closed. `scripts/fetch_saved_race.py` makes them. The lap on the homepage, in `scripts/templates/interlagos.json`, is under that licence too. The track widths and lines in the project on what makes a lap fast, and the homepage's track, come from the TUM racetrack database. The shapes of five Australian circuits are © OpenStreetMap contributors, under the ODbL.
 
 ## Update the portfolio site
 
@@ -64,7 +64,6 @@ Each project's page is made from its own folder, so projects can be worked on se
 - `project.json` holds the project's row in the list of projects: `title`, `order`, `stage`, `question` and `status` (`Planned`, `In progress` or `First results`). `stage` is the part of a race weekend it belongs to: `Setting up the car`, `Qualifying`, `The race` or `After the flag`.
 - Once there is a result, add `finding` (a sentence or two, shown when the page is shared) and `row`: one key `figure`, its `measure`, and its `basis`, which is what it was tested on. The numbers in `figure` must also be in the README's answer, the `finding` or the `alt` text. Add `image` (a file in `docs/`), `alt` (its description) and, if there is an interactive page in `docs/`, `demo`.
 - `order` is the project's place within its stage, strongest first.
-- `start` puts a project in the "Start here" list on the homepage, with its `place`, the `skill` it shows and a `text`.
 - `side` set to `security` puts a project on the cyber security side. It then needs no `stage`, and `order` is its place in that side's list.
 - `replaces` keeps old links working when projects are combined. It lists each old page's name with the section of this page that took its place, and the build puts a redirect at the old address.
 - `archived` set to `true` takes a project off the site and keeps its folder. Links to it then go to GitHub.
@@ -105,7 +104,9 @@ Colour is kept for data, and each one means the same thing on every page. The na
 | `--cmp` (orange) | The second car or lap in a comparison |
 | `--soft`, `--medium`, `--hard` | Tyre types |
 
-The homepage pictures are drawn from saved results, by `scripts/home_screen.py`. The two laps come from `scripts/home_lap.mjs`, and the attack detectors from `scripts/templates/home-detections.json`, whose numbers must match each project's README. Charts saved with a white background are turned dark in `site.css`. Pictures of the interactive pages are screenshots, so take them again when the look changes.
+The motorsport homepage is a map of Interlagos with a project at each corner, then the work under way. A project lights up when the car is within 1.3 seconds of its corner, or when a visitor points at it. The track and its edges come from the TUM racetrack database. The car on it, the pit lane and a check on the shape come from OpenF1 car positions. `scripts/home_circuit.mjs` measures all of it and prints how well the two sources agree, and `scripts/home_screen.py` draws it. The cyber security homepage is laid out like a network capture, and each project needs a `kind` in its `project.json` for the Type column. Movement stops when a visitor pauses it or asks their device for less motion.
+
+Charts saved with a white background are turned dark in `site.css`. Pictures of the interactive pages are screenshots, so take them again when the look changes.
 
 ## Licence
 

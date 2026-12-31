@@ -1,4 +1,5 @@
 import json
+import math
 import re
 import sys
 from html import unescape
@@ -319,21 +320,25 @@ def test_publishing_installs_only_checked_files():
         assert re.fullmatch(r"[\w/-]+@[0-9a-f]{40}", action), action
 
 
-def test_homepage_detection_rates_match_the_projects():
-    for row in json.loads((ROOT / "scripts/templates/home-detections.json").read_text(encoding="utf-8")):
-        readme = (ROOT / "projects" / row["project"] / "README.md").read_text(encoding="utf-8")
-        answer = re.search(r"\*\*Answer:\*\*.+", readme)[0]
-        for number in row["from"]:
-            assert re.search(rf"(?<!\d){number}(?!\d)", answer), f"{row['project']}: {number}"
-        for text, share in ((row["shown"], row["model"]), (row["against"], row["usual"])):  # the bar must be as long as its label says
-            count = re.search(r"(\d+) of (\d+)", text)
-            said = int(count[1]) / int(count[2]) if count else int(re.search(r"(\d+)%", text)[1]) / 100
-            assert abs(said - share) < 0.005, f"{row['project']}: {text}"
+def test_the_homepage_circuit_is_interlagos():
+    track = json.loads((ROOT / "scripts/templates/interlagos.json").read_text(encoding="utf-8"))
+    middle, n = track["middle"], len(track["middle"])
+    steps = [math.dist(middle[i - 1], middle[i]) for i in range(n)]
+    assert abs(sum(steps) - 4309) < 4309 * 0.005  # the official length
+    assert sum(middle[i - 1][0] * middle[i][1] - middle[i][0] * middle[i - 1][1] for i in range(n)) > 0  # anticlockwise
+    assert len(track["turns"]) == 15 and [t["at"] for t in track["turns"]] == sorted(t["at"] for t in track["turns"])
+    assert track["match"]["apart"] < track["match"]["width"] / 2  # car positions, from another source, fall on it
+    for x, y, *_ in track["lap"]:  # the car never leaves the track
+        near = min(range(n), key=lambda i: math.dist(middle[i], (x, y)))
+        assert math.dist(middle[near], (x, y)) < max(math.dist(middle[near], track[side][near]) for side in ("left", "right")) + 3
+    assert abs((len(track["lap"]) - 1) * track["every"] - track["time"]) < track["every"]
 
 
-def test_homepage_laps_add_up():
-    lap = json.loads((ROOT / "scripts/templates/home-lap.json").read_text(encoding="utf-8"))
-    for car in (lap["fast"], lap["slow"]):
-        assert abs(sum(car["sectors"]) - car["time"]) < 0.002
-        assert len(car["speed"]) == len(lap["km"]) == len(lap["delta"])
-    assert abs(lap["delta"][-1] - (lap["slow"]["time"] - lap["fast"]["time"])) < 0.02
+def test_every_corner_of_the_homepage_leads_somewhere(tmp_path):
+    build(tmp_path)
+    html = (tmp_path / "index.html").read_text(encoding="utf-8")
+    work = json.loads((ROOT / "scripts/templates/working-on.json").read_text(encoding="utf-8"))["motorsport"]
+    corners = re.findall(r'<a href="([^"]+)" tabindex="-1"', html)
+    assert corners == [f"./projects/{p['slug']}/" for p in load_projects()] + [f"#work-{i}" for i in range(1, len(work) + 1)]
+    assert corners == re.findall(r'<li[^>]*><(?:h3|p)><a href="([^"]+)"', html)
+    assert all(f'<details id="{c[1:]}">' in html for c in corners if c.startswith("#"))

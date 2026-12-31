@@ -1,6 +1,7 @@
 {
   "title": "Attack labs",
   "side": "security",
+  "kind": "LAN",
   "order": 4,
   "replaces": {
     "juice-shop-lab": "one-application-eight-flaws",
