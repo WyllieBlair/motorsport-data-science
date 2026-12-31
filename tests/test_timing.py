@@ -110,6 +110,13 @@ def test_the_lap_a_car_retires_on_is_not_missing(db):
     assert faults(db) == {("kept its tyres", 2, 3)} and timing.ready(db, 2027) == [(7, "Anywhere")]
 
 
+def test_the_lap_back_to_the_pits_is_not_checked(db):
+    tables = race()
+    tables["laps"][5] |= {"date_start": at(900), "lap_duration": None}
+    timing.load(db, SESSION, source(tables))
+    assert faults(db) == {("kept its tyres", 2, 3)}
+
+
 def test_broken_clocks_and_stints_are_found(db):
     tables = race()
     tables["laps"][1]["lap_duration"] = 95.0
@@ -118,6 +125,19 @@ def test_broken_clocks_and_stints_are_found(db):
     tables["stints"][0]["compound"] = None
     timing.load(db, SESSION, source(tables))
     assert {("clock jump", 1, 2), ("stint gap", 1, 5), ("stint overlap", 2, 3), ("unknown tyre", 1, 1)} <= faults(db)
+
+
+def test_a_stopped_race_is_not_a_clock_jump(db):
+    tables = race()
+    for lap in tables["laps"]:
+        if lap["lap_number"] == 6:
+            lap["date_start"] = at(2500)
+    timing.load(db, SESSION, source(tables))
+    assert ("clock jump", 1, 5) in faults(db)
+    tables["race_control"].insert(0, {"date": at(450), "lap_number": 5, "flag": None, "scope": None, "sector": None,
+                                      "message": "RED FLAG"})  # as worded in 2026
+    timing.load(db, SESSION, source(tables))
+    assert not any(fault == "clock jump" for fault, *_ in faults(db))
 
 
 def test_missing_answers_are_named(db):

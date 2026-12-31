@@ -1,8 +1,8 @@
 // Does the pit stop model, or a rival that answers, make the control room's forecasts better?
 // Chosen on 2023 and 2024 only: each season is forecast with beliefs learned from the other.
 //
-// Usage: python -m racelab.timing --export && python chances.py && node join.mjs
-// Writes results/joined.csv.
+// Usage: python -m racelab.timing --export && python chances.py && node join.mjs [runs] [--freeze]
+// Writes results/joined.csv, and how often a rival answers in both seasons for the frozen 2027 forecasts.
 
 import { writeFileSync } from 'node:fs';
 import { forecasts, learn, mean, read, round, score, season } from './races.mjs';
@@ -45,7 +45,7 @@ export function compare(races, before, after) {
 }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
-  const runs = Number(process.argv[2] ?? 400), found = read('data/timing/chances-develop.json');
+  const runs = Number(process.argv[2] ?? 1000), found = read('data/timing/chances-develop.json');
   const years = { 2023: season(2023, { held: false }), 2024: season(2024, { held: false }) }, all = Object.values(years).flat();
   const rows = Object.fromEntries(Object.keys(VARIANTS).map(name => [name, []]));
   for (const [from, to] of [[2023, 2024], [2024, 2023]]) {
@@ -55,9 +55,13 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
       rows[name].push(...forecasts(years[to], model, runs, (key, lap) => use(found[key]?.[lap] ?? {}, answer)));
     }
   }
-  const table = Object.entries(rows).map(([Variant, v]) => ({ Variant, ...score(v),
+  const table = Object.entries(rows).map(([Variant, v]) => ({ Variant, ...score(v), StopError: round(mean(v.map(r => (r.Soon - r.StoppedSoon) ** 2)), 4),
+    SaidSoon: round(mean(v.map(r => r.Soon))), StoppedSoon: round(mean(v.map(r => r.StoppedSoon))),
     ...Object.fromEntries([0.25, 0.5, 0.75].map(s => [`At${100 * s}`, score(v.filter(r => r.Through === s)).PlacesOut])),
     ...compare(all, rows['As it was'], v) }));
   console.table(table);
   writeFileSync(new URL('results/joined.csv', import.meta.url), [Object.keys(table[0]).join(','), ...table.map(r => Object.values(r).join(','))].join('\n') + '\n');
+  const { ahead, behind, counts, rates } = answering(all);
+  console.log('A rival answers, both seasons', { ahead, behind, counts, rates });
+  if (process.argv.includes('--freeze')) writeFileSync(new URL('../forecasts/frozen/answer.json', import.meta.url), JSON.stringify({ ahead, behind }) + '\n');
 }

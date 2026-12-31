@@ -183,7 +183,7 @@ def check(db: sqlite3.Connection, key: int) -> pd.DataFrame:
     if laps.empty:
         faults.append(("no timing", None, None, "The source has no laps", 1))
     elif kind == "Race":
-        faults += _check_laps(laps, _read(db, "stints", key))
+        faults += _check_laps(laps, _read(db, "stints", key), _read(db, "messages", key))
         faults += _check_stints(laps, _read(db, "stints", key))
         faults += _check_pits(db, key)
     else:
@@ -197,9 +197,10 @@ def check(db: sqlite3.Connection, key: int) -> pd.DataFrame:
         {"number": "Int64", "lap": "Int64"})
 
 
-def _check_laps(laps: pd.DataFrame, stints: pd.DataFrame) -> list[tuple]:
+def _check_laps(laps: pd.DataFrame, stints: pd.DataFrame, messages: pd.DataFrame) -> list[tuple]:
     """Laps nobody can place in time, and laps that overlap or leave a gap."""
     faults, expected, missing = [], 0, 0
+    halts = messages.loc[openf1.red_flags(messages.rename(columns={"text": "message"})), "time"].to_numpy()
     last_stint = stints.groupby("number")["last_lap"].max()
     for number, own in laps.set_index("lap").groupby("number"):
         end = own["started"] + own["seconds"]
@@ -212,8 +213,11 @@ def _check_laps(laps: pd.DataFrame, stints: pd.DataFrame) -> list[tuple]:
         expected, missing = expected + total, missing + len(lost)
         faults += [("missing lap", number, lap, "No time for when this lap ended", 0) for lap in lost]
         apart = following - end
+        apart = apart[apart.index < own["seconds"].last_valid_index()] if own["seconds"].notna().any() else apart[:0]
+        # A race that is stopped picks up again much later, which is not a fault.
         faults += [("clock jump", number, lap, f"The next lap starts {gap:+.1f} s from the end of this one", 0)
-                   for lap, gap in apart[apart.abs() > CLOCK].items()]
+                   for lap, gap in apart[apart.abs() > CLOCK].items()
+                   if not ((halts >= own["started"][lap]) & (halts <= following[lap])).any()]
     if missing > HOLD_MISSING * expected:
         faults.append(("too much missing", None, None, f"{missing} of {expected} laps have no time", 1))
     return faults

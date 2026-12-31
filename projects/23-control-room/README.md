@@ -54,6 +54,30 @@ Average number of places out, for forecasts made at three points of each race:
 
 [Full notes and code](live-race).
 
+## Would knowing when rivals stop help?
+
+The [pit stop model](../20-pit-stop-prediction/README.md) is better than the control room at seeing a stop coming, so I joined them. It now sets each car's chance of stopping in the next three laps. I also let a car close to one that stops answer on the next lap. In 2023 and 2024 the car in front did so 22% of the time and the car behind 12%, against 3% when nobody close had stopped.
+
+I tested this on 36 dry races from 2023 and 2024, each season forecast from the other:
+
+| Version | Places out at the flag | Chance of a stop within three laps | Error in that chance (Brier score) |
+|---|---|---|---|
+| Current | 1.44 | says 21% | 0.118 |
+| With the pit stop model | 1.44 | says 12% | 0.072 |
+| With rivals that answer | 1.44 | says 21% | 0.118 |
+| Both | 1.45 | says 12% | 0.072 |
+| What happened | | 10% | |
+
+**It knows much better who is about to stop, and it doesn't matter by the flag.** The current version cried wolf twice as often as it should. Fixing that left the finishing order no better (0.01 places worse, 95% interval 0.03 worse to 0.004 better). Nearly every car stops sooner or later, so moving a stop by a few laps changes little by the end.
+
+So the page still runs the current version. Both are frozen for 2027, where the joined one gets a fair chance to prove me wrong. [Full notes and code](live-race).
+
+## Frozen for 2027
+
+Every race up to 2026 has been used to build or test these models, so 2027 is the only fair test left. Before the season I froze three things: the simulator's forecast after qualifying, and both versions of the control room. [The scripts](forecasts) refuse to run if any file behind a forecast has changed, refuse to forecast a race that has started, and count a race with no forecast as missed.
+
+No 2027 race has been forecast yet. Forecasts during a race will be made by replaying it afterwards, because OpenF1 closes its free access while cars are on track.
+
 ## Where would a stop put the car?
 
 This is the question a strategist asks most. The [pit wall dashboard](../../docs/pit-wall/index.html) answers it for any driver on any lap of a 2025 or 2026 race.
@@ -193,8 +217,7 @@ The notes for each part list the rest.
 
 ## Next steps
 
-- Publish forecasts before and during 2027 races, with the settings frozen first. That is the only fully fair test left.
-- Let rivals respond when you stop, starting with the car directly behind.
+- Forecast every 2027 race with the [frozen models](#frozen-for-2027), and publish the misses too.
 - Let the model run every car to the flag and count how often its calls beat the team's.
 
 ## Reproduce it
@@ -208,7 +231,10 @@ node pit-wall/run.mjs
 python simulator/run.py        # about 15 minutes
 python simulator/stops_model.py
 python endurance/run.py        # downloads nothing
+python -m racelab.timing --export   # the checked timing store, about 15 minutes more
 node live-race/run.mjs
+python live-race/chances.py
+node live-race/join.mjs
 ```
 
 Each part's notes explain its options and list its result files. Timing data comes from [OpenF1](https://openf1.org).

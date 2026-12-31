@@ -61,16 +61,17 @@ export function learn(races) {
 }
 
 // Forecasts for every car a quarter, half and three quarters of the way through a race.
-export function forecasts(races, model, runs = 200, more = () => ({})) {
+export function forecasts(races, model, runs = 200, more = null) {
   return races.flatMap(({ year, circuit, key, race }) => {
     const end = snapshot(race, race.total).rows, final = Object.fromEntries(end.map(r => [r.name, r.position]));
     return [0.25, 0.5, 0.75].flatMap(share => {
-      const lap = Math.round(share * race.total), extra = more(key, lap), o = outlook(race, lap, null, circuit, model, extra);
+      const lap = Math.round(share * race.total), extra = more?.(key, lap) ?? {}, o = outlook(race, lap, null, circuit, model, extra);
       const owed = o.cars.map(c => [c.name, c.clock + (c.state.free ? 0 : o.cost)]).sort((a, b) => a[1] - b[1]).map(([name]) => name);
       return simulate(o, null, model, { runs, ...extra }).flatMap(f => {
         const car = o.cars.find(c => c.name === f.name), real = race.cars[car.d];
         return final[f.name] ? [{ Year: year, Circuit: circuit, Through: share, Lap: lap, Driver: f.name, Now: car.position, Owed: owed.indexOf(f.name) + 1, Forecast: round(f.mean, 2),
-          Low: f.low, High: f.high, Actual: final[f.name], Podium: round(f.podium), StopsForecast: round(f.stops, 2), StopsMade: real.pit.filter(n => n > lap).length }] : [];
+          Low: f.low, High: f.high, Actual: final[f.name], Podium: round(f.podium), StopsForecast: round(f.stops, 2), StopsMade: real.pit.filter(n => n > lap).length,
+          ...(more ? { Soon: round(f.soon), StoppedSoon: +real.pit.some(n => n > lap && n <= lap + 3) } : {}) }] : [];
       });
     });
   });

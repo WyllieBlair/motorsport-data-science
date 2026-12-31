@@ -1,16 +1,14 @@
 """Give the control room the pit stop model's chance that each car stops within three laps.
 
-Writes data/timing/chances-<name>.json: {session key: {lap: {driver: chance}}}.
+2023 is predicted from 2024 and 2024 from 2023. Later seasons are left alone, because they are used up
+as a test. Writes data/timing/chances-develop.json: {session key: {lap: {driver: chance}}}.
 
-Usage: python chances.py            # 2023 from 2024 and 2024 from 2023, to develop on
-       python chances.py --later    # 2025 and 2026 from 2023 and 2024
+Usage: python chances.py
 """
 
-import argparse
 import json
 import sqlite3
 import warnings
-from pathlib import Path
 
 import pandas as pd
 
@@ -47,30 +45,15 @@ def chances(model: Model, usual: pd.Series, later: pd.DataFrame) -> dict:
     return {int(key): by_lap(race) for key, race in later.groupby("Key")}
 
 
-def save(name: str, found: dict) -> Path:
-    path = timing.EXPORT / f"chances-{name}.json"
-    path.write_text(json.dumps(found), encoding="utf-8")
-    return path
-
-
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--later", action="store_true", help="2025 and 2026, which are already used up as a test")
-    options = parser.parse_args()
     warnings.filterwarnings("ignore", message=".*Maximum iterations.*")
     db = timing.connect()
-    past = {year: rows(db, year) for year in LEARN}
-    if options.later:
-        model, usual = fit(pd.concat(past.values(), ignore_index=True))
-        found = {}
-        for year in (2025, 2026):
-            found |= chances(model, usual, rows(db, year, forecast=True))
-        print(save("later", found))
-        return
     found = {}
     for learn, year in (LEARN, LEARN[::-1]):
-        found |= chances(*fit(past[learn]), rows(db, year, forecast=True))
-    print(save("develop", found))
+        found |= chances(*fit(rows(db, learn)), rows(db, year, forecast=True))
+    path = timing.EXPORT / "chances-develop.json"
+    path.write_text(json.dumps(found), encoding="utf-8")
+    print(path)
 
 
 if __name__ == "__main__":

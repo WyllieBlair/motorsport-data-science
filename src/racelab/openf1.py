@@ -148,7 +148,7 @@ def tidy_laps(race: str, laps: pd.DataFrame, recorded: pd.DataFrame, drivers: pd
     if pits is not None:
         pit_laps = set(zip(pits["driver_number"], pits["lap_number"]))
     else:
-        # Two early 2023 races have no pit data: use the last lap of each stint but the final one.
+        # Six early 2023 races have no pit data: use the last lap of each stint but the final one.
         last = stints.groupby("driver_number")["stint_number"].transform("max")
         ended = stints[stints["stint_number"] < last]
         pit_laps = set(zip(ended["driver_number"], ended["lap_end"]))
