@@ -69,7 +69,7 @@ Each query is in [`queries`](queries), with its full answer in [`results`](resul
 Results say who won. The strategy projects need every lap, tyre and pit visit, and that source has mistakes in it. So lap timing has its own SQLite store, with 104,280 laps from 93 races since 2023, and nothing goes in without being checked.
 
 - **All or nothing.** A session is loaded in one transaction. If any row breaks a rule, the earlier copy stays as it was.
-- **Only what changed.** Each answer from the source is remembered by its fingerprint, so an unchanged session is skipped. A session is asked for again for a week, because the source corrects itself. If the source loses data it had before, the store keeps its copy.
+- **Only what changed.** Each answer from the source is remembered by its fingerprint, so an unchanged session is skipped. A session is asked for again for a week, in case the source corrects it. If the source loses data it had before, the store keeps its copy.
 - **Problems are kept with the data.** Each check writes what it found into a table, and can put a session on hold so that new forecasts leave it out.
 
 What the checks found in 93 races:
