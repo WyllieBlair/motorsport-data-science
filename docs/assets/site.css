@@ -167,9 +167,25 @@ a.redrawn::after{content:none}
 .picker:not(.open){display:none!important}
 }
 
+/* Both posters hold the same car in the same place, so a scan can turn one into the other.
+   It only runs between the two: :only-child means the other page had no poster. */
+@media(prefers-reduced-motion:no-preference){
+.poster{view-transition-name:poster}
+::view-transition-group(poster){animation-duration:.9s;overflow:clip}
+::view-transition-image-pair(poster){isolation:auto}
+::view-transition-old(poster),::view-transition-new(poster){height:100%;object-fit:none;object-position:0 0;mix-blend-mode:normal;animation:none}
+::view-transition-new(poster){animation:scan .9s cubic-bezier(.6,0,.3,1) both}
+html:has(.motorsport)::view-transition-new(poster){animation-name:scan-back}
+::view-transition-new(poster):only-child{animation:arrive .2s both}
+::view-transition-old(poster):only-child{animation:arrive .2s reverse both}
+html:has(.motorsport)::view-transition-new(poster):only-child{animation-name:arrive}
+}
+@keyframes arrive{from{opacity:0}}
+@keyframes scan{from{clip-path:polygon(-40% 0,-40% 0,-10% 100%,-40% 100%)}to{clip-path:polygon(-40% 0,110% 0,140% 100%,-40% 100%)}}
+@keyframes scan-back{from{clip-path:polygon(110% 0,140% 0,140% 100%,140% 100%)}to{clip-path:polygon(-40% 0,140% 0,140% 100%,-10% 100%)}}
 /* The poster at the top of both homepages: one slope, flat bands of colour, one object on it. */
-.poster{--field:#24124d;--one:#f0471c;--two:#f7b51b;--x:69%;--turn:-12deg;--lift:150px;position:relative;overflow:hidden;color:var(--white)}
-.poster.security{--field:#0c352b;--one:#e8431c;--two:#a9dcc0}
+.poster{--field:#24124d;--one:#f0471c;--two:#f7b51b;--x:69%;--turn:-12deg;--lift:150px;position:relative;overflow:hidden;background:var(--white);color:var(--white)}
+.poster.security{--field:#0c352b;--one:#12634c;--two:#a9dcc0}
 body:has(.security){--action:#0c4a3a}
 .poster .intro{position:relative;z-index:2;color:var(--ink);min-height:510px;padding-block:40px 0}
 .poster h1{max-width:9em;font:400 clamp(68px,10.5vw,136px)/.88 Gothic,Impact,var(--font);letter-spacing:0;text-transform:uppercase}
@@ -177,7 +193,6 @@ body:has(.security){--action:#0c4a3a}
 .art{position:absolute;z-index:0;left:0;right:0;top:420px}
 .slope{position:absolute;left:0;right:0;top:0;height:2000px;transform-origin:var(--x) 0;transform:skewY(var(--turn));background:linear-gradient(var(--field) 22px,var(--one) 0 246px,var(--field) 0 264px,var(--two) 0 300px,var(--field) 0)}
 .hero{position:absolute;width:min(620px,50vw);left:var(--x);top:137px;transform:translate(-50%,-50%) rotate(var(--turn))}
-.security .hero{width:min(580px,47vw)}
 .covers{position:relative;z-index:2;padding:calc(400px + max(0px,(100vw - 1280px)*.05)) 0 56px}
 .covers h2,.all>h2,.work h2,.about h2{font:400 40px/1 Gothic,Impact,var(--font);letter-spacing:.01em;text-transform:uppercase}
 .covers ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px;list-style:none;margin:20px 0 0;padding:0}
@@ -188,8 +203,7 @@ body:has(.security){--action:#0c4a3a}
 .poster{--x:52%}
 .poster h1{font-size:clamp(64px,21vw,120px)}
 .art{position:relative;top:auto;height:300px;margin-top:104px}
-.hero,.security .hero{width:min(520px,92vw);top:88px}
-.security .hero{width:min(480px,82vw)}
+.hero{width:min(520px,92vw);top:88px}
 .slope{background:linear-gradient(var(--field) 14px,var(--one) 0 158px,var(--field) 0 170px,var(--two) 0 192px,var(--field) 0)}
 .poster .intro{min-height:0;padding-top:24px}
 .poster .lead{max-width:none}
