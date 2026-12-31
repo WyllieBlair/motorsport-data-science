@@ -1,6 +1,7 @@
 {
   "title": "Security operations centre",
   "side": "security",
+  "kind": "LOGS",
   "order": 0.5,
   "row": {
     "figure": "0 of 500",

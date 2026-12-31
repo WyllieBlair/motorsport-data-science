@@ -1,6 +1,7 @@
 {
   "title": "Honeypot",
   "side": "security",
+  "kind": "SSH",
   "order": 6,
   "question": "Can a decoy computer record what attackers do without becoming a way in?",
   "plain": "A honeypot is a fake computer left out as bait. Attackers think they have broken in, while it quietly writes down every password and command they try. I attacked mine to check it can't be turned against anyone, then used a public record of real attacks to see what attackers do and to make the trap harder to spot.",

@@ -1,6 +1,7 @@
 {
   "title": "Security test of this website",
   "side": "security",
+  "kind": "HTTP",
   "order": 2,
   "question": "Could someone attack this website?",
   "plain": "I attacked a copy of this website to see what would break. Almost everything failed, and I fixed the few things that didn't. The most useful find was in how the site is published, where one bad outside package could have changed every page.",

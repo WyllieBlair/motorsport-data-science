@@ -1,6 +1,7 @@
 {
   "title": "Phishing detector",
   "side": "security",
+  "kind": "EMAIL",
   "order": 7,
   "question": "Can a model spot phishing it has never seen, and say why?",
   "status": "First results",

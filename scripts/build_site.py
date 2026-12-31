@@ -14,7 +14,7 @@ from pathlib import Path
 
 import markdown
 
-from home_screen import detections, two_laps
+from home_screen import capture, circuit, standings
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -300,34 +300,22 @@ def reach() -> str:
     return f'<p class="reach"><strong>Wyllie Blair</strong> {link} <a href="{REPO}">GitHub</a></p>'
 
 
-def start_here(projects: list[dict], root: str) -> str:
-    """Three projects to read first."""
-    picks = sorted((p for p in projects if "start" in p), key=lambda p: p["start"]["place"]) or projects[:3]
-    items = "".join(f'<li><a href="{root}projects/{p["slug"]}/">{escape(p["title"])}</a></li>' for p in picks)
-    return f'<div class="starters"><h2>Start with</h2><ul>{items}</ul></div>' if picks else ""
-
-
 def home_page(side: str, projects: list[dict]) -> str:
-    """The front page of one side: what it is, where to start, then every project."""
+    """The front page of one side: every project, then what is under way and who made it."""
     root = "./" if side == "motorsport" else "../"
-    tools = sum(len(tool_links(p, root)) for p in projects)
+    links = [tool_links(p, root) for p in projects]
+    tools = sum(map(len, links))
     if side == "motorsport":
         heading, title = "Motorsport data science", "Wyllie Blair | Motorsport data science"
-        lead = ("Race strategy, tyre, telemetry and driver models built on public timing data. Each project states one question, "
-                "its result and how it was tested. By Wyllie Blair, computer science and data science student.")
         description = f"{len(projects)} motorsport data science projects by Wyllie Blair, on race strategy, tyres, telemetry and drivers. {tools} tools run in your browser."
-        first, words, screen = "control-room/", "Open the strategy control room", two_laps(root)
+        opens = "".join(f'<li><a class="try" href="{escape(url)}">{escape(words)}</a></li>' for some in links for url, words in some)
+        listed = (f'<div class="circuit">{circuit(projects, root)}\n{standings(projects, root)}</div>'
+                  f'<section class="tools"><h2>Browser tools</h2><ul>{opens}</ul></section>')
     else:
         heading, title = "Cyber security", "Wyllie Blair | Cyber security"
-        lead = ("Attack detection, security testing and vulnerability ranking. I attack systems I'm allowed to attack, then build and "
-                "test ways to catch it. By Wyllie Blair, computer science and data science student.")
         description = f"{len(projects)} cyber security projects by Wyllie Blair, on detecting attacks, testing systems and fixing them. {tools} tools run in your browser."
-        first, words, screen = "operations-centre/", "Open the operations centre", detections(root)
-    content = fill(
-        "home.html", root=root, heading=heading, lead=lead, first=first, first_words=words, screen=screen,
-        examples={"motorsport": "tyres, SQL, telemetry", "security": "phishing, logs, CAN"}[side], count=str(len(projects)), tools=str(tools), start=start_here(projects, root),
-        projects=project_list(projects, root), working_on=working_on(side, root), about=about(),
-    )
+        listed = capture(projects, root, links)
+    content = fill("home.html", heading=heading, projects=listed, working_on=working_on(side, root), about=about())
     return page(side, root, HOMES[side], title, description, content)
 
 

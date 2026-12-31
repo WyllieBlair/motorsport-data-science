@@ -1,6 +1,7 @@
 {
   "title": "Car network attack detector",
   "side": "security",
+  "kind": "CAN",
   "order": 1,
   "question": "Can a car tell when someone is faking its messages?",
   "status": "First results",

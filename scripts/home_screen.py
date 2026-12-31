@@ -1,77 +1,106 @@
-"""The live result at the top of each homepage: two laps on one side, detection rates on the other."""
+"""The two homepages: a circuit with a project at each corner, and a network capture with a project in each row."""
 
 import json
+import math
 from html import escape
 from pathlib import Path
 
-TEMPLATES = Path(__file__).parent / "templates"
-WIDE, TALL = 1000, 100  # the drawing is stretched to fit, so labels are placed over it in HTML
+CIRCUIT = "9935"  # Spa-Francorchamps
+OUTLINES = Path(__file__).resolve().parents[1] / "docs" / "lap-comparison" / "circuits"
+WIDE, EDGE = 1000, 40  # the drawing's width, and the space round it for the numbers
+APART = 92  # between two numbers on the drawing, so they stay clear of each other on a phone
+REACH = 6  # samples either side of a point when measuring how far it turns
 
 
-def lap_time(seconds: float) -> str:
-    whole = round(seconds * 1000)
-    return f"{whole // 60000}:{whole % 60000 / 1000:06.3f}"
+def corners(points: list[tuple[float, float]], count: int) -> list[int]:
+    """The sharpest corners of a lap, in the order a car reaches them."""
+    n = len(points)
+
+    def turn(i: int) -> float:
+        (ax, ay), (bx, by), (cx, cy) = points[i - REACH], points[i], points[(i + REACH) % n]
+        change = math.atan2(cy - by, cx - bx) - math.atan2(by - ay, bx - ax)
+        return abs((change + math.pi) % (2 * math.pi) - math.pi)
+
+    found: list[int] = []
+    for i in sorted(range(n), key=turn, reverse=True):
+        if len(found) < count and all(math.dist(points[i], points[j]) > APART for j in found):
+            found.append(i)
+    if len(found) < count:
+        raise ValueError(f"circuit {CIRCUIT} has room for {len(found)} projects, not {count}")
+    return sorted(found)
 
 
-def signed(value: float, digits: int = 3) -> str:
-    return f"{'−' if value < 0 else '+'}{abs(value):.{digits}f}"
+def outline() -> tuple[list[tuple[float, float]], float]:
+    """The circuit from measured car positions, turned so its long side lies flat, and the drawing's height."""
+    raw = [(x, -y) for x, y, _ in json.loads((OUTLINES / f"{CIRCUIT}.json").read_text(encoding="utf-8"))["points"]]
+
+    def turned(degrees: int) -> list[tuple[float, float]]:
+        c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+        return [(x * c - y * s, x * s + y * c) for x, y in raw]
+
+    flat = min((turned(d) for d in range(-90, 90, 2)), key=lambda p: max(y for _, y in p) - min(y for _, y in p))
+    left, top = min(x for x, _ in flat), min(y for _, y in flat)
+    scale = (WIDE - 2 * EDGE) / (max(x for x, _ in flat) - left)
+    placed = [((x - left) * scale + EDGE, (y - top) * scale + EDGE) for x, y in flat]
+    return placed, max(y for _, y in placed) + EDGE
 
 
-def two_laps(root: str) -> str:
-    """Two qualifying laps from scripts/home_lap.mjs. The page shows them without JavaScript; site.js adds the cursor."""
-    lap = json.loads((TEMPLATES / "home-lap.json").read_text(encoding="utf-8"))
-    fast, slow, far, delta = lap["fast"], lap["slow"], lap["km"][-1], lap["delta"]
-    low, high = -0.2, 0.4  # seconds either side of level
+def circuit(projects: list[dict], root: str) -> str:
+    """The lap: each project's corner, and the stretch of track that leads to it."""
+    points, tall = outline()
+    places = corners(points, len(projects))
 
-    def path(values: list[float], bottom: float, top: float) -> str:
-        return "M" + "L".join(f"{WIDE * km / far:.0f} {TALL * (top - v) / (top - bottom):.1f}" for km, v in zip(lap["km"], values))
+    def path(part: list[tuple[float, float]]) -> str:
+        return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in part)
 
-    def area(values: list[float]) -> str:
-        level = TALL * high / (high - low)
-        return f"{path(values, low, high)}L{WIDE} {level:.1f}L0 {level:.1f}Z"
-
-    def cells(mine: dict, other: dict) -> str:
-        return "".join(f'<td{" class='fastest'" if a < b else ""}>{a:.3f}</td>' for a, b in zip(mine["sectors"], other["sectors"]))
-
-    def lines(ticks: list[tuple[float, str]], bottom: float, top: float) -> tuple[str, str]:
-        at = [(100 * (top - v) / (top - bottom), v, text) for v, text in ticks]
-        return ("".join(f'<line{" class='base'" if v == 0 and bottom < 0 else ""} x1="0" x2="{WIDE}" y1="{y:.1f}" y2="{y:.1f}"/>' for y, v, _ in at),
-                "".join(f'<span style="left:0;top:calc({y:.1f}% - 8px)">{text}</span>' for y, _, text in at))
-
-    speed_grid, speed_names = lines([(100, "100"), (200, "200"), (300, "300")], 0, 360)
-    delta_grid, delta_names = lines([(0.2, "+0.2"), (0, "0")], low, high)
-    corners = "".join(f'<span class="at" style="left:{100 * c["km"] / far:.1f}%;bottom:4px">C{c["number"]}</span>' for c in lap["corners"])
-    top = lap["corners"][0]
-    data = json.dumps({"km": lap["km"], "fast": fast["speed"], "slow": slow["speed"], "delta": delta}, separators=(",", ":"))
-    return f"""<section class="screen" aria-labelledby="screen-title">
-<header><h2 id="screen-title">{escape(lap["session"])}, {lap["part"]}: {fast["name"]} and {slow["name"]}</h2>
-<a href="{root}{lap["link"]}">Open in lap comparison</a></header>
-<table><thead><tr><th>Driver</th><th>S1</th><th>S2</th><th>S3</th><th>Lap</th><th>Gap</th></tr></thead>
-<tbody><tr><td><i class="trace-swatch"></i>{fast["name"]}</td>{cells(fast, slow)}<td>{lap_time(fast["time"])}</td><td></td></tr>
-<tr><td><i class="trace-swatch second"></i>{slow["name"]}</td>{cells(slow, fast)}<td>{lap_time(slow["time"])}</td><td>{signed(slow["time"] - fast["time"])}</td></tr></tbody></table>
-<div class="plots" id="plots" data-start="{top["km"]}">
-<h3>Speed, km/h <output id="plot-speed"></output></h3>
-<div class="field"><svg viewBox="0 0 {WIDE} {TALL}" preserveAspectRatio="none" role="img" aria-label="Speed of both laps against distance. {slow["name"]} lost most at corner {top["number"]}, {top["lost"]:.2f} seconds.">{speed_grid}<path d="{path(fast["speed"], 0, 360)}"/><path class="second" d="{path(slow["speed"], 0, 360)}"/></svg>{speed_names}{corners}</div>
-<h3>{slow["name"]} time lost, s <output id="plot-delta"></output></h3>
-<div class="field low"><svg viewBox="0 0 {WIDE} {TALL}" preserveAspectRatio="none" aria-hidden="true">{delta_grid}<path class="lost" d="{area([max(v, 0) for v in delta])}"/><path class="won" d="{area([min(v, 0) for v in delta])}"/><path d="{path(delta, low, high)}"/></svg>{delta_names}</div>
-<p class="along"><span>0 km</span><span id="plot-at"></span><span>{far:.1f} km</span></p>
-</div>
-<p class="note-line"><span class="fastest">Purple</span>: quicker of the two in that sector. C marks the three corners where {slow["name"]} lost most.</p>
-<script type="application/json" id="plot-data">{data}</script>
-</section>"""
+    start = [(x, y) for x, y in points[:2]]
+    angle = math.degrees(math.atan2(start[1][1] - start[0][1], start[1][0] - start[0][0]))
+    legs = "".join(f'<path class="leg" d="{path(points[a:b + 1])}"/>' for a, b in zip([0, *places], places))
+    marks = "".join(
+        f'<a href="{root}projects/{p["slug"]}/" tabindex="-1"><circle class="touch" cx="{points[i][0]:.1f}" cy="{points[i][1]:.1f}" r="45"/>'
+        f'<circle cx="{points[i][0]:.1f}" cy="{points[i][1]:.1f}" r="17"/><text x="{points[i][0]:.1f}" y="{points[i][1]:.1f}">{n}</text></a>'
+        for n, (p, i) in enumerate(zip(projects, places), 1))
+    readings = "".join(
+        f'<div{"" if n == 0 else " hidden"}><b>{escape(p["row"]["figure"])}</b><p>{escape(p["row"]["measure"])}</p>'
+        f'<a href="{root}projects/{p["slug"]}/">{escape(p["title"])}</a></div>' for n, p in enumerate(projects))
+    return f"""<div class="lap">
+<svg viewBox="0 0 {WIDE} {tall:.0f}" aria-hidden="true"><path class="track" d="{path(points)}Z"/>{legs}
+<path class="line" d="M0 -13V13" transform="translate({start[0][0]:.1f} {start[0][1]:.1f}) rotate({angle:.0f})"/>{marks}</svg>
+<div class="now">{readings}</div>
+</div>"""
 
 
-def detections(root: str) -> str:
-    """How much each detector caught, against the usual way of doing the same job."""
-    rows = json.loads((TEMPLATES / "home-detections.json").read_text(encoding="utf-8"))
-    items = "\n".join(
-        f'<li><p><a href="{root}projects/{r["project"].split("-", 1)[1]}/">{escape(r["what"])}</a><b>{escape(r["shown"])}</b></p>'
-        f'<div class="gauge" aria-hidden="true"><i style="width:{100 * r["model"]:.0f}%"></i><u style="left:{100 * r["usual"]:.0f}%"></u></div>'
-        f'<small>{escape(r["against"])}. {escape(r["basis"])}.</small></li>' for r in rows)
-    return f"""<section class="screen" aria-labelledby="screen-title">
-<header><h2 id="screen-title">Models against the usual method</h2></header>
-<ol class="rates">
-{items}
-</ol>
-<p class="note-line"><i class="trace-swatch"></i>Model <i class="trace-swatch second" style="margin-left:16px"></i>Usual method. Scale 0 to 100%.</p>
-</section>"""
+def standings(projects: list[dict], root: str) -> str:
+    """The same projects as a plain list."""
+    seen: set[str] = set()
+    rows = []
+    for p in projects:
+        stage = p["stage"].lower().replace(" ", "-")
+        rows.append(f'<li{"" if stage in seen else f' id="{stage}"'}><h3><a href="{root}projects/{p["slug"]}/">{escape(p["title"])}</a></h3></li>')
+        seen.add(stage)
+    return f'<ol class="standings">{"".join(rows)}</ol>'
+
+
+def capture(projects: list[dict], root: str, links: list[list[tuple[str, str]]]) -> str:
+    """A network capture: a filter, one row for each project, the chosen one's details and its bytes."""
+    rows, details = [], []
+    for n, (p, tools) in enumerate(zip(projects, links), 1):
+        result = p["row"]
+        rows.append(f'<li data-about="{escape(" ".join([p["plain"], *p["terms"]]))}"{" class='on'" if n == 1 else ""}><span>{n}</span>'
+                    f'<h3><a href="{root}projects/{p["slug"]}/">{escape(p["title"])}</a></h3>'
+                    f'<span>{escape(p["kind"])}</span><p>{escape(p["question"])}</p></li>')
+        opens = "".join(f'<a class="try" href="{escape(url)}">Open {escape(words[0].lower() + words[1:] if words[1:2].islower() else words)}</a>' for url, words in tools)
+        details.append(f"""<article{"" if n == 1 else " hidden"}>
+<details open><summary>Result: {escape(result["figure"])}</summary><p>{escape(result["measure"])}</p></details>
+<details open><summary>Tested on</summary><p>{escape(result["basis"])}</p></details>
+<details><summary>Summary</summary><p>{escape(p["plain"])}</p></details>
+<p class="opens"><a href="{root}projects/{p["slug"]}/">Read the project</a>{opens}</p></article>""")
+    return f"""<div class="capture">
+<div class="filter" role="search" hidden><label for="find" class="unseen">Filter projects</label>
+<input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Filter, such as phishing or logs"></div>
+<div class="packets"><p class="heads" aria-hidden="true"><span>No.</span><span>Project</span><span>Type</span><span>Question</span></p>
+<ol>{"".join(rows)}</ol><p class="none" role="status" hidden>No project matches.</p></div>
+<div class="details">{"".join(details)}</div>
+<pre class="bytes" aria-hidden="true"></pre>
+<p class="tally"><output id="shown" for="find">Projects: {len(projects)}</output></p>
+</div>"""
