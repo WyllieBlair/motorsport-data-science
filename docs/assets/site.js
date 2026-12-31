@@ -5,7 +5,7 @@ const lap=document.querySelector('.lap');
 if(lap){
   const {every,time,turns,lap:drive}=JSON.parse(document.getElementById('lap-data').textContent),id=name=>document.getElementById(name);
   const rows=[...document.querySelectorAll('.standings li')],marks=[...lap.querySelectorAll('svg a')];
-  const legs=[...lap.querySelectorAll('.leg')],now=document.querySelector('.now'),readings=[...now.children];
+  const legs=[...lap.querySelectorAll('.leg')],now=document.querySelector('.at-corner'),readings=[...now.children];
   const NEAR=1.3; // seconds either side of a corner
   let t=0,near=-1,pointed=-1,lit=-1,held=false;
   // The last reading stays up until the next corner, so there is time to read it.

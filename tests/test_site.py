@@ -334,6 +334,37 @@ def test_the_homepage_circuit_is_interlagos():
     assert abs((len(track["lap"]) - 1) * track["every"] - track["time"]) < track["every"]
 
 
+def test_colours_and_type_of_the_brutalist_look(tmp_path):
+    """Pages to read are paper; tools and the cyber security front page are dark. Text passes WCAG AA on both."""
+    css = (DOCS / "assets/site.css").read_text(encoding="utf-8")
+
+    def light(colour):
+        parts = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        return sum(k * (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4) for k, c in zip((0.2126, 0.7152, 0.0722), parts))
+
+    def contrast(a, b):
+        high, low = sorted((light(a), light(b)), reverse=True)
+        return (high + 0.05) / (low + 0.05)
+
+    for ground in (r":root,\.dark", r"\.paper"):
+        block = re.search(ground + r"\{(color-scheme.*?)\}", css, re.S)[1]
+        colour = dict(re.findall(r"--([\w-]+):(#[0-9a-f]{6})", block))
+        for text in ("ink", "muted", "action"):
+            for behind in ("bg", "surface"):
+                assert contrast(colour[text], colour[behind]) >= 4.5, (ground, text, behind)
+    build(tmp_path)
+    ground = {p: re.search(r'<body class="([^"]*)"', (tmp_path / p / "index.html").read_text(encoding="utf-8"))[1]
+              for p in ("", "security", "projects/comparing-laps", "projects/honeypot")}
+    assert ground == {"": "paper", "security": "cyber", "projects/comparing-laps": "paper", "projects/honeypot": "paper cyber"}
+
+
+def test_the_timing_colours_the_tools_use_are_styled():
+    css = (DOCS / "assets/site.css").read_text(encoding="utf-8")
+    for name in ("fastest", "time-lost", "time-gained"):
+        assert re.search(rf"^\.{name}\{{color:", css, re.M), name
+        assert any(name in path.read_text(encoding="utf-8") for path in DOCS.glob("*/*.js")), name
+
+
 def test_every_corner_of_the_homepage_leads_somewhere(tmp_path):
     build(tmp_path)
     html = (tmp_path / "index.html").read_text(encoding="utf-8")

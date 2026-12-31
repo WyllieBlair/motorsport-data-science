@@ -60,7 +60,7 @@ function draw() {
     pen += `${last && r.tyre === last.tyre && r.age - last.age === r.lap - last.lap ? 'L' : 'M'}${x(r.lap)},${y(base[r.tyre] + fuel * r.lap + wear * r.age)}`;
     last = r;
   }
-  add('path', { d: pen, fill: 'none', stroke: 'var(--action)', 'stroke-width': 2 });
+  add('path', { d: pen, fill: 'none', stroke: 'var(--third)', 'stroke-width': 2 });
   $('lapsname').textContent = `${rows.length} clean laps by ${fullName(race.cars.find(c => c.name === $('driver').value))}. Your fit misses by ${error.toFixed(2)} seconds a lap.`;
   if (!$('answer').hidden) answer();
 }
@@ -81,7 +81,7 @@ function answer() {
   add('text', { x: left + 8, y: 30, 'font-weight': 600 }, 'Tyre wear, seconds a lap');
   add('line', { x1: x(all.fuel), x2: x(all.fuel), y1: y(all.low), y2: y(all.high), stroke: 'var(--cmp)', 'stroke-width': 3 });
   add('circle', { cx: x(all.fuel), cy: y(all.wear), r: 8, fill: 'var(--cmp)', stroke: 'var(--bg)', 'stroke-width': 3 });
-  add('circle', { cx: x(fuel), cy: y(wear), r: 8, fill: 'var(--action)', stroke: 'var(--bg)', 'stroke-width': 3 });
+  add('circle', { cx: x(fuel), cy: y(wear), r: 8, fill: 'var(--third)', stroke: 'var(--bg)', 'stroke-width': 3 });
 }
 
 async function setYear() {
