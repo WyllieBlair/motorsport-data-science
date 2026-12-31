@@ -137,6 +137,10 @@ def from_results() -> None:
     caught = read("detection")
     run.plot(caught[caught["Version"] == run.CHOSEN], run.SITE_FIGURE)
 
+    which, read = project("11-sensor-anomaly-detection", "which_sensor.py")
+    named = read("which-sensor")
+    which.plot(named[(named["Test"] == "2025 races") & (named["Version"] == "Same false alarms")], which.SITE_FIGURE)
+
     run, read = project("23-control-room/endurance")
     run.plot(read("plans"), run.SITE_FIGURE)
 

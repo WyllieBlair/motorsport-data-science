@@ -18,6 +18,12 @@ The second test, planned here:
   seconds after its alarm, and blame the sensor left out of the pair that agrees best.
 - The test is run once, and whatever comes out is reported.
 
+Added after seeing the result of the second test, with no setting changed. The filters raised more false
+alarms than the earlier check, so the two were not compared on equal terms. Two more versions are reported:
+
+- "Same false alarms": the filters' level is raised until they give as many as the earlier check did.
+- "Naming only": the earlier check raises the alarm, and the filters only name the sensor.
+
 Usage: python which_sensor.py [--faults 3] [--tune]
 """
 
@@ -171,7 +177,7 @@ def false_alarms(group: list[isolate.Car], watched: list[Watched], level: float,
     return pd.DataFrame(rows)
 
 
-def trials(car: isolate.Car, watched: Watched, level: float, earlier: tuple[dict, dict], count: int, seed: int) -> pd.DataFrame:
+def trials(car: isolate.Car, watched: Watched, levels: dict[str, float], earlier: tuple[dict, dict], count: int, seed: int) -> pd.DataFrame:
     """Break every sensor of one car in every way, `count` times each, and see what each method says."""
     rng, rows = np.random.default_rng(seed), []
     kinds = [(sensor, fault, 0.05) for sensor, faults in isolate.FAULTS.items() for fault in faults]
@@ -195,20 +201,22 @@ def trials(car: isolate.Car, watched: Watched, level: float, earlier: tuple[dict
     suspects_of_all = isolate.suspicion(evidence, np.tile(watched.allowed, (len(runs), 1)))
     for (sensor, fault, share, start, alarm, votes, truth), run, suspects, speed in zip(
             cases, runs, suspects_of_all, speeds):
-        verdict = isolate.judge(run, suspects, speed, start, level, truth)
-        after = run["Time"] >= start + min(verdict.named, LIMIT)
-        rows.append({"Car": car.name, "Sensor": sensor, "Fault": fault, "Share": share, "CurrentAlarm": alarm,
-                     **votes, "Alarm": verdict.alarm, "NamedAt": verdict.named, "Named": verdict.sensor,
-                     "Way": verdict.way, "FilterError": verdict.error,
-                     "ReadingError": (run["Speed"] - truth)[after].abs().median() * isolate.KMH})
+        for version, level in {**levels, "Naming only": np.nan}.items():
+            verdict = isolate.judge(run, suspects, speed, start, level, truth,
+                                    start + alarm if version == "Naming only" else None)
+            after = run["Time"] >= start + min(verdict.named, LIMIT)
+            rows.append({"Version": version, "Car": car.name, "Sensor": sensor, "Fault": fault, "Share": share,
+                         "CurrentAlarm": alarm, **votes, "Alarm": verdict.alarm, "NamedAt": verdict.named,
+                         "Named": verdict.sensor, "Way": verdict.way, "FilterError": verdict.error,
+                         "ReadingError": (run["Speed"] - truth)[after].abs().median() * isolate.KMH})
     return pd.DataFrame(rows)
 
 
-def shared_trials(group: list[isolate.Car], watched: list[Watched], level: float, earlier: tuple[dict, dict],
-                  count: int) -> pd.DataFrame:
+def shared_trials(group: list[isolate.Car], watched: list[Watched], levels: dict[str, float],
+                  earlier: tuple[dict, dict], count: int) -> pd.DataFrame:
     """The same, with the cars split between processors. Each car has its own fixed random numbers."""
     with ProcessPoolExecutor() as pool:
-        parts = [pool.submit(trials, car, w, level, earlier, count, seed) for seed, (car, w) in enumerate(zip(group, watched))]
+        parts = [pool.submit(trials, car, w, levels, earlier, count, seed) for seed, (car, w) in enumerate(zip(group, watched))]
         return pd.concat([part.result() for part in parts], ignore_index=True)
 
 
@@ -222,9 +230,9 @@ def summary(table: pd.DataFrame) -> pd.DataFrame:
         VoteRight=(table[f"Vote{VOTE}"] == table["Sensor"]).where(voted).astype(float),
         RightIn60=(table["Named"] == table["Sensor"]) & (table["NamedAt"] <= 60),
         VoteRightIn60=(table[f"Vote{VOTE}"] == table["Sensor"]) & (table["CurrentAlarm"] + VOTE <= 60))
-    return table.groupby(["Sensor", "Fault", "Share"], sort=False).agg(
+    return table.groupby(["Version", "Sensor", "Fault", "Share"], sort=False).agg(
         Faults=("Alarm", "size"), CurrentSeconds=("CurrentAlarm", "median"), CurrentIn60=("CurrentIn60", "mean"),
-        VoteRight=("VoteRight", "mean"), VoteRightIn60=("VoteRightIn60", "mean"),
+        VotedEver=("VoteRight", "count"), VoteRight=("VoteRight", "mean"), VoteRightIn60=("VoteRightIn60", "mean"),
         Seconds=("Alarm", "median"), In60=("AlarmIn60", "mean"), NamedSeconds=("NamedAt", "median"),
         NamedEver=("Right", "count"), Right=("Right", "mean"), RightIn60=("RightIn60", "mean"),
         ReadingError=("ReadingError", "median"), FilterError=("FilterError", "median")).reset_index()
@@ -239,10 +247,11 @@ def plot(table: pd.DataFrame, path: Path) -> None:
     for ax, sensor in zip(axes, isolate.SENSORS):
         rows = table[(table["Sensor"] == sensor) & (table["Share"] == 0.05)]
         at = np.arange(len(rows))
-        for offset, column, colour, label in ((-0.2, "VoteRightIn60", "#ed2024", "Earlier check, then a simple vote"),
-                                              (0.2, "RightIn60", "#404040", "Kalman filters")):
-            if sensor == "Position" and column == "VoteRightIn60":
-                continue  # the earlier check never looks at position
+        bars = [(-0.2, "VoteRightIn60", "#ed2024", "Earlier check, then a simple vote"),
+                (0.2, "RightIn60", "#404040", "Kalman filters")]
+        if sensor == "Position":  # the earlier check never looks at it
+            bars = [(0, *bars[1][1:])]
+        for offset, column, colour, label in bars:
             ax.barh(at + offset, rows[column], 0.36, color=colour, label=label)
             for y, share in zip(at + offset, rows[column]):
                 ax.text(share + 0.01, y, f"{share:.0%}", va="center", fontsize=9, color=INK)
@@ -281,9 +290,13 @@ def main() -> None:
         wrong.append(alarms.assign(Test=name))
         print(f"\n{name}: {len(group)} cars, {alarms['Hours'].sum():.0f} hours. False alarms: "
               f"{alarms['Current'].sum()} earlier check, {alarms['Kalman'].sum()} Kalman filters")
-        tables.append(shared_trials(group, watched, level, earlier, args.faults).assign(Test=name))
+        same = sensors.alarm_level([(w.run["Time"].to_numpy(), w.score) for w in watched], int(alarms["Current"].sum()))
+        levels = {"As planned": level, "Same false alarms": same}
+        print(f"Level for the same number of false alarms: {same:.1f}")
+        tables.append(shared_trials(group, watched, levels, earlier, args.faults).assign(Test=name))
         print(summary(tables[-1]).round(2).to_string(index=False))
         if args.tune:
+            tables[-1] = tables[-1][tables[-1]["Version"] == "As planned"]
             for window in WINDOWS:
                 voted = tables[-1][tables[-1][f"Vote{window}"] != ""]
                 print(window, round((voted[f"Vote{window}"] == voted["Sensor"]).mean(), 3), len(voted))
@@ -294,13 +307,14 @@ def main() -> None:
     kinds = pd.concat([summary(table).assign(Test=name) for name, table in zip(groups, tables)])
     everything = pd.concat(tables)
     named = everything[everything["Named"] != ""]
-    mixed = named.groupby(["Test", "Sensor", "Named"]).size().unstack(fill_value=0).reset_index()
+    mixed = named.groupby(["Test", "Version", "Sensor", "Named"]).size().unstack(fill_value=0).reset_index()
     for name, frame in {"which-sensor": kinds, "which-sensor-named": mixed,
                         "which-sensor-false-alarms": pd.concat(wrong)}.items():
         frame.round(3).to_csv(results / f"{name}.csv", index=False)
-    (results / "which-sensor-level.csv").write_text(f"Level,Cars\n{level:.3f},{len(known)}\n")
+    pd.DataFrame({"Level": [level], "Cars": [len(known)]}).round(3).to_csv(results / "which-sensor-level.csv", index=False)
+    pd.DataFrame(earlier, index=["Usual", "Unusual"]).round(3).to_csv(results / "which-sensor-earlier-levels.csv")
     print(mixed.to_string(index=False))
-    plot(kinds[kinds["Test"] == "2025 races"], SITE_FIGURE)
+    plot(kinds[(kinds["Test"] == "2025 races") & (kinds["Version"] == "Same false alarms")], SITE_FIGURE)
 
 
 if __name__ == "__main__":

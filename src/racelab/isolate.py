@@ -287,16 +287,17 @@ class Verdict:
 
 
 def judge(run: pd.DataFrame, suspects: np.ndarray, speeds: np.ndarray, start: float, level: float,
-          true_speed: np.ndarray) -> Verdict:
+          true_speed: np.ndarray, alarm: float | None = None) -> Verdict:
     """The alarm, and the sensor it names, in one recording that breaks at the start time.
 
-    Naming waits until one sensor is well ahead of the other two.
+    Naming waits until one sensor is well ahead of the other two. Give the time of another method's
+    alarm, or infinity if it had none, to use that and only have the filters name the sensor.
     """
     length, time = len(run), run["Time"].to_numpy()
     known = np.append(time[GEAR_LAG:], [time[-1]] * GEAR_LAG)  # each sample waits for the gears after it
     worst = suspects[:length].max(axis=1)
     order = np.sort(worst, axis=1)
-    raised = (time >= start) & (order[:, -1] > level)
+    raised = (time >= start) & (order[:, -1] > level) if alarm is None else known >= alarm
     clear = np.flatnonzero(raised & (order[:, -1] - order[:, -2] > SURE))
     alarm = float(known[raised][0] - start) if raised.any() else np.inf
     if not len(clear):

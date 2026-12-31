@@ -1,0 +1,121 @@
+Version,Sensor,Fault,Share,Faults,CurrentSeconds,CurrentIn60,VotedEver,VoteRight,VoteRightIn60,Seconds,In60,NamedSeconds,NamedEver,Right,RightIn60,ReadingError,FilterError,Test
+As planned,Speed sensor,Stuck,0.05,228,3.75,1.0,225,0.578,0.57,4.791,1.0,4.971,228,1.0,1.0,66.0,8.212,2025 races
+Same false alarms,Speed sensor,Stuck,0.05,228,3.75,1.0,225,0.578,0.57,6.67,1.0,6.71,228,1.0,1.0,66.0,8.122,2025 races
+Naming only,Speed sensor,Stuck,0.05,228,3.75,1.0,225,0.578,0.57,3.75,1.0,4.589,228,0.965,0.965,65.75,8.32,2025 races
+As planned,Speed sensor,Dropout,0.05,228,0.23,1.0,221,0.995,0.965,2.27,1.0,2.27,228,1.0,1.0,201.0,8.093,2025 races
+Same false alarms,Speed sensor,Dropout,0.05,228,0.23,1.0,221,0.995,0.965,3.39,1.0,3.39,228,1.0,1.0,201.5,8.111,2025 races
+Naming only,Speed sensor,Dropout,0.05,228,0.23,1.0,221,0.995,0.965,0.23,1.0,1.15,228,0.991,0.991,202.0,8.088,2025 races
+As planned,Speed sensor,Reads low,0.05,228,21.41,0.961,223,0.991,0.882,6.09,1.0,7.77,228,1.0,0.996,10.0,1.736,2025 races
+Same false alarms,Speed sensor,Reads low,0.05,228,21.41,0.961,223,0.991,0.882,8.41,0.996,9.15,228,1.0,0.996,10.0,1.737,2025 races
+Naming only,Speed sensor,Reads low,0.05,228,21.41,0.961,223,0.991,0.882,21.41,0.961,21.41,224,1.0,0.961,10.0,1.745,2025 races
+As planned,Speed sensor,Slow drift,0.05,228,34.849,0.991,225,0.991,0.741,22.99,1.0,23.07,228,1.0,0.996,36.0,3.638,2025 races
+Same false alarms,Speed sensor,Slow drift,0.05,228,34.849,0.991,225,0.991,0.741,27.43,1.0,27.43,228,1.0,0.996,37.0,3.706,2025 races
+Naming only,Speed sensor,Slow drift,0.05,228,34.849,0.991,225,0.991,0.741,34.849,0.991,34.849,228,1.0,0.991,39.0,3.974,2025 races
+As planned,Speed sensor,Spikes,0.05,228,44.671,0.588,184,0.239,0.114,32.171,0.776,32.171,223,1.0,0.776,0.0,0.475,2025 races
+Same false alarms,Speed sensor,Spikes,0.05,228,44.671,0.588,184,0.239,0.114,60.811,0.491,60.811,206,1.0,0.491,0.0,0.477,2025 races
+Naming only,Speed sensor,Spikes,0.05,228,44.671,0.588,184,0.239,0.114,44.671,0.588,46.45,192,0.99,0.575,0.0,0.474,2025 races
+As planned,Engine speed,Stuck,0.05,228,14.01,0.965,223,0.897,0.798,10.55,0.978,12.069,227,0.982,0.961,0.0,0.205,2025 races
+Same false alarms,Engine speed,Stuck,0.05,228,14.01,0.965,223,0.897,0.798,15.429,0.969,16.41,227,0.987,0.956,0.0,0.206,2025 races
+Naming only,Engine speed,Stuck,0.05,228,14.01,0.965,223,0.897,0.798,14.01,0.965,15.77,228,0.969,0.934,0.0,0.205,2025 races
+As planned,Engine speed,Dropout,0.05,228,1.629,1.0,222,1.0,0.974,6.49,0.991,6.49,228,0.991,0.982,0.0,0.181,2025 races
+Same false alarms,Engine speed,Dropout,0.05,228,1.629,1.0,222,1.0,0.974,10.011,0.982,10.011,228,0.996,0.978,0.0,0.179,2025 races
+Naming only,Engine speed,Dropout,0.05,228,1.629,1.0,222,1.0,0.974,1.629,1.0,3.39,228,0.982,0.982,0.0,0.182,2025 races
+As planned,Engine speed,Reads low,0.05,228,26.61,0.921,217,0.995,0.789,6.99,0.947,9.93,216,0.972,0.921,0.0,0.21,2025 races
+Same false alarms,Engine speed,Reads low,0.05,228,26.61,0.921,217,0.995,0.789,9.61,0.868,11.671,198,0.97,0.842,0.0,0.209,2025 races
+Naming only,Engine speed,Reads low,0.05,228,26.61,0.921,217,0.995,0.789,26.61,0.921,26.79,214,0.991,0.895,0.0,0.208,2025 races
+As planned,Engine speed,Slow drift,0.05,228,32.27,0.978,226,0.996,0.794,24.85,0.991,27.07,228,0.895,0.882,0.0,0.215,2025 races
+Same false alarms,Engine speed,Slow drift,0.05,228,32.27,0.978,226,0.996,0.794,29.191,0.991,30.99,228,0.947,0.934,0.0,0.214,2025 races
+Naming only,Engine speed,Slow drift,0.05,228,32.27,0.978,226,0.996,0.794,32.27,0.978,32.69,228,0.987,0.965,0.0,0.213,2025 races
+As planned,Engine speed,Spikes,0.05,228,inf,0.031,11,0.455,0.009,inf,0.018,inf,13,0.846,0.013,0.0,0.286,2025 races
+Same false alarms,Engine speed,Spikes,0.05,228,inf,0.031,11,0.455,0.009,inf,0.0,inf,3,0.667,0.0,0.0,0.099,2025 races
+Naming only,Engine speed,Spikes,0.05,228,inf,0.031,11,0.455,0.009,inf,0.031,inf,11,1.0,0.026,0.0,0.256,2025 races
+As planned,Position,Stuck,0.05,228,inf,0.0,0,,0.0,3.749,1.0,3.749,228,1.0,1.0,0.0,0.232,2025 races
+Same false alarms,Position,Stuck,0.05,228,inf,0.0,0,,0.0,5.751,1.0,5.751,228,1.0,1.0,0.0,0.23,2025 races
+Naming only,Position,Stuck,0.05,228,inf,0.0,0,,0.0,inf,0.0,inf,0,,0.0,,,2025 races
+As planned,Position,Dropout,0.05,228,inf,0.0,0,,0.0,3.07,1.0,3.07,228,1.0,1.0,0.0,0.228,2025 races
+Same false alarms,Position,Dropout,0.05,228,inf,0.0,0,,0.0,4.93,1.0,4.93,228,1.0,1.0,0.0,0.228,2025 races
+Naming only,Position,Dropout,0.05,228,inf,0.0,0,,0.0,inf,0.0,inf,0,,0.0,,,2025 races
+As planned,Position,Slow drift,0.05,228,inf,0.0,0,,0.0,61.49,0.478,61.89,205,0.99,0.465,0.0,0.26,2025 races
+Same false alarms,Position,Slow drift,0.05,228,inf,0.0,0,,0.0,105.69,0.11,105.89,138,0.993,0.105,0.0,0.258,2025 races
+Naming only,Position,Slow drift,0.05,228,inf,0.0,0,,0.0,inf,0.0,inf,0,,0.0,,,2025 races
+As planned,Position,Spikes,0.05,228,inf,0.0,0,,0.0,76.929,0.346,76.929,183,0.989,0.346,0.0,0.244,2025 races
+Same false alarms,Position,Spikes,0.05,228,inf,0.0,0,,0.0,inf,0.009,inf,77,0.974,0.009,0.0,0.245,2025 races
+Naming only,Position,Spikes,0.05,228,inf,0.0,0,,0.0,inf,0.0,inf,0,,0.0,,,2025 races
+As planned,Speed sensor,Reads low,0.01,228,inf,0.004,2,0.5,0.004,inf,0.009,inf,4,0.5,0.004,2.0,2.11,2025 races
+Same false alarms,Speed sensor,Reads low,0.01,228,inf,0.004,2,0.5,0.004,inf,0.0,inf,2,0.5,0.0,2.5,2.65,2025 races
+Naming only,Speed sensor,Reads low,0.01,228,inf,0.004,2,0.5,0.004,inf,0.004,inf,2,0.0,0.0,2.5,2.58,2025 races
+As planned,Speed sensor,Reads low,0.02,228,inf,0.132,35,0.857,0.088,inf,0.066,inf,46,0.174,0.031,4.0,4.194,2025 races
+Same false alarms,Speed sensor,Reads low,0.02,228,inf,0.132,35,0.857,0.088,inf,0.009,inf,11,0.182,0.004,5.0,5.165,2025 races
+Naming only,Speed sensor,Reads low,0.02,228,inf,0.132,35,0.857,0.088,inf,0.132,inf,35,0.2,0.031,5.0,4.646,2025 races
+As planned,Speed sensor,Reads low,0.03,228,33.83,0.785,207,0.942,0.553,17.409,0.785,19.91,214,0.766,0.711,6.0,1.781,2025 races
+Same false alarms,Speed sensor,Reads low,0.03,228,33.83,0.785,207,0.942,0.553,103.311,0.259,103.951,146,0.418,0.25,6.0,4.328,2025 races
+Naming only,Speed sensor,Reads low,0.03,228,33.83,0.785,207,0.942,0.553,33.83,0.785,34.111,207,0.744,0.64,6.0,1.787,2025 races
+As planned,Engine speed,Reads low,0.01,228,inf,0.0,1,1.0,0.0,inf,0.004,inf,3,0.333,0.0,0.0,1.122,2025 races
+Same false alarms,Engine speed,Reads low,0.01,228,inf,0.0,1,1.0,0.0,inf,0.004,inf,3,0.333,0.0,0.0,0.297,2025 races
+Naming only,Engine speed,Reads low,0.01,228,inf,0.0,1,1.0,0.0,inf,0.0,inf,0,,0.0,,,2025 races
+As planned,Engine speed,Reads low,0.02,228,inf,0.009,4,0.75,0.0,inf,0.031,inf,5,0.2,0.004,0.0,2.257,2025 races
+Same false alarms,Engine speed,Reads low,0.02,228,inf,0.009,4,0.75,0.0,inf,0.0,inf,0,,0.0,,,2025 races
+Naming only,Engine speed,Reads low,0.02,228,inf,0.009,4,0.75,0.0,inf,0.009,inf,1,1.0,0.0,0.0,0.127,2025 races
+As planned,Engine speed,Reads low,0.03,228,79.049,0.395,146,0.952,0.263,inf,0.259,inf,43,0.744,0.136,0.0,0.219,2025 races
+Same false alarms,Engine speed,Reads low,0.03,228,79.049,0.395,146,0.952,0.263,inf,0.075,inf,15,0.8,0.048,0.0,0.223,2025 races
+Naming only,Engine speed,Reads low,0.03,228,79.049,0.395,146,0.952,0.263,79.049,0.395,inf,60,0.467,0.11,0.0,0.235,2025 races
+As planned,Speed sensor,Stuck,0.05,123,3.79,1.0,119,0.336,0.325,4.47,1.0,4.95,123,0.943,0.943,67.0,9.696,2026 races
+Same false alarms,Speed sensor,Stuck,0.05,123,3.79,1.0,119,0.336,0.325,6.35,1.0,6.39,123,0.984,0.984,67.0,9.762,2026 races
+Naming only,Speed sensor,Stuck,0.05,123,3.79,1.0,119,0.336,0.325,3.79,1.0,4.71,123,0.902,0.902,66.5,10.224,2026 races
+As planned,Speed sensor,Dropout,0.05,123,0.269,1.0,120,1.0,0.976,2.31,1.0,2.31,123,0.976,0.976,209.0,10.194,2026 races
+Same false alarms,Speed sensor,Dropout,0.05,123,0.269,1.0,120,1.0,0.976,3.19,1.0,3.19,123,0.984,0.984,210.0,10.128,2026 races
+Naming only,Speed sensor,Dropout,0.05,123,0.269,1.0,120,1.0,0.976,0.269,1.0,1.15,123,0.935,0.935,208.5,10.383,2026 races
+As planned,Speed sensor,Reads low,0.05,123,19.35,0.984,120,0.933,0.837,4.029,1.0,6.63,123,0.967,0.959,10.0,1.911,2026 races
+Same false alarms,Speed sensor,Reads low,0.05,123,19.35,0.984,120,0.933,0.837,6.59,1.0,9.15,123,0.984,0.976,10.0,1.921,2026 races
+Naming only,Speed sensor,Reads low,0.05,123,19.35,0.984,120,0.933,0.837,19.35,0.984,19.91,123,1.0,0.976,10.0,1.917,2026 races
+As planned,Speed sensor,Slow drift,0.05,123,35.509,0.984,120,0.975,0.715,22.71,1.0,22.831,123,0.959,0.959,36.0,3.821,2026 races
+Same false alarms,Speed sensor,Slow drift,0.05,123,35.509,0.984,120,0.975,0.715,27.39,1.0,27.51,123,0.976,0.976,37.0,3.889,2026 races
+Naming only,Speed sensor,Slow drift,0.05,123,35.509,0.984,120,0.975,0.715,35.509,0.984,35.79,123,0.992,0.976,39.0,4.13,2026 races
+As planned,Speed sensor,Spikes,0.05,123,60.51,0.496,83,0.277,0.065,34.83,0.821,34.83,121,0.942,0.764,0.0,0.501,2026 races
+Same false alarms,Speed sensor,Spikes,0.05,123,60.51,0.496,83,0.277,0.065,54.27,0.577,54.47,116,0.948,0.537,0.0,0.499,2026 races
+Naming only,Speed sensor,Spikes,0.05,123,60.51,0.496,83,0.277,0.065,60.51,0.496,60.51,91,0.923,0.439,0.0,0.477,2026 races
+As planned,Engine speed,Stuck,0.05,123,31.309,0.805,110,0.909,0.585,12.15,0.992,14.55,123,0.854,0.829,0.0,0.252,2026 races
+Same false alarms,Engine speed,Stuck,0.05,123,31.309,0.805,110,0.909,0.585,15.43,0.984,17.829,123,0.886,0.862,0.0,0.253,2026 races
+Naming only,Engine speed,Stuck,0.05,123,31.309,0.805,110,0.909,0.585,31.309,0.805,33.07,114,0.921,0.732,0.0,0.251,2026 races
+As planned,Engine speed,Dropout,0.05,123,1.551,1.0,120,1.0,0.976,5.391,1.0,5.391,123,0.959,0.959,0.0,0.171,2026 races
+Same false alarms,Engine speed,Dropout,0.05,123,1.551,1.0,120,1.0,0.976,7.11,1.0,7.11,123,0.992,0.992,0.0,0.172,2026 races
+Naming only,Engine speed,Dropout,0.05,123,1.551,1.0,120,1.0,0.976,1.551,1.0,3.271,123,0.951,0.951,0.0,0.17,2026 races
+As planned,Engine speed,Reads low,0.05,123,23.311,0.943,119,0.975,0.87,5.87,1.0,9.271,122,0.852,0.846,0.0,0.218,2026 races
+Same false alarms,Engine speed,Reads low,0.05,123,23.311,0.943,119,0.975,0.87,7.35,0.976,10.631,120,0.85,0.829,0.0,0.217,2026 races
+Naming only,Engine speed,Reads low,0.05,123,23.311,0.943,119,0.975,0.87,23.311,0.943,23.751,122,0.877,0.87,0.0,0.213,2026 races
+As planned,Engine speed,Slow drift,0.05,123,29.59,0.984,121,0.992,0.87,21.87,0.992,25.07,123,0.805,0.797,0.0,0.214,2026 races
+Same false alarms,Engine speed,Slow drift,0.05,123,29.59,0.984,121,0.992,0.87,25.71,0.992,29.15,123,0.862,0.854,0.0,0.215,2026 races
+Naming only,Engine speed,Slow drift,0.05,123,29.59,0.984,121,0.992,0.87,29.59,0.984,31.429,123,0.886,0.878,0.0,0.216,2026 races
+As planned,Engine speed,Spikes,0.05,123,inf,0.033,13,0.462,0.0,inf,0.114,inf,26,0.269,0.0,0.0,0.325,2026 races
+Same false alarms,Engine speed,Spikes,0.05,123,inf,0.033,13,0.462,0.0,inf,0.065,inf,14,0.0,0.0,0.0,0.465,2026 races
+Naming only,Engine speed,Spikes,0.05,123,inf,0.033,13,0.462,0.0,inf,0.033,inf,14,0.714,0.024,0.0,0.323,2026 races
+As planned,Position,Stuck,0.05,123,inf,0.0,0,,0.0,3.59,1.0,3.59,123,1.0,1.0,0.0,0.239,2026 races
+Same false alarms,Position,Stuck,0.05,123,inf,0.0,0,,0.0,5.35,1.0,5.35,123,1.0,1.0,0.0,0.239,2026 races
+Naming only,Position,Stuck,0.05,123,inf,0.0,0,,0.0,inf,0.0,inf,0,,0.0,,,2026 races
+As planned,Position,Dropout,0.05,123,inf,0.0,0,,0.0,2.91,1.0,2.91,123,1.0,1.0,0.0,0.24,2026 races
+Same false alarms,Position,Dropout,0.05,123,inf,0.0,0,,0.0,4.429,1.0,4.429,123,1.0,1.0,0.0,0.241,2026 races
+Naming only,Position,Dropout,0.05,123,inf,0.0,0,,0.0,inf,0.0,inf,0,,0.0,,,2026 races
+As planned,Position,Slow drift,0.05,123,inf,0.0,0,,0.0,56.39,0.553,56.789,104,0.962,0.528,0.0,0.261,2026 races
+Same false alarms,Position,Slow drift,0.05,123,inf,0.0,0,,0.0,84.711,0.203,84.711,81,0.963,0.195,0.0,0.278,2026 races
+Naming only,Position,Slow drift,0.05,123,inf,0.0,0,,0.0,inf,0.0,inf,0,,0.0,,,2026 races
+As planned,Position,Spikes,0.05,123,inf,0.0,0,,0.0,72.872,0.374,72.872,103,0.981,0.374,0.0,0.251,2026 races
+Same false alarms,Position,Spikes,0.05,123,inf,0.0,0,,0.0,inf,0.098,inf,56,0.982,0.098,0.0,0.244,2026 races
+Naming only,Position,Spikes,0.05,123,inf,0.0,0,,0.0,inf,0.0,inf,0,,0.0,,,2026 races
+As planned,Speed sensor,Reads low,0.01,123,inf,0.008,1,0.0,0.0,inf,0.089,inf,16,0.625,0.041,2.0,2.24,2026 races
+Same false alarms,Speed sensor,Reads low,0.01,123,inf,0.008,1,0.0,0.0,inf,0.041,inf,9,0.444,0.024,2.0,2.034,2026 races
+Naming only,Speed sensor,Reads low,0.01,123,inf,0.008,1,0.0,0.0,inf,0.008,inf,1,1.0,0.008,2.0,2.199,2026 races
+As planned,Speed sensor,Reads low,0.02,123,inf,0.081,22,0.864,0.033,inf,0.171,inf,41,0.341,0.114,4.0,4.188,2026 races
+Same false alarms,Speed sensor,Reads low,0.02,123,inf,0.081,22,0.864,0.033,inf,0.041,inf,9,0.333,0.024,4.0,3.727,2026 races
+Naming only,Speed sensor,Reads low,0.02,123,inf,0.081,22,0.864,0.033,inf,0.081,inf,20,0.35,0.041,4.0,4.255,2026 races
+As planned,Speed sensor,Reads low,0.03,123,28.27,0.894,119,0.908,0.764,9.791,0.919,13.75,116,0.879,0.829,6.0,1.94,2026 races
+Same false alarms,Speed sensor,Reads low,0.03,123,28.27,0.894,119,0.908,0.764,39.39,0.545,42.03,102,0.647,0.52,6.0,2.283,2026 races
+Naming only,Speed sensor,Reads low,0.03,123,28.27,0.894,119,0.908,0.764,28.27,0.894,28.31,118,0.907,0.854,6.0,1.91,2026 races
+As planned,Engine speed,Reads low,0.01,123,inf,0.0,0,,0.0,inf,0.106,inf,16,0.0,0.0,0.0,0.274,2026 races
+Same false alarms,Engine speed,Reads low,0.01,123,inf,0.0,0,,0.0,inf,0.049,inf,11,0.0,0.0,0.0,0.274,2026 races
+Naming only,Engine speed,Reads low,0.01,123,inf,0.0,0,,0.0,inf,0.0,inf,0,,0.0,,,2026 races
+As planned,Engine speed,Reads low,0.02,123,inf,0.0,2,0.5,0.0,inf,0.163,inf,18,0.167,0.024,0.0,1.115,2026 races
+Same false alarms,Engine speed,Reads low,0.02,123,inf,0.0,2,0.5,0.0,inf,0.041,inf,9,0.0,0.0,0.0,0.285,2026 races
+Naming only,Engine speed,Reads low,0.02,123,inf,0.0,2,0.5,0.0,inf,0.0,inf,1,0.0,0.0,0.0,0.209,2026 races
+As planned,Engine speed,Reads low,0.03,123,43.709,0.691,94,0.957,0.415,inf,0.317,inf,31,0.355,0.089,0.0,0.294,2026 races
+Same false alarms,Engine speed,Reads low,0.03,123,43.709,0.691,94,0.957,0.415,inf,0.22,inf,26,0.231,0.049,0.0,2.882,2026 races
+Naming only,Engine speed,Reads low,0.03,123,43.709,0.691,94,0.957,0.415,43.709,0.691,inf,49,0.143,0.057,0.0,0.288,2026 races
