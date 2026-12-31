@@ -297,10 +297,12 @@ def reach() -> str:
 
 
 def start_here(projects: list[dict], root: str) -> str:
-    """The few projects to read first, one for each kind of work."""
-    picks = sorted((p for p in projects if "start" in p), key=lambda p: p["start"]["place"])
-    rows = "\n".join(row(p, root, text=p["start"]["text"]) for p in picks)
-    return f'<section class="group" id="start"><header><h2>Start here</h2></header>\n<ol class="rows">{rows}</ol></section>' if picks else ""
+    """Three projects to read first, set like the cover lines of a magazine."""
+    picks = sorted((p for p in projects if "start" in p), key=lambda p: p["start"]["place"]) or projects[:3]
+    items = "\n".join(
+        f'<li><h3><a href="{root}projects/{p["slug"]}/">{escape(p["title"])}</a></h3>'
+        f'<p>{escape(p["start"]["text"] if "start" in p else p["question"])}</p></li>' for p in picks)
+    return f'<section class="covers in" id="start"><h2>Start here</h2>\n<ol>{items}</ol></section>' if picks else ""
 
 
 def home_page(side: str, projects: list[dict]) -> str:
@@ -318,7 +320,7 @@ def home_page(side: str, projects: list[dict]) -> str:
                 "I attack systems I'm allowed to attack, then build and test ways to catch it.")
         description = f"{len(projects)} cyber security projects by Wyllie Blair, on detecting attacks, testing systems and fixing them. {tools} run in your browser."
     content = fill(
-        "home.html", heading=heading, lead=lead, count=str(len(projects)), tools=str(tools), start=start_here(projects, root),
+        "home.html", side=side, root=root, art={"motorsport": "poster-car.webp", "security": "poster-circuit.svg"}[side], heading=heading, lead=lead, count=str(len(projects)), tools=str(tools), start=start_here(projects, root),
         projects=project_list(projects, root), working_on=working_on(side, root), about=about(),
     )
     return page(side, root, HOMES[side], title, description, content)

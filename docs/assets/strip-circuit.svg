@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 72" preserveAspectRatio="xMidYMid slice">
+<path fill="#0c352b" d="M-2000-500H4000V600H-2000Z"/>
+<g fill="none" stroke-linejoin="round" transform="translate(610 -14) rotate(-12) scale(.5) translate(-1100 0)">
+<path d="M-900 36H1010" stroke="#f7b51b" stroke-width="19"/><circle cx="1030" cy="36" r="17" stroke="#f7b51b" stroke-width="11"/>
+<path d="M-900 74H1090" stroke="#a9dcc0" stroke-width="19"/><circle cx="1110" cy="74" r="17" stroke="#a9dcc0" stroke-width="11"/>
+<path d="M-900 112H1130" stroke="#f0471c" stroke-width="19"/><circle cx="1150" cy="112" r="17" stroke="#f0471c" stroke-width="11"/>
+<path d="M-900 150H700l46 46H1010" stroke="#a9dcc0" stroke-width="19"/><circle cx="1030" cy="196" r="17" stroke="#a9dcc0" stroke-width="11"/>
+<path d="M-900 188H684l46 46H1090" stroke="#f7b51b" stroke-width="19"/><circle cx="1110" cy="234" r="17" stroke="#f7b51b" stroke-width="11"/>
+<path d="M-900 226H668l46 46H1170" stroke="#a9dcc0" stroke-width="19"/><circle cx="1190" cy="272" r="17" stroke="#a9dcc0" stroke-width="11"/>
+</g>
+<g fill="none" stroke-linejoin="round" transform="translate(1080 -14) rotate(-12) scale(.5) translate(-1100 0)">
+<path d="M-900 36H1010" stroke="#f7b51b" stroke-width="19"/><circle cx="1030" cy="36" r="17" stroke="#f7b51b" stroke-width="11"/>
+<path d="M-900 74H1090" stroke="#a9dcc0" stroke-width="19"/><circle cx="1110" cy="74" r="17" stroke="#a9dcc0" stroke-width="11"/>
+<path d="M-900 112H1130" stroke="#f0471c" stroke-width="19"/><circle cx="1150" cy="112" r="17" stroke="#f0471c" stroke-width="11"/>
+<path d="M-900 150H700l46 46H1010" stroke="#a9dcc0" stroke-width="19"/><circle cx="1030" cy="196" r="17" stroke="#a9dcc0" stroke-width="11"/>
+<path d="M-900 188H684l46 46H1090" stroke="#f7b51b" stroke-width="19"/><circle cx="1110" cy="234" r="17" stroke="#f7b51b" stroke-width="11"/>
+<path d="M-900 226H668l46 46H1170" stroke="#a9dcc0" stroke-width="19"/><circle cx="1190" cy="272" r="17" stroke="#a9dcc0" stroke-width="11"/>
+</g>
+</svg>
