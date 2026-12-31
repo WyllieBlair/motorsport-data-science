@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.collections import LineCollection
 
+from racelab.charts import BLUE, DARK, GREY, GRID, INK, PALE, PAPER, shades
 from racelab import habits, openf1
 from racelab import telemetry as tm
 
@@ -30,7 +31,6 @@ DRAWS = 5000
 
 HERE = Path(__file__).parent
 ASSETS = HERE.parents[2] / "docs" / "assets"
-NAVY, DARK, WHITE, ACCENT, GRID = "#111111", "#404040", "#ffffff", "#ed2024", "#dedede"
 
 
 def session_report(year: int, circuit: str) -> tuple[dict, list[dict]]:
@@ -73,18 +73,18 @@ def shares(table: pd.DataFrame) -> pd.DataFrame:
 
 
 def style(ax, axis: str = "y") -> None:
-    ax.set_facecolor(WHITE)
+    ax.set_facecolor(PAPER)
     ax.grid(axis=axis, color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
-    ax.tick_params(length=0, colors=NAVY)
+    ax.tick_params(length=0, colors=INK)
 
 
 def plot_example(session: tm.Session, row: dict, circuit: str, year: int, path: Path,
                  narrow: bool = False) -> None:
     a, b = session.traces[row["i"]], session.traces[row["j"]]
     km, gap = session.grid / 1000, b.time - a.time
-    fig = plt.figure(figsize=(10, 9.5 if narrow else 7), layout="constrained", facecolor=WHITE)
+    fig = plt.figure(figsize=(10, 9.5 if narrow else 7), layout="constrained", facecolor=PAPER)
     if narrow:  # one above another, for phones
         top, low, side = (fig.add_subplot(part) for part in fig.add_gridspec(3, 1, height_ratios=[1, 1, 1.2]))
     else:
@@ -94,18 +94,18 @@ def plot_example(session: tm.Session, row: dict, circuit: str, year: int, path: 
         style(ax)
         ax.set_xlim(0, km[-1])
         for line in session.lines[1:3] - session.lines[0]:
-            ax.axvline(line / 1000, color=NAVY, lw=0.8, ls=":")
+            ax.axvline(line / 1000, color=INK, lw=0.8, ls=":")
     top.plot(km, a.speed * 3.6, color=DARK, lw=2, label=a.driver)
-    top.plot(km, b.speed * 3.6, color=ACCENT, lw=1.6, label=b.driver)
-    top.set_ylabel("Speed, km/h", color=NAVY)
+    top.plot(km, b.speed * 3.6, color=BLUE, lw=1.6, label=b.driver)
+    top.set_ylabel("Speed, km/h", color=INK)
     top.tick_params(labelbottom=False)
-    top.legend(frameon=False, labelcolor=NAVY, ncols=2, loc="lower right")
-    low.axhline(0, color=NAVY, lw=1)
+    top.legend(frameon=False, labelcolor=INK, ncols=2, loc="lower right")
+    low.axhline(0, color=INK, lw=1)
     low.fill_between(km, gap, 0, where=gap >= 0, color=DARK, alpha=0.35, lw=0, interpolate=True)
-    low.fill_between(km, gap, 0, where=gap <= 0, color=ACCENT, alpha=0.5, lw=0, interpolate=True)
-    low.plot(km, gap, color=NAVY, lw=1.6)
-    low.set_ylabel(f"{a.driver} ahead by, seconds", color=NAVY)
-    low.set_xlabel("Distance round the lap, km. Dotted lines mark the sectors.", color=NAVY)
+    low.fill_between(km, gap, 0, where=gap <= 0, color=BLUE, alpha=0.5, lw=0, interpolate=True)
+    low.plot(km, gap, color=INK, lw=1.6)
+    low.set_ylabel(f"{a.driver} ahead by, seconds", color=INK)
+    low.set_xlabel("Distance round the lap, km. Dotted lines mark the sectors.", color=INK)
 
     # Gain per 100 m, so the colours show where on the circuit it was made.
     points = np.array([np.interp((session.grid + session.lines[0]) % session.reference.length,
@@ -113,69 +113,68 @@ def plot_example(session: tm.Session, row: dict, circuit: str, year: int, path: 
     width = max(int(100 / np.diff(session.grid)[0]), 1)
     rate = np.convolve(np.diff(gap), np.ones(width), mode="same")
     lines = LineCollection(np.stack([points[:-1], points[1:]], axis=1), array=rate, lw=6, capstyle="round",
-                           cmap=matplotlib.colors.LinearSegmentedColormap.from_list(
-                               "gain", [ACCENT, "#D5DADF", DARK]))
+                           cmap=shades(BLUE, PALE, DARK))
     limit = np.percentile(np.abs(rate), 98)
     lines.set_clim(-limit, limit)
     side.add_collection(lines)
-    side.plot(*points[0], "o", color=NAVY, ms=7)
-    side.annotate("Start", points[0], xytext=(8, 6), textcoords="offset points", color=NAVY)
+    side.plot(*points[0], "o", color=INK, ms=7)
+    side.annotate("Start", points[0], xytext=(8, 6), textcoords="offset points", color=INK)
     side.set_aspect("equal")
     side.autoscale_view()
     side.axis("off")
     bar = fig.colorbar(lines, ax=side, orientation="horizontal", shrink=0.8, ticks=[-limit, 0, limit])
-    bar.ax.set_xticklabels([f"{b.driver} gains", "level", f"{a.driver} gains"], color=NAVY)
+    bar.ax.set_xticklabels([f"{b.driver} gains", "level", f"{a.driver} gains"], color=INK)
     bar.outline.set_visible(False)
     bar.ax.tick_params(length=0)
     fig.suptitle(f"{circuit} {year}, {row['Segment']}: {a.driver} beat {b.driver} by {row['Gap']:.3f} s",
-                 color=NAVY, fontweight="bold", x=0.01, ha="left")
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+                 color=INK, fontweight="bold", x=0.01, ha="left")
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 
 def plot_shares(table: pd.DataFrame, path: Path) -> None:
-    fig, ax = plt.subplots(figsize=(8, 4), layout="constrained", facecolor=WHITE)
+    fig, ax = plt.subplots(figsize=(8, 4), layout="constrained", facecolor=PAPER)
     style(ax, "x")
     y = np.arange(len(table))[::-1]
-    ax.barh(y + 0.19, table["ShareOfGap"], height=0.34, color=DARK, label="Share of the gap between teammates")
-    ax.barh(y - 0.19, table["ShareOfLap"], height=0.34, color=ACCENT, label="Share of lap time")
-    ax.hlines(y + 0.19, table["Low"], table["High"], color=NAVY, lw=1.5)
+    ax.barh(y + 0.19, table["ShareOfGap"], height=0.34, color=BLUE, label="Share of the gap between teammates")
+    ax.barh(y - 0.19, table["ShareOfLap"], height=0.34, color=GREY, label="Share of lap time")
+    ax.hlines(y + 0.19, table["Low"], table["High"], color=INK, lw=1.5)
     for at, r in zip(y, table.itertuples()):
-        ax.text(max(r.High, r.ShareOfGap) + 0.8, at + 0.19, f"{r.ShareOfGap:.0f}%", va="center", color=NAVY)
-        ax.text(r.ShareOfLap + 0.8, at - 0.19, f"{r.ShareOfLap:.0f}%", va="center", color=NAVY)
+        ax.text(max(r.High, r.ShareOfGap) + 0.8, at + 0.19, f"{r.ShareOfGap:.0f}%", va="center", color=INK)
+        ax.text(r.ShareOfLap + 0.8, at - 0.19, f"{r.ShareOfLap:.0f}%", va="center", color=INK)
     ax.set_yticks(y, table["Zone"])
-    ax.axvline(0, color=NAVY, lw=1)
-    ax.set_xlabel("Percent. Lines show 95% intervals.", color=NAVY)
-    fig.legend(loc="outside upper left", ncols=2, frameon=False, labelcolor=NAVY)
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+    ax.axvline(0, color=INK, lw=1)
+    ax.set_xlabel("Percent. Lines show 95% intervals.", color=INK)
+    fig.legend(loc="outside upper left", ncols=2, frameon=False, labelcolor=INK)
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 
 def plot_habits(split: pd.DataFrame, found: pd.DataFrame, path: Path) -> None:
     fig, (left, right) = plt.subplots(1, 2, figsize=(11, 0.9 + 0.42 * max(len(found), 7)), layout="constrained",
-                                      facecolor=WHITE, width_ratios=[1, 1.5])
+                                      facecolor=PAPER, width_ratios=[1, 1.5])
     names = {"Habit": "Every weekend\n(habit)", "Weekend": "One weekend\n(circuit or set-up)", "One-off": "One lap only"}
     style(left, "x")
     y = np.arange(len(split))[::-1]
-    left.barh(y, 100 * split["Share"], height=0.5, color=[DARK, ACCENT, "#8c8c8c"])
-    left.hlines(y, 100 * split["Low"], 100 * split["High"], color=NAVY, lw=1.5)
+    left.barh(y, 100 * split["Share"], height=0.5, color=[DARK, BLUE, GREY])
+    left.hlines(y, 100 * split["Low"], 100 * split["High"], color=INK, lw=1.5)
     for at, r in zip(y, split.itertuples()):
-        left.text(100 * max(r.High, r.Share) + 2, at, f"{100 * r.Share:.0f}%", va="center", color=NAVY)
+        left.text(100 * max(r.High, r.Share) + 2, at, f"{100 * r.Share:.0f}%", va="center", color=INK)
     left.set_yticks(y, split["Source"].map(names))
     left.set_xlim(right=100 * split["High"].max() + 14)
-    left.axvline(0, color=NAVY, lw=1)
-    left.set_title("What the differences between teammates are", loc="left", color=NAVY, fontsize=11)
-    left.set_xlabel("Percent. Lines show 95% intervals.", color=NAVY)
+    left.axvline(0, color=INK, lw=1)
+    left.set_title("What the differences between teammates are", loc="left", color=INK, fontsize=11)
+    left.set_xlabel("Percent. Lines show 95% intervals.", color=INK)
     style(right, "x")
     y = np.arange(len(found))[::-1]
     right.hlines(y, found["Low"], found["High"], color=DARK, lw=2)
     right.scatter(found["Gain"], y, color=DARK, s=50, zorder=3)
     right.set_yticks(y, [f"{r.Driver} on {r.Teammate}, {r.Zone[0].lower() + r.Zone[1:]}" for r in found.itertuples()])
     right.set_ylim(-0.8, len(found) - 0.2)
-    right.axvline(0, color=NAVY, lw=1)
-    right.set_title("Strengths that held up across weekends", loc="left", color=NAVY, fontsize=11)
-    right.set_xlabel("Seconds a lap gained there beyond the usual share of the gap", color=NAVY)
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+    right.axvline(0, color=INK, lw=1)
+    right.set_title("Strengths that held up across weekends", loc="left", color=INK, fontsize=11)
+    right.set_xlabel("Seconds a lap gained there beyond the usual share of the gap", color=INK)
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 

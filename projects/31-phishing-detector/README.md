@@ -6,7 +6,7 @@
 
 ![Phishing caught and honest mail flagged, for the model and for counting warning words](../../docs/assets/phishing-detector.png)
 
-## Why it matters
+## Why a score isn't enough
 
 Phishing was the way in for [16% of the breaches](https://pushsecurity.com/blog/verizon-dbir-2026-review) in Verizon's 2026 report, and filters let some of it through. When a doubtful message arrives, a bare "94% phishing" teaches you nothing. Seeing which words and which part of a link look wrong does, and it lets you disagree with the model when it is mistaken.
 
@@ -21,18 +21,20 @@ The model was tested on kinds of mail it had not learned from. Settings and alar
 | Written by a program | 72% of 1,000 | 14% of 1,000 |
 | Written by an AI | 99.5% of 1,001 | none in the set |
 
-- **The newer real emails matter most.** With so few, the true rates could be 60% to 77% caught and 13% to 33% flagged.
-- **It beats counting warning words on the newer real emails.** That rule flagged only 10% of the honest mail, so it had it easier. Held to the same 10%, the model still catches 54% of the newer phishing against 14%. On the program-written set, the rule flagged no honest mail at all. Held to that, the model catches 2% and the rule 4%, so its lead depends on accepting some false alarms.
-- **The AI-written set is easy,** not proof that AI phishing is easy to catch. Its messages follow a few near-identical patterns.
-- **Ordinary spam isn't phishing.** The model flagged 15% of the 75 advertising emails in the newer set.
-- **Most alarms would be wrong in a normal inbox.** If 1 email in 100 were phishing, only about 3 alarms in 100 would be real at these rates.
+The newer real emails matter most. With so few, the true rates could be 60% to 77% caught and 13% to 33% flagged.
+
+On those emails, counting warning words flagged only 10% of the honest mail, so it had it easier. Held to the same 10%, the model still catches 54% of the newer phishing against 14%. On the program-written set, the rule flagged no honest mail at all. Held to that, the model catches 2% and the rule 4%, so its lead depends on accepting some false alarms.
+
+The AI-written set is easy, because its messages follow a few near-identical patterns. It doesn't show that AI phishing is easy to catch. Ordinary spam isn't phishing either, but the model flagged 15% of the 75 advertising emails in the newer set.
+
+In a normal inbox most alarms would be wrong. If 1 email in 100 were phishing, only about 3 alarms in 100 would be real at these rates.
 
 ## Method
 
-1. **Learn from old mail.** Training used 4,565 phishing and fraud emails from up to 2022 and about 50,000 honest and spam emails, mostly from 1998 to 2008.
-2. **Score single words.** A logistic regression gives each of 4,616 words a weight. A message's score is the sum of its words' weights, scaled by length, so the reasons shown are exactly what made the score.
-3. **Set the alarm level on mail from places it had not seen.** Each collection of honest mail was left out in turn. The alarm was set where 1% of the left-out mail would be flagged, and "be careful" at 5%.
-4. **Check links by rule.** The page looks for bare numbers instead of names, borrowed company names, lookalike letters, shortened links and a few more. A strong sign raises the verdict to "be careful" even when the wording is ordinary.
+1. Learn from old mail. Training used 4,565 phishing and fraud emails from up to 2022 and about 50,000 honest and spam emails, mostly from 1998 to 2008.
+2. Score single words. A logistic regression gives each of 4,616 words a weight. A message's score is the sum of its words' weights, scaled by length, so the reasons shown are exactly what made the score.
+3. Set the alarm level on mail from places it had not seen. Each collection of honest mail was left out in turn. The alarm was set where 1% of the left-out mail would be flagged, and "be careful" at 5%.
+4. Check links by rule. The page looks for bare numbers instead of names, borrowed company names, lookalike letters, shortened links and a few more. A strong sign raises the verdict to "be careful" even when the wording is ordinary.
 
 ### Why the links have no model
 
@@ -50,16 +52,15 @@ On the last one it was no better than guessing. The plain rules find less, but t
 
 ## Privacy and safety
 
-- **Nothing you paste leaves your browser.** The page's security policy blocks every outgoing connection, so it could not send your message even if its code tried to. It also turns off spell checking in the box, because some browsers send that text to a server.
-- **Links can't be clicked.** They are shown broken up, as `example[.]com`, and the page never opens or looks one up.
-- **No real phishing is published here.** The examples are made up and use addresses that are reserved for that purpose. The downloaded emails stay out of the repository.
+Nothing you paste leaves your browser. The page's security policy blocks every outgoing connection, so it could not send your message even if its code tried to. It also turns off spell checking in the box, because some browsers send that text to a server.
+
+Links are shown broken up, as `example[.]com`, so they can't be clicked, and the page never opens or looks one up. The examples are made up and use addresses that are reserved for that purpose. The real phishing emails stay out of the repository.
 
 ## How I built it
 
-1. **Look for shortcuts first.** Before training on links, I checked whether a single rule could solve the data. It could, which ruled that data out for training on full addresses.
-2. **Keep only words that several collections share.** A word had to appear at least 20 times in each of three collections, so that no word just marks where a message came from.
-3. **Choose settings without the test emails,** then save everything and test once.
-4. **Run the page's own code in the tests.** The scores above come from the same JavaScript that visitors use, and a test checks that it agrees with the Python version.
+Before training on links, I checked whether a single rule could solve the data. It could, which ruled that data out for training on full addresses.
+
+For the wording, a word had to appear at least 20 times in each of three collections, so that no word just marks where a message came from. I chose the settings without the test emails, then saved everything and tested once. The scores above come from the same JavaScript that visitors use, and a test checks that it agrees with the Python version.
 
 ## Problems I ran into
 
@@ -77,11 +78,11 @@ The alarm was set to flag 1% of honest mail. On newer mail it flagged 22%. The h
 
 ## Limits
 
-- **It reads wording, not truth.** A genuine password reset and a good copy of one look the same to it. One of the page's examples shows this.
-- **It misses quiet scams.** "Are you available? I need some gift cards" reads like a normal note, and it was not flagged.
-- **English only,** and words spelled with lookalike letters from other alphabets are skipped.
-- **No sender check.** Real filters also use who sent a message and whether that can be proved. Pasted text doesn't include it.
-- **The newer emails come from one university and a few private inboxes,** labelled by hand. At least one email marked honest looks like a scam.
+- It reads wording, not truth. A genuine password reset and a good copy of one look the same to it. One of the page's examples shows this.
+- It misses quiet scams. "Are you available? I need some gift cards" reads like a normal note, and it was not flagged.
+- English only, and words spelled with lookalike letters from other alphabets are skipped.
+- No sender check. Real filters also use who sent a message and whether that can be proved. Pasted text doesn't include it.
+- The newer emails come from one university and a few private inboxes, labelled by hand. At least one email marked honest looks like a scam.
 
 ## Next steps
 

@@ -14,9 +14,9 @@ Laying two laps over each other is a basic tool of race engineering. Speed shows
 
 ## Results
 
-- **One pair of laps can surprise you.** At Miami in 2026 the gap at the line was 0.166 seconds, but Verstappen was nearly 0.4 behind before the middle of the lap and then won more than half of it back.
-- **Low speed separates teammates.** They spend 44% of the lap below 220 km/h and find 67% of the gap there.
-- **It is hardly ever a habit.** About 66% of the detail in one comparison will not be there next time.
+One pair of laps can surprise you. At Miami in 2026 the gap at the line was 0.166 seconds, but Verstappen was nearly 0.4 behind before the middle of the lap and then won more than half of it back.
+
+Over three seasons, low speed is what separates teammates. They spend 44% of the lap below 220 km/h and find 67% of the gap there. It is hardly ever a habit, though: about 66% of the detail in one comparison will not be there next time.
 
 So use the tool to see what happened on two laps, and not to judge a driver.
 
@@ -26,7 +26,7 @@ The tool works with any two drivers in 46 F1 qualifying sessions, and with laps 
 
 Each corner runs from its braking zone to the next one, so it includes the straight that follows. A slow exit costs time all the way down that straight, and this counts it against the corner that caused it. The losses add up exactly to the gap between the laps.
 
-**How far can it be trusted?**
+How far it can be trusted:
 
 | Test on F1 laps | Result |
 |---|---|
@@ -68,9 +68,11 @@ A gain that a driver makes at every circuit is a habit. One that shows up in Q1 
 
 ![How much of the differences between teammates repeats, and the two strengths that held up across weekends](../../docs/assets/qualifying-telemetry-habits.png)
 
-- **One lap only: 66%.** Measuring error accounts for about 24 of those points.
-- **One weekend: 30%.** Drivers do repeat themselves between Q1 and Q3 at the same circuit.
-- **Every weekend: 4%,** with an interval from 2% to 8%.
+| How often it repeats | Share of the differences |
+|---|---|
+| On one lap only | 66%, of which measuring error is about 24 points |
+| Within one weekend, between Q1 and Q3 | 30% |
+| Every weekend | 4% (2% to 8%) |
 
 Of 80 possible strengths checked, across 20 pairs of teammates, two were clear enough not to be luck. Both were Hamilton gaining on Russell at high speed, by about 0.05 seconds a lap in each band. The telemetry cannot say whether that was driving or a set-up with less wing.
 
@@ -78,20 +80,19 @@ Of 80 possible strengths checked, across 20 pairs of teammates, two were clear e
 
 ## Method
 
-1. **Measure distance.** The public feed samples about four times a second. Adding up speed gives the shape of the lap, and position samples stop it drifting. All laps of a session share one reference line.
-2. **Fix the clock.** It disagrees with official timing by a different amount on each lap, typically 0.1 seconds and at worst 2.1. Each lap is shifted until it crosses the timing lines when it should.
-3. **Pin to official times** at the start, both sector lines and the finish, so the gaps add up exactly.
-4. **Split the gap:** by corner in the tool, and by speed over the seasons.
-5. **Look for repeats,** within a weekend and between weekends.
+1. Measure distance. The public feed samples about four times a second. Adding up speed gives the shape of the lap, and position samples stop it drifting. All laps of a session share one reference line.
+2. Fix the clock. It disagrees with official timing by a different amount on each lap, typically 0.1 seconds and at worst 2.1. Each lap is shifted until it crosses the timing lines when it should.
+3. Pin to official times at the start, both sector lines and the finish, so the gaps add up exactly.
+4. Split the gap: by corner in the tool, and by speed over the seasons.
+5. Look for repeats, within a weekend and between weekends.
 
 iRacing files hold 60 samples a second but no clock, so time comes from counting samples.
 
 ## How I built it
 
-1. **Seasons first.** I wrote the clean-up in Python for 2024, then added 2023, 2025 and the test for habits.
-2. **Then the browser.** I rewrote it in JavaScript so that visitors can pick any two drivers without a server. The two versions agree to within 0.003 seconds on well-recorded laps.
-3. **Charge the straight to the corner.** Splitting at braking points counts a slow exit against the corner that caused it.
-4. **Test before using the answer.** Each lap is first placed with only its start and finish times, which leaves the sector times free as a check. Laps crossed the sector lines within about 0.022 seconds of when they should have.
+The study of whole seasons came first. I wrote the clean-up in Python for 2024, then added 2023, 2025 and the test for habits. I rewrote it in JavaScript so that visitors can pick any two drivers without a server, and the two versions agree to within 0.003 seconds on well-recorded laps.
+
+The gap is split at braking points, which counts a slow exit against the corner that caused it. As a check, each lap is first placed with only its start and finish times, which leaves the sector times free. Laps crossed the sector lines within about 0.022 seconds of when they should have.
 
 ## Problems I ran into
 
@@ -117,12 +118,12 @@ Singapore in 2026 would not load. The source had put the letters "RT" where a fi
 
 ## Limits
 
-- **F1 samples are up to 20 metres apart,** and the brake is only on or off, so braking points are not compared.
-- **It shows what differed, not why.** My [own driving](../18-my-own-driving) project goes further, using many laps.
-- **Conditions count.** Fuel, tyres and track temperature change between laps, so simulator laps should come from one session.
-- **Teammates only differ from each other,** not from everyone else. Pairs more than 2% apart are left out.
-- **Some circuits are harder.** The error at one corner was about 0.06 seconds at Monaco, and at Interlagos in 2025.
-- **Missing sessions:** seven were wet or partly wet, and OpenF1 has no lap times for Baku in 2025.
+- F1 samples are up to 20 metres apart, and the brake is only on or off, so braking points are not compared.
+- It shows what differed, not why. My [own driving](../18-my-own-driving) project goes further, using many laps.
+- Conditions count. Fuel, tyres and track temperature change between laps, so simulator laps should come from one session.
+- Teammates only differ from each other, not from everyone else. Pairs more than 2% apart are left out.
+- Some circuits are harder. The error at one corner was about 0.06 seconds at Monaco, and at Interlagos in 2025.
+- Missing sessions: seven were wet or partly wet, and OpenF1 has no lap times for Baku in 2025.
 
 ## Next steps
 

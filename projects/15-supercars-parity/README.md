@@ -6,7 +6,7 @@
 
 ![Ford's advantage over Holden and Chevrolet in each season](../../docs/assets/supercars-parity.png)
 
-## Why it matters
+## Why counting wins can't settle it
 
 Supercars is Australia's top touring car series. Its rules aim for parity: no make of car should be quicker than another, so that teams and drivers decide the races. Fans, teams and makers argue about it every year, and officials change the cars when they think one has an advantage. Counting wins cannot settle the argument, because the best teams and drivers are not shared evenly between the makes.
 
@@ -16,8 +16,8 @@ Supercars is Australia's top touring car series. Its rules aim for parity: no ma
 
 From 2009 to 2025 there were always more Holdens or Chevrolets than Fords, and in 2017 almost three times as many. That distorts two common ways of judging the makes:
 
-- **Counting wins** favours the make with more cars. If every car were equally likely to win, Ford would have won 249 of the 676 races counted here. It won 287. Holden and Chevrolet would have won 373, and won 374. The other 15 went to other makes.
-- **Averaging every car** favours the make with fewer, if its smaller teams have gone and only its strongest are left.
+- Counting wins favours the make with more cars. If every car were equally likely to win, Ford would have won 249 of the 676 races counted here. It won 287. Holden and Chevrolet would have won 373, and won 374. The other 15 went to other makes.
+- Averaging every car favours the make with fewer, if its smaller teams have gone and only its strongest are left.
 
 The table shows cars per race. Holden and Chevrolet are both General Motors (GM) makes and share a column, because one replaced the other in 2023. "By numbers" is the wins each would have if every car on the grid were equally likely to win:
 
@@ -31,7 +31,7 @@ The table shows cars per race. Holden and Chevrolet are both General Motors (GM)
 | 2026 | 11.1 | 8.3 | 29 (16) | 2 (12) |
 | 2003 to 2026 | 10.1 | 14.9 | 287 (249) | 374 (373) |
 
-**Do the numbers change the result?** Yes, they move it towards Holden and Chevrolet. Ford's advantage in finishing places, over all seasons:
+The numbers move the result towards Holden and Chevrolet. Ford's advantage in finishing places, over all seasons:
 
 | Comparison | Ford's advantage | 95% range |
 |---|---|---|
@@ -54,7 +54,7 @@ Ford's advantage in finishing places. A minus sign means Holden, or Chevrolet fr
 | 2023 to 2026 | +1.7 | -1.7 | -3.7 to +0.4 |
 | 2003 to 2026 | +1.6 | -0.8 | -2.0 to +0.4 |
 
-## Did the Mustang changes work?
+## When officials changed the Mustang
 
 Officials changed the Mustang during 2019 and 2023. Comparing each driver with themselves, before and after, shows how far Fords gained on their rivals:
 
@@ -63,12 +63,11 @@ Officials changed the Mustang during 2019 and 2023. Comparing each driver with t
 | April 2019: smaller wing and undertray | -0.4 places | cannot be judged |
 | July 2023: new rear wing position and bigger spoiler | +2.7 places | -1.0 to +6.3 |
 
-- **2019:** no sign that the cut slowed the Mustang, but only two teams ran Fords, which is too few to judge.
-- **2023:** Fords moved the way officials intended, but luck could explain it. The comparison starts at Townsville, where the changes were due to be raced first. Any other change made that season is mixed in.
+In 2019 there is no sign that the cut slowed the Mustang, but only two teams ran Fords, which is too few to judge. In 2023 Fords moved the way officials intended, but luck could explain it. The comparison starts at Townsville, where the changes were due to be raced first. Any other change made that season is mixed in.
 
 ## The seasons that stand out
 
-**Three seasons stand out**, and officials changed the Mustang during two of them:
+Three seasons stand out, and officials changed the Mustang during two of them:
 
 | Season | Wins counted here | Make alone | 95% range |
 |---|---|---|---|
@@ -76,38 +75,37 @@ Officials changed the Mustang during 2019 and 2023. Comparing each driver with t
 | 2019 | Ford 20, Holden 7 | +3.5 | -0.2 to +7.2 |
 | 2023 | Chevrolet 20, Ford 6 | -3.4 | -6.6 to -0.1 |
 
-- **2019** was the Mustang's first season. Officials [cut back its wing and undertray](https://au.motorsport.com/v8supercars/news/supercars-mustang-parity-aero-changes/4374335/) in April. The advantage rests on one team: without Dick Johnson Racing it falls from 3.5 places to 0.7.
-- **2023** was the first season of the current cars. Officials [changed the Mustang's rear wing and spoiler](https://speedcafe.com/supercars-announces-mustang-aero-changes-after-parity-review/) in July.
-- **These are hints, not proof.** Two of the 24 seasons have a 95% range that excludes zero, and about one would by luck alone. Tested together, the 24 seasons are consistent with level makes (p = 0.27).
+The Mustang's first season was 2019. Officials [cut back its wing and undertray](https://au.motorsport.com/v8supercars/news/supercars-mustang-parity-aero-changes/4374335/) in April. The advantage rests on one team: without Dick Johnson Racing it falls from 3.5 places to 0.7. The current cars arrived in 2023. Officials [changed the Mustang's rear wing and spoiler](https://speedcafe.com/supercars-announces-mustang-aero-changes-after-parity-review/) in July.
 
-**2026 shows why wins mislead.** Ford won 29 of the 35 races counted, but Triple Eight, one of the strongest teams, had just moved to Ford. The make alone comes out level: -0.6, with a range of -4.3 to +3.1.
+These are only hints. Two of the 24 seasons have a 95% range that excludes zero, and about one would by luck alone. Tested together, the 24 seasons are consistent with level makes (p = 0.27).
+
+The 2026 season shows why wins mislead. Ford won 29 of the 35 races counted, but Triple Eight, one of the strongest teams, had just moved to Ford. The make alone comes out level: -0.6, with a range of -4.3 to +3.1.
 
 Every season is in [`seasons.csv`](results/seasons.csv).
 
 ## Method
 
-1. **Read the results.** Wikipedia's season pages list every driver's finishing place, team and make. This gives 16,703 results by 142 drivers in 676 races.
-2. **Score each finish** by its place in the field, so that every race counts on the same scale, and average the scores over each round.
-3. **Fit one model** to all seasons. Each score is a season average plus the make, the team, the team's season, the driver, the driver's form that season and noise. Drivers and teams that changed make are what separate the car from the people. Triple Eight, Walkinshaw and Brad Jones Racing have each raced for both sides.
-4. **Convert to places.** The gap is what it would mean for a car in the middle of the field.
-5. **Allow for numbers.** A line fitted through the 24 seasons' gaps, against the number of Fords for each Holden or Chevrolet, gives the gap at equal numbers.
+1. Read the results. Wikipedia's season pages list every driver's finishing place, team and make. This gives 16,703 results by 142 drivers in 676 races.
+2. Score each finish by its place in the field, so that every race counts on the same scale, and average the scores over each round.
+3. Fit one model to all seasons. Each score is a season average plus the make, the team, the team's season, the driver, the driver's form that season and noise. Drivers and teams that changed make are what separate the car from the people. Triple Eight, Walkinshaw and Brad Jones Racing have each raced for both sides.
+4. Convert to places. The gap is what it would mean for a car in the middle of the field.
+5. Allow for numbers. A line fitted through the 24 seasons' gaps, against the number of Fords for each Holden or Chevrolet, gives the gap at equal numbers.
 
 Nissan, Mercedes-Benz, Volvo and Toyota are in the model as makes of their own, but raced for too few teams to judge.
 
 ## How it was tested
 
-- **Simulated championships** with known answers. With equal makes, the stated ranges hold. With a real advantage, the model finds it. When the best team happens to run Fords, the model is misled less than a plain average.
-- **Simulated championships with unequal numbers.** When the weakest Ford teams leave, a plain average wrongly puts Ford ahead. The model does not, so the pattern with numbers is not something the model creates by itself.
-- **Race winners** in the results table match the separate list of winners on each season's page.
-- **Leaving out one team at a time** in the three seasons that stand out. In 2019 the advantage nearly vanishes without Dick Johnson Racing. In 2006 and 2023 it shrinks without some teams, but keeps its direction. The figures are in [`without-one-team.csv`](results/without-one-team.csv).
+I simulated championships with known answers. With equal makes, the stated ranges hold, and with a real advantage, the model finds it. When the best team happens to run Fords, the model is misled less than a plain average. When the weakest Ford teams leave, a plain average wrongly puts Ford ahead. The model does not, so the pattern with numbers is not something it creates by itself.
 
-## How I built it
+I also left out one team at a time in the three seasons that stand out. In 2019 the advantage nearly vanishes without Dick Johnson Racing. In 2006 and 2023 it shrinks without some teams, but keeps its direction. The figures are in [`without-one-team.csv`](results/without-one-team.csv).
 
-1. **Find data I could use.** Supercars' own website allows copying for personal use only, so I left it alone. Wikipedia's season pages list every finishing place and can be reused with credit.
-2. **Turn tables into data.** The pages are written for people. The reader fills in merged cells, strips footnotes, and follows drivers who changed team during a season.
-3. **One scale for every race.** Fifth of 32 is not fifth of 24, so places become scores with the same spread in every race.
-4. **Separate the people from the car.** The model leans on drivers and teams that switched make, because they show what the car alone changes.
-5. **Try to fool it.** I simulated championships where the best team happens to run Fords, or where the weakest teams leave, and checked that the model did not blame the make.
+The race winners in the results table match the separate list of winners on each season's page.
+
+## Turning Wikipedia into data
+
+Supercars' own website allows copying for personal use only, so I left it alone. Wikipedia's season pages list every finishing place and can be reused with credit, but they are written for people. The reader fills in merged cells, strips footnotes, and follows drivers who changed team during a season.
+
+Fifth of 32 is not fifth of 24, so places become scores with the same spread in every race. The model then leans on drivers and teams that switched make, because they show what the car alone changes.
 
 ## Problems I ran into
 
@@ -129,14 +127,14 @@ Requesting pages quickly got them refused. The reader now fetches them slowly, w
 
 ## Limits
 
-- **Small gaps are invisible.** A single season's range is about 3.5 places either way, because each make has only a handful of teams.
-- **Results are not speed.** Lap times would show a gap far more clearly, but no openly licensed source was found.
-- **Only finishers count.** Retirements are left out, so a make's reliability is not measured.
-- **Shared-car races are left out**, including the Bathurst 1000, because one place then belongs to two drivers.
-- **A make's best team blends with the make.** If one team builds a better car than others of the same make, part of that can be credited to the make.
-- **Why the numbers matter is not known.** Teams choose their make, and a season's rules, budgets and numbers all changed together.
-- **Teams are followed through changes of name and owner**, such as Holden Racing Team to Walkinshaw, which is a judgement.
-- **Wikipedia is written by volunteers.** A few places are given to two cars in the same race, and are used as they stand.
+- Small gaps are invisible. A single season's range is about 3.5 places either way, because each make has only a handful of teams.
+- Results are not speed. Lap times would show a gap far more clearly, but no openly licensed source was found.
+- Only finishers count. Retirements are left out, so a make's reliability is not measured.
+- Shared-car races are left out, including the Bathurst 1000, because one place then belongs to two drivers.
+- A make's best team blends with the make. If one team builds a better car than others of the same make, part of that can be credited to the make.
+- Why the numbers matter is not known. Teams choose their make, and a season's rules, budgets and numbers all changed together.
+- Teams are followed through changes of name and owner, such as Holden Racing Team to Walkinshaw, which is a judgement.
+- Wikipedia is written by volunteers. A few places are given to two cars in the same race, and are used as they stand.
 - Seasons before 2003 are left out, because their pages list points instead of places.
 
 ## Next steps

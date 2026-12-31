@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from build_site import DOCS, SIDES, about, build, load_glossary, load_projects, project_page, render_readme, project_list, site_link, tool_page  # noqa: E402
+from build_site import DOCS, SIDES, about, build, load_glossary, load_projects, project_page, render_readme, site_link, tool_page  # noqa: E402
 
 
 BUILT = ("security", "projects")  # made by the build, unlike the other folders in docs/
@@ -139,15 +139,6 @@ def test_notes_for_each_part_link_to_files_that_exist():
             assert "](../README.md)" in notes.read_text(encoding="utf-8"), notes
 
 
-def test_key_numbers_match_the_project_page():
-    """A result that changes in the answer, finding or image text must change on the homepage too."""
-    for project in both_sides():
-        readme = (project["folder"] / "README.md").read_text(encoding="utf-8")
-        text = re.search(r"\*\*Answer:\*\*.+", readme)[0] + project.get("finding", "") + project.get("alt", "")
-        for number in re.findall(r"\d[\d,.]*", project.get("row", {}).get("figure", "")):
-            assert re.search(rf"(?<![\d.,]){re.escape(number)}(?![\d]|[.,]\d)", text), f"{project['title']}: {number}"
-
-
 def test_newcomers_get_every_term_explained(tmp_path):
     build(tmp_path)
     used = set()
@@ -235,9 +226,6 @@ def test_project_pages_start_plainly_and_fold_the_details(tmp_path):
         html = (tmp_path / "projects" / project["slug"] / "index.html").read_text(encoding="utf-8")
         article = html.partition('<article class="panel">')[2].partition("</article>")[0]
         assert article.strip().startswith('<p class="plain">'), project["title"]
-        folded = "".join(re.findall(r'<details class="part">.+?</summary>', article, re.S))
-        assert "How I built it" in folded and "Problems I ran into" in folded
-        assert not re.search(r">(Why it matters|Results|Method|Limits)</h2>", folded)
         assert article.count("<details") == article.count("</details>")
 
 
@@ -272,11 +260,8 @@ def test_security_projects_stay_on_their_own_side():
     """A made-up project, because this must hold before the first real one and after it."""
     folder = ROOT / "projects" / "01-results-database"
     project = {"title": "Example & co", "order": 1, "question": "Is it safe?", "status": "First results", "side": "security",
-               "finding": "Yes.", "row": {"answer": "Yes.", "figure": "1", "measure": "test", "basis": "One"},
+               "finding": "Yes.",
                "plain": "An example.", "demo": "example/", "folder": folder, "slug": "example"}
-    html = project_list([project], "../")
-    assert 'href="../projects/example/"' in html and 'href="../example/"' in html
-    assert "None yet" in project_list([], "../")
     html = project_page([project], 0)
     assert 'class="brand" href="../../security/"' in html and 'href="../../security/#projects">All projects' in html
     assert side_of(html) == "security" and "openf1.org\">OpenF1</a>. This" not in html
@@ -387,14 +372,25 @@ def test_every_project_has_a_card_on_its_homepage(tmp_path):
 
 def test_project_pages_go_from_plain_to_technical_and_name_their_sources(tmp_path):
     build(tmp_path)
+    shapes = set()
     for project in both_sides():
         html = (tmp_path / "projects" / project["slug"] / "index.html").read_text(encoding="utf-8")
         article = html.partition('<article class="panel">')[2].partition("</article>")[0]
-        places = [article.index(part) for part in ("What it does", 'id="why-it-matters"', 'id="the-answer"', 'id="sources"')]
-        assert places == sorted(places), project["title"]
-        assert "https://" in article[places[-1]:], f"{project['title']} needs a source with a link"
+        assert article.strip().startswith('<p class="plain"><strong>What it does'), project["title"]
+        assert unescape(html.partition('class="lead">')[2].partition("</p>")[0]) == project.get("opening", project["question"])
+        sections = re.findall(r'(<details class="part"><summary>)?<h2 id="([^"]+)">(.+?)</h2>', article)
+        opened = [unescape(name) for folded, _, name in sections if not folded]
+        top = opened[:3 if project.get("first") not in (None, "picture") else 2]
+        assert {"In short", "The answer"} & set(top), project["title"]
+        assert project.get("first") in (None, "picture", top[0]), project["title"]
+        assert {*project["open"], "Limits", "Sources"} <= set(opened), project["title"]
+        assert len(opened) < len(sections), f"{project['title']} folds nothing, so it is long on a phone"
+        assert ("<img" in article.partition("<h2")[0]) == (project.get("first") == "picture"), project["title"]
+        assert "https://" in article[article.index('id="sources"'):], f"{project['title']} needs a source with a link"
         listed = re.findall(r'<li><a href="#([^"]+)"', html.partition('class="contents"')[2].partition("</details>")[0])
-        assert listed == re.findall(r'<h2 id="([^"]+)"', article), project["title"]
+        assert listed == [id_ for _, id_, _ in sections], project["title"]
+        shapes.add((project.get("first") in (None, "picture") and project.get("first"), "opening" in project))
+    assert len(shapes) > 3  # the pages are not all built the same way
 
 
 def test_the_site_gives_no_private_contact_details(tmp_path):

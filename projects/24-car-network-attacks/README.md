@@ -1,14 +1,14 @@
 # Car network attack detector
 
-**Question:** can a car tell when someone is faking its messages?
+Any computer on a car's network can claim to be the brakes, and the others will believe it.
 
-**Answer:** usually, if the fakes are added beside the real messages. All 29 recorded attacks that sent fakes on one car were caught, within 4 seconds. On a second car, with attacks added by code, the detector caught 196 of 200 when fakes were added but only 39 of 200 when they replaced the real messages. False alarms came every three to six minutes, far too often for a car on the road.
+**In short:** A detector that learns normal traffic can catch most fakes, if they are added beside the real messages. All 29 recorded attacks that sent fakes on one car were caught, within 4 seconds. On a second car, with attacks added by code, it caught 196 of 200 when fakes were added but only 39 of 200 when they replaced the real messages. False alarms came every three to six minutes, far too often for a car on the road.
 
 ![Which check caught which attack](../../docs/assets/car-network-attacks.png)
 
 [Attack the car yourself](../../docs/fool-the-car/index.html).
 
-## Why it matters
+## Why a car believes what it hears
 
 The computers in most cars talk over a shared network called the CAN bus. A message says which kind it is, but nothing proves who sent it. Anyone who gets onto the network can claim to be the speedometer or the brakes, and the rest of the car will believe it.
 
@@ -45,26 +45,25 @@ Alarms within a minute of each other count as one, and so does one that keeps so
 
 The second car had more than three hours to learn from and the first just over two. That may explain part of the difference, but they are also different cars.
 
-## Method
+## How it listens
 
 The detector never sees an attack while it learns. It learns only from normal driving, then runs three checks:
 
-1. **Timing.** Is a sender new, or heard more often than it ever is normally? This is a simple rule.
-2. **Range.** Is a value outside anything that sender normally sends? This is a simple rule too.
-3. **Agreement.** Does a message fit what the rest of the car is saying? This is machine learning. For each on or off signal that changes slowly, the detector finds up to five witnesses: other senders whose signals usually move with it. A small decision tree for each witness predicts the signal. An alarm sounds if the prediction is wrong for long enough.
+1. Timing. Is a sender new, or heard more often than it ever is normally? This is a simple rule.
+2. Range. Is a value outside anything that sender normally sends? This is a simple rule too.
+3. Agreement. Does a message fit what the rest of the car is saying? This is machine learning. For each on or off signal that changes slowly, the detector finds up to five witnesses: other senders whose signals usually move with it. A small decision tree for each witness predicts the signal. An alarm sounds if the prediction is wrong for long enough.
 
 Every check uses only the past, so it could run live.
 
 ## How I built it
 
-1. **Read the raw traffic.** The recordings hold up to about 2,400 messages a second, with no names for what they mean. I marked the fakes from the notes published with each attack.
-2. **Start with rules.** Timing and range came first, because a rule that works is easier to trust than a model.
-3. **Learn from drives, not from messages.** Each normal drive was left out in turn, to see how far a new drive strays from the others. That sets the alarm levels.
-4. **Ask separate witnesses.** The agreement check asks several other senders one at a time, so an alarm can name the two that disagree.
-5. **Repeat it on another car.** The first car's results shaped the way alarms are counted, so I froze the design and tried it on a car it had never seen.
-6. **Rebuild it for the browser.** The interactive page runs the whole detector. A test checks that it raises the same alarms as the Python version.
+The recordings hold up to about 2,400 messages a second, with no names for what they mean. I marked the fakes from the notes published with each attack.
 
-## Problems I ran into
+Timing and range came first, because a rule that works is easier to trust than a model. For the alarm levels, each normal drive was left out in turn, to see how far a new drive strays from the others. The agreement check asks several other senders one at a time, so an alarm can name the two that disagree.
+
+The first car's results shaped the way alarms are counted, so I froze the design and tried it on a car it had never seen. The interactive page runs the whole detector, and a test checks that it raises the same alarms as the Python version.
+
+## What went wrong
 
 ### The range rule cried wolf
 
@@ -76,7 +75,7 @@ I first gave a large model every signal in the car at once. It was slow, and eve
 
 ### The car repeated the lie
 
-When the reverse light was faked, the sender that normally repeats it began to repeat the fake. My model relied on it and saw nothing wrong. That is why each witness is now asked separately, so that one honest witness is enough.
+When the reverse light was faked, the sender that normally repeats it began to repeat the fake. My model relied on it and saw nothing wrong. That is why each witness is now asked separately, so that one unaffected witness is enough.
 
 ### An old alarm hid a new one
 
@@ -88,7 +87,7 @@ The archive's copy of the second dataset starts with 180 MB of zeros, and all it
 
 ## Limits
 
-- **The false alarm rate is far too high for real use.** An alarm every few minutes would soon be ignored.
+- The false alarm rate is far too high for real use. An alarm every few minutes would soon be ignored.
 - The recorded attacks are few and similar: 29 recordings of six kinds, all on one car. The versions where fakes replace real messages were made by the dataset's authors, who removed the real messages afterwards.
 - With this many false alarms, one can land inside an attack by luck. For the hijacked reverse light the alarms named related signals each time, so luck is unlikely there.
 - The attacks on the second car were added by code. The rest of that car doesn't react to them, as a real one would.

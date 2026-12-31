@@ -7,11 +7,6 @@
     "lap-time-simulation": "what-is-worth-improving",
     "racing-line": "which-way-round"
   },
-  "row": {
-    "figure": "47% to 75%",
-    "measure": "of a pole lap is driven flat out, depending on the circuit",
-    "basis": "12 pole laps, 2024 and 2025"
-  },
   "card": "A physics model fitted to 12 real F1 pole laps. It shows where power, grip or braking limits the car, and what each is worth.",
   "question": "What holds a Formula 1 car back on a lap, and where is there time to find?",
   "plain": "At every point of a lap, something stops the car going faster: engine power, tyre grip or braking. I measured which one on real laps, then built a simple simulated car to see what each improvement is worth and which path round the track is quickest. More grip helps most, and the best path depends on the car.",
@@ -20,5 +15,7 @@
   "image": "assets/car-dynamics.png",
   "alt": "Share of pole lap time spent flat out, in corners and braking at 12 circuits. Flat out runs from 75% at Monza to 47% in Mexico City.",
   "demo": "car-dynamics/",
-  "terms": ["g", "Grip", "Downforce", "Drag", "DRS", "Racing line", "Curvature", "Pole", "Rank correlation"]
+  "terms": ["g", "Grip", "Downforce", "Drag", "DRS", "Racing line", "Curvature", "Pole", "Rank correlation"],
+  "opening": "One percent more grip gains more time than one percent more power, at every circuit I tried.",
+  "open": ["Results"]
 }

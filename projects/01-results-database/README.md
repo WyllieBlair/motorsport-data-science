@@ -1,22 +1,42 @@
 # Motorsport results database
 
-**Question:** can one tested SQL database answer questions across every F1 season?
+In 1988 Alain Prost scored more points than Ayrton Senna, and lost the title.
 
-**Answer:** yes, for results. Season points rebuilt from individual race results match the official table for 1,563 of 1,566 scoring drivers since 1950, and for 675 of 690 constructors since 1958. Every difference is explained below. It also holds 640,000 lap times.
+**In short:** Every F1 race since 1950 is in one SQL database, so a question that spans seasons takes one query. Season points rebuilt from individual race results match the official table for 1,563 of 1,566 scoring drivers since 1950, and for 675 of 690 constructors since 1958. Every difference is explained below. It also holds 640,000 lap times. Only two titles, in 1964 and 1988, went to a driver who had been outscored.
 
 ![Two titles decided by dropped scores](../../docs/assets/results-database.png)
 
-## Why it matters
+## Why I built it
 
 A single race result is easy to look up. Questions that span seasons need clean, connected tables, and scoring rules that changed over the years. The other projects can use the same database.
 
-## Questions answered
+## One query, two lost titles
+
+Until 1990 only a driver's best few results counted towards the title. This asks who would have won if every score had counted, shortened from [the full query](queries/1-titles-changed-by-dropped-scores.sql):
+
+```sql
+SELECT m.year, c.name AS champion, s.total_points,
+       d.name AS most_points_scored_by, m.total_points
+FROM most_points m                       -- each driver's season, ranked on every score
+JOIN champions w     ON w.year = m.year
+JOIN season_points s ON s.year = w.year AND s.driver_id = w.driver_id
+JOIN drivers c       ON c.driver_id = w.driver_id
+JOIN drivers d       ON d.driver_id = m.driver_id
+WHERE m.place = 1 AND m.total_points > s.total_points;
+```
+
+| Year | Champion | Points scored | Outscored by | Points scored |
+|---|---|---|---|---|
+| 1964 | John Surtees | 40 | Graham Hill | 41 |
+| 1988 | Ayrton Senna | 94 | Alain Prost | 105 |
+
+That assumes everyone would have raced the same way under different rules.
+
+## What else it can answer
 
 Each query is in [`queries`](queries), with its full answer in [`results`](results).
 
-**Which titles would have changed if every score counted?** Two. Graham Hill outscored John Surtees by 41 to 40 in 1964, and Alain Prost outscored Ayrton Senna by 105 to 94 in 1988. This assumes everyone would have raced the same way under different rules.
-
-**How often does the car starting first win, and how many starters are classified as finishers?**
+Starting first is worth more than it used to be, and cars break down far less:
 
 | Decade | Wins from first on the grid | Starters classified |
 |---|---|---|
@@ -29,20 +49,20 @@ Each query is in [`queries`](queries), with its full answer in [`results`](resul
 | 2010s | 51% | 82% |
 | 2020s | 56% | 87% |
 
-**Who most often reaches the top ten from outside it on the grid?** Since 2010, with at least 50 such starts: Sergio Pérez (46%), Sebastian Vettel (45%) and Carlos Sainz (40%). This partly reflects quick cars starting out of place.
+The drivers who most often reach the top ten from outside it on the grid, since 2010 and with at least 50 such starts, are Sergio Pérez (46%), Sebastian Vettel (45%) and Carlos Sainz (40%). This partly reflects quick cars starting out of place.
 
-**Where does the starting order matter most?** Since 2010, finishers moved fewest places at Suzuka and Yas Marina (2.7 on average) and most at Sepang (4.0).
+The starting order matters most at Suzuka and Yas Marina, where finishers since 2010 moved 2.7 places on average. It matters least at Sepang (4.0).
 
-**How often does the leader after lap 1 win?** About half the time before 2010 (48% in 1996 to 1999 and 51% in the 2000s), 63% in the 2010s and 55% in the 2020s so far.
+The leader after lap 1 won about half the time before 2010 (48% in 1996 to 1999 and 51% in the 2000s), 63% in the 2010s and 55% in the 2020s so far.
 
-**How often do cars stop?** Classified cars made 2.7 stops each in 2011, the first season with pit stop data, and 1.4 in 2018. It has been between 1.6 and 2.0 every season since. A visit to the pit lane takes about 23 to 25 seconds from entry to exit.
+Classified cars made 2.7 stops each in 2011, the first season with pit stop data, and 1.4 in 2018. It has been between 1.6 and 2.0 every season since. A visit to the pit lane takes about 23 to 25 seconds from entry to exit.
 
 ## Method
 
-1. **Download** races, results, sprints, qualifying and standings from the [Jolpica F1 API](https://github.com/jolpica/jolpica-f1), staying within its rate limits and keeping a local copy. Lap times (since 1996) and pit stops (since 2011) come from its [database dump](https://github.com/jolpica/jolpica-f1/blob/main/docs/database_dumps.md), one file instead of thousands of requests.
-2. **Load** them into a SQLite database. The [schema](../../src/racelab/schema.sql) enforces its own rules: unknown drivers, duplicate races and negative points are rejected.
-3. **Apply the scoring rules of the time.** Until 1990 only a driver's best scores counted, and from 1967 to 1980 each part of the season was counted separately. For constructors, only the best car in each race counted until 1978. These rules are in the database.
-4. **Check** the calculated season totals against the official standings, and recent finishing places against a second source.
+1. Download races, results, sprints, qualifying and standings from the [Jolpica F1 API](https://github.com/jolpica/jolpica-f1), staying within its rate limits and keeping a local copy. Lap times (since 1996) and pit stops (since 2011) come from its [database dump](https://github.com/jolpica/jolpica-f1/blob/main/docs/database_dumps.md), one file instead of thousands of requests.
+2. Load them into a SQLite database. The [schema](../../src/racelab/schema.sql) enforces its own rules: unknown drivers, duplicate races and negative points are rejected.
+3. Apply the scoring rules of the time. Until 1990 only a driver's best scores counted, and from 1967 to 1980 each part of the season was counted separately. For constructors, only the best car in each race counted until 1978. These rules are in the database.
+4. Check the calculated season totals against the official standings, and recent finishing places against a second source.
 
 ## Checks
 
@@ -68,9 +88,9 @@ Each query is in [`queries`](queries), with its full answer in [`results`](resul
 
 Results say who won. The strategy projects need every lap, tyre and pit visit, and that source has mistakes in it. So lap timing has its own SQLite store, with 104,280 laps from 93 races since 2023, and nothing goes in without being checked.
 
-- **All or nothing.** A session is loaded in one transaction. If any row breaks a rule, the earlier copy stays as it was.
-- **Only what changed.** Each answer from the source is remembered by its fingerprint, so an unchanged session is skipped. A session is asked for again for a week, in case the source corrects it. If the source loses data it had before, the store keeps its copy.
-- **Problems are kept with the data.** Each check writes what it found into a table, and can put a session on hold so that new forecasts leave it out.
+A session is loaded whole or not at all: if any row breaks a rule, the earlier copy stays as it was. Each answer from the source is remembered by its fingerprint, so an unchanged session is skipped. New sessions are asked for again for a week, in case the source corrects them, and if the source loses data it had before, the store keeps its copy.
+
+Problems are stored next to the data. Each check writes what it found into a table, and can put a session on hold so that new forecasts leave it out.
 
 What the checks found in 93 races:
 
@@ -84,15 +104,13 @@ What the checks found in 93 races:
 
 The checks report problems and don't repair them, so nothing changes behind a published result. Read through the store, all 93 races give the same laps, tyres, stops and flags as the source, and the [control room](../23-control-room/README.md)'s 40-race test comes out identical, digit for digit.
 
-## How I built it
+## Building the database
 
-1. **Schema first.** I wrote the tables and their rules before loading anything. The database itself refuses a result with an unknown driver or negative points, so bad data stops the build instead of slipping through.
-2. **One row for each driver in each car.** In the 1950s drivers could share a car, or drive several in one race. A simpler table with one row per driver would have lost points.
-3. **Scoring rules as data.** Each season has rows saying which rounds they cover and how many scores counted. One query can then total any season, with no special code for each era.
-4. **One SQL file per question,** so every answer on this page can be read and run on its own.
-5. **Tests on tiny seasons with known answers.** One is 1988 in miniature, where Prost scores more points but Senna takes the title.
+I wrote the tables and their rules before loading anything, so the database itself refuses a result with an unknown driver or negative points. Each row is one driver in one car, because in the 1950s drivers could share a car, or drive several in one race.
 
-## Problems I ran into
+The scoring rules are data too. Each season has rows saying which rounds they cover and how many scores counted, so one query can total any season with no special code for each era. The tests use tiny seasons with known answers. One is 1988 in miniature, where Prost scores more points but Senna takes the title.
+
+## What went wrong
 
 ### Lap times needed thousands of requests
 

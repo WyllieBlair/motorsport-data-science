@@ -1,8 +1,8 @@
 # What makes a lap fast
 
-**Question:** what holds a Formula 1 car back on a lap, and where is there time to find?
+One percent more grip gains more time than one percent more power, at every circuit I tried.
 
-**Answer:** on 12 pole laps, drivers were flat out for 47% to 75% of the time, held back only by power and drag. Yet in a simple car model, improving grip by 1% is worth more than improving anything else by 1%, at every circuit. The path matters too: the shortest line is 15.3 seconds a lap slower than the fastest one.
+**In short:** In a simple car model, improving grip by 1% is worth more than improving anything else by 1%, at all 12 circuits. That holds even though drivers were flat out for 47% to 75% of those pole laps, held back only by power and drag. The path matters too: the shortest line is 15.3 seconds a lap slower than the fastest one.
 
 ![Share of pole lap time spent flat out, in corners and braking at 12 circuits](../../docs/assets/car-dynamics.png)
 
@@ -32,13 +32,13 @@ Everything a car does goes through four patches of rubber. Tyres can slow the ca
 
 Forces are in g, where 1 g equals the car's own weight.
 
-- **Speed makes grip.** Cornering rises from 2.4 g below 100 km/h to 4.7 g between 220 and 260. The air presses harder on the wings and floor as speed climbs, and matches the car's weight at about 178 km/h.
-- **Braking gains twice.** Drag helps the tyres slow the car. Drivers reach 4.5 g above 260 km/h but only 1.2 g below 100, which is why they brake hardest first and then ease off.
-- **Speeding up fades.** It peaks at 1.4 g between 140 and 180 km/h. Above 300 km/h, drag pulls back with about 0.7 g.
+Speed makes grip. Cornering rises from 2.4 g below 100 km/h to 4.7 g between 220 and 260, because the air presses harder on the wings and floor as speed climbs. It matches the car's weight at about 178 km/h.
+
+Braking gains twice, because drag helps the tyres slow the car. Drivers reach 4.5 g above 260 km/h but only 1.2 g below 100, which is why they brake hardest first and then ease off. Speeding up goes the other way. It peaks at 1.4 g between 140 and 180 km/h, and above 300 km/h drag pulls back with about 0.7 g.
 
 Monza is the power circuit, flat out for 75% of the lap. The Hungaroring and Mexico City are the grip circuits, with 29% to 30% of the lap spent waiting in corners.
 
-**Do the forces explain anything else?** Three checks against other measurements:
+**Do the forces explain anything else?** I made three checks against other measurements:
 
 | Prediction | Tested against | Rank correlation | Circuits |
 |---|---|---|---|
@@ -56,15 +56,13 @@ The simulated car is a single point with grip, downforce, drag, power and mass. 
 
 ![Seconds gained per lap from 1% more grip, power or downforce, or 1% less mass or drag, at 12 circuits](../../docs/assets/lap-time-sensitivity.png)
 
-- **Grip** is worth 0.27 to 0.45 seconds, more than any other property at every circuit.
-- **Mass** comes second everywhere. One percent is about 8 kg, so each kilogram costs 0.02 to 0.03 seconds.
-- **Power** is worth 0.19 seconds at Spa-Francorchamps and 0.07 at the Hungaroring.
+Grip is worth 0.27 to 0.45 seconds, more than any other property at every circuit. Mass comes second everywhere: one percent is about 8 kg, so each kilogram costs 0.02 to 0.03 seconds. Power is worth 0.19 seconds at Spa-Francorchamps and 0.07 at the Hungaroring.
 
-**How much wing?** More wing gives grip in corners and costs speed on the straights. At the Hungaroring, 10% more downforce is worth having even if it adds up to 41% more drag. At Monza, Silverstone and Spa-Francorchamps it is worth only 10% to 11%.
+**Choosing the wing.** More wing gives grip in corners and costs speed on the straights. At the Hungaroring, 10% more downforce is worth having even if it adds up to 41% more drag. At Monza, Silverstone and Spa-Francorchamps it is worth only 10% to 11%.
 
 ![Extra drag worth accepting for 10% more downforce at 12 circuits](../../docs/assets/lap-time-simulation.png)
 
-**Does it predict a circuit it has never seen?** Each circuit was predicted by a car fitted to the other 11. The typical error is 1.9% in lap time and 12 km/h in speed. That is far too coarse to predict a grid, and better suited to comparing circuits.
+**Predicting a circuit it has never seen.** Each circuit was predicted by a car fitted to the other 11. The typical error is 1.9% in lap time and 12 km/h in speed. That is far too coarse to predict a grid, and better suited to comparing circuits.
 
 ![Simulated and real speed round Austin, a typical result](../../docs/assets/lap-time-trace.png)
 
@@ -83,7 +81,7 @@ The simulated car is a single point with grip, downforce, drag, power and mass. 
 | Mexico City | 75.95 s | 75.20 s | -1.0% |
 | Interlagos (2025) | 69.51 s | 67.63 s | -2.7% |
 
-**Why are some predicted too quick?** The likely reason is grip. Changing only the car's grip until it matched each pole lap, for every dry session from 2023 to 2025, showed that Sakhir and Suzuka needed 3% to 7% less every year. Both always get the hardest tyres. Shanghai was 5% short in 2024 and 2% above in 2025, after the track was [completely resurfaced](https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2026-chinese-grand-prix.2KbEu5okNlIMtVgklEpGJT). The model was not told about that. Interlagos is still open.
+Some circuits are predicted too quick, and the likely reason is grip. Changing only the car's grip until it matched each pole lap, for every dry session from 2023 to 2025, showed that Sakhir and Suzuka needed 3% to 7% less every year. Both always get the hardest tyres. Shanghai was 5% short in 2024 and 2% above in 2025, after the track was [completely resurfaced](https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2026-chinese-grand-prix.2KbEu5okNlIMtVgklEpGJT). The model was not told about that. Interlagos is still open.
 
 ![Grip shown by the pole lap at 12 circuits in three seasons, coloured by tyre compound](../../docs/assets/lap-time-grip.png)
 
@@ -105,9 +103,9 @@ The fastest line swings back across the track between these two corners, so it c
 
 ![Seconds a lap slower than the fastest line, at 12 circuits](../../docs/assets/racing-line-losses.png)
 
-**Which do real cars follow?** I fitted the car again for each kind of line and predicted the pole lap at a circuit it had not seen. The fastest line gave a speed error of 11.3 km/h, the smoothest 12.0, and the shortest 19.9. Lap time could not separate the first two, so this is a hint and not proof.
+**The line real cars follow.** I fitted the car again for each kind of line and predicted the pole lap at a circuit it had not seen. The fastest line gave a speed error of 11.3 km/h, the smoothest 12.0, and the shortest 19.9. Lap time could not separate the first two, so this is a hint and not proof.
 
-**Do different cars need different lines?** Yes. I fitted a second car, a Supercar, and the two swapped lines at 23 circuits, 11 of them Australian:
+**Different cars need different lines.** I fitted a second car, a Supercar, and the two swapped lines at 23 circuits, 11 of them Australian:
 
 | Car | Line | Average time lost | Range |
 |---|---|---|---|
@@ -123,11 +121,11 @@ The F1 car's downforce is over five times as large in this model, so it gains mo
 
 ## How I built it
 
-1. **Corners first.** The highest speed for each corner comes straight from grip, downforce and weight. One sweep forwards and one backwards fill in the rest of the lap.
-2. **Fit what is not published.** I searched for the car whose speed best matches real pole laps, which come from my work on [comparing laps](../21-comparing-laps).
-3. **Hide a circuit.** Each circuit is predicted by a car that never saw it, which is the only fair test of a fitted model.
-4. **Let it find its own line.** The shortest and smoothest lines have an exact answer. There is no formula for the fastest, so a search nudges each point and keeps what helps.
-5. **Check against the pedals.** What limits the car comes almost entirely from the throttle and brake, so that result does not depend on the fitted car. I chose the formula for tyre work before comparing it with measured wear.
+The corners came first. The highest speed for each one comes straight from grip, downforce and weight, and one sweep forwards and one backwards fill in the rest of the lap. What teams don't publish, I fitted: I searched for the car whose speed best matches real pole laps, which come from my work on [comparing laps](../21-comparing-laps). Each circuit is then predicted by a car that never saw it, which is the only fair test of a fitted model.
+
+The shortest and smoothest lines have an exact answer. There is no formula for the fastest, so a search nudges each point and keeps what helps.
+
+What limits the car comes almost entirely from the throttle and brake, so that result does not depend on the fitted car. I chose the formula for tyre work before comparing it with measured wear.
 
 ## Problems I ran into
 
@@ -157,13 +155,13 @@ For six circuits I worked out the centre and edges from my own iRacing laps. I t
 
 ## Limits
 
-- **One simple car for every circuit.** It is a single point, with no suspension, tyre temperature or weight transfer. Real teams change wings.
-- **Fitted, not measured.** Some properties can stand in for each other, such as power and drag. The fitted car has about 780 horsepower, while F1 engines are usually said to make [around 1,000](https://www.redbull.com/au-en/how-much-horsepower-do-f1-cars-have) at their peak. Use it to compare changes, not as a description of a real car.
-- **Speed arrives about four times a second,** so short peaks are blurred and real forces are higher than shown.
-- **The lines are good, not perfect.** The searches finished up to 0.9 seconds apart at 11 circuits and 2.3 at Austin, so a slightly faster line may exist. Kerbs, camber and hills are left out.
-- **Widths in Australia are estimates,** and the Supercar comes from a simulator.
-- **Eleven or 12 circuits** is a small sample.
-- **Pole laps, not race laps.** Race cars are heavier and slower.
+- One simple car for every circuit. It is a single point, with no suspension, tyre temperature or weight transfer. Real teams change wings.
+- Fitted, not measured. Some properties can stand in for each other, such as power and drag. The fitted car has about 780 horsepower, while F1 engines are usually said to make [around 1,000](https://www.redbull.com/au-en/how-much-horsepower-do-f1-cars-have) at their peak. Use it to compare changes, not as a description of a real car.
+- Speed arrives about four times a second, so short peaks are blurred and real forces are higher than shown.
+- The lines are good, not perfect. The searches finished up to 0.9 seconds apart at 11 circuits and 2.3 at Austin, so a slightly faster line may exist. Kerbs, camber and hills are left out.
+- Widths in Australia are estimates, and the Supercar comes from a simulator.
+- Eleven or 12 circuits is a small sample.
+- Pole laps, not race laps. Race cars are heavier and slower.
 
 ## Next steps
 

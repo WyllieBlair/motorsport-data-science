@@ -5,12 +5,13 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from racelab.charts import BLUE, DARK, GREY, INK
+
 HERE = Path(__file__).parent
 ASSETS = HERE.parents[1] / "docs" / "assets"
-NAVY, DARK, GREY, RED = "#111111", "#404040", "#a3a3a3", "#ed2024"
 ORDERS = {"arrival": "Oldest first", "severity": "Most serious rule first", "model": "Ranking model"}
 STORIES = {"invoice": "Fake invoice", "leaver": "Leaver", "shop": "Online shop", "mailbox": "Stolen mailbox", "update": "Poisoned update"}
-plt.rcParams.update({"font.size": 11, "text.color": NAVY, "axes.labelcolor": NAVY, "xtick.color": NAVY, "ytick.color": NAVY,
+plt.rcParams.update({"font.size": 11, "text.color": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK,
                      "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False, "axes.edgecolor": GREY})
 
 
@@ -19,7 +20,7 @@ def orders_chart(shifts: pd.DataFrame) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(9, 2.9), sharex=True, sharey=True, layout="constrained")
     for ax, load, title in zip(axes, ("usual", "double"), ("Usual number of false alarms", "Twice as many")):
         values = [lost[load, order] for order in ORDERS]
-        ax.barh(list(ORDERS.values()), values, height=0.5, color=[GREY, GREY, RED])
+        ax.barh(list(ORDERS.values()), values, height=0.5, color=[GREY, GREY, BLUE])
         for i, value in enumerate(values):
             ax.text(value + 1, i, f"{value:.0f}%" if value == 0 or value >= 1 else f"{value:.1f}%", va="center", fontweight="bold")
         ax.set_title(title, loc="left", fontweight="bold")
@@ -38,7 +39,7 @@ def unseen_chart(ranking: pd.DataFrame) -> None:
     fig, ax = plt.subplots(figsize=(8, 3.6), layout="constrained")
     ax.hlines(range(len(names)), [free[n] for n in names], [fixed[n] for n in names], color=GREY, lw=2, zorder=1)
     ax.scatter([free[n] for n in names], range(len(names)), s=70, color=DARK, marker="D", label="Free to learn any direction", zorder=2)
-    ax.scatter([fixed[n] for n in names], range(len(names)), s=90, color=RED, edgecolor=NAVY, label="Directions fixed", zorder=3)
+    ax.scatter([fixed[n] for n in names], range(len(names)), s=90, color=BLUE, edgecolor=INK, label="Directions fixed", zorder=3)
     ax.set_yticks(range(len(names)), list(STORIES.values()))
     ax.set(xlim=(0, 1.02), xlabel="Average precision on a kind of break-in left out of training (1 is perfect)")
     ax.tick_params(axis="y", length=0)
@@ -54,8 +55,8 @@ def real_chart(results: pd.DataFrame) -> None:
     y = range(len(table))
     ax.hlines(y, table["severity"], table["rare"], color=GREY, lw=2, zorder=1)
     for order, label, colour, marker, size in (("severity", "Most serious first", GREY, "s", 60), ("rare", "Rarest rule first", DARK, "D", 60),
-                                               ("model", "This page's model", RED, "o", 90)):
-        ax.scatter(table[order], y, s=size, color=colour, edgecolor=NAVY, marker=marker, label=label, zorder=3 if order == "model" else 2)
+                                               ("model", "This page's model", BLUE, "o", 90)):
+        ax.scatter(table[order], y, s=size, color=colour, edgecolor=INK, marker=marker, label=label, zorder=3 if order == "model" else 2)
     ax.set_yticks(y, [f"Network {i + 1}" for i in y])
     ax.set(xlim=(0, 1.02), xlabel="Average precision on real tools' alerts, on the day of the break-in (1 is perfect)")
     ax.tick_params(axis="y", length=0)

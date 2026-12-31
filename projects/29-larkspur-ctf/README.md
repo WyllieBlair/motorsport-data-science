@@ -24,7 +24,7 @@ It also had to solve a problem of its own. The website has no server, and all of
 
 The network traffic, recordings and logs are simulated. Larkspur is made up. The weaknesses are real kinds, but no real product is copied.
 
-## How the answers stay secret
+## Keeping the answers secret
 
 - Each stage's files are encrypted with AES-256-GCM. The key is made from the answer to the stage before, using PBKDF2 with 600,000 rounds, which makes guessing slow.
 - The page never compares your answer with a stored one. It tries to open the next file. Only the right key passes the cipher's own check, so there is no answer in the code to find.
@@ -52,18 +52,19 @@ The scripts prove each stage can be solved with nothing hidden from the player. 
 - The files are small and clean compared with a real investigation.
 - Stages 3 and 4 need Python, and stage 3 needs an extra maths library. Only the warm-up can be done entirely in the browser.
 
-## How I built it
+## Making the challenge
 
-- A private script makes every file from one random seed, so the challenge can be rebuilt exactly.
-- The solving scripts were written separately from the builder and read only what a player gets.
-- The page opens files with the browser's built-in Web Crypto. There are no outside libraries, and nothing you type leaves your browser.
-- Built with help from Claude, an AI assistant.
+A private script makes every file from one random seed, so the challenge can be rebuilt exactly. The solving scripts were written separately from the builder and read only what a player gets.
+
+The page opens files with the browser's built-in Web Crypto. There are no outside libraries, and nothing you type leaves your browser. I built it with help from Claude, an AI assistant.
 
 ## Problems I ran into
 
-- **Nowhere to hide the answers.** Even a stored hash of each answer would let someone check guesses quickly. Making each answer the key to the next file removed the need to store anything.
-- **The last solving script got stuck.** It recovered part of what it needed for stage 5 and then stopped at a gap that a person would fill by reading. I made the script try every reading, and fail unless exactly one fits. That also proved the stage has a single answer.
-- **Changing a sealed file could weaken it.** The first version of the builder reused a value that must be new each time a file is encrypted. With old versions kept in public history, that matters. I fixed it before anything was published.
+There was nowhere to hide the answers. Even a stored hash of each answer would let someone check guesses quickly. Making each answer the key to the next file removed the need to store anything.
+
+The last solving script got stuck. It recovered part of what it needed for stage 5 and then stopped at a gap that a person would fill by reading. I made the script try every reading, and fail unless exactly one fits. That also proved the stage has a single answer.
+
+Changing a sealed file could have weakened it. The first version of the builder reused a value that must be new each time a file is encrypted. With old versions kept in public history, that matters. I fixed it before anything was published.
 
 ## Next steps
 

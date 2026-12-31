@@ -1,24 +1,24 @@
 form{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}
-label{display:grid;gap:6px;font-size:13px;color:var(--muted);flex:1 1 200px;max-width:300px}
+label{display:grid;gap:6px;font-size:var(--t1);color:var(--muted);flex:1 1 200px;max-width:300px}
 label[for=race]{flex:2 1 300px;max-width:460px}
 .panel{margin:0 0 40px}
 p.panel{max-width:none}
 .panel h2{margin:0 0 12px}
 .lapbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
 .lapbar input{flex:1 1 260px;height:32px;accent-color:var(--action)}
-.lapbar .button{margin:0;min-width:104px;font:500 15px var(--font);cursor:pointer}
-.step{width:44px;height:44px;border:2px solid var(--ink);border-radius:var(--radius);background:none;color:var(--ink);font:500 20px var(--font);cursor:pointer}
+.lapbar .button{margin:0;min-width:104px;font:500 var(--t2) var(--font);cursor:pointer}
+.step{width:44px;height:44px;border:2px solid var(--ink);border-radius:var(--radius);background:none;color:var(--ink);font:500 var(--t4) var(--font);cursor:pointer}
 .step:hover{background:var(--raised)}
 #lapname{min-width:108px;font-variant-numeric:tabular-nums}
-.status{padding-left:12px;border-left:4px solid var(--rule);font-size:14px}
+.status{padding-left:12px;border-left:4px solid var(--rule);font-size:var(--t2)}
 .status.SC,.status.VSC{border-color:var(--medium)}
 .status.RED{border-color:var(--loss)}
 #answer{min-height:1.3em;margin:0}
-#strip{height:150px;overflow:visible;font:500 14px var(--font)}
+#strip{height:150px;overflow:visible;font:500 var(--t2) var(--font)}
 #strip text{fill:var(--ink)}
 #strip .tick{fill:var(--muted);font-weight:500}
 #strip .car{cursor:pointer}
-.key{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;font-size:15px;max-width:none;margin:8px 0 0}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;font-size:var(--t2);max-width:none;margin:8px 0 0}
 .key i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--rule)}
 .key span{display:inline-flex;align-items:center;gap:8px}
 .key .now{background:var(--ink);border-color:var(--ink)}
@@ -26,18 +26,18 @@ p.panel{max-width:none}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px;align-items:start}
 .call{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;padding:10px 16px}
 .call:nth-child(odd){background:var(--surface)}
-.call h3{margin:0;font-size:14px}
-.call strong{font:500 17px/1.3 var(--mono);text-align:right}
-.call p{grid-column:1/-1;margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.call h3{margin:0;font-size:var(--t2)}
+.call strong{font:500 var(--t3)/1.3 var(--mono);text-align:right}
+.call p{grid-column:1/-1;margin:0;font-size:var(--t1);line-height:1.45;color:var(--muted)}
 #order tr{cursor:pointer}
 #order tr:hover{background:var(--raised)}
 #order tr.chosen{background:var(--raised)}
-#order button{font:500 16px var(--font);background:none;border:0;padding:0;color:inherit;cursor:pointer}
+#order button{font:500 var(--t3) var(--font);background:none;border:0;padding:0;color:inherit;cursor:pointer}
 .split th,.split td{padding:5px 12px 5px 4px}
 #order tr.chosen{box-shadow:inset 2px 0 0 var(--action)}
 #order td:first-child,.split th:first-child{padding-left:12px}
-.laps-key{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.laps-key{margin:8px 0 0;font-size:var(--t1);color:var(--muted)}
 @media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:640px){.lapbar input{order:9;flex-basis:100%}}
 @media(max-width:640px){label,label[for=race]{max-width:none;flex-basis:100%}}
-@media(max-width:640px){.split th:nth-child(4),.split td:nth-child(4),.split th:nth-child(8),.split td:nth-child(8){display:none}.split .scroll table{font-size:13px}.split .scroll th,.split .scroll td{padding:8px 5px 8px 2px}#order button{font-size:14px;min-height:28px}}
+@media(max-width:640px){.split th:nth-child(4),.split td:nth-child(4),.split th:nth-child(8),.split td:nth-child(8){display:none}.split .scroll table{font-size:var(--t1)}.split .scroll th,.split .scroll td{padding:8px 5px 8px 2px}#order button{font-size:var(--t2);min-height:28px}}

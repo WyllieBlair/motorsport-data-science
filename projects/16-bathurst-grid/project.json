@@ -3,21 +3,10 @@
   "title": "Bathurst 1000 starting place",
   "order": 16,
   "stage": "Qualifying",
-  "row": {
-    "figure": "23 of 28",
-    "measure": "winners started in the first ten",
-    "basis": "Every race since 1999"
-  },
   "question": "How much does the starting place matter in the Bathurst 1000?",
   "status": "First results",
   "finding": "It mostly reflects speed. The first ten on the grid have won 23 of 28 races since 1999, but once qualifying time is known, the starting place adds little. Four of the last 13 were won from 15th or lower.",
   "image": "assets/bathurst-grid.png",
   "alt": "Starting place of the first three finishers in each Bathurst 1000 from 1999 to 2026. Most winners started in the first ten. The exceptions include Mostert from 25th in 2014, Lowndes from 15th in 2015, Davison from 17th in 2016 and Payne from 18th in 2025.",
-  "terms": [
-    "Grid",
-    "Pole",
-    "Podium",
-    "Log loss",
-    "95% interval"
-  ]
+  "terms": ["Grid", "Pole", "Podium", "Log loss", "95% interval"]
 }

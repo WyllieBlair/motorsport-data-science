@@ -1,20 +1,20 @@
 .trap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;margin-bottom:28px}
 .attacker{padding:20px;background:var(--surface)}
 .verdict{margin-bottom:56px}
-.attacker h2,.defender h2,.verdict h2{width:auto;border:0;padding:0;margin:0 0 14px;font-size:20px}
-.attacker h3{margin:20px 0 10px;font-size:15px}
-#screen{height:280px;overflow:auto;padding:14px;background:#000;border:1px solid var(--line);border-radius:var(--radius);font:15px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.attacker h2,.defender h2,.verdict h2{width:auto;border:0;padding:0;margin:0 0 14px;font-size:var(--t4)}
+.attacker h3{margin:20px 0 10px;font-size:var(--t2)}
+#screen{height:280px;overflow:auto;padding:14px;background:#000;border:1px solid var(--line);border-radius:var(--radius);font:var(--t2)/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 #screen .typed{font-weight:500}
-.attacker label{display:block;margin:16px 0 6px;font-size:15px;font-weight:500}
+.attacker label{display:block;margin:16px 0 6px;font-size:var(--t2);font-weight:500}
 .entry{display:flex;gap:8px}
-.entry input{flex:1;height:40px;padding:0 12px;font:16px var(--mono);border:2px solid var(--ink);border-radius:var(--radius);background:#000;color:var(--ink)}
-.entry .button,.leave .button,.verdict .button{margin:0;font:500 16px var(--font);cursor:pointer}
-.hint{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.entry input{flex:1;height:40px;padding:0 12px;font:var(--t3) var(--mono);border:2px solid var(--ink);border-radius:var(--radius);background:#000;color:var(--ink)}
+.entry .button,.leave .button,.verdict .button{margin:0;font:500 var(--t3) var(--font);cursor:pointer}
+.hint{margin:6px 0 0;font-size:var(--t2);color:var(--muted)}
 .ideas{display:flex;flex-wrap:wrap;gap:8px}
-.ideas button{min-height:44px;padding:8px 14px;font:500 15px var(--font);text-align:left;border:2px solid var(--ink);border-radius:var(--radius);background:none;color:var(--ink);cursor:pointer}
+.ideas button{min-height:44px;padding:8px 14px;font:500 var(--t2) var(--font);text-align:left;border:2px solid var(--ink);border-radius:var(--radius);background:none;color:var(--ink);cursor:pointer}
 .ideas button:hover{border-color:var(--action);color:var(--action)}
 .leave{margin:20px 0 0}
-#record{list-style:none;margin:0;padding:0;max-height:620px;overflow:auto;font-size:15px;line-height:1.5}
+#record{list-style:none;margin:0;padding:0;max-height:620px;overflow:auto;font-size:var(--t2);line-height:1.5}
 #record li{padding:10px 16px}
 #record li:nth-child(odd){background:var(--surface)}
 #record code{display:block;margin:4px 0;padding:6px 8px}

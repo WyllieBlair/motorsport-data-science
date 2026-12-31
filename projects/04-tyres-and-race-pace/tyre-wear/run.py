@@ -19,6 +19,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 
+from racelab.charts import BLUE, DARK, GRID, INK, MUTED, PAPER
 from racelab import openf1
 from racelab.pace import MIN_SEPARATION, separation
 from racelab.tyres import DRY, clean_laps, degradation, fit, late_drop, pool, stint_table, validate
@@ -32,8 +33,6 @@ NAMES = {"Yas Marina Circuit": "Yas Marina"}
 HERE = Path(__file__).parent
 SITE_FIGURE = HERE.parents[2] / "docs" / "assets" / "tyre-degradation.png"
 DROP_FIGURE = SITE_FIGURE.with_name("tyre-late-drop.png")
-INK, MUTED, DARK, PAPER, GRID = "#111111", "#666666", "#404040", "#ffffff", "#e5e5e5"
-RED = "#ed2024"
 
 
 def contrast(result, weights: dict[str, float]) -> tuple[float, float]:
@@ -123,7 +122,7 @@ def plot_late(table: pd.DataFrame, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(8, 4), layout="constrained", facecolor=PAPER)
     ax.set_facecolor(PAPER)
     for name, label, colour, marker in (("Stop", "Before a pit stop", DARK, "o"),
-                                        ("Flag", "Stint that ran on, usually to the flag", RED, "s")):
+                                        ("Flag", "Stint that ran on, usually to the flag", BLUE, "s")):
         rows = table[table["Ended"] == name].sort_values("ToGo")
         shift = -0.05 if name == "Stop" else 0.05
         ax.errorbar(rows["ToGo"] + shift, rows["Excess"], [rows["Excess"] - rows["Low"], rows["High"] - rows["Excess"]],

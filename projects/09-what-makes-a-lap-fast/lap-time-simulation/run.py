@@ -21,6 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from racelab.charts import BLUE, DARK, GREY, GRID, INK, PALE, PAPER, WHITE, shades
 from racelab import openf1, tracks
 from racelab import telemetry as tm
 from racelab.carfit import FITTED, MAX_MISMATCH, Circuit, fit, load
@@ -35,7 +36,6 @@ TYRES = HERE / "tyres.csv"  # the compounds taken to each race, from the race pa
 SEASONS = [2023, 2024, 2025]
 MARKS = dict(zip(SEASONS, "^os"))
 ASSETS = HERE.parents[2] / "docs" / "assets"
-NAVY, DARK, WHITE, ACCENT, GRID = "#111111", "#404040", "#ffffff", "#ed2024", "#dedede"
 
 
 def load_dry(name: str, year: int) -> Circuit | None:
@@ -83,49 +83,49 @@ def grip_shown(weekend: tuple[str, int], car: Car) -> dict | None:
 def plot_grip(table: pd.DataFrame, path: Path) -> None:
     """One row per circuit, one mark per season, coloured by the tyre used."""
     order = table.groupby("Circuit")["Grip"].mean().sort_values().index[::-1]
-    fig, ax = plt.subplots(figsize=(8, 1.8 + 0.4 * len(order)), layout="constrained", facecolor=WHITE)
+    fig, ax = plt.subplots(figsize=(8, 1.8 + 0.4 * len(order)), layout="constrained", facecolor=PAPER)
     style(ax)
-    ax.axvline(0, color=NAVY, lw=1)
+    ax.axvline(0, color=INK, lw=1)
     percent = 100 * (table["Grip"] - 1)
     y = table["Circuit"].map({name: i for i, name in enumerate(order)})
     for i, name in enumerate(order):
         own = percent[table["Circuit"] == name]
         ax.plot([own.min(), own.max()], [i, i], color=GRID, lw=5, zorder=1, solid_capstyle="round")
-    shades = {3: ACCENT, 4: "#999999", 5: DARK, 6: NAVY}
+    colours = {3: BLUE, 4: GREY, 5: DARK, 6: INK}
     kinds = {3: "hardest range", 4: "middle range", 5: "softest range", 6: "softest of all"}
     for (compound, year), rows in table.groupby(["Compound", "Year"]):
-        ax.scatter(percent[rows.index], y[rows.index], s=75, marker=MARKS[year], color=shades[compound], edgecolor=NAVY,
+        ax.scatter(percent[rows.index], y[rows.index], s=75, marker=MARKS[year], color=colours[compound], edgecolor=INK,
                    linewidth=0.8, zorder=3)
-    handles = [plt.Line2D([], [], marker="s", ls="", ms=9, color=shades[c], label=f"C{c} tyre, {kinds[c]}")
+    handles = [plt.Line2D([], [], marker="s", ls="", ms=9, color=colours[c], label=f"C{c} tyre, {kinds[c]}")
                for c in sorted(table["Compound"].unique())]
-    handles += [plt.Line2D([], [], marker=MARKS[y], ls="", ms=8, color="none", markeredgecolor=NAVY, label=str(y))
+    handles += [plt.Line2D([], [], marker=MARKS[y], ls="", ms=8, color="none", markeredgecolor=INK, label=str(y))
                 for y in sorted(table["Year"].unique())]
     ax.set_yticks(range(len(order)), order)
-    ax.set_xlabel("Grip shown by the pole lap against the shared car, percent", color=NAVY)
-    fig.legend(handles=handles, loc="outside upper left", ncols=3, frameon=False, labelcolor=NAVY)
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+    ax.set_xlabel("Grip shown by the pole lap against the shared car, percent", color=INK)
+    fig.legend(handles=handles, loc="outside upper left", ncols=3, frameon=False, labelcolor=INK)
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 
 def style(ax, axis: str = "x") -> None:
-    ax.set_facecolor(WHITE)
+    ax.set_facecolor(PAPER)
     ax.grid(axis=axis, color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
-    ax.tick_params(length=0, colors=NAVY)
+    ax.tick_params(length=0, colors=INK)
 
 
 def plot_wing(table: pd.DataFrame, path: Path) -> None:
     rows = table.sort_values("DragWorth").reset_index(drop=True)
-    fig, ax = plt.subplots(figsize=(8, 1.4 + 0.36 * len(rows)), layout="constrained", facecolor=WHITE)
+    fig, ax = plt.subplots(figsize=(8, 1.4 + 0.36 * len(rows)), layout="constrained", facecolor=PAPER)
     style(ax)
     ax.barh(rows.index, rows["DragWorth"], height=0.64, color=DARK)
     for i, value in rows["DragWorth"].items():
-        ax.text(value + 0.3, i, f"{value:.0f}%", va="center", color=NAVY)
+        ax.text(value + 0.3, i, f"{value:.0f}%", va="center", color=INK)
     ax.set_yticks(rows.index, rows["Circuit"])
     ax.set_ylim(-0.6, len(rows) - 0.4)
-    ax.set_xlabel("Extra drag worth accepting for 10% more downforce", color=NAVY)
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+    ax.set_xlabel("Extra drag worth accepting for 10% more downforce", color=INK)
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 
@@ -133,35 +133,35 @@ def plot_sensitivity(table: pd.DataFrame, path: Path) -> None:
     rows = table.sort_values("DragWorth").reset_index(drop=True)
     names = list(CHANGES)
     values = rows[names].to_numpy()
-    fig, ax = plt.subplots(figsize=(8, 1.4 + 0.36 * len(rows)), layout="constrained", facecolor=WHITE)
-    shades = matplotlib.colors.LinearSegmentedColormap.from_list("dark", ["#eeeeee", DARK])
-    ax.imshow(values, aspect="auto", cmap=shades, vmin=0, origin="lower")
+    fig, ax = plt.subplots(figsize=(8, 1.4 + 0.36 * len(rows)), layout="constrained", facecolor=PAPER)
+    scale = shades(PALE, DARK)
+    ax.imshow(values, aspect="auto", cmap=scale, vmin=0, origin="lower")
     for (i, j), value in np.ndenumerate(values):
         ax.text(j, i, f"{value:.2f}", ha="center", va="center",
-                color=WHITE if value > 0.55 * values.max() else NAVY)
+                color=WHITE if value > 0.55 * values.max() else INK)
     ax.set_yticks(rows.index, rows["Circuit"])
     ax.set_xticks(range(len(names)), [LABELS[n].replace(" more ", " more\n").replace(" less ", " less\n")
                                       for n in names])
     ax.xaxis.tick_top()
     ax.spines[:].set_visible(False)
-    ax.tick_params(length=0, colors=NAVY)
-    ax.set_xlabel("Seconds gained per lap", color=NAVY)
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+    ax.tick_params(length=0, colors=INK)
+    ax.set_xlabel("Seconds gained per lap", color=INK)
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 
 def plot_trace(c: Circuit, speed: np.ndarray, path: Path) -> None:
     km = np.linspace(0, c.step.sum() / 1000, len(c.speed))
-    fig, ax = plt.subplots(figsize=(10, 4.2), layout="constrained", facecolor=WHITE)
+    fig, ax = plt.subplots(figsize=(10, 4.2), layout="constrained", facecolor=PAPER)
     style(ax, "y")
     ax.plot(km, c.speed * 3.6, color=DARK, lw=2, label=f"{c.driver}'s pole lap, {c.pole:.2f} s")
-    ax.plot(km, c.compare(speed) * 3.6, color=ACCENT, lw=1.8,
+    ax.plot(km, c.compare(speed) * 3.6, color=BLUE, lw=1.8,
             label=f"Simulated without using {c.name}, {float(lap_time(speed, c.step)):.2f} s")
     ax.set_xlim(0, km[-1])
-    ax.set_ylabel("Speed, km/h", color=NAVY)
-    ax.set_xlabel("Distance round the lap, km", color=NAVY)
-    fig.legend(loc="outside upper left", ncols=2, frameon=False, labelcolor=NAVY)
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+    ax.set_ylabel("Speed, km/h", color=INK)
+    ax.set_xlabel("Distance round the lap, km", color=INK)
+    fig.legend(loc="outside upper left", ncols=2, frameon=False, labelcolor=INK)
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 

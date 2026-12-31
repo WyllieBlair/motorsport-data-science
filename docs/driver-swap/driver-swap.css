@@ -12,9 +12,9 @@
 @media(max-width:640px){
 #swap table,#order{display:block}
 #swap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#order tr{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:2px 4px;padding:12px 0;font-size:13px;border-bottom:1px solid var(--line)}
+#order tr{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:2px 4px;padding:12px 0;font-size:var(--t1);border-bottom:1px solid var(--line)}
 #order td{padding:0;border:0}
-#order td:nth-child(1),#order td:nth-child(2){font-size:13px;color:var(--muted)}
+#order td:nth-child(1),#order td:nth-child(2){font-size:var(--t1);color:var(--muted)}
 #order td:nth-child(3){grid-area:2/2;color:var(--muted)}
 #order td:nth-child(4){grid-area:3/3;text-align:right}
 #order td:nth-child(4)::before{content:"Average "}

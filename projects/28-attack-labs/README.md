@@ -1,25 +1,49 @@
 # Attack labs
 
-**Question:** how far can an attacker get on small, ordinary mistakes, and what stops them?
+Five small mistakes took me from a login page to a company's whole customer list.
 
-**Answer:** all the way. In a company network I built, 5 weak settings took an outside attacker from the login page to the whole customer list. After the fixes, the same attack was stopped at the first step. In a practice web shop, I exploited the same kinds of mistake one at a time and explained the fix for each.
+**In short:** The company is one I built to be broken into. Its 5 weak settings were enough for an outside attacker to get all the way in, and after the fixes, the same attack was stopped at the first step. In a practice web shop, I exploited the same kinds of mistake one at a time and explained the fix for each.
 
 ![The Juice Shop score board after the lab: 9 of 172 challenges solved, one of them for finding the score board itself](../../docs/assets/juice-shop.png)
 
 Everything ran in isolated containers on one machine, a cloud computer I was using. No attack traffic left it, and no real company, person or system was involved.
 
-## Why it matters
+## A whole network, one chain
+
+```
+  attacker ──[ edge ]── portal ──[ corp ]── intranet
+                       (public)            (holds the data)
+```
+
+The attacker can reach only the staff portal. The internal server, with the customer database, can be reached only from the portal.
+
+1. Get in. A username of `' OR 1=1 -- ` logs in without a password. The staff search has the same flaw and gives up every password hash.
+2. Crack the passwords. The hashes are plain MD5 of weak passwords. A 16-word list breaks all four in milliseconds.
+3. Reuse one. The admin's web password also opens their account on the portal server.
+4. Move inward. An engineer reused theirs on the internal server, one hop away.
+5. Take over. A copy of Python left with root's powers (SUID) turns any user there into root.
+
+```
+direct attacker -> intranet:22 : no route (segmented off from the edge)
+WHOAMI swebb
+SUID -rwsr-xr-x 1 root root 14472 /opt/pitreport
+CUSTOMERS 8 records, total annual fee 324000
+```
+
+[The full log](company-network/evidence/attack_vuln.txt).
+
+## How small mistakes add up
 
 A break-in is often a chain of small, dull mistakes, each of which looks survivable on its own. Finding a flaw is only part of a security job. You also have to prove it, explain why the code is wrong and show that the fix works.
 
-## Results
+## Two labs
 
 | Lab | Target | What happened |
 |---|---|---|
 | One application | [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/) v18.0.0, a shop built to be insecure | Nine weaknesses exploited by hand, eight of them written up below with a fix |
 | A whole network | Apex Pit Systems, an invented company I built | 5 weaknesses chained into a full breach, then fixed and attacked again |
 
-**Both start in the same place.** A login form that pastes what you type into a database query let me in without a password, in the shop and in the company. The shop shows how many such mistakes one application can hold. The network shows what happens next, when one leaked password opens another door.
+Both start in the same place. A login form that pastes what you type into a database query let me in without a password, in the shop and in the company. The shop shows how many such mistakes one application can hold. The network shows what happens next, when one leaked password opens another door.
 
 ## One application, eight flaws
 
@@ -40,31 +64,7 @@ I also ran a cross-site scripting attack in the page. Juice Shop's own tracker m
 
 [Every request and the code for each fix](juice-shop).
 
-## A whole network, one chain
-
-```
-  attacker ──[ edge ]── portal ──[ corp ]── intranet
-                       (public)            (holds the data)
-```
-
-The attacker can reach only the staff portal. The internal server, with the customer database, can be reached only from the portal.
-
-1. **Get in.** A username of `' OR 1=1 -- ` logs in without a password. The staff search has the same flaw and gives up every password hash.
-2. **Crack the passwords.** The hashes are plain MD5 of weak passwords. A 16-word list breaks all four in milliseconds.
-3. **Reuse one.** The admin's web password also opens their account on the portal server.
-4. **Move inward.** An engineer reused theirs on the internal server, one hop away.
-5. **Take over.** A copy of Python left with root's powers (SUID) turns any user there into root.
-
-```
-direct attacker -> intranet:22 : no route (segmented off from the edge)
-WHOAMI swebb
-SUID -rwsr-xr-x 1 root root 14472 /opt/pitreport
-CUSTOMERS 8 records, total annual fee 324000
-```
-
-[The full log](company-network/evidence/attack_vuln.txt).
-
-## Does fixing it work?
+## Fixing it and attacking again
 
 | Weakness | Fix |
 |---|---|
@@ -89,40 +89,21 @@ Stopping the first step hides whether the later fixes work. So a separate check 
 
 [Full notes, both logs and the lab itself](company-network).
 
-## Would we see it happen?
+## Watching for the attack
 
-Fixing the holes answers "could this happen". A security team asks the next
-question too: if it did, would anyone notice? So I added logging to the company
-network, wrote detection rules in the standard [Sigma](https://sigmahq.io/)
-format, and played ordinary working days with the attack hidden inside some of
-them. The rules were judged on two things that always pull against each other:
-how much of the attack they catch, and how often they cry wolf on a normal day.
+Fixing the holes stops this attack. A security team also has to ask whether anyone would have noticed it. So I added logging to the company network, wrote detection rules in the standard [Sigma](https://sigmahq.io/) format, and played ordinary working days with the attack hidden inside some of them. The rules were judged on how much of the attack they catch, and how often they cry wolf on a normal day.
 
-On five attack days the rules caught **every step of the chain that leaves a
-trace** — the scan, the login bypass, the hash dump, the foothold, the lateral
-move, the rise to root and the database theft itself, which was flagged critical
-every time. Two steps are invisible by nature and I say so: the cracking happens
-on the attacker's own laptop, and the quiet look around the internal server is
-identical to the engineer's own work.
+On five attack days the rules caught every step of the chain that leaves a trace: the scan, the login bypass, the hash dump, the foothold, the move to the internal server, the rise to root and the database theft itself, which was flagged critical every time. Two steps can't be seen this way. The cracking happens on the attacker's own laptop, and the quiet look around the internal server is identical to the engineer's own work.
 
-The honest cost is the false alarms. On the vulnerable build the rules raised
-about **three a day** on ordinary activity, and the worst — a *critical* "the
-customer database was opened" alert — fired on a quiet day because an engineer
-used an over-privileged tool as a calculator against that database, which is
-indistinguishable from the real theft. On the **hardened** build, where that tool
-is gone, those high and critical false alarms disappeared entirely. Removing the
-dangerous tool both closes the hole and removes the thing a rule could never tell
-apart from an attack: hardening and detection help each other.
+The cost is false alarms. On the vulnerable build the rules raised about three a day on ordinary activity. The worst was a critical alert that the customer database had been opened. It fired on a quiet day because an engineer used an over-privileged tool as a calculator against that database, which looks the same as the real theft. On the fixed build, where that tool is gone, those high and critical false alarms disappeared. Removing it closed the hole and also removed the one thing a rule could never tell apart from an attack.
 
 [The rules, the measurements and how the logging works](company-network/detection).
 
-## How I built it
+## Building the labs
 
-1. **Isolate first.** The shop was bound to `127.0.0.1` and the company's networks cannot reach the internet. A practice target is still a live target.
-2. **One payload at a time.** Building each request myself meant I understood the query or token it was abusing.
-3. **One lab, two builds.** A single setting switches the company between weak and fixed, so the same attack script runs unchanged against both.
-4. **Only deliberate holes.** The company's libraries are pinned to patched versions, so every weakness is one of the mistakes above.
-5. **Keep the evidence.** The logs of both runs are saved in the repository.
+The shop was bound to `127.0.0.1` and the company's networks cannot reach the internet, because a practice target is still a live target. I built each request myself, one at a time, so that I understood the query or token it was abusing.
+
+A single setting switches the company between weak and fixed, so the same attack script runs unchanged against both. Its libraries are pinned to patched versions, so every weakness is one of the mistakes above. The logs of both runs are saved in the repository.
 
 ## Problems I ran into
 
@@ -148,12 +129,12 @@ Adding the detection logging broke the company attack in a way that looked like 
 
 ## Limits
 
-- **Both targets are teaching models.** Juice Shop's flaws are deliberate and clean, and real networks have many more machines than this one; the lab's logging and rules stand in for an access log, `auditd` and a firewall log.
-- **The false-alarm rate rests on my guess** at how often ordinary slips happen. The rules are frozen after three days and measured on twelve more they were never tuned against, but the mix of normal behaviour is invented, not a real company's.
-- **I fixed the company but not the shop.** The shop's fixes are the standard ones, written up and not applied as patches.
-- **The network's SSH servers are small Python stand-ins,** chosen so the lab builds anywhere.
-- **Cracking used a tiny list against weak passwords.** It shows that weak passwords and MD5 fall quickly, not how real cracking scales.
-- **I stopped at the main categories** in the shop and left its harder, multi-step challenges.
+- Both targets are teaching models. Juice Shop's flaws are deliberate and clean, and real networks have many more machines than this one; the lab's logging and rules stand in for an access log, `auditd` and a firewall log.
+- The false-alarm rate rests on my guess at how often ordinary slips happen. The rules are frozen after three days and measured on twelve more they were never tuned against, but the mix of normal behaviour is invented, not a real company's.
+- I fixed the company but not the shop. The shop's fixes are the standard ones, written up and not applied as patches.
+- The network's SSH servers are small Python stand-ins, chosen so the lab builds anywhere.
+- Cracking used a tiny list against weak passwords. It shows that weak passwords and MD5 fall quickly, not how real cracking scales.
+- I stopped at the main categories in the shop and left its harder, multi-step challenges.
 
 ## Next steps
 

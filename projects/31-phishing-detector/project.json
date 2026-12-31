@@ -9,18 +9,8 @@
   "demo": "phishing-check/",
   "plain": "Phishing messages pretend to be from someone you trust. I trained a model on old emails to recognise how they are worded, then tested it on newer ones. It catches most phishing and shows the words that gave it away, but it also flags some real account notices, because phishing copies them.",
   "finding": "On real emails from 2021 to 2026, the model caught 69% of phishing but also flagged 22% of honest mail, mostly real account notices. Counting warning words caught 14% and flagged 10%.",
-  "row": {
-    "figure": "69%",
-    "measure": "of newer phishing caught",
-    "basis": "261 real emails, 2021 to 2026"
-  },
   "image": "assets/phishing-detector.png",
   "alt": "Two bar charts comparing the model with counting warning words. Phishing caught: 86% against 22% for 2020 to 2022, 69% against 14% for 2021 to 2026, 72% against 4% for emails written by a program and 100% against 16% for those written by an AI. Honest mail flagged: 1% each on old emails, 22% against 10% for 2021 to 2026 and 14% against 0% for emails written by a program.",
-  "terms": [
-    "Phishing",
-    "Spam",
-    "False alarm",
-    "Machine learning",
-    "Logistic regression"
-  ]
+  "terms": ["Phishing", "Spam", "False alarm", "Machine learning", "Logistic regression"],
+  "open": ["Results", "Privacy and safety"]
 }

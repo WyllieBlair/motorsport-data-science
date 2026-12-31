@@ -16,8 +16,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.colors import LinearSegmentedColormap
 
+from racelab.charts import BLUE, DARK, GRID, INK, PALE, PAPER, shades
 from racelab.stops import (AHEAD, GROUPS, INPUTS, Model, add_age_share, caught, log_loss, methods, network,
                            season_rows, trees, usual_stints)
 
@@ -29,7 +29,6 @@ SIMPLE, BEST = "Tyre age rule", "Machine learning"
 
 HERE = Path(__file__).parent
 ASSETS = HERE.parents[1] / "docs" / "assets"
-NAVY, DARK, WHITE, ACCENT, GRID = "#111111", "#404040", "#ffffff", "#ed2024", "#dedede"
 
 
 def predict(past: pd.DataFrame, later: pd.DataFrame, models: dict) -> pd.DataFrame:
@@ -95,15 +94,15 @@ def worth(seasons: dict[int, pd.DataFrame]) -> pd.DataFrame:
 
 
 def style(ax, axis: str = "y") -> None:
-    ax.set_facecolor(WHITE)
+    ax.set_facecolor(PAPER)
     ax.grid(axis=axis, color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
-    ax.tick_params(length=0, colors=NAVY)
+    ax.tick_params(length=0, colors=INK)
 
 
 def save(fig, name: str) -> None:
-    fig.savefig(ASSETS / name, dpi=200, facecolor=WHITE)
+    fig.savefig(ASSETS / name, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 
@@ -114,40 +113,40 @@ def plot_race(table: pd.DataFrame, race: str) -> None:
     order = order.sort_values(["Laps", "Place"], ascending=[False, True]).index
     laps = np.arange(1, rows["Lap"].max() + 1)
     grid = rows.pivot(index="Driver", columns="Lap", values=BEST).reindex(index=order, columns=laps)
-    fig, ax = plt.subplots(figsize=(9, 6.2), layout="constrained", facecolor=WHITE)
-    ax.set_facecolor(WHITE)
-    colours = LinearSegmentedColormap.from_list("brand", ["#e6e1f2", DARK, NAVY])
+    fig, ax = plt.subplots(figsize=(9, 6.2), layout="constrained", facecolor=PAPER)
+    ax.set_facecolor(PAPER)
+    colours = shades(PALE, DARK, INK)
     image = ax.pcolormesh(np.append(laps, laps[-1] + 1) - 0.5, np.arange(len(order) + 1) - 0.5, 100 * grid,
-                          cmap=colours, vmin=0, vmax=60, edgecolor=WHITE, lw=0.4)
+                          cmap=colours, vmin=0, vmax=60, edgecolor=PAPER, lw=0.4)
     stops = rows[rows["NextLap"]]
-    ax.scatter(stops["Lap"] + 1, [order.get_loc(d) for d in stops["Driver"]], color=ACCENT, edgecolor=NAVY,
+    ax.scatter(stops["Lap"] + 1, [order.get_loc(d) for d in stops["Driver"]], color=BLUE, edgecolor=INK,
                lw=0.8, s=46, zorder=3, label="Real pit stop")
     ax.set_yticks(range(len(order)), order)
     ax.invert_yaxis()
-    ax.set_xlabel("Lap", color=NAVY)
+    ax.set_xlabel("Lap", color=INK)
     ax.spines[:].set_visible(False)
-    ax.tick_params(length=0, colors=NAVY)
+    ax.tick_params(length=0, colors=INK)
     bar = fig.colorbar(image, ax=ax, shrink=0.6, extend="max", ticks=[0, 20, 40, 60], format="%d%%")
-    bar.set_label(f"Predicted chance of stopping within {AHEAD} laps", color=NAVY)
+    bar.set_label(f"Predicted chance of stopping within {AHEAD} laps", color=INK)
     bar.outline.set_visible(False)
-    bar.ax.tick_params(length=0, colors=NAVY)
-    fig.legend(loc="outside upper left", frameon=False, labelcolor=NAVY)
+    bar.ax.tick_params(length=0, colors=INK)
+    fig.legend(loc="outside upper left", frameon=False, labelcolor=INK)
     save(fig, "pit-stop-prediction.png")
 
 
 def plot_scores(scores: pd.DataFrame, rate: float) -> None:
-    fig, ax = plt.subplots(figsize=(8, 3.4), layout="constrained", facecolor=WHITE)
+    fig, ax = plt.subplots(figsize=(8, 3.4), layout="constrained", facecolor=PAPER)
     style(ax, "x")
     values = 100 * scores["AlarmsRight"]
-    ax.barh(values.index, values, color=[DARK] * (len(values) - 1) + [ACCENT], height=0.6)
+    ax.barh(values.index, values, color=[DARK] * (len(values) - 1) + [BLUE], height=0.6)
     for i, value in enumerate(values):
-        ax.text(value + 0.7, i, f"{value:.0f}%", va="center", color=NAVY, fontweight="bold")
-    ax.axvline(100 * rate, color=NAVY, lw=1, ls=(0, (4, 3)))
+        ax.text(value + 0.7, i, f"{value:.0f}%", va="center", color=INK, fontweight="bold")
+    ax.axvline(100 * rate, color=INK, lw=1, ls=(0, (4, 3)))
     ax.annotate("Guessing", (100 * rate, 1), xycoords=("data", "axes fraction"), xytext=(0, 3),
-                textcoords="offset points", ha="center", color=NAVY)
+                textcoords="offset points", ha="center", color=INK)
     ax.invert_yaxis()
     ax.set_xticks([0, 10, 20, 30, 40], ["0%", "10%", "20%", "30%", "40%"])
-    ax.set_xlabel("Warnings that were right, with the same number of warnings each", color=NAVY)
+    ax.set_xlabel("Warnings that were right, with the same number of warnings each", color=INK)
     save(fig, "pit-stop-prediction-scores.png")
 
 

@@ -6,11 +6,6 @@
     "tyre-degradation": "how-fast-do-tyres-wear",
     "race-pace": "who-was-really-quickest"
   },
-  "row": {
-    "figure": "44 of 74",
-    "measure": "races won by the driver with the best pace, once tyres, fuel and traffic are taken out",
-    "basis": "Dry races, 2023 to 2026"
-  },
   "card": "Separates tyre wear from fuel and traffic in the lap times of 74 races, to show how fast tyres fade and who was really quickest.",
   "question": "How fast do tyres wear, and who was really quickest once that is taken out?",
   "plain": "Tyres get slower as they age, while the car gets quicker as it burns fuel, and the two hide each other in the lap times. I separated them to see how fast tyres wear. Taking both out also shows how fast each driver really was, and the winner was not always the quickest.",
@@ -19,5 +14,8 @@
   "image": "assets/race-pace.png",
   "alt": "The winner's pace against the quickest other driver in 74 races, one row per season. In 2023 the winner was quickest in 15 of 17 races, in 2024 in seven of 19, in 2025 in 12 of 20 and in 2026 in 10 of 18.",
   "demo": "tyre-fit/",
-  "terms": ["Tyre compound", "Tyre degradation", "Stint", "Clean lap", "Pace", "Safety car", "95% interval", "Regression", "Rank correlation"]
+  "terms": ["Tyre compound", "Tyre degradation", "Stint", "Clean lap", "Pace", "Safety car", "95% interval", "Regression", "Rank correlation"],
+  "opening": "In 30 of 74 dry races, the winner did not have the best pace.",
+  "first": "picture",
+  "open": ["Results"]
 }

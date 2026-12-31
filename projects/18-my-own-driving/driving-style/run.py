@@ -21,11 +21,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from racelab.charts import BLUE, DARK, GRID, INK, PALE, PAPER, WHITE, shades
 from racelab import breakdown, driving, garage61
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[2]
-NAVY, DARK, WHITE, ACCENT, GRID = "#111111", "#404040", "#ffffff", "#ed2024", "#dedede"
 DETAIL = {"YawRate", "Lat", "Lon", "ABSActive"}  # columns needed to say why time was lost
 SHORT = {"CarriedIn": "Speed\ncarried in", "BrakingPoint": "Lift and\nbrake point", "Pressure": "Brake\npressure",
          "Response": "Car's\nresponse", "Release": "Brake\nrelease", "Rolling": "Coasting", "Throttle": "Throttle",
@@ -35,25 +35,25 @@ AROUND = 60  # metres shown either side of a corner's braking and exit
 
 
 def style(ax, axis: str = "y") -> None:
-    ax.set_facecolor(WHITE)
+    ax.set_facecolor(PAPER)
     ax.grid(axis=axis, color=GRID, lw=0.8)
     ax.set_axisbelow(True)
     ax.spines[:].set_visible(False)
-    ax.tick_params(length=0, colors=NAVY)
+    ax.tick_params(length=0, colors=INK)
 
 
 def finish(fig, path: Path, made_up: bool) -> None:
     if made_up:
-        fig.text(0.5, 0.5, "MADE-UP LAPS", fontsize=54, color=NAVY, alpha=0.13, rotation=25,
+        fig.text(0.5, 0.5, "MADE-UP LAPS", fontsize=54, color=INK, alpha=0.13, rotation=25,
                  ha="center", va="center", fontweight="bold")
-    fig.savefig(path, dpi=200, facecolor=WHITE)
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 
 def plot_overview(laps, places: pd.DataFrame, table: pd.DataFrame, names: list[str], title: str, path: Path,
                   made_up: bool) -> None:
     """Where time goes, and whether it goes there in every session."""
-    fig = plt.figure(figsize=(10, 8), layout="constrained", facecolor=WHITE)
+    fig = plt.figure(figsize=(10, 8), layout="constrained", facecolor=PAPER)
     grid = fig.add_gridspec(2, 1, height_ratios=[1, 1.7])
     top, low = fig.add_subplot(grid[0]), fig.add_subplot(grid[1])
     distance, speeds = driving.on_grid(laps, "speed")
@@ -62,28 +62,28 @@ def plot_overview(laps, places: pd.DataFrame, table: pd.DataFrame, names: list[s
     top.plot(distance / 1000, typical, color=DARK, lw=2)
     for c in places.itertuples():
         top.annotate(c.Corner, (c.Slowest / 1000, np.interp(c.Slowest, distance, typical)), xytext=(0, -14),
-                     textcoords="offset points", ha="center", color=NAVY, fontweight="bold")
+                     textcoords="offset points", ha="center", color=INK, fontweight="bold")
     top.set_ylim(typical.min() - 0.18 * np.ptp(typical))
     top.set_xlim(0, distance[-1] / 1000)
-    top.set_title("Typical speed, km/h, with corners numbered", loc="left", color=NAVY, fontsize=11)
-    top.set_xlabel("Distance round the lap, km", color=NAVY)
+    top.set_title("Typical speed, km/h, with corners numbered", loc="left", color=INK, fontsize=11)
+    top.set_xlabel("Distance round the lap, km", color=INK)
 
     slower = table[table["Gap"] > 0]
     lost = slower.groupby("Corner")["Lost"].mean()
     y = np.arange(len(lost))
     style(low, "x")
     low.barh(y, lost, height=0.62, color=DARK, alpha=0.35, label="Average of all laps")
-    looks = (("o", DARK), ("D", ACCENT), ("s", NAVY))
+    looks = (("o", DARK), ("D", BLUE), ("s", INK))
     for (session, group), (marker, colour) in zip(slower.groupby("Session", sort=False), looks):
         count = group["Lap"].nunique()
-        low.scatter(group.groupby("Corner")["Lost"].mean(), y, marker=marker, color=colour, s=60, edgecolor=WHITE,
+        low.scatter(group.groupby("Corner")["Lost"].mean(), y, marker=marker, color=colour, s=60, edgecolor=PAPER,
                     zorder=3, label=f"{session} ({count} laps)")
-    low.axvline(0, color=NAVY, lw=1)
-    low.set_title("Average seconds lost to the quickest lap of the same session", loc="left", color=NAVY, fontsize=11)
+    low.axvline(0, color=INK, lw=1)
+    low.set_title("Average seconds lost to the quickest lap of the same session", loc="left", color=INK, fontsize=11)
     low.set_yticks(y, [f"{n}  {name}" for n, name in enumerate(names, 1)])
     low.set_ylim(len(lost) - 0.5, -0.5)
-    low.legend(frameon=False, labelcolor=NAVY, ncols=4, loc="upper center", bbox_to_anchor=(0.5, -0.06))
-    fig.suptitle(title, color=NAVY, fontweight="bold", x=0.01, ha="left")
+    low.legend(frameon=False, labelcolor=INK, ncols=4, loc="upper center", bbox_to_anchor=(0.5, -0.06))
+    fig.suptitle(title, color=INK, fontweight="bold", x=0.01, ha="left")
     finish(fig, path, made_up)
 
 
@@ -93,7 +93,7 @@ def plot_corner(laps, traces, corner, brake_point: float, title: str, path: Path
     low = max(corner.Slowest - brake_point - AROUND, 0)
     high = min(corner.Slowest + 2 * AROUND + 40, corner.End)
     count = 6 if traces else 4
-    fig, axes = plt.subplots(count, 1, figsize=(10, 2 * count), sharex=True, layout="constrained", facecolor=WHITE)
+    fig, axes = plt.subplots(count, 1, figsize=(10, 2 * count), sharex=True, layout="constrained", facecolor=PAPER)
     panels = (("speed", 3.6, "Speed, km/h"), ("brake", 100, "Brake, %"), ("throttle", 100, "Throttle, %"),
               ("steering", np.degrees(1), "Steering wheel, degrees"))
     best = min(laps, key=lambda lap: lap.seconds)
@@ -102,9 +102,9 @@ def plot_corner(laps, traces, corner, brake_point: float, title: str, path: Path
         style(ax)
         for lap in others:
             ax.plot(lap.distance - corner.Slowest, scale * getattr(lap, channel), color=DARK, lw=1, alpha=0.4)
-        ax.plot(best.distance - corner.Slowest, scale * getattr(best, channel), color=ACCENT, lw=2.4)
-        ax.axvline(0, color=NAVY, lw=0.8, ls=":")
-        ax.set_title(label, loc="left", color=NAVY, fontsize=11)
+        ax.plot(best.distance - corner.Slowest, scale * getattr(best, channel), color=BLUE, lw=2.4)
+        ax.axvline(0, color=INK, lw=0.8, ls=":")
+        ax.set_title(label, loc="left", color=INK, fontsize=11)
         inside = [
             scale * getattr(lap, channel)[(lap.distance >= low) & (lap.distance <= high)] for lap in [best, *others]
         ]
@@ -117,47 +117,47 @@ def plot_corner(laps, traces, corner, brake_point: float, title: str, path: Path
         for ax, label in ((axes[4], "Time lost since the corner began, seconds"),
                           (axes[5], "Metres to the left (+) or right (−) of the quickest lap's line")):
             style(ax)
-            ax.axhline(0, color=ACCENT, lw=2.4)
-            ax.axvline(0, color=NAVY, lw=0.8, ls=":")
-            ax.set_title(label, loc="left", color=NAVY, fontsize=11)
+            ax.axhline(0, color=BLUE, lw=2.4)
+            ax.axvline(0, color=INK, lw=0.8, ls=":")
+            ax.set_title(label, loc="left", color=INK, fontsize=11)
         for lap in others:
             behind = (lap.t - lap.t[start]) - (faster.t - faster.t[start])
             axes[4].plot(lap.s[inside] - corner.Slowest, behind[inside], color=DARK, lw=1, alpha=0.6)
             axes[5].plot(lap.s[inside] - corner.Slowest, breakdown.offset(lap, faster)[inside], color=DARK, lw=1,
                          alpha=0.6)
     axes[-1].set_xlim(low - corner.Slowest, high - corner.Slowest)
-    axes[-1].set_xlabel("Metres from the slowest point of the corner", color=NAVY)
-    axes[0].plot([], [], color=ACCENT, lw=2.4, label="Quickest lap")
+    axes[-1].set_xlabel("Metres from the slowest point of the corner", color=INK)
+    axes[0].plot([], [], color=BLUE, lw=2.4, label="Quickest lap")
     axes[0].plot([], [], color=DARK, lw=1, alpha=0.6, label="Other laps")
     fig.legend(*axes[0].get_legend_handles_labels(), loc="outside upper right", ncols=2, frameon=False,
-               labelcolor=NAVY)
-    fig.suptitle(title, color=NAVY, fontweight="bold", x=0.01, ha="left")
+               labelcolor=INK)
+    fig.suptitle(title, color=INK, fontweight="bold", x=0.01, ha="left")
     finish(fig, path, made_up)
 
 
 def plot_causes(causes: pd.DataFrame, names: list[str], title: str, path: Path, made_up: bool) -> None:
     """Average seconds lost to each cause in each corner. Every row adds up to its total."""
     shown = causes[list(SHORT)].to_numpy()
-    fig, ax = plt.subplots(figsize=(10, 5.6), layout="constrained", facecolor=WHITE)
-    colours = matplotlib.colors.LinearSegmentedColormap.from_list("loss", [DARK, "#e8e5f0", ACCENT])
+    fig, ax = plt.subplots(figsize=(10, 5.6), layout="constrained", facecolor=PAPER)
+    colours = shades(DARK, PALE, BLUE)
     limit = np.abs(shown).max()
     ax.pcolormesh(np.arange(len(SHORT) + 1), np.arange(len(names) + 1), shown, cmap=colours, vmin=-limit, vmax=limit,
-                  edgecolor=WHITE, lw=3)
+                  edgecolor=PAPER, lw=3)
     for (row, column), value in np.ndenumerate(shown):
         text = "0" if abs(value) < 0.005 else f"{value:+.2f}".replace("-", "−")
         ax.text(column + 0.5, row + 0.5, text, ha="center", va="center", fontsize=10,
-                color=WHITE if value < -0.6 * limit else NAVY,
+                color=WHITE if value < -0.6 * limit else INK,
                 fontweight="bold" if column == len(SHORT) - 1 else "normal")
-    ax.axvline(len(SHORT) - 1, color=NAVY, lw=1.5)
+    ax.axvline(len(SHORT) - 1, color=INK, lw=1.5)
     ax.set_xticks(np.arange(len(SHORT)) + 0.5, SHORT.values())
     ax.set_yticks(np.arange(len(names)) + 0.5, [f"{n}  {name}" for n, name in enumerate(names, 1)])
     ax.xaxis.tick_top()
     ax.invert_yaxis()
-    ax.tick_params(length=0, colors=NAVY)
+    ax.tick_params(length=0, colors=INK)
     ax.spines[:].set_visible(False)
-    ax.set_xlabel("Average seconds against the quickest lap of the same session. Red lost time and grey gained it.\n"
-                  "Read the braking columns together: arriving slower also means less braking is needed.", color=NAVY)
-    fig.suptitle(title, color=NAVY, fontweight="bold", x=0.01, ha="left")
+    ax.set_xlabel("Average seconds against the quickest lap of the same session. Blue lost time and grey gained it.\n"
+                  "Read the braking columns together: arriving slower also means less braking is needed.", color=INK)
+    fig.suptitle(title, color=INK, fontweight="bold", x=0.01, ha="left")
     finish(fig, path, made_up)
 
 

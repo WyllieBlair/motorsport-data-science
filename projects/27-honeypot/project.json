@@ -8,17 +8,10 @@
   "plain": "A honeypot is a fake computer left out as bait. Attackers think they have broken in, while it quietly writes down every password and command they try. I attacked mine to check it can't be turned against anyone, then used a public record of real attacks to see what attackers do and to make the trap harder to spot.",
   "status": "First results",
   "finding": "The decoy held off all 11 kinds of attack I tried on it. Records of 782,472 real visits to other honeypots showed that the most common attack program checks for a fake, and that my first version would have failed. It now passes.",
-  "row": {
-    "figure": "11 of 11",
-    "measure": "kinds of attack held off",
-    "basis": "My own attacks, not real ones yet"
-  },
   "image": "assets/honeypot.png",
   "alt": "The honeypot page. On the left, a visitor has guessed a password and typed commands. On the right, the decoy lists each password and command with what the visitor was after.",
   "demo": "honeypot/",
-  "terms": [
-    "Honeypot",
-    "SSH",
-    "Shell"
-  ]
+  "terms": ["Honeypot", "SSH", "Shell"],
+  "first": "What real attackers do",
+  "open": []
 }

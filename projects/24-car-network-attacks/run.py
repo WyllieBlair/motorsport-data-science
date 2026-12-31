@@ -17,6 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from racelab.charts import BLUE, INK, PALE, PAPER, WHITE
 from racelab.canbus import mark_attack, read_log, read_notes
 from racelab.intrusion import Agreement, learn_rules, looks, separate, starts
 
@@ -29,7 +30,7 @@ LEARN = ("ambient_dyno_drive_basic_long", "ambient_dyno_exercise_all_bits", "amb
          "ambient_dyno_drive_radio_infotainment")
 TEST = ("ambient_dyno_drive_basic_short", "ambient_dyno_drive_benign_anomaly", "ambient_highway_street_driving_diagnostics")
 SHARE = 0.6
-INK, DARK, PART, NONE = "#111111", "#404040", "#f7a9ab", "#eaeaea"
+PART, NONE = "#a9b1f5", PALE  # caught in some of the recordings, and in none
 CHECKS = ("Timing", "Range", "Agreement")
 KINDS = {"correlated_signal": "Fake wheel speeds", "max_speedometer": "Fake top speed", "max_engine_coolant_temp": "Fake engine temperature",
          "reverse_light_on": "Reverse light on", "reverse_light_off": "Reverse light off", "fuzzing": "Random messages",
@@ -114,15 +115,15 @@ def chart(attacks: pd.DataFrame, path: Path, phone: bool = False) -> None:
         for x, check in enumerate(CHECKS):
             caught = own[check][np.isfinite(own[check])]
             full = len(caught) == len(own)
-            ax.barh(y, 0.94, 0.86, left=x - 0.47, color=DARK if full else PART if len(caught) else NONE)
+            ax.barh(y, 0.94, 0.86, left=x - 0.47, color=BLUE if full else PART if len(caught) else NONE)
             text = f"{len(caught)} of {len(own)}{between}{caught.median():.2f} s" if len(caught) else "Missed"
-            ax.text(x, y, text, ha="center", va="center", fontsize=10, color="white" if full else INK)
+            ax.text(x, y, text, ha="center", va="center", fontsize=10, color=WHITE if full else INK)
         y += 1
     for x, check in enumerate(CHECKS):
         ax.text(x, -0.35, check, ha="center", va="center", fontsize=11, fontweight="bold", color=INK)
     ax.set(xlim=(-1.6, len(CHECKS) - 0.5), ylim=(y - 0.4, -0.8))
     ax.axis("off")
-    fig.savefig(path, dpi=200, facecolor="white")
+    fig.savefig(path, dpi=200, facecolor=PAPER)
     plt.close(fig)
 
 
