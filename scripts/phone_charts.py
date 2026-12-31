@@ -3,9 +3,9 @@
 With --wide it redraws the wide charts instead, which is quicker than running every project after a
 change to their look (src/racelab/charts.py). Run it after any project's results change. The copies go to docs/assets/phone/, and
 build_site.py shows them on small screens. Charts that need more than the saved
-results are only drawn with --download, and the rest scroll sideways on a phone.
+results are only drawn with --download, and my own laps with --laps, which asks Garage 61 for them.
 
-Usage: python scripts/phone_charts.py [--download] [--wide]
+Usage: python scripts/phone_charts.py [--download] [--laps] [--wide]
 """
 
 import argparse
@@ -13,6 +13,7 @@ import importlib.util
 import re
 import sys
 import textwrap
+from functools import partial
 from pathlib import Path
 
 import matplotlib
@@ -126,6 +127,7 @@ def from_results(narrow: bool = True) -> None:
     run, read = project("09-what-makes-a-lap-fast/lap-time-simulation")
     table = read("sensitivity")
     run.plot_wing(table, run.ASSETS / "lap-time-simulation.png")
+    run.plot_trace(read("trace"), run.ASSETS / "lap-time-trace.png")
     if narrow:
         run.LABELS = {name: label.replace("downforce", "down-\nforce").replace(" ", "\n") for name, label in run.LABELS.items()}
     run.plot_sensitivity(table, run.ASSETS / "lap-time-sensitivity.png")
@@ -161,6 +163,7 @@ def from_results(narrow: bool = True) -> None:
     scores = read("scores")
     scores = scores[scores["Season"] == "Both"].set_index("Method")
     run.plot_scores(scores, scores["StopRate"].iloc[0])
+    run.plot_race(read("race-drawn"), narrow=narrow)
 
     run, read = project("18-my-own-driving/handling-balance")
     run.plot_corners(read("extra-steering", index_col=["Corner", "Session"]), run.ASSETS / "handling-balance.png")
@@ -197,9 +200,22 @@ def from_downloads(narrow: bool = True) -> None:
     run.plot_corner(circuit, offsets, car, run.ASSETS / "racing-line.png", narrow=narrow)
 
 
+def from_laps(narrow: bool = True) -> None:
+    """The charts of my own driving. The lap files stay off this repository, so these start from Garage 61."""
+    run, _ = project("18-my-own-driving/driving-style")
+    run.plot_causes = partial(run.plot_causes, narrow=narrow)
+    sys.argv = ["run.py", "--track", "Dino Ferrari Grand Prix", "--car", "911 Cup (992.2)", "--title", "Porsche 911 Cup at Imola", "--names",
+                "Tamburello,Villeneuve,Tosa,Piratella,Acque Minerali,Variante Alta,Rivazza 1,Rivazza 2"]
+    run.main()
+    run, _ = project("18-my-own-driving/handling-balance")
+    sys.argv = ["run.py"]
+    run.main()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--download", action="store_true", help="also draw the charts that need data downloaded")
+    parser.add_argument("--laps", action="store_true", help="also draw the charts of my own laps, from Garage 61")
     parser.add_argument("--wide", action="store_true", help="redraw the wide charts, not the narrow ones")
     asked = parser.parse_args()
     if not asked.wide:
@@ -207,3 +223,5 @@ if __name__ == "__main__":
     from_results(narrow=not asked.wide)
     if asked.download:
         from_downloads(narrow=not asked.wide)
+    if asked.laps:
+        from_laps(narrow=not asked.wide)

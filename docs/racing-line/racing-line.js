@@ -1,3 +1,4 @@
+import { drawIn } from '../assets/motion.js';
 import { CARS, LINES, between, biggestLosses, buildCircuit, lost, nearest, other, placeAt, timeAt } from './engine.js';
 
 const ZOOMS = [90, 140, 220, 340, 520]; // metres of track across the shorter side of the close-up
@@ -177,6 +178,7 @@ function drive(car) {
   $('borrowed').textContent = `Where the line for ${other(car) === 'F1' ? 'an F1 car' : 'a Supercar'} costs this ${CARS[car]} most`;
   drawMaps();
   drawSpeed();
+  drawIn($('speed'));
   drawTable();
   drawJumps('swaps', 'Borrowed');
   drawJumps('jumps', 'Smoothest');

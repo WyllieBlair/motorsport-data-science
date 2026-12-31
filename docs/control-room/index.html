@@ -66,16 +66,17 @@
 <div class="controls">
 <button type="button" id="skip" class="button">Run to next decision</button>
 <button type="button" id="stay" class="button plain">Stay out one lap</button>
-<span class="box"><span id="box-label">Box next lap</span>
+<span class="box"><span id="box-label">Or stop next lap and fit</span>
 <button type="button" class="button plain" data-tyre="SOFT"><i class="tyre SOFT"></i>Soft</button>
 <button type="button" class="button plain" data-tyre="MEDIUM"><i class="tyre MEDIUM"></i>Medium</button>
 <button type="button" class="button plain" data-tyre="HARD"><i class="tyre HARD"></i>Hard</button></span>
 </div>
 <svg id="strip" role="img" aria-labelledby="stripname"><title id="stripname">Gaps to the leader</title></svg>
+<p class="reading">Each dot is a car, in its tyre's colour. Yours is the large white one. The letters are how TV shortens drivers' names, so NOR is Norris.</p>
 </section>
 <section class="panel" id="options-panel">
 <h2>Your options</h2>
-<p>Each plan is raced to the flag 300 times. The bar is the likely range, the white mark is the average finish and the orange line is your place now.</p>
+<p>Each plan is raced to the flag 300 times. The bar is the likely range, the white mark is the average finish and the orange line is your place now. <span id="scale-note"></span></p>
 <div class="scroll" tabindex="0"><table>
 <thead><tr><th>Next lap</th><th>Rest of the race</th><th class="num">Average finish</th><th id="scale">Likely range</th><th class="num">Podium</th><th class="num">Points</th></tr></thead>
 <tbody id="options"></tbody>

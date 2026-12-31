@@ -1,9 +1,10 @@
-import { CLOSED, fullName, listRaces, loadRace, make, option } from '../assets/openf1.js';
+import { slide } from '../assets/motion.js';
+import { CLOSED, fullName, listRaces, loadRace, make, option, surname } from '../assets/openf1.js';
 import { UNDERCUT_RANGE, cautionChance, lapTraffic, pitLoss, recentPace, rejoin, snapshot, undercutChance }
   from './engine.js';
 
 const PLAY = 1100; // milliseconds a lap
-const STATUS = { GREEN: 'Green', SC: 'Safety car', VSC: 'Virtual safety car', RED: 'Red flag' };
+const STATUS = { GREEN: 'Green flag', SC: 'Safety car', VSC: 'Virtual safety car', RED: 'Red flag' };
 
 const $ = id => document.getElementById(id);
 const title = t => t ? t[0] + t.slice(1).toLowerCase() : 'Unknown';
@@ -12,6 +13,7 @@ const percent = p => p < 0.05 ? 'Under 5%' : p > 0.95 ? 'Over 95%' : `${Math.rou
 const place = n => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 const lapTime = t => Number.isFinite(t) ? `${Math.floor(t / 60)}:${(t % 60).toFixed(3).padStart(6, '0')}` : '–';
 
+const called = name => surname(race.cars.find(c => c.name === name)) || name; // the engine knows drivers by three letters
 let model, race, circuit, chosen, timer, wanted = 0;
 
 function call(heading, value, detail) {
@@ -25,14 +27,14 @@ function undercutCalls(view, me) {
   if (view.status !== 'GREEN') return [call('Undercut', 'Wait', 'Undercut chances only apply under green flags.')];
   for (const [rival, gap, heading, detail] of [
     [ahead, me.interval, 'Chance to undercut', 'if they stop within five laps too'],
-    [behind, behind?.interval, 'Risk of being undercut by', `if ${me.name} stops within five laps too`]]) {
+    [behind, behind?.interval, 'Risk of being undercut by', `if ${called(me.name)} stops within five laps too`]]) {
     if (!rival) continue;
     const [first, second] = rival === ahead ? [me, rival] : [rival, me];
     const chance = undercutChance(gap, model, first.penalty - second.penalty);
-    const owed = [first, second].filter(r => r.penalty).map(r => ` ${r.name} has a ${r.penalty} s penalty to serve.`).join('');
+    const owed = [first, second].filter(r => r.penalty).map(r => ` ${called(r.name)} has a ${r.penalty} s penalty to serve.`).join('');
     calls.push(chance === null
-      ? call(`${heading} ${rival.name}`, 'Too far apart', `The gap is ${Number.isFinite(gap) ? secs(gap) : 'over a lap'}. The model covers ${UNDERCUT_RANGE} s or less.`)
-      : call(`${heading} ${rival.name}`, percent(chance), `Gap ${secs(gap)}, ${detail}.${owed}`));
+      ? call(`${heading} ${called(rival.name)}`, 'Too far apart', `The gap is ${Number.isFinite(gap) ? secs(gap) : 'over a lap'}. The model covers ${UNDERCUT_RANGE} s or less.`)
+      : call(`${heading} ${called(rival.name)}`, percent(chance), `Gap ${secs(gap)}, ${detail}.${owed}`));
   }
   return calls;
 }
@@ -41,11 +43,11 @@ function drawCalls(view, me, loss, after) {
   const calls = [];
   const own = loss.own;
   if (after) {
-    const beside = (car, side) => car && (car.by < 0.05 ? `level with ${car.name}` : `${secs(car.by)} ${side} ${car.name}`);
+    const beside = (car, side) => car && (car.by < 0.05 ? `level with ${called(car.name)}` : `${secs(car.by)} ${side} ${called(car.name)}`);
     const traffic = view.status === 'GREEN' && lapTraffic(view, me.name, after.gap, race.usual);
     const places = [beside(after.ahead, 'behind'), beside(after.behind, 'ahead of')].filter(Boolean).join(', ');
     calls.push(call('Comes out of the pits', place(after.position), `${after.best === after.worst ? '' : `Likely ${place(after.best)} to ${place(after.worst)}, as others may stop too. `}As they stand: ${places}.${
-      traffic ? ` ${traffic.name}, on another lap, would be ${secs(traffic.by)} in front on the road. That has usually cost about ${secs(model.traffic_cost)} more.` : ''}`));
+      traffic ? ` ${called(traffic.name)}, on another lap, would be ${secs(traffic.by)} in front on the road. That has usually cost about ${secs(model.traffic_cost)} more.` : ''}`));
   }
   if (view.lap < race.total) calls.push(call('Cost of a stop', secs(loss.value), `${own
     ? 'Measured from stops already made in this race.' : 'From earlier races, until this one has three stops.'}${
@@ -65,7 +67,7 @@ function drawCalls(view, me, loss, after) {
   const theirs = ahead && recentPace(race, ahead.name, view.lap);
   if (Number.isFinite(pace) && Number.isFinite(theirs)) {
     const gain = theirs - pace;
-    calls.push(call(`Pace against ${ahead.name}`, `${secs(Math.abs(gain), 2)} ${gain >= 0 ? 'quicker' : 'slower'}`,
+    calls.push(call(`Pace against ${called(ahead.name)}`, `${secs(Math.abs(gain), 2)} ${gain >= 0 ? 'quicker' : 'slower'}`,
       'Average of the last three clean laps.'));
   }
   const left = Math.min(5, race.total - view.lap);
@@ -95,11 +97,11 @@ function drawStrip(view, me, after) {
   }
   const taken = [-99, -99, -99]; // right-hand end of the last label on each row
   for (const r of cars) {
-    const mine = r === me, group = add('g', { class: 'car' }), cx = x(r.behind);
+    const mine = r === me, group = add('g', { class: 'car', 'data-key': r.name }), cx = x(r.behind);
     const dot = add('circle', { cx, cy: 84, r: mine ? 9 : 6, fill: mine ? 'var(--ink)' : 'var(--rule)', stroke: mine ? 'var(--ink)' : 'var(--bg)', 'stroke-width': 2 });
     group.append(dot);
     const tip = document.createElementNS(NS, 'title');
-    tip.textContent = `${r.name}, P${r.position}, ${r.behind ? `${secs(r.behind)} behind the leader` : 'leading'}`;
+    tip.textContent = `${fullName(r.car)}, P${r.position}, ${r.behind ? `${secs(r.behind)} behind the leader` : 'leading'}`;
     group.append(tip);
     const row = taken.findIndex(end => cx - 17 > end + 4);
     if (row >= 0 || mine) {
@@ -129,7 +131,8 @@ const quickestLap = (car, upTo) => Math.min(...car.time.slice(2, upTo + 1).filte
 function drawOrder(view, me) {
   const record = Math.min(...view.rows.map(r => quickestLap(r.car, r.done)));
   $('order').replaceChildren(...view.rows.map(r => {
-    const row = make('tr', r === me ? 'chosen' : ''), name = make('td'), button = make('button', '', r.name);
+    const row = make('tr', r === me ? 'chosen' : ''), name = make('td'), button = make('button', '', called(r.name));
+    row.dataset.key = r.name;
     button.type = 'button';
     button.title = r.car.full ?? r.name;
     button.setAttribute('aria-pressed', r === me);
@@ -166,8 +169,8 @@ function draw() {
       : view.status === 'RED' ? `The race is stopped. ${who} is ${place(me.position)}.`
         : stopping ? `${who} is ${place(me.position)} and stopping now. Move on a lap or two to see the result.`
         : `${who} is ${place(me.position)}${me.down ? `, ${me.down === 1 ? 'a lap' : `${me.down} laps`} down` : ''}. A pit stop on the next lap would ${after.position === me.position ? 'keep them' : 'drop them to'} ${place(after.position)}.`;
-  drawOrder(view, me);
-  drawStrip(view, me, after);
+  slide($('order'), () => drawOrder(view, me));
+  slide($('strip'), () => drawStrip(view, me, after));
   if (me) drawCalls(view, me, loss, after);
   else $('calls').replaceChildren(call(chosen, 'Out', 'Pick another driver from the order.'));
   history.replaceState(null, '', `#${$('race').value}-${chosen}-${lap}`);

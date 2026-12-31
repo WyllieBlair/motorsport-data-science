@@ -100,7 +100,7 @@ Safety cars are the weak spot. Teams tend to stop together or not at all, and th
 
 Passing on track is hard, so teams try to pass in the pits. A car on fresh tyres can gain enough while its rival stays out to be in front once both have stopped. This is an undercut.
 
-![Seconds gained by stopping first, against the laps the rival waited](../../docs/assets/undercut-gain.png)
+![Seconds gained by stopping first, against the laps the rival waited](../../docs/assets/undercut-gain.png "Each dot is one pair of pit stops. Higher means that stopping first gained more.")
 
 The chance that the car behind comes out ahead, from 2023 and 2024 races:
 
@@ -115,7 +115,7 @@ The first column is what a team can know when it decides. Just over half of riva
 
 On 2025 and 2026 races the model had not seen, its error in the seconds gained was 2.33, against 2.87 for one average per circuit. For whether an undercut worked, its Brier score was 0.179 once the rival's answer was known and 0.201 before, against 0.248 for always giving the past success rate. Lower is better.
 
-![How often undercuts worked, against the model's chance, by gap](../../docs/assets/undercut-success.png)
+![How often undercuts worked, against the model's chance, by gap](../../docs/assets/undercut-success.png "Where the two bars match, the model's chance was right.")
 
 [Full notes and code](undercut).
 
@@ -147,7 +147,7 @@ Long runs in practice did not help, and got no weight in the best mix in any of 
 
 In endurance racing the big question is what to do when the field slows behind the safety car. A stop then costs less, but going too early wastes a stop and waiting too long wastes the caution.
 
-![Seconds saved over 24 hours, by how much fuel is used before a caution stop](../../docs/assets/endurance-strategy.png)
+![Seconds saved over 24 hours, by how much fuel is used before a caution stop](../../docs/assets/endurance-strategy.png "Taller is better. Blue marks the best rule: stop under caution once 30% of the tank is used.")
 
 I modelled a top-class car at the Rolex 24 at Daytona and used dynamic programming to find the best possible policy. Then I looked for a rule a person could use:
 

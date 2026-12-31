@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from racelab.charts import BLUE, DARK, GRID, INK, PALE, PAPER, shades
+from racelab.charts import BLUE, DARK, GRID, INK, PALE, PAPER, shades, surname
 from racelab.stops import (AHEAD, GROUPS, INPUTS, Model, add_age_share, caught, log_loss, methods, network,
                            season_rows, trees, usual_stints)
 
@@ -106,9 +106,8 @@ def save(fig, name: str) -> None:
     plt.close(fig)
 
 
-def plot_race(table: pd.DataFrame, race: str) -> None:
+def plot_race(rows: pd.DataFrame, narrow: bool = False) -> None:
     """The chance for every car on every lap of one race, with the real stops marked."""
-    rows = table[table["Race"] == race]
     order = rows.groupby("Driver").agg(Laps=("Lap", "max"), Place=("Position", "last"))
     order = order.sort_values(["Laps", "Place"], ascending=[False, True]).index
     laps = np.arange(1, rows["Lap"].max() + 1)
@@ -117,17 +116,19 @@ def plot_race(table: pd.DataFrame, race: str) -> None:
     ax.set_facecolor(PAPER)
     colours = shades(PALE, DARK, INK)
     image = ax.pcolormesh(np.append(laps, laps[-1] + 1) - 0.5, np.arange(len(order) + 1) - 0.5, 100 * grid,
-                          cmap=colours, vmin=0, vmax=60, edgecolor=PAPER, lw=0.4)
+                          cmap=colours, vmin=0, vmax=60, edgecolor=PAPER, lw=0.1 if narrow else 0.4)
     stops = rows[rows["NextLap"]]
     ax.scatter(stops["Lap"] + 1, [order.get_loc(d) for d in stops["Driver"]], color=BLUE, edgecolor=INK,
-               lw=0.8, s=46, zorder=3, label="Real pit stop")
-    ax.set_yticks(range(len(order)), order)
+               lw=0.8, s=46, zorder=3, label="A real pit stop")
+    ax.set_yticks(range(len(order)), [surname(d) for d in order])
     ax.invert_yaxis()
-    ax.set_xlabel("Lap", color=INK)
+    ax.set_xlabel("Lap of the race", color=INK)
+    missing = [n for n in laps if grid[n].notna().sum() < 3]
+    ax.text(np.mean(missing), (len(order) - 1) / 2, "Race stopped", rotation=90, fontsize=9 if narrow else 10, ha="center", va="center", color=INK)
     ax.spines[:].set_visible(False)
     ax.tick_params(length=0, colors=INK)
-    bar = fig.colorbar(image, ax=ax, shrink=0.6, extend="max", ticks=[0, 20, 40, 60], format="%d%%")
-    bar.set_label(f"Predicted chance of stopping within {AHEAD} laps", color=INK)
+    bar = fig.colorbar(image, ax=ax, extend="max", **({"orientation": "horizontal", "aspect": 30} if narrow else {"shrink": 0.6}), ticks=[0, 20, 40, 60], format="%d%%")
+    bar.set_label(f"The model's chance of a stop within {AHEAD} laps", color=INK)
     bar.outline.set_visible(False)
     bar.ax.tick_params(length=0, colors=INK)
     fig.legend(loc="outside upper left", frameon=False, labelcolor=INK)
@@ -201,7 +202,9 @@ def main() -> None:
     trust.round(4).to_csv(results / "calibration.csv")
     by_race.rename("LogLossSaved").round(4).to_csv(results / "races.csv")
     groups.round(4).to_csv(results / "inputs.csv")
-    plot_race(tested, typical)
+    drawn = tested.loc[tested["Race"] == typical, ["Driver", "Lap", "Position", "NextLap", BEST]]
+    drawn.round(4).to_csv(results / "race-drawn.csv", index=False)
+    plot_race(drawn)
     plot_scores(scores.loc["Both"], tested["Stop"].mean())
 
 

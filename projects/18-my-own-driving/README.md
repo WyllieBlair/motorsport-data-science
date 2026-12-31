@@ -4,7 +4,7 @@ Acque Minerali costs me 0.15 seconds a lap, more than any other corner at Imola.
 
 **In short:** I split 30 of my own laps of Imola into eight corners. The fifth, Acque Minerali, cost the most: 0.15 seconds on average, because I rush into it. On my quickest laps I came off the throttle later there, touched the brake more lightly the first time and got back to full throttle sooner. The car has a pattern too: under braking its rear tyres slipped more than its front ones in 24 of 24 corner entries.
 
-![Seconds lost or gained in each corner of Imola, split by cause](../../docs/assets/driving-style-causes.png)
+![Seconds lost or gained in each corner of Imola, split by cause](../../docs/assets/driving-style-causes.png "Blue is time lost and dark is time gained. The stronger the colour, the more it mattered.")
 
 These are my own laps in a Porsche 911 Cup, in the iRacing simulator. Each is compared only with the quickest lap of its own session.
 
@@ -31,7 +31,7 @@ Acque Minerali costs me most, partly because I am late to full throttle. It is a
 
 I used my three quickest sessions with at least five good laps, 30 laps in all. The 27 others are compared with the three quickest.
 
-![Average time lost in each corner, for each of the three sessions](../../docs/assets/driving-style.png)
+![Average time lost in each corner, for each of the three sessions](../../docs/assets/driving-style.png "The bars show which corners cost the most. The marks are single sessions, so marks close together mean a steady habit.")
 
 **What went wrong at Acque Minerali.** The corner is braked for twice. In every session, the quickest lap started the first touch later and pressed more lightly:
 
@@ -43,7 +43,7 @@ I used my three quickest sessions with at least five good laps, 30 laps in all. 
 
 The quickest laps were 1 to 2 km/h slower in the middle of the corner, but got the car pointed at the exit sooner.
 
-![Speed, pedals, steering, time lost and line through Acque Minerali](../../docs/assets/driving-style-corner.png)
+![Speed, brake, throttle and time lost through Acque Minerali](../../docs/assets/driving-style-corner.png "Blue is the lap to copy. Where the dark line leaves it, my other laps did something different.")
 
 ABS explains little of it. The quickest laps used it for 6.1 seconds a lap, against 6.0 for the others. It cost 3% to 6% of the car's slowing only above 70% of the pedal. The length of the line explains even less, and cost 0.02 seconds at most in any corner.
 
@@ -65,7 +65,7 @@ The brackets are 99% intervals. They are wide on purpose, because 80 pairs of ha
 
 Both, depending on what my feet are doing. I measured it as extra steering: how much more or less the wheel is turned than the bend should need. Below zero means the rear is slipping more.
 
-![Extra steering in each corner of Imola, on the brakes, off the pedals and feeding in the throttle](../../docs/assets/handling-balance.png)
+![Extra steering in each corner of Imola, on the brakes, off the pedals and feeding in the throttle](../../docs/assets/handling-balance.png "Bars to the left mean the rear is slipping more. Bars to the right mean the front is.")
 
 Average degrees at the steering wheel, from 29 laps of the same three sessions:
 
@@ -82,7 +82,7 @@ Average degrees at the steering wheel, from 29 laps of the same three sessions:
 
 Textbook car dynamics fits well, though this data cannot prove the cause. On the brakes, weight moves onto the front tyres, so the nose turns in easily. On the throttle it moves back and the front goes light. But the rear tyres also drive the car, and in a slow corner such as Tosa the engine can use up their grip.
 
-![Steering, pedals and forces through Piratella on the quickest lap](../../docs/assets/handling-balance-corner.png)
+![Steering, pedals and forces through Piratella on the quickest lap](../../docs/assets/handling-balance-corner.png "Blue areas are where the rear was slipping more. Grey areas are where the front was.")
 
 This is Piratella on my quickest lap. The dashed line is the steering this bend would need at a gentle speed. On the brakes I needed about half of that. Once the throttle went on, I needed about twice as much.
 
@@ -90,9 +90,9 @@ This is Piratella on my quickest lap. The dashed line is the steering this bend 
 
 ## How much of the grip do I use?
 
-Tyres have one budget to share between slowing and turning. Each dot is one moment, so a perfect driver would trace the edge of a rounded shape.
+Tyres have one budget to share between slowing and turning. Each dot is one moment, so a perfect driver would trace the edge of a rounded shape. The circles are forces equal to the car's own weight and twice that.
 
-![Sideways and lengthways force at every moment of 29 laps](../../docs/assets/handling-balance-grip.png)
+![Sideways and lengthways force at every moment of 29 laps](../../docs/assets/handling-balance-grip.png "The further a dot is from the middle, the harder the tyres are working. Its direction shows what they are doing.")
 
 | Between 100 and 180 km/h | Grip regularly reached |
 |---|---|

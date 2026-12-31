@@ -11,7 +11,7 @@ main select,main input{font:500 var(--t2) var(--font);height:40px;padding:0 12px
 .oc-status{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 36px;margin:0 -16px;padding:10px 16px;background:var(--surface)}
 .oc-status p{margin:0}
 .oc-status span{display:block;font-size:var(--t2);color:var(--muted)}
-.oc-status b{font:500 var(--t4)/1.2 var(--mono)}
+.oc-status b{font:500 var(--t4)/1.2 var(--font)}
 .oc-moves{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
 .oc-moves .button{margin:0;padding:10px 16px}
 #news{min-height:1.6em;margin:12px 0;font-weight:500;max-width:none}
@@ -49,7 +49,7 @@ main select,main input{font:500 var(--t2) var(--font);height:40px;padding:0 12px
 .oc-lines{list-style:none;margin:8px 0;padding:0;max-height:420px;overflow:auto;background:var(--surface)}
 .oc-lines li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:5px 12px;font-size:var(--t2);line-height:1.45;overflow-wrap:anywhere}
 .oc-lines li:first-child{border:0}
-.oc-lines time{font-family:var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.oc-lines time{color:var(--muted);font-variant-numeric:tabular-nums}
 .oc-link{min-height:0;padding:2px 0;border:0;background:none;color:var(--action);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left;overflow-wrap:anywhere}
 .oc-verdict{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
 .oc-verdict .button{margin:0}
@@ -80,7 +80,7 @@ main select,main input{font:500 var(--t2) var(--font);height:40px;padding:0 12px
 .oc-key .waiting{background:var(--cmp)}.oc-key .cased{background:var(--loss)}.oc-key .off{background:none;border:2px dashed var(--ink)}
 .oc-numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:24px 0}
 .oc-numbers p{margin:0;padding-top:12px;font-size:var(--t2);line-height:1.4}
-.oc-numbers b{display:block;font:500 var(--t5)/1.3 var(--mono)}
+.oc-numbers b{display:block;font:500 var(--t5)/1.3 var(--font)}
 #d-ladder td{white-space:nowrap}
 #d-ladder .hit{background:var(--raised);font-weight:500;padding-left:12px}
 #d-ladder .safe{color:var(--muted);padding-left:12px}

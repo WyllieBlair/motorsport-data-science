@@ -68,7 +68,7 @@ def circuit(listed: list[dict]) -> str:
             "lap": [[round(x - left, 1), round(top - y, 1)] for x, y, *_ in track["lap"]]}
     return f"""<div class="at-corner">{"".join(readings)}</div>
 <figure class="lap"><svg viewBox="0 0 {wide:.0f} {tall:.0f}" aria-hidden="true">
-<path class="track" fill-rule="evenodd" d="{band}"/>{"".join(legs)}
+<path class="track" pathLength="1" fill-rule="evenodd" d="{band}"/>{"".join(legs)}
 {"".join(marks)}<path id="car" d="M-19 -9H19V9H-19Z" transform="translate({data["lap"][0][0]} {data["lap"][0][1]})"/></svg>
 <figcaption>{escape(track["driver"])}, {escape(track["session"])} <button type="button" id="drive" hidden>Pause</button></figcaption>
 <script type="application/json" id="lap-data">{json.dumps(data, separators=(",", ":"), ensure_ascii=False)}</script></figure>"""

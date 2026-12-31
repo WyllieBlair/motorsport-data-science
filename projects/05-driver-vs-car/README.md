@@ -4,7 +4,7 @@
 
 **Answer:** mostly the car. Since 2006, about 84% of the differences in race pace come from the car, 6% from the driver and 10% from neither. Finishing places are less predictable: 60% car, 9% driver and 31% from neither, such as strategy, incidents and luck.
 
-![Estimated pace of the 2026 drivers in equal cars](../../docs/assets/driver-vs-car.png)
+![Estimated pace of the 2026 drivers in equal cars](../../docs/assets/driver-vs-car.png "Further left is quicker. Where two bars overlap, the drivers may be equally quick.")
 
 [Put any driver in any car](../../docs/driver-swap/index.html).
 

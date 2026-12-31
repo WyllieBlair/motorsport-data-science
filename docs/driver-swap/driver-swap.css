@@ -16,12 +16,12 @@
 #order td{padding:0;border:0}
 #order td:nth-child(1),#order td:nth-child(2){font-size:var(--t1);color:var(--muted)}
 #order td:nth-child(3){grid-area:2/2;color:var(--muted)}
-#order td:nth-child(4){grid-area:3/3;text-align:right}
+#order td:nth-child(4){grid-area:3/2;text-align:left}
 #order td:nth-child(4)::before{content:"Average "}
-#order td:nth-child(5){grid-area:3/2}
-#order td:nth-child(5)::before{content:"Likely "}
-#order td:nth-child(5) .span{display:none}
-#order td:nth-child(6){grid-area:2/3;text-align:right}
+#order td:nth-child(5){grid-area:4/2/5/4;gap:12px;margin-top:4px}
+#order td:nth-child(5) span:first-child{width:auto;white-space:nowrap}
+#order td:nth-child(5) span:first-child::before{content:"Likely "}
+#order td:nth-child(6){grid-area:3/3;text-align:right}
 #order td:nth-child(6)::before{content:"Quickest "}
 #order td:nth-child(7){grid-area:1/3;text-align:right;font-weight:500}
 }

@@ -27,7 +27,7 @@ About one shift in six has no break-in at all, because in the real job you don't
 
 A stand-in analyst worked 500 new shifts, 100 for each kind of break-in. It judges every alert it opens correctly and always responds the same way, so the only difference is which alert it opens first.
 
-![Share of shifts in which the attacker took data, for each order of working](../../docs/assets/operations-centre-orders.png)
+![Share of shifts in which the attacker took data, for each order of working](../../docs/assets/operations-centre-orders.png "Shorter is better. It means the attacker took data in fewer shifts.")
 
 | Shift | Order | Time to find it | Data taken |
 |---|---|---|---|
@@ -50,7 +50,7 @@ Zero in 500 doesn't mean never. With that many shifts, the true rate could still
 
 This is the question that matters, because real attackers don't repeat the training data. I trained the model again five times, each time leaving out one kind of break-in, then tested it on that kind.
 
-![Average precision on each kind of break-in when it was left out of training, before and after fixing the directions](../../docs/assets/operations-centre-unseen.png)
+![Average precision on each kind of break-in when it was left out of training, before and after fixing the directions](../../docs/assets/operations-centre-unseen.png "Further right is better. The line between two marks is how much the fix changed.")
 
 Average precision scores the order of a list, where 1 puts every real alert at the top. Sorting by severity alone averages 0.22. The final model averages 0.94 on the four kinds it learned from, and 0.83 on kinds left out. In the stand-in's 500 busy shifts, always using a model that had never seen that kind of break-in, data was taken once.
 
@@ -60,7 +60,7 @@ The model on the page has never learned from the poisoned update, so that shift 
 
 The model partly works on real tools' alerts, and a one-line rule does better. I tested the model from this page, with nothing changed, on the [AIT Alert Data Set](https://zenodo.org/records/8263181): 2.66 million alerts from Wazuh, Suricata and AMiner, three detection tools that companies use. They watched eight small test networks for four to six days each. The tools are real. The networks were built for research, and scripts played both the staff and the attacker.
 
-![Average precision on the day of the break-in at each of the eight networks, for three orders of working](../../docs/assets/operations-centre-real.png)
+![Average precision on the day of the break-in at each of the eight networks, for three orders of working](../../docs/assets/operations-centre-real.png "Further right is better. Each row is one network, with three ways of choosing what to read first.")
 
 | Order on the day of the break-in | Average precision | Time to find it | Found before the attacker had control |
 |---|---|---|---|

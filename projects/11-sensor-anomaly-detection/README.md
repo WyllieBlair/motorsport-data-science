@@ -4,7 +4,7 @@ A speed sensor starts to read 5% low. Simple limits almost never notice.
 
 **In short:** A car's speed sensor can be checked against its engine. Added to simple limits, that typically caught a stuck sensor in 3 seconds, a 5% error in 18 and a slow drift in 31, in a season it had never seen. Simple limits alone missed almost all of the last two. The cost was one false alarm per car in about every five races, twice the target.
 
-![Share of faults caught within a minute](../../docs/assets/sensor-anomaly.png)
+![Share of faults caught within a minute](../../docs/assets/sensor-anomaly.png "Longer bars are better. A missing bar is a fault that the method never noticed.")
 
 [Break a sensor yourself](../../docs/sensor-check/index.html).
 
@@ -61,7 +61,7 @@ Not every false alarm is a mistake. On lap 64 in Austria in 2024 the alarm went 
 
 The check above knows that two sensors disagree, but not which one is wrong. That needs a third opinion, so I added one: how far the car's position moves.
 
-![Share of faults put down to the right sensor within a minute](../../docs/assets/which-sensor.png)
+![Share of faults put down to the right sensor within a minute](../../docs/assets/which-sensor.png "Longer bars are better. They count the times the right sensor was blamed.")
 
 On ten 2025 races the project had never used, the new method named a sensor in 2,673 of 3,192 added faults, and 99% of those names were right. It covers the speed sensor, the engine speed and the position. It is not better at everything: small errors and random spikes are still hard, and at its planned setting it raised more false alarms than the earlier check.
 

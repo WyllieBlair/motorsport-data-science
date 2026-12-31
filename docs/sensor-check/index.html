@@ -41,7 +41,7 @@
 <!-- help -->
 <p class="why"><strong>Why it matters:</strong> A wrong reading can mislead a team without anyone noticing, and too many false alarms teach people to ignore the real ones.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Choose how the speed sensor should go wrong, and when.</li><li>Press "Inject fault".</li><li>See how long the fault stays hidden before the alarm sounds.</li></ol>
+<ol class="how" aria-label="How to use it"><li>Choose how the speed sensor should go wrong, and when.</li><li>Press "Break the sensor".</li><li>See how long the fault stays hidden before the alarm sounds.</li></ol>
 <p class="behind"><a href="../projects/sensor-anomaly-detection/">Method and test results</a></p>
 <dl class="words"><div><dt>Telemetry</dt><dd>Measurements sent from the car, such as speed, gear and throttle.</dd></div><div><dt>False alarm</dt><dd>A warning when nothing is wrong.</dd></div></dl></details>
 <!-- /help -->
@@ -53,11 +53,12 @@
 <fieldset id="faults"><legend>Fault</legend></fieldset>
 <form id="dials"><label for="size" id="size-label"><span id="size-text"></span><input type="range" id="size"></label>
 <label for="when"><span id="when-text"></span><input type="range" id="when" min="0" max="1000" value="350"></label></form>
-<div class="controls"><button type="button" id="break" class="button">Inject fault</button> <button type="button" id="many" class="button plain">Run 40 random trials</button></div>
+<div class="controls"><button type="button" id="break" class="button">Break the sensor</button> <button type="button" id="many" class="button plain">Run 40 random trials</button></div>
 <h2 id="headline" aria-live="polite"></h2>
 <p id="why"></p>
 <svg id="trace" role="img" aria-labelledby="tracename"><title id="tracename">Speed from the sensor and from the engine</title></svg>
 <p class="key"><span><i class="second"></i>Speed sensor</span> <span><i class="hard"></i>Speed worked out from the engine</span> <span><i class="before"></i>Sensor breaks</span></p>
+<p class="reading">The lines should lie on top of each other. The gaps are slow corners, where the engine can't be used to check the speed.</p>
 <p id="tally" hidden></p>
 </section></div>
 <section class="panel"><h2>How far to trust it</h2>

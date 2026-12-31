@@ -4,7 +4,7 @@ In 30 of 74 dry races, the winner did not have the best pace.
 
 **In short:** With tyres, fuel and traffic taken out, the winner had the quickest pace in only 44 of 74 dry races from 2023 to 2026, and in the other 30 somebody else did. Tyres lose about 0.05 to 0.06 seconds with every lap they age, and the circuit matters far more than the compound.
 
-![The winner's pace against the quickest other driver in 74 races from 2023 to 2026](../../docs/assets/race-pace.png)
+![The winner's pace against the quickest other driver in 74 races from 2023 to 2026](../../docs/assets/race-pace.png "Each mark is one race. Left of the line, the winner was the quickest driver. Right of it, somebody else was.")
 
 [Fit a real race by hand](../../docs/tyre-fit/index.html).
 
@@ -24,7 +24,7 @@ The gap between two drivers should be similar in both halves of a race. After th
 
 ## How fast do tyres wear?
 
-![Seconds lost per lap of tyre age at each circuit](../../docs/assets/tyre-degradation.png)
+![Seconds lost per lap of tyre age at each circuit](../../docs/assets/tyre-degradation.png "Further right means tyres that wear faster. The rings are single races and the large dot is all of them together.")
 
 Cars get faster as fuel burns off and slower as tyres wear, and both happen every lap. Within one stint the two cannot be told apart. Drivers stop on different laps, though, so tyres of different ages run on the same lap. The model uses that overlap.
 
@@ -46,7 +46,7 @@ The model predicts drivers it has not seen, but only a little better than one tr
 
 **The last laps of a stint.** Lap times do fall away from the trend, by 0.24 seconds on the last lap before the in lap. But stints that ran on, usually to the flag, show nearly the same: 0.20 seconds. So this is probably not a cliff that forces teams to stop.
 
-![Seconds slower than the trend over the last five laps of a stint](../../docs/assets/tyre-late-drop.png)
+![Seconds slower than the trend over the last five laps of a stint](../../docs/assets/tyre-late-drop.png "Read it from left to right as the stint runs out. Higher means slower than the tyre's usual trend.")
 
 [Full notes and code](tyre-wear).
 
@@ -54,7 +54,7 @@ The model predicts drivers it has not seen, but only a little better than one tr
 
 A tyre wears where it slides, and it slides more the closer it is to its limit. So a lap with long, fast corners should cost more rubber. My work on [what makes a lap fast](../09-what-makes-a-lap-fast/README.md#what-holds-the-car-back) gives the forces on a real pole lap, and from them a score for how hard each circuit works the tyres.
 
-![Measured tyre wear against the work done by the tyres on one lap, at 11 circuits](../../docs/assets/tyre-work.png)
+![Measured tyre wear against the work done by the tyres on one lap, at 11 circuits](../../docs/assets/tyre-work.png "Each dot is a circuit. Further right, the tyres work harder. Higher up, they wear faster.")
 
 Circuits that work the tyres harder do tend to wear them faster, with a rank correlation of 0.65. Predicting each circuit from the other ten, tyre work missed by 0.018 seconds a lap on average, against 0.027 for using their average.
 
@@ -86,11 +86,11 @@ The five winners who were clearly not the quickest:
 | 2026 Madring | ANT | NOR | 0.39 s |
 | 2026 Las Vegas | VER | PIA | 0.37 s |
 
-![The winner's pace against the quickest other driver in each measured race of 2026](../../docs/assets/race-pace-latest.png)
+![The winner's pace against the quickest other driver in each measured race of 2026](../../docs/assets/race-pace-latest.png "The names on the right are the winner and the quickest other driver. A bar that crosses zero is too close to call.")
 
 The driver with the best average pace was Verstappen in 2023, Norris in 2024 and 2025, and Antonelli in 2026.
 
-![The ten quickest drivers of each season by average gap to the quickest driver](../../docs/assets/race-pace-season.png)
+![The ten quickest drivers of each season by average gap to the quickest driver](../../docs/assets/race-pace-season.png "A shorter bar is better. It means the driver was usually closer to the quickest.")
 
 **Checking the adjustment.** The average change in a driver's gap between the two halves of a race, with the adjustment learned from the other drivers only:
 

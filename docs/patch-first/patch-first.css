@@ -14,6 +14,9 @@ p.panel{max-width:none}
 #holes b{font-size:var(--t2);line-height:1.3;overflow-wrap:anywhere}
 #holes label>p{grid-column:2;margin:4px 0 0;font-size:var(--t2);line-height:1.5;overflow-wrap:anywhere}
 #holes .facts{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:500}
+#holes details{grid-column:2;font-size:var(--t1);color:var(--muted)}
+#holes details p{margin:4px 0 0;overflow-wrap:anywhere}
+#holes summary{padding-block:6px}
 #holes .outcome{padding-top:10px}
 #holes .outcome strong{display:block}
 #holes .hit{border-color:var(--loss);box-shadow:inset 3px 0 0 var(--loss)}
