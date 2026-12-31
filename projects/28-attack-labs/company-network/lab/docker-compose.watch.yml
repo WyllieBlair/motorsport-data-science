@@ -1,0 +1,56 @@
+# Adds eyes to the lab: a log server, a network watcher beside each host, and
+# staff doing an ordinary day's work. Use it on top of docker-compose.yml, as
+# run_watched.sh does. Everything stays on the same two internal networks.
+
+x-eyes: &eyes
+  LOG_HOST: logs
+x-staff: &staff
+  image: apex-lab/staff
+  build:
+    context: .
+    dockerfile: staff/Dockerfile
+  environment:
+    MODE: ${MODE:-vuln}
+  profiles: [staff]
+x-netwatch: &netwatch
+  image: apex-lab/logs
+  restart: on-failure
+
+services:
+  portal:
+    image: apex-lab/portal
+    environment: {<<: *eyes, HOST_NAME: portal}
+    cap_add: [SYS_PTRACE]   # lets the watcher record the programs people run
+    depends_on: [logs]
+  intranet:
+    image: apex-lab/intranet
+    environment: {<<: *eyes, HOST_NAME: intranet}
+    cap_add: [SYS_PTRACE]
+    depends_on: [logs]
+  attacker:
+    image: apex-lab/attacker
+    volumes: ["${OUT:-./_out}:/out"]
+
+  logs:
+    image: apex-lab/logs
+    build:
+      context: .
+      dockerfile: logs/Dockerfile
+    command: [server.py]
+    networks: [corp]
+    volumes: ["${OUT:-./_out}:/out"]
+  netwatch-portal:
+    <<: *netwatch
+    command: [netwatch.py]
+    environment: {<<: *eyes, HOST_NAME: portal}
+    network_mode: service:portal
+  netwatch-intranet:
+    <<: *netwatch
+    command: [netwatch.py]
+    environment: {<<: *eyes, HOST_NAME: intranet}
+    network_mode: service:intranet
+
+  home: {<<: *staff, command: [home, "${DAY:-1}"], networks: [edge]}
+  roaming: {<<: *staff, command: [roaming, "${DAY:-1}"], networks: [edge]}
+  monitor: {<<: *staff, command: [monitor, "${DAY:-1}"], networks: [edge]}
+  office: {<<: *staff, command: [office, "${DAY:-1}"], networks: [corp]}

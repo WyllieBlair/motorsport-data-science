@@ -23,8 +23,8 @@ REPO = "https://github.com/WyllieBlair/motorsport-data-science"
 SITE_URL = "https://wyllieblair.github.io/motorsport-data-science/"
 STATUSES = ["First results", "In progress", "Planned"]
 WORK_STAGES = ["Idea", "Planned", "Building", "Testing", "Finished"]  # for the Working on sections
-ALWAYS_OPEN = {"Why it matters", "Results", "Method", "How it works", "Limits"}  # sections of a project page
-LAST = {"How I built it", "Problems I ran into", "Next steps", "Reproduce it"}
+ALWAYS_OPEN = {"The answer", "Why it matters", "Results", "Method", "How it works", "Limits", "Sources"}  # sections of a project page
+LAST = {"How I built it", "Problems I ran into", "Next steps", "Sources", "Reproduce it"}
 ACTIVE_TAGS = {"script", "style", "iframe", "object", "embed", "form", "base", "meta", "link", "svg", "math"}
 REQUIRED = {"title", "order", "question", "status"}
 SIDES = ("motorsport", "security")
@@ -66,8 +66,8 @@ def load_projects(side: str = "motorsport") -> list[dict]:
             raise ValueError(f"{name}: status must be one of {', '.join(STATUSES)}")
         if side == "motorsport" and project.get("stage") not in STAGES:
             raise ValueError(f"{name}: stage must be one of {', '.join(STAGES)}")
-        if project["status"] == "First results" and not {"finding", "row", "plain"} <= project.keys():
-            raise ValueError(f"{name} has results, so it needs a finding, a row and a plain summary")
+        if project["status"] == "First results" and not {"finding", "row", "plain", "card"} <= project.keys():
+            raise ValueError(f"{name} has results, so it needs a card, a finding, a row and a plain summary")
         if "image" in project and "alt" not in project:
             raise ValueError(f"{name}: the image needs alt text")
         if unknown := set(project.get("terms", [])) - glossary.keys():
@@ -173,6 +173,18 @@ def fold(html: str) -> str:
     return start + "".join(parts)
 
 
+def plain_first(html: str, sections: list[dict], plain: str) -> tuple[str, list[dict]]:
+    """Open a project page in everyday words: what it does, why it matters, then the answer. The README keeps its own order."""
+    answer, *parts = re.split(r"(?=<h2 )", html)
+    why = [part for part in parts if part.startswith('<h2 id="why-it-matters"')]
+    rest = [part for part in parts if part not in why]
+    answer = re.sub(r"\A<p><strong>Answer:</strong> (.)", lambda first: f"<p>{first[1].upper()}", answer)
+    html = (f'<p class="plain"><strong>What it does</strong> {escape(plain)}</p>\n{"".join(why)}'
+            f'<h2 id="the-answer">The answer</h2>\n{answer}{"".join(rest)}')
+    first = [s for s in sections if s["id"] == "why-it-matters"]
+    return html, [*first, {"id": "the-answer", "name": "The answer"}, *(s for s in sections if s not in first)]
+
+
 def definitions(words: list[str]) -> str:
     glossary = load_glossary()
     return "".join(f"<div><dt>{escape(t)}</dt><dd>{escape(glossary[t])}</dd></div>" for t in words)
@@ -193,6 +205,11 @@ def tool_links(project: dict, root: str) -> list[tuple[str, str]]:
     names = {tool: about_tool["name"] for tool, about_tool in load_tools().items() if about_tool["project"] == project["slug"]}
     names = {main: names.pop(main, project["title"]), **names} if main else names
     return [(f"{root}{tool}/", name) for tool, name in names.items()]
+
+
+def opens(words: str) -> str:
+    """The name of a tool inside a button. Names that start with initials, such as CAN, keep their capitals."""
+    return f"Open {words[0].lower() + words[1:] if words[1:2].islower() else words}"
 
 
 def sentence(text: str) -> str:
@@ -285,11 +302,19 @@ def about(folder: Path = TEMPLATES) -> str:
     details = json.loads((folder / "about.json").read_text(encoding="utf-8"))
     if not details["text"]:
         return ""
+    held = "".join(f"<li>{escape(q)}</li>" for q in details.get("qualifications", []))
     link = details["linkedin"]
     if link and not re.match(r"https://([a-z]+\.)?linkedin\.com/in/[^/]+/?$", link):
         raise ValueError("about.json: linkedin must be a full profile address, https://www.linkedin.com/in/...")
     return fill("about.html", repo=REPO, linkedin=f'<a href="{escape(link)}" rel="me">LinkedIn</a>' if link else "",
-                text="\n".join(f'<p>{escape(p)}</p>' for p in details["text"]))
+                text="\n".join(f'<p>{escape(p)}</p>' for p in details["text"]),
+                qualifications=f"<h3>Study and certificates</h3><ul>{held}</ul>" if held else "")
+
+
+def intro(side: str) -> str:
+    """Who made this, in a sentence or two under the name of each homepage."""
+    details = json.loads((TEMPLATES / "about.json").read_text(encoding="utf-8"))
+    return f'<p class="intro">{escape(details["intro"][side])}</p>'
 
 
 def linkedin() -> str:
@@ -312,12 +337,12 @@ def home_page(side: str, projects: list[dict]) -> str:
         description = f"{len(projects)} motorsport data science projects by Wyllie Blair, on race strategy, tyres, telemetry and drivers. {tools} tools run in your browser."
         opens = "".join(f'<li><a class="try" href="{escape(url)}">{escape(words)}</a></li>' for some in links for url, words in some)
         corners = entries(projects, json.loads((TEMPLATES / "working-on.json").read_text(encoding="utf-8"))[side], root)
-        listed = (f'<section id="projects" aria-label="Projects"><div class="circuit"><h1>{heading}</h1>\n{circuit(corners)}\n{standings(corners)}</div>'
+        listed = (f'<section id="projects" aria-label="Projects"><div class="circuit"><header><h1>{heading}</h1>{intro(side)}</header>\n{circuit(corners)}\n{standings(corners)}</div>'
                   f'<section class="tools"><h2>Browser tools</h2><ul>{opens}</ul></section></section>')
     else:
         heading, title = "Cyber security", "Wyllie Blair | Cyber security"
         description = f"{len(projects)} cyber security projects by Wyllie Blair, on detecting attacks, testing systems and fixing them. {tools} tools run in your browser."
-        listed = f'<h1>{heading}</h1>\n<section id="projects" aria-label="Projects">{capture(projects, root, links)}</section>'
+        listed = f'<header><h1>{heading}</h1>{intro(side)}</header>\n<section id="projects" aria-label="Projects">{capture(projects, root, links)}</section>'
     content = fill("home.html", projects=listed, working_on=working_on(side, root), about=about())
     return page(side, root, HOMES[side], title, description, content)
 
@@ -344,14 +369,15 @@ def moved_projects(projects: list[dict]) -> dict[str, str]:
 def project_page(projects: list[dict], index: int) -> str:
     project, root = projects[index], "../../"
     body, sections = render_readme(project["folder"])
-    body = fold(body.replace("</p>", "</p>\n" + terms(project.get("terms", [])), 1))  # after the answer
+    body = body.replace("</p>", "</p>\n" + terms(project.get("terms", [])), 1)  # after the answer
     if "plain" in project:
-        body = f'<p class="plain"><strong>Summary</strong> {escape(project["plain"])}</p>\n{body}'
+        body, sections = plain_first(body, sections, project["plain"])
+    body = fold(body)
     stage = project.get("stage", "")
     result = project.get("row")
     reading = (f'<p class="reading"><b>{escape(result["figure"])}</b><span>{escape(sentence(result["measure"]))}'
                f'<small>{escape(sentence(result["basis"]))}</small></span></p>' if result else f'<p class="reading">{project["status"]}</p>')
-    actions = "".join(f'<a class="button" href="{escape(url)}">Open {escape(words[0].lower() + words[1:])}</a> ' for url, words in tool_links(project, root))
+    actions = "".join(f'<a class="button" href="{escape(url)}">{escape(opens(words))}</a> ' for url, words in tool_links(project, root))
     folder = project["folder"].relative_to(ROOT).as_posix()
     actions += f'<a class="button quiet" href="{REPO}/tree/main/{folder}">Code on GitHub</a>'
     pager = []
@@ -389,7 +415,8 @@ def tool_page(html: str, tool: str, projects: list[dict]) -> str:
     steps = "".join(f"<li>{escape(step, quote=False)}</li>" for step in about_tool["steps"])
     rule = f'<p class="rule"><strong>The rule:</strong> {escape(about_tool["rule"])}</p>\n' if "rule" in about_tool else ""
     section = f'#{about_tool["section"]}' if "section" in about_tool else ""
-    help_text = (f'<details class="guide"><summary>How to use it, and key terms</summary>\n'
+    help_text = (f'<p class="why"><strong>Why it matters:</strong> {escape(about_tool["why"], quote=False)}</p>\n'
+                 f'<details class="guide"><summary>How to use it, and key terms</summary>\n'
                  f'<ol class="how" aria-label="How to use it">{steps}</ol>\n{rule}'
                  f'<p class="behind"><a href="../projects/{project["slug"]}/{section}">Method and test results</a></p>\n'
                  f'<dl class="words">{definitions(about_tool["words"])}</dl></details>')

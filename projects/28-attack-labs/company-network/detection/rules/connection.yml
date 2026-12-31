@@ -1,0 +1,42 @@
+title: Connection to a server port
+id: 13abc5f0-061f-5a49-9656-d931fe324981
+name: connection
+status: experimental
+description: Any connection attempt. Counted by port_scan, and not an alert by itself.
+author: Apex Pit Systems lab
+date: 2026-12-31
+tags:
+    - attack.t1046
+logsource:
+    category: firewall
+detection:
+    selection:
+        dst_port|exists: true
+    condition: selection
+falsepositives:
+    - Everything
+level: informational
+---
+title: One address tries many ports
+id: aafff7d5-58ca-54ed-9b3e-119c7fa5ff16
+name: port_scan
+status: experimental
+description: One address tried four or more different ports on a server within a minute.
+author: Apex Pit Systems lab
+date: 2026-12-31
+tags:
+    - attack.t1046
+correlation:
+    type: value_count
+    rules:
+        - connection
+    group-by:
+        - src_ip
+        - dst_ip
+    timespan: 1m
+    condition:
+        field: dst_port
+        gte: 4
+falsepositives:
+    - Uptime services that check several ports
+level: medium

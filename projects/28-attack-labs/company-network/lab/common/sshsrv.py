@@ -10,6 +10,7 @@ Configured entirely by environment variables:
   SSH_PASS   its password
   RUN_AS     OS user to run commands as (empty = run as the server, i.e. root)
   HOST_KEY   path to the server's host key
+  LOG_HOST   where to send login and command records (empty = no logging)
 
 This stands in for OpenSSH only because the lab's build environment cannot
 install system packages; the weaknesses it carries (password auth, password
@@ -19,8 +20,12 @@ same ones a real server would have.
 import asyncio
 import os
 import pwd
+import sys
+import uuid
 
 import asyncssh
+
+from ship import LOG_HOST, ship
 
 SSH_USER = os.environ["SSH_USER"]
 SSH_PASS = os.environ["SSH_PASS"]
@@ -41,6 +46,10 @@ def drop_privileges() -> None:
 
 
 class Server(asyncssh.SSHServer):
+    def connection_made(self, conn):
+        self.conn = conn
+        conn.set_extra_info(session=uuid.uuid4().hex[:12])
+
     def begin_auth(self, username):
         return True  # always require a password
 
@@ -48,17 +57,21 @@ class Server(asyncssh.SSHServer):
         return True
 
     def validate_password(self, username, password):
-        return username == SSH_USER and password == SSH_PASS
+        right = username == SSH_USER and password == SSH_PASS
+        address, port = self.conn.get_extra_info("peername")[:2]
+        ship("ssh", User=username, outcome="success" if right else "failure",
+             src_ip=address, src_port=port, session=self.conn.get_extra_info("session"))
+        return right
 
 
 async def handle(process):
     command = process.command or "/bin/sh -c 'echo interactive shell not needed'"
-    proc = await asyncio.create_subprocess_shell(
-        command,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.STDOUT,
-        preexec_fn=drop_privileges,
-    )
+    pipes = {"stdout": asyncio.subprocess.PIPE, "stderr": asyncio.subprocess.STDOUT}
+    if LOG_HOST:  # the watcher drops to RUN_AS itself, after it starts recording
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable, "/opt/watch.py", RUN_AS, process.get_extra_info("session"), command, **pipes)
+    else:
+        proc = await asyncio.create_subprocess_shell(command, preexec_fn=drop_privileges, **pipes)
     out, _ = await proc.communicate()
     process.stdout.write(out.decode(errors="replace"))
     process.exit(proc.returncode or 0)

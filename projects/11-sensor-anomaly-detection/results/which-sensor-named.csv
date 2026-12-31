@@ -1,0 +1,17 @@
+Test,Version,Sensor,Engine speed,Position,Speed sensor
+2025 races,As planned,Engine speed,908,2,53
+2025 races,As planned,Position,1,840,3
+2025 races,As planned,Speed sensor,3,87,1309
+2025 races,Naming only,Engine speed,922,35,13
+2025 races,Naming only,Speed sensor,2,93,1249
+2025 races,Same false alarms,Engine speed,874,3,25
+2025 races,Same false alarms,Position,1,668,2
+2025 races,Same false alarms,Speed sensor,3,92,1182
+2026 races,As planned,Engine speed,447,45,90
+2026 races,As planned,Position,0,447,6
+2026 races,As planned,Speed sensor,4,69,713
+2026 races,Naming only,Engine speed,455,33,58
+2026 races,Naming only,Speed sensor,1,51,670
+2026 races,Same false alarms,Engine speed,445,29,75
+2026 races,Same false alarms,Position,0,379,4
+2026 races,Same false alarms,Speed sensor,2,60,666

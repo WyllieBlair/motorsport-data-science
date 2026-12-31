@@ -1,0 +1,41 @@
+title: Failed SSH login
+id: ac91d936-e60c-55de-9bf2-3f8ebb7a6670
+name: failed_ssh_login
+status: experimental
+description: One wrong password. Counted by password_guessing_ssh, and not an alert by itself.
+author: Apex Pit Systems lab
+date: 2026-12-31
+tags:
+    - attack.t1110
+logsource:
+    product: linux
+    service: sshd
+detection:
+    selection:
+        outcome: failure
+    condition: selection
+falsepositives:
+    - Typing mistakes
+level: informational
+---
+title: Many failed SSH logins from one address
+id: 3329c141-0537-58af-a4d9-5521a1dd9b5a
+name: password_guessing_ssh
+status: experimental
+description: Five or more wrong passwords from one address within five minutes.
+author: Apex Pit Systems lab
+date: 2026-12-31
+tags:
+    - attack.t1110
+correlation:
+    type: event_count
+    rules:
+        - failed_ssh_login
+    group-by:
+        - src_ip
+    timespan: 5m
+    condition:
+        gte: 5
+falsepositives:
+    - A script left with an old password
+level: medium

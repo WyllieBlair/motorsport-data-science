@@ -14,17 +14,9 @@ The computers in most cars talk over a shared network called the CAN bus. A mess
 
 Race cars use the same kind of network. The recordings here are all from road cars, because I found no public recordings of attacks on a race car.
 
-## Method
-
-The detector never sees an attack while it learns. It learns only from normal driving, then runs three checks:
-
-1. **Timing.** Is a sender new, or heard more often than it ever is normally? This is a simple rule.
-2. **Range.** Is a value outside anything that sender normally sends? This is a simple rule too.
-3. **Agreement.** Does a message fit what the rest of the car is saying? This is machine learning. For each on or off signal that changes slowly, the detector finds up to five witnesses: other senders whose signals usually move with it. A small decision tree for each witness predicts the signal. An alarm sounds if the prediction is wrong for long enough.
-
-Every check uses only the past, so it could run live.
-
 ## Results
+
+Three checks listen to the traffic: timing (does a sender speak too often?), range (is a value impossible?) and agreement (does it fit what the rest of the car says?).
 
 | First car, recorded attacks | Recordings | Timing | Range | Agreement | Any check |
 |---|---|---|---|---|---|
@@ -52,6 +44,16 @@ Each of these attacks held one signal, picked at random, at the wrong value for 
 Alarms within a minute of each other count as one, and so does one that keeps sounding. In the first car's drives the range check started 13 alarms, the agreement check 18 and the timing check 2.
 
 The second car had more than three hours to learn from and the first just over two. That may explain part of the difference, but they are also different cars.
+
+## Method
+
+The detector never sees an attack while it learns. It learns only from normal driving, then runs three checks:
+
+1. **Timing.** Is a sender new, or heard more often than it ever is normally? This is a simple rule.
+2. **Range.** Is a value outside anything that sender normally sends? This is a simple rule too.
+3. **Agreement.** Does a message fit what the rest of the car is saying? This is machine learning. For each on or off signal that changes slowly, the detector finds up to five witnesses: other senders whose signals usually move with it. A small decision tree for each witness predicts the signal. An alarm sounds if the prediction is wrong for long enough.
+
+Every check uses only the past, so it could run live.
 
 ## How I built it
 
@@ -97,6 +99,13 @@ The archive's copy of the second dataset starts with 180 MB of zeros, and all it
 ## Next steps
 
 Learn from many more hours of normal driving and measure how quickly the false alarms fall.
+
+## Sources
+
+- Verma and others, [ROAD dataset](https://zenodo.org/records/10462796) and [paper](https://arxiv.org/abs/2012.14600).
+- Rajapaksha and others, [CAN-MIRGU dataset](https://archive.ics.uci.edu/dataset/1035/can-mirgu).
+- [Security Issues in Controller Area Networks in Automobiles](https://arxiv.org/pdf/1711.05824): why messages carry no proof of their sender.
+- Miller and Valasek, [Remote Exploitation of an Unaltered Passenger Vehicle](https://ioactive.com/remote-exploitation-of-an-unaltered-passenger-vehicle) (2015): a real car attacked from far away through this network.
 
 ## Reproduce it
 

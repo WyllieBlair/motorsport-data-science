@@ -1,4 +1,19 @@
 {
-  "text": ["I'm a computer science and data science student."],
+  "intro": {
+    "motorsport": "I'm Wyllie Blair, a data science student and sim racer in Brisbane. These projects take questions about race cars, drivers and strategy, and test the answers on real data wherever I can get it.",
+    "security": "I'm Wyllie Blair, a computer science student in Brisbane with a Certificate IV in Cyber Security. Here I build things, attack them, and write down what held and what didn't."
+  },
+  "text": [
+    "I'm studying computer science in Brisbane, majoring in data science. Before that I did an IT support traineeship at a school of about 1,800 students, started an engineering degree, and finished a Certificate IV in Cyber Security.",
+    "I race in iRacing, so some of the motorsport projects use my own laps, including the corners I get wrong.",
+    "I have also managed shifts in a busy restaurant for several years. It taught me to think on my feet and fix the problem in front of me, which is much of what a race strategist or a security analyst does.",
+    "I try to test every model on data it has not seen, and I leave the misses in. Each project says what went wrong and what it still can't do."
+  ],
+  "qualifications": [
+    "Bachelor of Computer Science, data science major (studying)",
+    "ISC2 Certified in Cybersecurity, 2025",
+    "Certificate IV in Cyber Security, 2024",
+    "Google Cybersecurity Professional Certificate, 2024"
+  ],
   "linkedin": "https://au.linkedin.com/in/wyllie-b-aba549229"
 }

@@ -101,3 +101,25 @@ test('never changing tyres breaks the rules, and rain is spotted', () => {
   assert.equal(isDry(r), false);
   assert.equal(isDry(r, 19), true);
 });
+
+// The share of simulated races in which each car stops within three laps.
+const soon = (r, lap, extra) => Object.fromEntries(simulate(outlook(r, lap, null, 'Here', model, extra), null, model, { runs: 1000, ...extra }).map(f => [f.name, f.soon]));
+
+test('a car stops soon as often as the pit stop model says', () => {
+  const r = race(), found = soon(r, 10, { chances: { AAA: 0, BBB: 0.3, CCC: 1 } }), plain = soon(r, 10);
+  assert.equal(found.AAA, 0);
+  assert.ok(Math.abs(found.BBB - 0.3) < 0.05, `${found.BBB}`);
+  assert.ok(found.CCC > 0.999);
+  assert.equal(found.DDD, plain.DDD); // a car without a chance keeps its usual plans
+});
+
+test('a rival that always answers stops on the next lap, and only if it is close', () => {
+  const close = race();
+  for (const [i, car] of close.cars.entries()) car.end = car.end.map(t => t - (i === 1 ? 3 : 0)); // BBB is 2 s behind AAA, CCC 8 s behind BBB
+  const o = outlook(close, 12, 'BBB', 'Here', model), plans = [{ box: true, stops: [13], tyres: ['HARD'] }];
+  const at = answer => simulate(o, plans, model, { runs: 400, answer })[0].mean;
+  assert.ok(at({ ahead: 1, behind: 0 }) > at({ ahead: 0, behind: 0 })); // the undercut is worth less
+  assert.equal(at({ ahead: 0, behind: 0 }), at(null));
+  const apart = outlook(race(), 12, 'BBB', 'Here', model), far = answer => simulate(apart, plans, model, { runs: 400, answer })[0].mean;
+  assert.ok(Math.abs(far({ ahead: 1, behind: 1 }) - far(null)) < 0.2);
+});

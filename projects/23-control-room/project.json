@@ -13,6 +13,7 @@
     "measure": "places out on average when it forecasts the finish",
     "basis": "40 dry races in 2025 and 2026"
   },
+  "card": "Replays real 2025 and 2026 races. You make the pit stop calls, and a simulation shows where each is likely to lead.",
   "question": "Could you have run the race better than the team did?",
   "plain": "This is a playable version of a race strategist's job. You take over a driver in a real race and decide when to stop, with forecasts of where each choice leads. Behind it are the smaller questions a strategist asks: where a stop would put the car, whether to go before a rival, and how many stops to plan.",
   "status": "First results",

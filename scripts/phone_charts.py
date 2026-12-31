@@ -137,6 +137,10 @@ def from_results() -> None:
     caught = read("detection")
     run.plot(caught[caught["Version"] == run.CHOSEN], run.SITE_FIGURE)
 
+    which, read = project("11-sensor-anomaly-detection", "which_sensor.py")
+    named = read("which-sensor")
+    which.plot(named[(named["Test"] == "2025 races") & (named["Version"] == "Same false alarms")], which.SITE_FIGURE)
+
     run, read = project("23-control-room/endurance")
     run.plot(read("plans"), run.SITE_FIGURE)
 
@@ -164,6 +168,7 @@ def from_results() -> None:
     run, read = project("26-operations-centre", "chart.py")
     run.orders_chart(read("shifts"))
     run.unseen_chart(read("ranking", index_col=0))
+    run.real_chart(read("real-alerts"))
 
     run, read = project("31-phishing-detector")
     run.plot(read("development"), read("test"), run.SITE_FIGURE)

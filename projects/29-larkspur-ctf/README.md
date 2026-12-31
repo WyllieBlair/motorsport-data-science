@@ -69,6 +69,11 @@ The scripts prove each stage can be solved with nothing hidden from the player. 
 
 - Watch someone play it, note where they get stuck, and adjust the hints.
 
+## Sources
+
+- OWASP, [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html): the source of the 600,000 rounds.
+- NIST, [SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final): how AES-GCM works, and why no value may be reused.
+
 ## Reproduce it
 
 The tests check that the sealed files are well formed, that the page can open a file sealed the same way, and that no answer has slipped into the repository:

@@ -50,6 +50,17 @@ The other strategy projects had already used these seasons, and this one reuses 
 
 **One change came after the first test,** to the longest stint the model may plan. It moved the error from 1.39 to 1.36 places on the test races and from 1.41 to 1.42 on the earlier ones, so treat it as a repair rather than a proven gain. The reason is under [Problems I ran into](#problems-i-ran-into).
 
+## Does the pit stop model help?
+
+Not by the flag. [The project page](../README.md#would-knowing-when-rivals-stop-help) has the result. The details:
+
+- **What was joined.** The [pit stop model](../../20-pit-stop-prediction) gives each car's chance of stopping within three laps. In that share of simulated races the car follows its best plan with a stop now. In the rest it follows its best plan with none for three laps.
+- **Rivals that answer.** When a car stops under green, a car within 3.5 seconds on tyres at least 8 laps old can bring its own stop forward to the next lap. The chance is the extra share that did so in the other season: 16% to 21% for the car in front, 8% to 9% for the car behind.
+- **Kept fair.** The beliefs, the pit stop model and the chance of an answer were all learned from one season and tested on the other. The cost of a stop and of safety cars came from both, for every version alike. Every version meets the same luck.
+- **By point in the race,** places out for the current version and both changes together: 1.87 and 1.87 at a quarter, 1.41 and 1.43 at half way, 1.03 and 1.03 at three quarters.
+
+The error in the chance of a stop fell from 0.118 to 0.072. Saying 10% for every car, the real rate, would score 0.088, so the current version was worse than that at timing. It gives every car a plan, but a plan is a poor guide to the exact lap.
+
 ## How good is the stand-in?
 
 I gave the stand-in the team's own stops in 451 real drives and compared it with what happened. Its finish time was typically 3.7 seconds out, with no lean either way. It took the same place in 51% of drives, and was within one in 71%.
@@ -96,8 +107,7 @@ A complicated model should beat a simple count everywhere. This one does not. Wi
 
 ## Next steps
 
-- Publish forecasts before and during 2027 races, with the settings frozen first. That is the only fully fair test left.
-- Let rivals respond when you stop, starting with the car directly behind.
+- Forecast 2027 races with the [frozen models](../forecasts).
 - Let the model run every car to the flag and count how often its calls beat the team's.
 
 ## Reproduce it
@@ -105,8 +115,9 @@ A complicated model should beat a simple count everywhere. This one does not. Wi
 Install the repo as described in the [main README](../../../README.md). You also need [Node](https://nodejs.org) 22 or later. From this folder:
 
 ```bash
-python ../pit-wall/fetch.py
+python -m racelab.timing --export
 node run.mjs
+python chances.py && node join.mjs   # the joined version
 ```
 
-The download takes about 20 minutes the first time and the test takes about 30 seconds. The page and the test share [`docs/control-room/engine.js`](../../../docs/control-room/engine.js). Every forecast is in [`results/forecasts.csv`](results/forecasts.csv).
+The first command fills the [checked timing store](../../01-results-database/README.md#lap-by-lap-timing-checked-on-the-way-in), which takes about 30 minutes the first time. The test takes about 30 seconds. The page and the test share [`docs/control-room/engine.js`](../../../docs/control-room/engine.js). Every forecast is in [`results/forecasts.csv`](results/forecasts.csv).

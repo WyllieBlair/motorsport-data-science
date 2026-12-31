@@ -9,6 +9,8 @@ const CLOSE = 1.5; // seconds: closer than this, a car loses time in the air of 
 const PASS_SPREAD = 0.45; // softness of the pace advantage needed to overtake
 const MIN_STINT = 6;
 const IN_LAP = 0.15; // share of a stop's cost that falls before the finish line
+const SOON = 3; // laps ahead that the pit stop model looks
+const ANSWER = { gap: 3.5, age: 8 }; // a rival this close, on tyres at least this old, may answer a stop
 const SAFETY_CAR = { laps: 4, window: 12 }; // stops due this soon are brought forward
 const SHARED = ['base', 'fuel', 'SOFT', 'MEDIUM', 'wSOFT', 'wMEDIUM', 'wHARD', 'held'];
 const B = SHARED.length;
@@ -158,8 +160,24 @@ export const limitsFor = (model, circuit, laps) =>
 
 // ---- Simulating the rest of the race ----
 
+// The best plan that stops within the next few laps, and the best ones that don't.
+function soonOrLater(tyres, state, cost, limits) {
+  const soon = [], first = Math.min(state.lap + 2, state.laps - 1);
+  for (const tyre of DRY) {
+    const then = { lap: first, laps: state.laps, tyre, age: 0, free: state.free || tyre !== state.tyre };
+    for (const k of [0, 1]) {
+      const rest = bestPlan(tyres, then, k, cost, limits, first + MIN_STINT);
+      if (rest) soon.push({ stops: [first, ...rest.stops], tyres: [tyre, ...rest.tyres], score: rest.loss });
+    }
+  }
+  const later = [0, 1, 2].map(k => bestPlan(tyres, state, k, cost, limits, state.lap + SOON + 1)).filter(Boolean)
+    .map(plan => ({ ...plan, score: plan.loss }));
+  return { soon, later };
+}
+
 // Everything known after `lap`, ready to simulate: each car's gap, tyres, pace and likely plans.
-export function outlook(whole, lap, name, circuit, model) {
+// `chances` can give, by driver, the pit stop model's chance of a stop within three laps.
+export function outlook(whole, lap, name, circuit, model, { chances } = {}) {
   // The usual lap time comes from the laps so far, not from the whole race.
   const race = { ...whole, usual: median(whole.cars.flatMap(c => c.time.slice(1, lap + 1))) };
   const view = snapshot(race, lap), tyres = fitTyres(race, lap, circuit, model);
@@ -175,6 +193,7 @@ export function outlook(whole, lap, name, circuit, model) {
       clock: r.behind + r.penalty + (next ? cost * (1 - IN_LAP) : 0), stopsMade: r.stops,
       menu: r.name === name ? null : [0, 1, 2].map(k => bestPlan(tyres, state, k, cost, limits)).filter(Boolean)
         .map(plan => ({ ...plan, score: plan.loss + model.rivals.stop_bias * plan.stops.length })),
+      ...(chances && r.name in chances && r.name !== name && !next ? { chance: chances[r.name], split: soonOrLater(tyres, state, cost, limits) } : {}),
     };
   });
   return { view, tyres, cost, now, limits, cars, race, lap, status: view.status, circuit };
@@ -203,7 +222,10 @@ export function choices(o, name) {
 // Runs the rest of the race many times for each of the chosen car's plans.
 // Every plan meets the same luck, so differences between them come from the plan.
 // With no plans, every car follows a likely plan and the result is a forecast for each of them.
-export function simulate(o, plans, model, { runs = 300, seed = 1 } = {}) {
+// `answer` is the chance that a car close to one that stops brings its own stop forward to the next lap:
+// {ahead, behind}, for the car in front of the one that stopped and the car behind it.
+export function simulate(o, plans, model, { runs = 300, seed = 1, answer = null } = {}) {
+  const extra = random(seed + 7919); // so that the joined models meet the same luck as the plain one
   const next = random(seed), normal = gaussian(next), { cars, race, tyres } = o, n = cars.length, laps = race.total - o.lap;
   const passAt = (model.pass[o.circuit] ?? model.pass.any) * tyres.scale, passSpread = PASS_SPREAD * tyres.scale;
   const field = !plans, mine = field ? -1 : cars.findIndex(c => c.me);
@@ -211,6 +233,7 @@ export function simulate(o, plans, model, { runs = 300, seed = 1 } = {}) {
   const T = tyres.theta.length, wearAt = [4, 5, 6], share = { SC: model.caution.SC.share, VSC: model.caution.VSC.share };
   const clock = new Float64Array(n), age = new Float64Array(n), tyre = new Int8Array(n), stint = new Int8Array(n);
   const passed = Array.from({ length: n }, (_, i) => i), speed = new Float64Array(n), luck = new Float64Array(n * laps * 2);
+  const pulled = new Float64Array(n), starts = new Float64Array(n), replies = new Float64Array(n), answers = answer && Float64Array.from({ length: runs * n }, extra);
   for (let run = 0; run < runs; run++) {
     // One possible truth about the tyres and each car's pace.
     const z = new Float64Array(T); for (let i = 0; i < T; i++) z[i] = normal();
@@ -219,12 +242,22 @@ export function simulate(o, plans, model, { runs = 300, seed = 1 } = {}) {
     const pace = cars.map(c => truth[B + c.d] + model.rivals.pace_drift * tyres.scale * normal());
     const rivals = cars.map(c => {
       if (c.me) return null;
-      let pick = null, low = Infinity;
-      for (const plan of c.menu) {
-        const s = plan.score - model.rivals.doubt * -Math.log(-Math.log(next() || 1e-9));
-        if (s < low) { low = s; pick = plan; }
+      const choose = (menu, luck) => {
+        let pick = null, low = Infinity;
+        for (const plan of menu) {
+          const s = plan.score - model.rivals.doubt * -Math.log(-Math.log(luck() || 1e-9));
+          if (s < low) { low = s; pick = plan; }
+        }
+        return pick;
+      };
+      const pick = choose(c.menu, next), move = model.rivals.lap_sd * normal();
+      if (c.split) {
+        const soon = extra() < c.chance && c.split.soon.length, plan = choose(soon ? c.split.soon : c.split.later, extra);
+        if (plan) {
+          const by = soon ? Math.floor(extra() * SOON) - 1 : Math.max(Math.round(move), o.lap + SOON + 1 - (plan.stops[0] ?? Infinity));
+          return { stops: plan.stops.map(s => Math.min(s + by, race.total - 1)), tyres: plan.tyres.map(t => DRY.indexOf(t)), known: true };
+        }
       }
-      const move = model.rivals.lap_sd * normal();
       return pick && { stops: pick.stops.map(s => Math.min(Math.max(Math.round(s + move), o.lap + 1), race.total - 1)), tyres: pick.tyres.map(t => DRY.indexOf(t)) };
     });
     const out = cars.map(() => (next() < 1 - (1 - model.retire_rate) ** laps ? o.lap + 1 + Math.floor(next() * laps) : Infinity));
@@ -234,7 +267,8 @@ export function simulate(o, plans, model, { runs = 300, seed = 1 } = {}) {
     if (field) rivals.forEach((p, i) => { soon[i] += (p?.stops[0] <= o.lap + 3 ? 1 : 0) / runs; });
     (plans ?? [null]).forEach((plan, k) => {
       const own = plan && { stops: plan.stops, tyres: plan.tyres.map(t => DRY.indexOf(t)) };
-      cars.forEach((c, i) => { clock[i] = c.clock; age[i] = c.state.age; tyre[i] = DRY.indexOf(c.state.tyre); stint[i] = 0; passed[i] = i; });
+      cars.forEach((c, i) => { clock[i] = c.clock; age[i] = c.state.age; tyre[i] = DRY.indexOf(c.state.tyre); stint[i] = 0; passed[i] = i; pulled[i] = Infinity; });
+      if (answer) for (let i = 0; i < n; i++) replies[i] = answers[run * n + i];
       let slow = o.status === 'SC' || o.status === 'RED' ? 2 : 0, virtual = o.status === 'VSC' ? 1 : 0, fresh = slow > 0 || virtual > 0;
       for (let j = 0; j < laps; j++) {
         const lap = o.lap + 1 + j;
@@ -244,6 +278,7 @@ export function simulate(o, plans, model, { runs = 300, seed = 1 } = {}) {
           while (b >= 0 && clock[passed[b]] > clock[c]) { passed[b + 1] = passed[b]; b--; }
           passed[b + 1] = c;
         }
+        if (answer) starts.set(clock);
         let ahead = -1, before = -Infinity;
         for (let q = 0; q < n; q++) {
           const i = passed[q];
@@ -253,11 +288,19 @@ export function simulate(o, plans, model, { runs = 300, seed = 1 } = {}) {
           speed[i] = pace[i] + offset[tyre[i]] + wear[tyre[i]] * age[i];
           const at = (j * n + i) * 2;
           if (!slow) clock[i] += speed[i] + tyres.lapSd * luck[at] + (held ? truth[7] : 0);
-          const p = i === mine ? own : rivals[i], due = p?.stops[stint[i]] ?? Infinity;
-          const early = fresh && lap > o.lap + (i === mine ? 1 : 0) ? SAFETY_CAR.window : 0;
+          const p = i === mine ? own : rivals[i], planned = p?.stops[stint[i]] ?? Infinity;
+          const due = pulled[i] <= lap && planned < Infinity ? lap : planned;
+          // The pit stop model already knows about a safety car that is out now.
+          const early = fresh && lap > o.lap + (i === mine || (j === 0 && p?.known) ? 1 : 0) ? SAFETY_CAR.window : 0;
           if (lap < race.total && due <= lap + early) {
             clock[i] += o.cost * (slow ? share.SC : virtual ? share.VSC : 1);
-            tyre[i] = p.tyres[stint[i]++]; age[i] = 0;
+            tyre[i] = p.tyres[stint[i]++]; age[i] = 0; pulled[i] = Infinity;
+            if (answer && !slow && !virtual) {
+              for (const [side, near] of [['ahead', passed[q - 1]], ['behind', passed[q + 1]]]) {
+                if (near === undefined || near === mine || age[near] < ANSWER.age || replies[near] >= answer[side]) continue;
+                if (Math.abs(starts[near] - started) <= ANSWER.gap) { pulled[near] = lap + 1; replies[near] = 1; }
+              }
+            }
             continue;
           }
           if (ahead >= 0 && clock[i] < clock[ahead] + FOLLOW) {

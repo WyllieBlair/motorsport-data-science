@@ -8,7 +8,7 @@
 
 ## Why it matters
 
-Phishing is one of the most common ways into a company, and filters let some of it through. When a doubtful message arrives, a bare "94% phishing" teaches you nothing. Seeing which words and which part of a link look wrong does, and it lets you disagree with the model when it is mistaken.
+Phishing was the way in for [16% of the breaches](https://pushsecurity.com/blog/verizon-dbir-2026-review) in Verizon's 2026 report, and filters let some of it through. When a doubtful message arrives, a bare "94% phishing" teaches you nothing. Seeing which words and which part of a link look wrong does, and it lets you disagree with the model when it is mistaken.
 
 ## Results
 
@@ -87,6 +87,12 @@ The alarm was set to flag 1% of honest mail. On newer mail it flagged 22%. The h
 
 - Train on recent account notices, which needs a public collection of them, then test on emails that have not been used here.
 - Read the full headers of a saved email, so the sender can be checked too.
+
+## Sources
+
+- Champa, Rabbi and Zibran, [Phishing Email Curated Datasets](https://zenodo.org/records/8339691): training emails.
+- [PhishPLENS](https://zenodo.org/records/23579138), [Phishing Validation Emails](https://zenodo.org/records/25444729) and [AIGPED](https://zenodo.org/records/25526721): test emails.
+- [PhiUSIIL](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset): web addresses.
 
 ## Reproduce it
 

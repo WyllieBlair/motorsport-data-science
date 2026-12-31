@@ -11,6 +11,7 @@
     "measure": "of the gap between teammates comes below 220 km/h",
     "basis": "62 dry qualifying sessions, 2023 to 2025"
   },
+  "card": "Lines up two F1 or iRacing laps and marks the three corners that cost the slower one most.",
   "question": "Where does one lap beat another, and does it happen again?",
   "plain": "Two laps can look the same and still be half a second apart. My tool lines them up and marks the three corners where the slower one lost the most. Over three seasons of teammates, most of the gap came from the slower parts of the lap, but the exact places changed from one weekend to the next.",
   "status": "First results",

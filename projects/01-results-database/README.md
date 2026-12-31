@@ -64,6 +64,26 @@ Each query is in [`queries`](queries), with its full answer in [`results`](resul
 | 2007 | McLaren | 0 | 218 | Excluded from the constructors' championship. |
 | 2020 | Racing Point | 195 | 210 | Docked 15 points. |
 
+## Lap by lap timing, checked on the way in
+
+Results say who won. The strategy projects need every lap, tyre and pit visit, and that source has mistakes in it. So lap timing has its own SQLite store, with 104,280 laps from 93 races since 2023, and nothing goes in without being checked.
+
+- **All or nothing.** A session is loaded in one transaction. If any row breaks a rule, the earlier copy stays as it was.
+- **Only what changed.** Each answer from the source is remembered by its fingerprint, so an unchanged session is skipped. A session is asked for again for a week, in case the source corrects it. If the source loses data it had before, the store keeps its copy.
+- **Problems are kept with the data.** Each check writes what it found into a table, and can put a session on hold so that new forecasts leave it out.
+
+What the checks found in 93 races:
+
+| Check | Found | Races | What it means |
+|---|---|---|---|
+| A lap with no time for when it ended | 520 | 32 | 465 are from Miami in 2025, which is on hold |
+| Went through the pit lane on the same tyres | 258 | 27 | Not a pit stop, although the source lists it like one |
+| A lap that doesn't start when the last one ended | 100 | 16 | At Suzuka in 2024, lap 1 is given the restart's time for 18 cars, 28 minutes late |
+| No pit lane visits at all | 6 | 6 | Early 2023, so stops come from the tyre records |
+| Tyres missing, or stints that overlap or leave a gap | 6 | 4 | One or two cars in each |
+
+The checks report problems and don't repair them, so nothing changes behind a published result. Read through the store, all 93 races give the same laps, tyres, stops and flags as the source, and the [control room](../23-control-room/README.md)'s 40-race test comes out identical, digit for digit.
+
 ## How I built it
 
 1. **Schema first.** I wrote the tables and their rules before loading anything. The database itself refuses a result with an unknown driver or negative points, so bad data stops the build instead of slipping through.
@@ -94,14 +114,21 @@ Three drivers came out with too many points. Each had scored with two shared car
 - Pit lane times of a minute or more are left out of the stops above, because they include red flags and repairs.
 - A car can be classified without reaching the flag, so "classified" is not quite the same as "finished".
 
+## Sources
+
+- [Jolpica F1](https://github.com/jolpica/jolpica-f1): race results since 1950, the successor to the Ergast API.
+- Wikipedia, [List of Formula One World Championship points scoring systems](https://en.wikipedia.org/wiki/List_of_Formula_One_World_Championship_points_scoring_systems): dropped scores to 1990, and one car per constructor to 1978.
+- [OpenF1](https://openf1.org/docs): timing, tyres and car data, sampled about 3.7 times a second, from 2023 on.
+
 ## Reproduce it
 
 Install the repo as described in the [main README](../../README.md), then from this folder:
 
 ```bash
 python run.py
+python check_timing.py   # the timing store and its checks, about 30 minutes the first time
 ```
 
-The first run makes about 550 requests to Jolpica, which allows 500 an hour, so it pauses and can take over an hour. The second source adds about 100 to OpenF1. The database is then in `data/f1.sqlite`. It is not in the repository.
+The first run makes about 550 requests to Jolpica, which allows 500 an hour, so it pauses and can take over an hour. The second source adds about 100 to OpenF1. The database is then in `data/f1.sqlite`. It is not in the repository. The timing store is in `data/timing.sqlite`, with its [schema](../../src/racelab/timing.sql) and [loader](../../src/racelab/timing.py) in the shared code.
 
 Data: [OpenF1](https://openf1.org) and [Jolpica F1](https://github.com/jolpica/jolpica-f1), both [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The tables in `results` are derived from them and carry the same licence.
