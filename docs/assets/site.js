@@ -1,9 +1,10 @@
 {
 // Motorsport homepage: a project's row and its corner light up together.
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lap=document.querySelector('.lap');
 if(lap){
   const rows=[...document.querySelectorAll('.standings li')],marks=[...lap.querySelectorAll('svg a')];
-  const legs=[...lap.querySelectorAll('.leg')],readings=[...lap.querySelectorAll('.now>div')];
+  const legs=[...lap.querySelectorAll('.leg')],readings=[...document.querySelectorAll('.now>div')];
   let chosen=0;
   const choose=n=>{chosen=n;for(const set of[rows,marks,legs])set.forEach((e,i)=>e.classList.toggle('on',i===n));readings.forEach((e,i)=>{e.hidden=i!==n})};
   for(const set of[rows,marks])set.forEach((e,n)=>{
@@ -17,7 +18,36 @@ if(lap){
     mark.addEventListener('click',e=>{if(before!==n){e.preventDefault();choose(n)}});
   });
   choose(0);
+
+  // A car drives the real pole lap at its real speed. Its trail turns red where the driver brakes.
+  const {every,time,turns,lap:drive}=JSON.parse(document.getElementById('lap-data').textContent);
+  const car=document.getElementById('car'),trail=document.getElementById('trail'),live=document.getElementById('live'),button=document.getElementById('drive');
+  const TAIL=14,ns='http://www.w3.org/2000/svg';
+  const tail=Array.from({length:TAIL},(_,i)=>{const l=document.createElementNS(ns,'line');l.style.opacity=(1-i/TAIL)**1.5;trail.append(l);return l});
+  const at=t=>{const f=Math.min(Math.max(t,0)/every,drive.length-1),i=Math.min(Math.floor(f),drive.length-2),a=drive[i],b=drive[i+1];return[0,1,2].map(k=>a[k]+(f-i)*(b[k]-a[k])).concat(a[3])};
+  const numbers=['clock','pace'].map(name=>{const s=document.createElement('span');s.className=name;live.append(s);return s});
+  let now=0,last=0,frame=0,seen=true,playing=!still,told=0;
+  const draw=()=>{
+    const here=at(now);car.setAttribute('cx',here[0]);car.setAttribute('cy',here[1]);
+    let front=here;
+    tail.forEach((l,i)=>{const back=at(now-(i+1)*.1);l.setAttribute('x1',front[0]);l.setAttribute('y1',front[1]);l.setAttribute('x2',back[0]);l.setAttribute('y2',back[1]);l.classList.toggle('braking',back[3]>0);front=back});
+    if(Math.abs(now-told)>.08){
+      told=now;numbers[0].textContent=`${Math.floor(now/60)}:${(now%60).toFixed(1).padStart(4,'0')}`;numbers[1].textContent=`${Math.round(here[2])} km/h`;
+      marks.forEach((m,i)=>m.classList.toggle('passing',Math.hypot(turns[i][0]-here[0],turns[i][1]-here[1])<45));
+    }
+  };
+  const tick=ms=>{now+=Math.min((ms-last)/1000,.1);last=ms;if(now>time)now-=time;draw();frame=requestAnimationFrame(tick)};
+  const run=()=>{cancelAnimationFrame(frame);frame=0;if(playing&&seen){last=performance.now();frame=requestAnimationFrame(tick)}};
+  button.hidden=false;
+  const label=()=>{button.textContent=playing?'Pause':'Play lap'};
+  button.addEventListener('click',()=>{playing=!playing;label();run()});
+  new IntersectionObserver(([e])=>{seen=e.isIntersecting;run()}).observe(lap); // rest while it is off the screen
+  told=-1;draw();label();
 }
+
+// A link to a piece of work under way opens it.
+const opened=()=>{const target=/^#work-\d+$/.test(location.hash)&&document.querySelector(location.hash);if(target)target.open=true};
+addEventListener('hashchange',opened);opened();
 
 // Cyber security homepage: filter the rows, and choose one to see its details and bytes.
 const capture=document.querySelector('.capture');
@@ -35,6 +65,7 @@ if(capture){
   const choose=n=>{
     rows.forEach((r,i)=>r.classList.toggle('on',i===n));details.forEach((d,i)=>{d.hidden=i!==n});
     dump(rows[n].querySelector('p').textContent);
+    if(!still)[...bytes.children].forEach((line,i)=>line.animate({opacity:[0,1]},{duration:120,delay:i*45,fill:'backwards'}));
   };
   rows.forEach((row,n)=>{row.addEventListener('click',()=>choose(n));row.addEventListener('focusin',()=>choose(n))});
   const show=()=>{
@@ -48,6 +79,7 @@ if(capture){
   };
   get('.filter').hidden=false;find.addEventListener('input',show);
   choose(0);show(); // the browser may bring back an earlier filter
+  if(!still)rows.forEach((row,i)=>row.animate({opacity:[0,1]},{duration:140,delay:80+i*70,fill:'backwards'})); // rows arrive like captured traffic
 }
 
 // On a wide screen there is room for the contents of a project page to stay open.

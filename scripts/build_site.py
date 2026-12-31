@@ -241,7 +241,7 @@ def working_on(side: str, root: str, folder: Path = TEMPLATES) -> str:
             project = json.loads((ROOT / "projects" / work["project"] / "project.json").read_text(encoding="utf-8"))
             link = (f'<a href="{root}projects/{work["project"].split("-", 1)[1]}/">'
                     f'Builds on: {escape(project["title"])}</a>')
-        rows.append(f"""<details><summary><h3>{escape(work["title"])}</h3>
+        rows.append(f"""<details id="work-{len(rows) + 1}"><summary><h3>{escape(work["title"])}</h3>
 <span class="reached"><span class="steps" aria-hidden="true">{steps}</span>{work["stage"]}, stage {reached} of {len(WORK_STAGES)}</span></summary>
 <p>{escape(work["about"])}</p>
 <h4>Now</h4><p>{escape(work["now"])}</p>
@@ -269,7 +269,8 @@ def page(side: str, root: str, path: str, title: str, description: str,
          content: str, image: str = "assets/share.jpg") -> str:
     credit = "This is an independent student project."
     if side == "motorsport":
-        credit = ('Timing data comes through <a href="https://openf1.org">OpenF1</a>. '
+        credit = ('Timing data comes through <a href="https://openf1.org">OpenF1</a>, and track shapes from the '
+                  '<a href="https://github.com/TUMFTM/racetrack-database">TUM racetrack database</a>. '
                   "This is an independent student project, not associated with Formula 1 or any team.")
     return fill(
         "base.html", root=root, header=header(side, root, path), reach=reach(), content=content, credit=credit,

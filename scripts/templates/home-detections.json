@@ -1,8 +1,0 @@
-[
-  {"project": "26-operations-centre", "what": "Break-ins stopped before data was taken", "model": 1.0, "shown": "500 of 500", "usual": 0.88,
-   "against": "Working most serious alerts first: 440 of 500", "basis": "500 simulated busy shifts", "from": ["500", "60"]},
-  {"project": "31-phishing-detector", "what": "Newer phishing caught", "model": 0.69, "shown": "69%", "usual": 0.14,
-   "against": "Counting warning words: 14%", "basis": "Real emails, 2021 to 2026", "from": ["69", "14"]},
-  {"project": "32-vulnerability-priority", "what": "Attacked vulnerabilities patched in time", "model": 0.34, "shown": "34%", "usual": 0.16,
-   "against": "Severity score order: 16%", "basis": "1,000 fixes a month", "from": ["34", "16"]}
-]

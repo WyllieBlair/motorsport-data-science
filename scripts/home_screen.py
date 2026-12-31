@@ -5,84 +5,82 @@ import math
 from html import escape
 from pathlib import Path
 
-CIRCUIT = "11357"  # Monza, 2026: 11 corners, one for each project and one for the next
-TURNS = [178, 185, 300, 420, 426, 499, 564, 776, 797, 817, 1028]  # where its official corners 1 to 11 fall among the points below
-OUTLINES = Path(__file__).resolve().parents[1] / "docs" / "lap-comparison" / "circuits"
-WIDE, EDGE = 1000, 62  # the drawing's width, and the space round it for the numbers
-AWAY = 38  # from the track to the middle of a number
+TRACK = Path(__file__).parent / "templates" / "interlagos.json"  # measured by home_circuit.mjs, in metres with north up
+EDGE, AWAY = 70, 44  # metres of space round the drawing, and from the track to the middle of a number
+INNER = {2, 7, 8}  # corners numbered inside the bend, where the pit lane or another part of the track is outside
 
 
-def outline() -> tuple[list[tuple[float, float]], float]:
-    """The circuit from measured car positions, turned so its long side lies flat, and the drawing's height."""
-    raw = [(x, -y) for x, y, _ in json.loads((OUTLINES / f"{CIRCUIT}.json").read_text(encoding="utf-8"))["points"]]
-
-    def turned(degrees: int) -> list[tuple[float, float]]:
-        c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
-        return [(x * c - y * s, x * s + y * c) for x, y in raw]
-
-    flat = min((turned(d) for d in range(-90, 90, 2)), key=lambda p: max(y for _, y in p) - min(y for _, y in p))
-    left, top = min(x for x, _ in flat), min(y for _, y in flat)
-    scale = (WIDE - 2 * EDGE) / (max(x for x, _ in flat) - left)
-    placed = [((x - left) * scale + EDGE, (y - top) * scale + EDGE) for x, y in flat]
-    return placed, max(y for _, y in placed) + EDGE
+def path(points: list[list[float]]) -> str:
+    return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in points)
 
 
-def beside(points: list[tuple[float, float]], i: int) -> tuple[float, float]:
+def beside(points: list[list[float]], i: int, away: float) -> tuple[float, float]:
     """Where a corner's number goes: outside the bend, so the two halves of a chicane get opposite sides."""
-    (ax, ay), (x, y), (bx, by) = points[i - 5], points[i], points[i + 5]
+    (ax, ay), (x, y), (bx, by) = points[i - 8], points[i], points[(i + 8) % len(points)]
     dx, dy = x - (ax + bx) / 2, y - (ay + by) / 2
     long = math.hypot(dx, dy)
-    return x + AWAY * dx / long, y + AWAY * dy / long
+    return x + away * dx / long, y + away * dy / long
 
 
 def entries(projects: list[dict], work: list[dict], root: str) -> list[dict]:
-    """What each corner stands for: every finished project, then planned work that has no project yet."""
+    """What each corner stands for: every finished project, then the work under way."""
     listed = [{"title": p["title"], "href": f'{root}projects/{p["slug"]}/', "figure": p["row"]["figure"], "text": p["row"]["measure"],
-               "stage": p["stage"].lower().replace(" ", "-"), "next": next((w for w in work if w.get("project") == p["folder"].name), None)}
+               "stage": p["stage"].lower().replace(" ", "-")}
               for p in projects]
-    listed += [{"title": w["title"], "href": "#working-on", "figure": w["stage"], "text": w["about"], "new": True}
-               for w in work if "project" not in w]
-    if len(listed) != len(TURNS):
-        raise ValueError(f"home_screen.py: the circuit has {len(TURNS)} corners for {len(listed)} projects, so choose another in CIRCUIT and TURNS")
+    listed += [{"title": w["title"], "href": f"#work-{n}", "figure": w["stage"], "text": w["about"], "new": True}
+               for n, w in enumerate(work, 1)]
     return listed
 
 
 def circuit(listed: list[dict]) -> str:
-    """The lap: a number at each corner, and the stretch of track that leads to it."""
-    points, tall = outline()
+    """Interlagos with a number at each corner, and the pole lap for site.js to drive round it."""
+    track = json.loads(TRACK.read_text(encoding="utf-8"))
+    turns, middle = track["turns"], track["middle"]
+    if len(listed) > len(turns):
+        raise ValueError(f"home_screen.py: {len(listed)} projects do not fit on {len(turns)} corners")
+    left, top = min(x for x, _ in middle) - EDGE, max(y for _, y in middle) + EDGE
+    wide, tall = max(x for x, _ in middle) + EDGE - left, top - min(y for _, y in middle) + EDGE
 
-    def path(part: list[tuple[float, float]]) -> str:
-        return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in part)
+    def flip(points: list[list[float]]) -> list[list[float]]:
+        return [[x - left, top - y] for x, y, *_ in points]
 
-    (sx, sy), (ex, ey) = points[:2]
-    angle = math.degrees(math.atan2(ey - sy, ex - sx))
-    legs = "".join(f'<path class="leg" d="{path(points[a:b + 1])}"/>' for a, b in zip([0, *TURNS], TURNS))
+    middle, ends = flip(middle), [0, *(turn["at"] for turn in turns)]
+    band = f'{path(flip(track["left"]))}Z{path(flip(track["right"]))}Z'
+    legs = "".join(f'<path class="leg" pathLength="1" d="{path(middle[a:b + 1])}"/>' for a, b in zip(ends, ends[1:len(listed) + 1]))
     marks, readings = [], []
-    for n, (e, i) in enumerate(zip(listed, TURNS), 1):
-        x, y = beside(points, i)
-        at = f'cx="{x:.1f}" cy="{y:.1f}"'
-        marks.append(f'<a href="{e["href"]}" tabindex="-1"{' class="new"' if "new" in e else ""}><circle class="touch" {at} r="30"/><circle {at} r="17"/>'
-                     f'<text x="{x:.1f}" y="{y:.1f}">{n}</text></a>')
-        working = f'<p>In progress: {escape(e["next"]["title"])}</p>' if e.get("next") else ""
-        readings.append(f'<div{"" if n == 1 else " hidden"}><b>{escape(e["figure"])}</b><p>{escape(e["text"])}</p>{working}'
+    for n, turn in enumerate(turns, 1):
+        x, y = beside(middle, turn["at"], -AWAY if n in INNER else AWAY)
+        words = f'<text x="{x:.1f}" y="{y:.1f}">{n}</text>'
+        if n > len(listed):
+            marks.append(f'<g class="open">{words}</g>')
+            continue
+        e, at = listed[n - 1], f'cx="{x:.1f}" cy="{y:.1f}"'
+        marks.append(f'<a href="{e["href"]}" tabindex="-1"{' class="new"' if "new" in e else ""}><circle class="touch" {at} r="36"/><circle {at} r="22"/>{words}</a>')
+        readings.append(f'<div{"" if n == 1 else " hidden"}><small>Turn {n}, {escape(turn["name"])}</small><b>{escape(e["figure"])}</b><p>{escape(e["text"])}</p>'
                         f'<a href="{e["href"]}">{escape(e["title"])}</a></div>')
-    return f"""<div class="lap">
-<svg viewBox="0 0 {WIDE} {tall:.0f}" aria-hidden="true"><path class="track" d="{path(points)}Z"/>{legs}
-<path class="line" d="M0 -13V13" transform="translate({sx:.1f} {sy:.1f}) rotate({angle:.0f})"/>{"".join(marks)}</svg>
-<div class="now">{"".join(readings)}</div>
-</div>"""
+    start = track["line"]
+    (ax, ay), (bx, by) = middle[int(start)], middle[int(start) + 1]
+    turned = math.degrees(math.atan2(by - ay, bx - ax))
+    whole = round(track["time"] * 1000)
+    data = {"every": track["every"], "time": track["time"], "turns": [[*(round(v, 1) for v in middle[t["at"]]), t["name"]] for t in turns],
+            "lap": [[round(x - left, 1), round(top - y, 1), speed, brake] for x, y, speed, brake in track["lap"]]}
+    return f"""<div class="now">{"".join(readings)}</div>
+<figure class="lap"><svg viewBox="0 0 {wide:.0f} {tall:.0f}" aria-hidden="true">
+<path class="pit" d="{path(flip(track["pit"]))}"/><path class="track" fill-rule="evenodd" d="{band}"/>{legs}
+<path class="line" d="M0 -12V12" transform="translate({ax:.1f} {ay:.1f}) rotate({turned:.0f})"/><g id="trail"></g><circle id="car" r="9" cx="{data["lap"][0][0]}" cy="{data["lap"][0][1]}"/>{"".join(marks)}</svg>
+<figcaption><span>Interlagos. {escape(track["driver"])}, {escape(track["session"])}, {whole // 60000}:{whole % 60000 / 1000:06.3f}</span>
+<span id="live" aria-hidden="true"></span><button type="button" id="drive" hidden>Pause</button></figcaption>
+<script type="application/json" id="lap-data">{json.dumps(data, separators=(",", ":"), ensure_ascii=False)}</script></figure>"""
 
 
 def standings(listed: list[dict]) -> str:
-    """The same projects as a plain list, and what is planned or in progress."""
+    """The same projects as a plain list, with the stage of any work under way."""
     seen: set[str] = set()
     rows = []
     for e in listed:
-        stage = e.get("stage", "")
-        working = e["figure"] if "new" in e else "In progress" if e["next"] else ""
-        heading = "h3" if "new" not in e else "p"
-        rows.append(f'<li{f' id="{stage}"' if stage and stage not in seen else ""}><{heading}><a href="{e["href"]}">{escape(e["title"])}</a></{heading}>'
-                    f'{f"<small>{escape(working)}</small>" if working else ""}</li>')
+        stage, tag = e.get("stage", ""), "p" if "new" in e else "h3"
+        rows.append(f'<li{f' id="{stage}"' if stage and stage not in seen else ""}><{tag}><a href="{e["href"]}">{escape(e["title"])}</a></{tag}>'
+                    f'{f"<small>{escape(e["figure"])}</small>" if "new" in e else ""}</li>')
         seen.add(stage)
     return f'<ol class="standings">{"".join(rows)}</ol>'
 
