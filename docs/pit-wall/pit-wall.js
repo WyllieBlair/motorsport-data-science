@@ -88,7 +88,7 @@ function drawStrip(view, me, after) {
     return e;
   };
   svg.replaceChildren(svg.querySelector('title'));
-  add('line', { x1: pad, x2: width - pad, y1: 84, y2: 84, stroke: '#dddddd', 'stroke-width': 2 });
+  add('line', { x1: pad, x2: width - pad, y1: 84, y2: 84, stroke: 'var(--line)', 'stroke-width': 2 });
   const step = [5, 10, 20, 30, 60].find(s => far / s <= Math.max(3, width / 110)) ?? 120;
   for (let t = 0; t <= far; t += step) {
     add('text', { x: x(t), y: 146, 'text-anchor': 'middle', class: 'tick' }, t ? `+${t} s` : 'Leader');
@@ -96,7 +96,7 @@ function drawStrip(view, me, after) {
   const taken = [-99, -99, -99]; // right-hand end of the last label on each row
   for (const r of cars) {
     const mine = r === me, group = add('g', { class: 'car' }), cx = x(r.behind);
-    const dot = add('circle', { cx, cy: 84, r: mine ? 9 : 6, fill: mine ? '#111111' : '#8c8c8c', stroke: mine ? '#111111' : '#ffffff', 'stroke-width': 2 });
+    const dot = add('circle', { cx, cy: 84, r: mine ? 9 : 6, fill: mine ? 'var(--ink)' : 'var(--rule)', stroke: mine ? 'var(--ink)' : 'var(--bg)', 'stroke-width': 2 });
     group.append(dot);
     const tip = document.createElementNS(NS, 'title');
     tip.textContent = `${r.name}, P${r.position}, ${r.behind ? `${secs(r.behind)} behind the leader` : 'leading'}`;
@@ -111,14 +111,23 @@ function drawStrip(view, me, after) {
   }
   if (after) {
     const from = x(me.behind), to = x(after.gap);
-    add('path', { d: `M${from} 97 Q${(from + to) / 2} 128 ${to} 99`, fill: 'none', stroke: '#111111', 'stroke-width': 3, 'stroke-dasharray': '6 5' });
-    add('circle', { cx: to, cy: 84, r: 9, fill: '#ffffff', stroke: '#111111', 'stroke-width': 4 });
+    add('path', { d: `M${from} 97 Q${(from + to) / 2} 128 ${to} 99`, fill: 'none', stroke: 'var(--cmp)', 'stroke-width': 2, 'stroke-dasharray': '6 5' });
+    add('circle', { cx: to, cy: 84, r: 9, fill: 'var(--bg)', stroke: 'var(--cmp)', 'stroke-width': 3 });
   }
   $('stripname').textContent = after
     ? `${me.name} is ${secs(me.behind)} behind the leader and would be ${secs(after.gap)} behind after a stop.` : 'Gaps to the leader';
 }
 
+// As on a timing screen: purple for the fastest lap of the race so far, green for a driver's own best.
+function lapColour(row, record) {
+  if (!Number.isFinite(row.last)) return '';
+  if (row.last <= record) return ' fastest';
+  return row.last <= quickestLap(row.car, row.done) ? ' time-gained' : '';
+}
+const quickestLap = (car, upTo) => Math.min(...car.time.slice(2, upTo + 1).filter(Number.isFinite)); // lap 1 is from a standing start
+
 function drawOrder(view, me) {
+  const record = Math.min(...view.rows.map(r => quickestLap(r.car, r.done)));
   $('order').replaceChildren(...view.rows.map(r => {
     const row = make('tr', r === me ? 'chosen' : ''), name = make('td'), button = make('button', '', r.name);
     button.type = 'button';
@@ -126,9 +135,11 @@ function drawOrder(view, me) {
     button.setAttribute('aria-pressed', r === me);
     name.append(button);
     const gap = r.down ? `+${r.down} lap${r.down > 1 ? 's' : ''}` : r.position === 1 ? 'Leader' : `+${r.gap.toFixed(1)}`;
-    row.append(make('td', '', r.position), name, make('td', '', gap),
-      make('td', '', Number.isFinite(r.interval) ? `+${r.interval.toFixed(1)}` : '–'),
-      make('td', '', title(r.tyre)), make('td', '', r.age ?? '–'), make('td', '', r.stops), make('td', '', lapTime(r.last)));
+    const tyre = make('td');
+    tyre.append(make('i', `tyre ${r.tyre}`), title(r.tyre));
+    row.append(make('td', 'num', r.position), name, make('td', 'num', gap),
+      make('td', 'num', Number.isFinite(r.interval) ? `+${r.interval.toFixed(1)}` : '–'),
+      tyre, make('td', 'num', r.age ?? '–'), make('td', 'num', r.stops), make('td', `num${lapColour(r, record)}`, lapTime(r.last)));
     row.addEventListener('click', () => {
       choose(r.name);
       if (document.activeElement === document.body) $('order').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true });

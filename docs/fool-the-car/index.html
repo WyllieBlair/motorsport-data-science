@@ -12,8 +12,9 @@
 <meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/fool-the-car/">
 <meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/car-network-attacks.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0f11">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../control-room/control-room.css">
 <link rel="stylesheet" href="fool-the-car.css">
@@ -38,9 +39,10 @@
 <h1>Fool the car</h1>
 <p class="lead">The computers in a car believe whatever arrives on their shared network. You are on that network. Send a lie, and see whether the detector notices.</p>
 <!-- help -->
+<details class="guide"><summary>How to use it, and key terms</summary>
 <ol class="how" aria-label="How to use it"><li>Choose the lie you want the car to believe.</li><li>Choose how to send it: beside the real messages, or in their place.</li><li>Press "Launch the attack" and see which checks catch you.</li></ol>
-<p class="behind"><a href="../projects/car-network-attacks/">How it works, and how well it does</a></p>
-<details class="terms"><summary>Key terms explained</summary><dl><div><dt>CAN bus</dt><dd>The shared network that a car&#x27;s computers use to talk to each other. Every message reaches every computer on it.</dd></div><div><dt>Sender</dt><dd>The kind of message, given by a number at its start. Normally one computer in the car sends each kind.</dd></div><div><dt>Decision tree</dt><dd>A chain of yes or no questions that ends in a prediction. Boosting adds many small ones together.</dd></div></dl></details>
+<p class="behind"><a href="../projects/car-network-attacks/">Method and test results</a></p>
+<dl class="words"><div><dt>CAN bus</dt><dd>The shared network that a car&#x27;s computers use to talk to each other. Every message reaches every computer on it.</dd></div><div><dt>Sender</dt><dd>The kind of message, given by a number at its start. Normally one computer in the car sends each kind.</dd></div><div><dt>Decision tree</dt><dd>A chain of yes or no questions that ends in a prediction. Boosting adds many small ones together.</dd></div></dl></details>
 <!-- /help -->
 </div>
 <p id="message" class="panel" role="status">Loading half a minute of real traffic…</p>
@@ -54,7 +56,7 @@
 <h2 id="verdict" aria-live="polite"></h2>
 <ul id="checks"></ul>
 <svg id="wire" role="img" aria-labelledby="wirename"><title id="wirename">Values on the network before and during the attack</title></svg>
-<p class="key"><span><i class="hard"></i>Real messages</span> <span><i class="medium"></i>Your fakes</span> <span><i class="before"></i>Attack starts</span></p>
+<p class="key"><span><i class="hard"></i>Real messages</span> <span><i class="second"></i>Your fakes</span> <span><i class="before"></i>Attack starts</span></p>
 <p id="caption"></p>
 <h3>Your attempts</h3>
 <ol id="tries"></ol>

@@ -12,8 +12,9 @@
 <meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/driver-swap/">
 <meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/driver-vs-car.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0f11">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../control-room/control-room.css">
 <link rel="stylesheet" href="driver-swap.css">
@@ -38,19 +39,21 @@
 <h1>Driver swap</h1>
 <p class="lead">Put any 2026 driver in any car and see where they would be. The model works out what the car and the driver are each worth.</p>
 <!-- help -->
-<ol class="how" aria-label="How to use it"><li>Choose a driver, and the driver whose seat they take.</li><li>Press "Swap them". The two change cars.</li><li>See who moves up or down the order. The highlighted rows are the drivers you moved.</li></ol>
-<p class="behind"><a href="../projects/driver-vs-car/">How it works, and how well it does</a></p>
-<details class="terms"><summary>Key terms explained</summary><dl><div><dt>Pace</dt><dd>How fast a car laps, usually in seconds per lap.</dd></div><div><dt>80% range</dt><dd>A range the model expects to hold the real result 8 times in 10.</dd></div></dl></details>
+<details class="guide"><summary>How to use it, and key terms</summary>
+<ol class="how" aria-label="How to use it"><li>Choose a driver, and the driver whose seat they take.</li><li>Press "Swap seats". The two change cars.</li><li>See who moves up or down the order. The highlighted rows are the drivers you moved.</li></ol>
+<p class="behind"><a href="../projects/driver-vs-car/">Method and test results</a></p>
+<dl class="words"><div><dt>Pace</dt><dd>How fast a car laps, usually in seconds per lap.</dd></div><div><dt>80% range</dt><dd>A range the model expects to hold the real result 8 times in 10.</dd></div></dl></details>
 <!-- /help -->
 </div>
 <section class="panel" id="swap">
 <form id="pick"><label for="driver">Put<select id="driver"></select></label><label for="other">in the seat of<select id="other"></select></label>
-<button type="submit" class="button">Swap them</button></form>
+<button type="submit" class="button">Swap seats</button></form>
 <h2 id="headline" aria-live="polite"></h2>
 <p id="why"></p>
-<div class="controls"><button type="button" id="shuffle" class="button plain">Shuffle the grid</button> <button type="button" id="reset" class="button plain">Back to the real line-up</button></div>
+<div class="controls"><button type="button" id="shuffle" class="button plain">Shuffle the grid</button> <button type="button" id="reset" class="button plain">Reset to real line-up</button></div>
+<p>White mark: average place on race pace. Orange line: the same driver in the real line-up. Change is against the real line-up.</p>
 <div class="scroll" tabindex="0"><table>
-<thead><tr><th>Expected</th><th>Driver</th><th>Car</th><th>Average place on pace</th><th>Likely range</th><th>Chance of being quickest</th><th>Against the real line-up</th></tr></thead>
+<thead><tr><th class="num">Expected</th><th>Driver</th><th>Car</th><th class="num">Average place</th><th>Likely range, 1st to 22nd</th><th class="num">Quickest</th><th class="num">Change</th></tr></thead>
 <tbody id="order"></tbody></table></div>
 </section>
 <section class="panel"><h2>How far to trust it</h2>

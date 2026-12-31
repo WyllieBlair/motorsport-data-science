@@ -2,7 +2,7 @@ import { CLOSED, canvas, fullName, listRaces, loadRace, make, option } from '../
 import { isDry } from '../control-room/engine.js';
 import { FUEL, WEAR, alone, driverLaps, errorMap, everyone, explain } from './engine.js';
 
-const $ = id => document.getElementById(id), COLOUR = { SOFT: '#c2410c', MEDIUM: '#b07d00', HARD: '#555555' };
+const $ = id => document.getElementById(id), COLOUR = { SOFT: 'var(--soft)', MEDIUM: 'var(--medium)', HARD: 'var(--hard)' };
 const signed = v => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(3)} s`;
 let model, race, circuit, rows, wanted = 0;
 
@@ -50,7 +50,7 @@ function draw() {
   const low = Math.min(...times) - 0.3, high = Math.max(...times) + 0.3, x = n => left + (width - left - 12) * n / race.total, y = t => bottom - (bottom - 12) * (t - low) / (high - low);
   const step = high - low > 5 ? 2 : high - low > 2.4 ? 1 : 0.5;
   for (let t = Math.ceil(low / step) * step; t < high; t += step) {
-    add('line', { x1: left, x2: width - 12, y1: y(t), y2: y(t), stroke: '#e5e5e5' });
+    add('line', { x1: left, x2: width - 12, y1: y(t), y2: y(t), stroke: 'var(--line)' });
     add('text', { x: left - 8, y: y(t) + 5, 'text-anchor': 'end', class: 'tick' }, `${Math.floor(t / 60)}:${(t % 60).toFixed(step < 1 ? 1 : 0).padStart(step < 1 ? 4 : 2, '0')}`);
   }
   for (let n = 0; n <= race.total; n += width < 500 ? 20 : 10) add('text', { x: x(n), y: bottom + 22, 'text-anchor': 'middle', class: 'tick' }, n || 'Lap 0');
@@ -60,7 +60,7 @@ function draw() {
     pen += `${last && r.tyre === last.tyre && r.age - last.age === r.lap - last.lap ? 'L' : 'M'}${x(r.lap)},${y(base[r.tyre] + fuel * r.lap + wear * r.age)}`;
     last = r;
   }
-  add('path', { d: pen, fill: 'none', stroke: '#111111', 'stroke-width': 3 });
+  add('path', { d: pen, fill: 'none', stroke: 'var(--action)', 'stroke-width': 2 });
   $('lapsname').textContent = `${rows.length} clean laps by ${fullName(race.cars.find(c => c.name === $('driver').value))}. Your fit misses by ${error.toFixed(2)} seconds a lap.`;
   if (!$('answer').hidden) answer();
 }
@@ -69,19 +69,19 @@ function answer() {
   const fuel = +$('fuel').value, wear = +$('wear').value, all = everyone(race, circuit, model, rows), best = alone(rows), inside = wear >= all.low && wear <= all.high;
   $('a-title').textContent = `Tyre wear was about ${all.wear.toFixed(3)} s a lap. You said ${wear.toFixed(3)}.`;
   $('a-text').textContent = `${inside ? 'That is inside' : 'That is outside'} the 80% range of ${all.low.toFixed(3)} to ${all.high.toFixed(3)}, from ${all.laps} clean laps by every car. ${
-    best.spread < 0.012 ? 'This driver used the same type of tyre more than once, which separates fuel from tyres fairly well, so the dark area is small.'
-      : 'Look at the dark band: many pairs of dials fit this one car almost equally well, because more wear can be hidden by more fuel burning off. Comparing cars that stopped on different laps is what separates the two.'}`;
+    best.spread < 0.012 ? 'This driver used the same type of tyre more than once, which separates fuel from tyres fairly well, so the bright area is small.'
+      : 'Look at the bright band: many pairs of dials fit this one car almost equally well, because more wear can be hidden by more fuel burning off. Comparing cars that stopped on different laps is what separates the two.'}`;
   const { width, add } = canvas($('map'), 340), left = 62, bottom = 290, grid = errorMap(rows), cells = grid.flat(), least = Math.min(...cells.map(c => c.error));
   const x = f => left + (width - left - 12) * (f - FUEL[0]) / (FUEL[1] - FUEL[0]), y = w => bottom - (bottom - 12) * (w - WEAR[0]) / (WEAR[1] - WEAR[0]);
   const w = (width - left - 12) / grid[0].length, h = (bottom - 12) / grid.length;
-  for (const c of cells) add('rect', { x: x(c.fuel) - w / 2, y: y(c.wear) - h / 2, width: w + 0.5, height: h + 0.5, fill: '#111111', 'fill-opacity': Math.max(0.03, Math.exp(-(c.error / least - 1) * 9)).toFixed(3) });
+  for (const c of cells) add('rect', { x: x(c.fuel) - w / 2, y: y(c.wear) - h / 2, width: w + 0.5, height: h + 0.5, fill: 'var(--ink)', 'fill-opacity': Math.max(0.03, Math.exp(-(c.error / least - 1) * 9)).toFixed(3) });
   for (const f of [-0.12, -0.08, -0.04, 0]) add('text', { x: x(f), y: bottom + 20, 'text-anchor': f === -0.12 ? 'start' : 'middle', class: 'tick' }, f.toFixed(2).replace('-', '−'));
   for (const v of [0, 0.05, 0.1, 0.15, 0.2]) add('text', { x: left - 8, y: y(v) + 5, 'text-anchor': 'end', class: 'tick' }, v.toFixed(2));
   add('text', { x: (left + width) / 2, y: bottom + 42, 'text-anchor': 'middle', class: 'tick' }, 'Fuel, seconds a lap');
   add('text', { x: left + 8, y: 30, 'font-weight': 600 }, 'Tyre wear, seconds a lap');
-  add('line', { x1: x(all.fuel), x2: x(all.fuel), y1: y(all.low), y2: y(all.high), stroke: '#111111', 'stroke-width': 3 });
-  add('circle', { cx: x(all.fuel), cy: y(all.wear), r: 8, fill: '#ffffff', stroke: '#111111', 'stroke-width': 3 });
-  add('circle', { cx: x(fuel), cy: y(wear), r: 8, fill: '#111111', stroke: '#111111', 'stroke-width': 3 });
+  add('line', { x1: x(all.fuel), x2: x(all.fuel), y1: y(all.low), y2: y(all.high), stroke: 'var(--cmp)', 'stroke-width': 3 });
+  add('circle', { cx: x(all.fuel), cy: y(all.wear), r: 8, fill: 'var(--cmp)', stroke: 'var(--bg)', 'stroke-width': 3 });
+  add('circle', { cx: x(fuel), cy: y(wear), r: 8, fill: 'var(--action)', stroke: 'var(--bg)', 'stroke-width': 3 });
 }
 
 async function setYear() {

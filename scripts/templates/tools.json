@@ -1,10 +1,11 @@
 {
   "control-room": {
     "project": "control-room",
+    "name": "Strategy control room",
     "section": "making-the-calls-during-a-race",
     "steps": [
       "Pick a race and take over one of its drivers.",
-      "Press \"Run to the next decision\". When it pauses, choose to stop for tyres or stay out.",
+      "Press \"Run to next decision\". When it pauses, choose to stop for tyres or stay out.",
       "At the flag, see whether you finished higher than the real team did."
     ],
     "rule": "you must use at least two types of tyre, so plan at least one stop.",
@@ -35,7 +36,7 @@
   "stops": {
     "project": "control-room",
     "section": "which-plan-should-we-start-with",
-    "name": "One stop or two?",
+    "name": "One stop or two",
     "steps": [
       "Choose a circuit and how fast the tyres wear.",
       "Set where you are in the race and how close the cars around you are.",
@@ -45,6 +46,7 @@
   },
   "lap-comparison": {
     "project": "comparing-laps",
+    "name": "Lap comparison",
     "section": "where-did-this-lap-lose-time",
     "steps": [
       "Pick a qualifying session and two drivers, or load your own iRacing laps.",
@@ -66,6 +68,7 @@
   },
   "car-dynamics": {
     "project": "what-makes-a-lap-fast",
+    "name": "Grip and force map",
     "section": "what-holds-the-car-back",
     "steps": [
       "Pick a circuit.",
@@ -76,34 +79,38 @@
   },
   "driver-swap": {
     "project": "driver-vs-car",
+    "name": "Driver swap",
     "steps": [
       "Choose a driver, and the driver whose seat they take.",
-      "Press \"Swap them\". The two change cars.",
+      "Press \"Swap seats\". The two change cars.",
       "See who moves up or down the order. The highlighted rows are the drivers you moved."
     ],
     "words": ["Pace", "80% range"]
   },
   "sensor-check": {
     "project": "sensor-anomaly-detection",
+    "name": "Sensor fault test",
     "steps": [
       "Choose how the speed sensor should go wrong, and when.",
-      "Press \"Break it\".",
+      "Press \"Inject fault\".",
       "See how long the fault stays hidden before the alarm sounds."
     ],
     "words": ["Telemetry", "False alarm"]
   },
   "tyre-fit": {
     "project": "tyres-and-race-pace",
+    "name": "Tyre wear fit",
     "section": "how-fast-do-tyres-wear",
     "steps": [
       "Each dot is one lap. Move the two dials until the line runs through the dots.",
       "Watch the headline. It tells you how close your line is.",
-      "Press \"Show the model's answer\" to see whether you found the real tyre wear."
+      "Press \"Compare with the model\" to see whether you found the real tyre wear."
     ],
     "words": ["Clean lap", "Stint", "Tyre compound", "Tyre degradation"]
   },
   "fool-the-car": {
     "project": "car-network-attacks",
+    "name": "CAN attack test",
     "steps": [
       "Choose the lie you want the car to believe.",
       "Choose how to send it: beside the real messages, or in their place.",
@@ -113,6 +120,7 @@
   },
   "patch-first": {
     "project": "vulnerability-priority",
+    "name": "Patch priority test",
     "steps": [
       "Read the eight security holes. This is all anyone knew that morning.",
       "Choose the three you would fix, then press \"Fix these three\".",
@@ -122,6 +130,7 @@
   },
   "ctf": {
     "project": "larkspur-ctf",
+    "name": "Larkspur challenge",
     "steps": [
       "Try the warm-up to see what a flag looks like.",
       "Download the first file and find the flag hidden in it, using any tools you like.",
@@ -131,17 +140,20 @@
   },
   "operations-centre": {
     "project": "operations-centre",
+    "name": "Operations centre",
     "steps": ["Start a shift. Open an alert, read what happened and check it against the logs.", "Close it as a false alarm, or add it to your case and switch off what the attacker is using.", "End the shift to see what really happened, what you stopped and what you missed."],
     "rule": "your time is limited. Reading an alert takes 8 minutes, a call 10, switching something off 5 and a search 2.",
     "words": ["False alarm", "Detection rule", "Malware", "Phishing"]
   },
   "honeypot": {
     "project": "honeypot",
+    "name": "Honeypot terminal",
     "steps": ["Try passwords until one works.", "Do what an attacker would. Use the buttons, or type your own commands.", "Leave, and read what the trap worked out about you."],
     "words": ["Honeypot", "SSH", "Shell"]
   },
   "phishing-check": {
     "project": "phishing-detector",
+    "name": "Phishing checker",
     "steps": [
       "Paste a message, or pick a made-up one.",
       "Press \"Check it\" and read the verdict.",

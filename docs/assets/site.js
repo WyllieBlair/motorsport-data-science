@@ -3,6 +3,7 @@
 const find=document.getElementById('find');
 if(find){
   const rows=[...document.querySelectorAll('.board li')],only=document.getElementById('only-tools'),none=document.querySelector('.none');
+  const shown=document.getElementById('shown');
   const show=()=>{
     const words=find.value.toLowerCase().split(/\s+/).map(w=>w.replace(/s$/,'')).filter(Boolean); // tyres finds tyre
     for(const row of rows){
@@ -10,11 +11,32 @@ if(find){
       row.hidden=only.checked&&!row.querySelector('.try')||!words.every(w=>text.includes(w));
     }
     for(const board of document.querySelectorAll('.board'))board.hidden=!board.querySelector('li:not([hidden])');
-    none.hidden=rows.some(row=>!row.hidden);
+    const left=rows.filter(row=>!row.hidden).length;
+    none.hidden=left>0;shown.textContent=left===rows.length?`${left} projects`:`${left} of ${rows.length} projects`;
   };
   find.closest('.finder').hidden=false;
   find.addEventListener('input',show);only.addEventListener('change',show);
+  document.getElementById('clear-find').addEventListener('click',()=>{find.value='';only.checked=false;show();find.focus()});
   show(); // the browser may bring back an earlier search
+}
+
+// The two laps at the top of the homepage: pointing at them reads both at that place.
+const plots=document.getElementById('plots');
+if(plots){
+  const lap=JSON.parse(document.getElementById('plot-data').textContent),far=lap.km.at(-1),get=id=>document.getElementById(id);
+  const needle=document.createElement('div');needle.className='needle';plots.append(needle);
+  const go=km=>{
+    const i=lap.km.reduce((best,v,k)=>Math.abs(v-km)<Math.abs(lap.km[best]-km)?k:best,0),d=lap.delta[i];
+    needle.style.left=`${100*lap.km[i]/far}%`;
+    const second=document.createElement('span');second.className='second';second.textContent=lap.slow[i];
+    get('plot-speed').replaceChildren(String(lap.fast[i]),second);
+    get('plot-delta').textContent=`${d<0?'−':'+'}${Math.abs(d).toFixed(3)}`;
+    get('plot-delta').className=d>0?'time-lost':d<0?'time-gained':'';
+    get('plot-at').textContent=`${lap.km[i].toFixed(2)} km`;
+  };
+  const point=e=>{const box=plots.getBoundingClientRect();go((e.clientX-box.left)/box.width*far)};
+  plots.addEventListener('pointermove',point);plots.addEventListener('pointerdown',point);
+  go(+plots.dataset.start);
 }
 
 // On a wide screen there is room for the contents of a project page to stay open.

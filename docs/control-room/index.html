@@ -12,8 +12,9 @@
 <meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/control-room/">
 <meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/control-room.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0f11">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="control-room.css">
 </head>
@@ -37,10 +38,11 @@
 <h1>Strategy control room</h1>
 <p class="lead">You run one driver's pit stops in a real Grand Prix, knowing only what the team knew at the time. Can you beat their result?</p>
 <!-- help -->
-<ol class="how" aria-label="How to use it"><li>Pick a race and take over one of its drivers.</li><li>Press "Run to the next decision". When it pauses, choose to stop for tyres or stay out.</li><li>At the flag, see whether you finished higher than the real team did.</li></ol>
+<details class="guide"><summary>How to use it, and key terms</summary>
+<ol class="how" aria-label="How to use it"><li>Pick a race and take over one of its drivers.</li><li>Press "Run to next decision". When it pauses, choose to stop for tyres or stay out.</li><li>At the flag, see whether you finished higher than the real team did.</li></ol>
 <p class="rule"><strong>The rule:</strong> you must use at least two types of tyre, so plan at least one stop.</p>
-<p class="behind"><a href="../projects/control-room/#making-the-calls-during-a-race">How it works, and how well it does</a></p>
-<details class="terms"><summary>Key terms explained</summary><dl><div><dt>Stint</dt><dd>The laps between two pit stops, on one set of tyres.</dd></div><div><dt>Tyre compound</dt><dd>The type of rubber. Soft tyres grip more and hard tyres are built to last longer.</dd></div><div><dt>Tyre degradation</dt><dd>How much slower a car gets as its tyres age.</dd></div><div><dt>Safety car</dt><dd>A car sent out to slow the field after an incident. Pit stops cost less time while it is out.</dd></div><div><dt>Virtual safety car</dt><dd>Every driver must slow down, but no car is sent out.</dd></div><div><dt>Undercut</dt><dd>Stopping before a rival, to gain time on fresh tyres while they stay out on old ones.</dd></div></dl></details>
+<p class="behind"><a href="../projects/control-room/#making-the-calls-during-a-race">Method and test results</a></p>
+<dl class="words"><div><dt>Stint</dt><dd>The laps between two pit stops, on one set of tyres.</dd></div><div><dt>Tyre compound</dt><dd>The type of rubber. Soft tyres grip more and hard tyres are built to last longer.</dd></div><div><dt>Tyre degradation</dt><dd>How much slower a car gets as its tyres age.</dd></div><div><dt>Safety car</dt><dd>A car sent out to slow the field after an incident. Pit stops cost less time while it is out.</dd></div><div><dt>Virtual safety car</dt><dd>Every driver must slow down, but no car is sent out.</dd></div><div><dt>Undercut</dt><dd>Stopping before a rival, to gain time on fresh tyres while they stay out on old ones.</dd></div></dl></details>
 <!-- /help -->
 <form id="pick">
 <label for="year">Season<select id="year"></select></label>
@@ -61,20 +63,20 @@
 <h2 id="headline" aria-live="polite"></h2>
 <p id="why"></p>
 <div class="controls">
-<button type="button" id="skip" class="button">Run to the next decision</button>
+<button type="button" id="skip" class="button">Run to next decision</button>
 <button type="button" id="stay" class="button plain">Stay out one lap</button>
-<span class="box"><span id="box-label">Stop next lap for</span>
-<button type="button" class="button plain" data-tyre="SOFT">Soft</button>
-<button type="button" class="button plain" data-tyre="MEDIUM">Medium</button>
-<button type="button" class="button plain" data-tyre="HARD">Hard</button></span>
+<span class="box"><span id="box-label">Box next lap</span>
+<button type="button" class="button plain" data-tyre="SOFT"><i class="tyre SOFT"></i>Soft</button>
+<button type="button" class="button plain" data-tyre="MEDIUM"><i class="tyre MEDIUM"></i>Medium</button>
+<button type="button" class="button plain" data-tyre="HARD"><i class="tyre HARD"></i>Hard</button></span>
 </div>
 <svg id="strip" role="img" aria-labelledby="stripname"><title id="stripname">Gaps to the leader</title></svg>
 </section>
 <section class="panel" id="options-panel">
 <h2>Your options</h2>
-<p>Each plan is raced to the flag 300 times against the same luck, from the gaps and tyres right now.</p>
+<p>Each plan is raced to the flag 300 times. The bar is the likely range, the white mark is the average finish and the orange line is your place now.</p>
 <div class="scroll" tabindex="0"><table>
-<thead><tr><th>Next lap</th><th>Rest of the race</th><th>Average finish</th><th>Likely range</th><th>Podium</th><th>Points</th></tr></thead>
+<thead><tr><th>Next lap</th><th>Rest of the race</th><th class="num">Average finish</th><th id="scale">Likely range</th><th class="num">Podium</th><th class="num">Points</th></tr></thead>
 <tbody id="options"></tbody>
 </table></div>
 </section>

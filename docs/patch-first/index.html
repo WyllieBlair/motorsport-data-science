@@ -12,8 +12,9 @@
 <meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/patch-first/">
 <meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/vulnerability-priority.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0f11">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="patch-first.css">
 </head>
@@ -37,9 +38,10 @@
 <h1>Patch day</h1>
 <p class="lead">Eight real security holes, and time to fix three. Attackers went on to use three of them within the month. Can you tell which?</p>
 <!-- help -->
+<details class="guide"><summary>How to use it, and key terms</summary>
 <ol class="how" aria-label="How to use it"><li>Read the eight security holes. This is all anyone knew that morning.</li><li>Choose the three you would fix, then press "Fix these three".</li><li>See which were attacked, and whether you beat the severity score and my model.</li></ol>
-<p class="behind"><a href="../projects/vulnerability-priority/">How it works, and how well it does</a></p>
-<details class="terms"><summary>Key terms explained</summary><dl><div><dt>Vulnerability</dt><dd>A flaw in software or a device that an attacker could use. Also called a security hole.</dd></div><div><dt>Exploit</dt><dd>Code or a method that uses a security hole to break in.</dd></div><div><dt>Patch</dt><dd>An update that closes a security hole.</dd></div><div><dt>CVSS</dt><dd>The standard severity score from 0 to 10. It says how bad a security hole could be, not how likely an attack is.</dd></div><div><dt>KEV</dt><dd>The Known Exploited Vulnerabilities list, kept by the US cyber security agency CISA. It names holes that attackers have really used.</dd></div><div><dt>EPSS</dt><dd>Exploit Prediction Scoring System. A free daily estimate of the chance that each security hole will be attacked in the next 30 days.</dd></div></dl></details>
+<p class="behind"><a href="../projects/vulnerability-priority/">Method and test results</a></p>
+<dl class="words"><div><dt>Vulnerability</dt><dd>A flaw in software or a device that an attacker could use. Also called a security hole.</dd></div><div><dt>Exploit</dt><dd>Code or a method that uses a security hole to break in.</dd></div><div><dt>Patch</dt><dd>An update that closes a security hole.</dd></div><div><dt>CVSS</dt><dd>The standard severity score from 0 to 10. It says how bad a security hole could be, not how likely an attack is.</dd></div><div><dt>KEV</dt><dd>The Known Exploited Vulnerabilities list, kept by the US cyber security agency CISA. It names holes that attackers have really used.</dd></div><div><dt>EPSS</dt><dd>Exploit Prediction Scoring System. A free daily estimate of the chance that each security hole will be attacked in the next 30 days.</dd></div></dl></details>
 <!-- /help -->
 </div>
 <p id="message" class="panel" role="status">Loading the security holes…</p>

@@ -40,8 +40,8 @@ async function openCar() {
 function dials() {
   const s = FAULTS[fault()].size, at = free[Math.floor((free.length - 1) * $('when').value / 1000)].t;
   $('size-label').hidden = !s;
-  if (s) $('size-text').textContent = `How bad? ${size()}${s.unit}`;
-  $('when-text').textContent = `When? ${Math.floor(at / 60)} minutes after lap 2 began`;
+  if (s) $('size-text').textContent = `Fault size: ${size()}${s.unit}`;
+  $('when-text').textContent = `Fault starts: ${Math.floor(at / 60)} minutes after lap 2 began`;
   return at + 0.01;
 }
 function pickFault() {
@@ -77,7 +77,7 @@ function draw(upTo, end) {
   const { start, near, found } = result, height = 300, left = 48, bottom = 256, { width, add } = canvas($('trace'), height);
   const x = t => left + (width - left - 12) * (t + 15) / (end + 15), top = 380, y = v => bottom - (bottom - 24) * v / top;
   for (const v of [0, 100, 200, 300]) {
-    add('line', { x1: left, x2: width - 12, y1: y(v), y2: y(v), stroke: '#e5e5e5' });
+    add('line', { x1: left, x2: width - 12, y1: y(v), y2: y(v), stroke: 'var(--line)' });
     add('text', { x: left - 8, y: y(v) + 5, 'text-anchor': 'end', class: 'tick' }, v);
   }
   add('text', { x: 0, y: 14, class: 'tick' }, 'km/h');
@@ -85,13 +85,13 @@ function draw(upTo, end) {
   for (let t = 0; t <= end; t += step) add('text', { x: x(t), y: bottom + 22, 'text-anchor': 'middle', class: 'tick' }, t ? `${t} s` : '0');
   const seen = near.filter(s => s.t >= start - 15 && s.t <= start + upTo);
   const path = f => { let pen = 'M', last; return seen.map(s => { const v = f(s); if (!Number.isFinite(v)) { pen = 'M'; return ''; } if (s.t - last > 1.2) pen = 'M'; last = s.t; const p = `${pen}${x(s.t - start).toFixed(1)},${y(Math.min(v, top)).toFixed(1)}`; pen = 'L'; return p; }).join(''); };
-  add('path', { d: path(s => s.rpm * known.ratios[s.gear]) || 'M0,0', fill: 'none', stroke: '#111111', 'stroke-width': 4, 'stroke-opacity': 0.55 });
-  add('path', { d: path(s => s.speed) || 'M0,0', fill: 'none', stroke: '#b07d00', 'stroke-width': 2.5 });
-  add('line', { x1: x(0), x2: x(0), y1: 20, y2: bottom, stroke: '#666666', 'stroke-width': 2, 'stroke-dasharray': '5 5' });
+  add('path', { d: path(s => s.rpm * known.ratios[s.gear]) || 'M0,0', fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.75 });
+  add('path', { d: path(s => s.speed) || 'M0,0', fill: 'none', stroke: 'var(--cmp)', 'stroke-width': 1.75 });
+  add('line', { x1: x(0), x2: x(0), y1: 20, y2: bottom, stroke: 'var(--muted)', 'stroke-width': 2, 'stroke-dasharray': '5 5' });
   const alarm = found['Both together'];
   if (alarm && alarm.after <= upTo) {
     const at = x(alarm.after), side = at > width - 90 ? 'end' : 'start';
-    add('line', { x1: at, x2: at, y1: 20, y2: bottom, stroke: '#c2410c', 'stroke-width': 3 });
+    add('line', { x1: at, x2: at, y1: 20, y2: bottom, stroke: 'var(--loss)', 'stroke-width': 2 });
     add('text', { x: at + (side === 'end' ? -8 : 8), y: 34, 'text-anchor': side, 'font-weight': 800 }, 'Alarm');
   }
 }
