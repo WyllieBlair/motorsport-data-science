@@ -40,7 +40,7 @@
 <!-- help -->
 <p class="why"><strong>Why it matters:</strong> One forecast hides the risk. Playing the race out many times shows how good or bad a call could turn out, with a safety car and without.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Pick a race and a driver, and drag the slider to the lap where you want to pause.</li><li>Choose two calls to compare. The AI plays 120 futures for each.</li><li>Compare the average finish with the bad day. The better call on average is sometimes the riskier one.</li></ol>
+<ol class="how" aria-label="How to use it"><li>Pick a race and a driver, and drag the slider to the lap where you want to pause.</li><li>Choose two calls to compare. The AI plays 100 futures for each.</li><li>Compare the average finish with the bad day. The better call on average is sometimes the riskier one.</li></ol>
 <p class="behind"><a href="../projects/race-transformer/#judging-a-pit-stop-by-its-risk">Method and test results</a></p>
 <dl class="words"><div><dt>Pit wall</dt><dd>Where a team&#x27;s strategists sit during a race, beside the track.</dd></div><div><dt>Safety car</dt><dd>A car sent out to slow the field after an incident. Pit stops cost less time while it is out.</dd></div><div><dt>Undercut</dt><dd>Stopping before a rival, to gain time on fresh tyres while they stay out on old ones.</dd></div></dl></details>
 <!-- /help -->
@@ -72,20 +72,21 @@
 <figure><figcaption id="name-a"></figcaption><svg id="map-a" role="img" aria-labelledby="map-a-t"><title id="map-a-t">Places with the first call</title></svg></figure>
 <figure><figcaption id="name-b"></figcaption><svg id="map-b" role="img" aria-labelledby="map-b-t"><title id="map-b-t">Places with the second call</title></svg></figure>
 </div>
-<p class="reading">The solid line is the real race up to the pause. After it, the brighter a square, the more futures had the driver in that place on that lap. The numbers on the right are the chance of finishing there.</p>
+<p class="reading">The solid line is the real race up to the pause. After it, the brighter a square, the more futures had the driver in that place on that lap. The numbers on the right are the chance of finishing there. A car that breaks down counts as last.</p>
 <button type="button" class="button quiet" id="truth" aria-pressed="false">Show what really happened</button>
 </section>
 <section class="panel">
 <h2>Watch one future</h2>
 <p id="one-note"></p>
-<div class="actions"><button type="button" class="button" id="play">Play</button><button type="button" class="button quiet" id="another">Another future</button></div>
+<div class="steps"><button type="button" class="button" id="play">Play</button><button type="button" class="button quiet" id="another">Another future</button></div>
 <label class="pause" for="at"><span>Lap <output id="at-now" for="at"></output></span><input type="range" id="at"></label>
 <ol id="tower"></ol>
 </section>
 </div>
 <section class="panel">
 <h2>How far to trust it</h2>
-<p id="trust"></p>
+<p>On 47 races it had never seen, its forecast was 1.5 places out on average for cars that finished, against 2.0 for assuming the order stays the same. Asked where a pit stop would put a car, it was 0.6 places out.</p>
+<p>Its safety cars are too rare, and they make a stop cheaper by less than real ones do. So read the safety car rows as a guide to which call is riskier, not as exact places.</p>
 <p>It does not know the tyre type, the weather, damage or team orders. It learned from calls that teams chose to make, so a stop at a strange time asks it about something it has rarely seen, and the answer means less.</p>
 <p><a href="../projects/race-transformer/">Read how it works, the tests and the limits</a></p>
 </section>

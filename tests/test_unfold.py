@@ -1,3 +1,7 @@
+import shutil
+import subprocess
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -113,3 +117,11 @@ def test_finishing_order():
     assert got["place"][0].tolist() == [2, 1, 3, 4]
     assert np.isfinite(got["seconds"][0, :, 2]).sum() == 2
     assert got["out"][0].tolist() == [False, False, False, True]
+
+
+def test_the_browser_agrees_with_python():
+    if shutil.which("node") is None:
+        pytest.skip("needs Node")
+    script = Path(__file__).parents[1] / "projects" / "33-race-transformer" / "engine.test.mjs"
+    run = subprocess.run(["node", "--test", str(script)], capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout + run.stderr

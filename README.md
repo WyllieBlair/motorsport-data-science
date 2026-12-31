@@ -7,6 +7,7 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | Project | Question |
 |---|---|
 | [Race strategy control room](projects/23-control-room) | Could you have run the race better than the team did? |
+| [AI that plays out a race](projects/33-race-transformer) | Can an AI learn how a race unfolds from lap times alone? |
 | [Driver versus car performance](projects/05-driver-vs-car) | How much of a result is the driver, and how much is the car? |
 | [Pit stop prediction with machine learning](projects/20-pit-stop-prediction) | Can machine learning see a rival's pit stop coming? |
 | [What makes a lap fast](projects/09-what-makes-a-lap-fast) | What holds a Formula 1 car back on a lap, and where is there time to find? |

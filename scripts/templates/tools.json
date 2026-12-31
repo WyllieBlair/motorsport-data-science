@@ -19,7 +19,7 @@
     "section": "judging-a-pit-stop-by-its-risk",
     "steps": [
       "Pick a race and a driver, and drag the slider to the lap where you want to pause.",
-      "Choose two calls to compare. The AI plays 120 futures for each.",
+      "Choose two calls to compare. The AI plays 100 futures for each.",
       "Compare the average finish with the bad day. The better call on average is sometimes the riskier one."
     ],
     "words": ["Pit wall", "Safety car", "Undercut"]

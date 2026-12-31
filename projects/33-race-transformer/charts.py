@@ -76,7 +76,7 @@ def plot_scores(stages):
 
 def plot_trust(rows):
     """When it says something is 30% likely, does it happen 30% of the time?"""
-    fig, ax = plt.subplots(figsize=(6.4, 5), layout="constrained")
+    fig, ax = plt.subplots(figsize=(8, 4.4), layout="constrained")
     style(ax, "both")
     ax.plot([0, 100], [0, 100], color=INK, lw=1, ls=(0, (4, 3)), label="Exactly right")
     for name, limit, colour, mark in (("Podium", 3, BLUE, "o"), ("Points", 10, DARK, "s")):

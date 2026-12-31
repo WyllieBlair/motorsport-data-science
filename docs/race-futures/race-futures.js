@@ -4,7 +4,7 @@ import { toRace } from './races.js';
 import { addUp, compare, placesOf } from './futures.js';
 
 const $ = id => document.getElementById(id);
-const FUTURES = 120, PLACES = 20;
+const FUTURES = 100, FEW = 8, PLACES = 20;
 const DEFAULT = { year: 2025, name: 'Hungarian Grand Prix', driver: 'NOR' };
 
 let races = [], race, column, start, plans = [], futures = [[], []], job = 0, shown = false, watching = 0;
@@ -132,8 +132,9 @@ function show() {
     ['Average finish', s => s.mean.toFixed(1)],
     ['Likely range, 8 times in 10', s => s.low === s.high ? `P${s.low}` : `P${s.low} to P${s.high}`],
     ['Bad day: average of the worst 1 in 10', s => s.bad.toFixed(1)],
-    ['Average finish if a safety car comes', s => Number.isNaN(s.withCaution) ? 'none came' : s.withCaution.toFixed(1)],
-    ['Average finish if none comes', s => Number.isNaN(s.without) ? 'one always came' : s.without.toFixed(1)],
+    ['Futures where a safety car or similar slows the field', s => percent(s.caution)],
+    ['Average finish in those', s => s.caution * s.n < FEW ? 'too few' : s.withCaution.toFixed(1)],
+    ['Average finish in the rest', s => (1 - s.caution) * s.n < FEW ? 'too few' : s.without.toFixed(1)],
     ['Podium', s => percent(s.podium)],
     ['Points', s => percent(s.points)],
   ];
