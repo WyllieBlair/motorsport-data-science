@@ -1,4 +1,4 @@
-"""Draw the two result charts from the saved results."""
+"""Draw the result charts from the saved results."""
 
 from pathlib import Path
 
@@ -48,6 +48,24 @@ def unseen_chart(ranking: pd.DataFrame) -> None:
     plt.close(fig)
 
 
+def real_chart(results: pd.DataFrame) -> None:
+    table = results.pivot(index="company", columns="order", values="break-in").sort_values("model", ascending=False)
+    fig, ax = plt.subplots(figsize=(8, 4.2), layout="constrained")
+    y = range(len(table))
+    ax.hlines(y, table["severity"], table["rare"], color=GREY, lw=2, zorder=1)
+    for order, label, colour, marker, size in (("severity", "Most serious first", GREY, "s", 60), ("rare", "Rarest rule first", DARK, "D", 60),
+                                               ("model", "This page's model", RED, "o", 90)):
+        ax.scatter(table[order], y, s=size, color=colour, edgecolor=NAVY, marker=marker, label=label, zorder=3 if order == "model" else 2)
+    ax.set_yticks(y, [f"Network {i + 1}" for i in y])
+    ax.set(xlim=(0, 1.02), xlabel="Average precision on real tools' alerts, on the day of the break-in (1 is perfect)")
+    ax.tick_params(axis="y", length=0)
+    ax.invert_yaxis()
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1), ncols=3, frameon=False)
+    fig.savefig(ASSETS / "operations-centre-real.png", dpi=180)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     orders_chart(pd.read_csv(HERE / "results" / "shifts.csv"))
     unseen_chart(pd.read_csv(HERE / "results" / "ranking.csv", index_col=0))
+    real_chart(pd.read_csv(HERE / "results" / "real-alerts.csv"))

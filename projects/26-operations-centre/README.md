@@ -8,7 +8,7 @@
 
 [Start a shift](../../docs/operations-centre/index.html).
 
-**Everything about the company is simulated:** its staff, machines, logs, false alarms and attackers. The detection rules, the ranking model and the search are real code that works on those logs. None of it has been tried on a real company's alerts.
+**Everything about the company is simulated:** its staff, machines, logs, false alarms and attackers. The detection rules, the ranking model and the search are real code that works on those logs. None of it has been tried on a real company's alerts. The ranking has been tried on [real detection tools watching staged attacks](#does-it-work-on-alerts-from-real-tools).
 
 ## Why it matters
 
@@ -55,6 +55,28 @@ Average precision scores the order of a list, where 1 puts every real alert at t
 
 **The model on the page has never learned from the poisoned update,** so that shift is a fair test of it every time you get one.
 
+### Does it work on alerts from real tools?
+
+Partly, and a one-line rule does better. I tested the model from this page, with nothing changed, on the [AIT Alert Data Set](https://zenodo.org/records/8263181): 2.66 million alerts from Wazuh, Suricata and AMiner, three detection tools that companies use. They watched eight small test networks for four to six days each. The tools are real. The networks were built for research, and scripts played both the staff and the attacker.
+
+![Average precision on the day of the break-in at each of the eight networks, for three orders of working](../../docs/assets/operations-centre-real.png)
+
+| Order on the day of the break-in | Average precision | Time to find it | Found before the attacker had control |
+|---|---|---|---|
+| Most serious first | 0.07 | 46 min | 6 of 8 |
+| This page's model, unchanged | 0.68 | 19 min | 8 of 8 |
+| The same model, relearned on the other seven networks | 0.74 | 19 min | 8 of 8 |
+| Rarest rule first | 0.77 | 19 min | 8 of 8 |
+
+Average precision is the mean of the eight networks and time is the median, for an analyst reading one alert every 8 minutes. "Rarest rule first" has no model: it counts how often each rule fired on earlier days and puts the quietest rules at the top.
+
+- **The model carried over from the simulation.** It beat severity order at all eight networks. A random order would score 0.07, so severity was no help at all.
+- **The simple rule was ahead at all eight,** though only just at two. Take away the model's one fact about how often a rule fires, and it falls from 0.68 to 0.12. That fact does the work, and the simple rule uses it better.
+- **One lesson from the simulation was wrong here.** The model treats an address that sets off several rules as a strong sign of an attack. In these networks, ordinary websites did that all day. Without that fact it scores 0.73.
+- **Nothing found the slow theft.** The attacker was also sneaking files out from the start of each recording. On the second day, at the seven networks where the tools noticed it, no order averaged above 0.16. It was already there when the counting began, so it looked normal.
+
+**Rarity may be flattering here.** Each network was attacked once and scripted staff repeat themselves, so anything unusual was likely to be the attack. Real companies have odd days, and are scanned by strangers all the time.
+
 ## How it works
 
 1. **The company.** 90 people and 98 machines produce about 2,200 log entries a shift. Around 20 kinds of harmless event look like attacks: a workbook that runs a script, a salesperson logging in from Singapore, the weekly security scan.
@@ -87,6 +109,12 @@ Travelling staff logged in from Singapore while also working at their desks in A
 
 In the fake invoice shift, the attacker steals an IT account from the first computer's memory. In the first full run-through I cut off everything I knew about and was still told that the attacker had a way in, through an account no alert had mentioned. IT staff now log in to that computer earlier in the day, and the alert lists every login at risk.
 
+### The answer key for the real alerts was only a timetable
+
+The published labels say when each attack step ran, not which alerts it caused. Of the alerts inside those times, 17,483 had nothing to do with the attack, such as staff checking their email. The file theft ran for days, but its labelled hour starts when it stops, so 144,584 of its 146,013 alerts counted as harmless.
+
+I marked each alert by what it names instead: the attacker's address, the server they broke into, or the disguised lookups that carried the files. My first version marked some scans as harmless, because the attacker shared an address with staff working from home. I only noticed after seeing scores. Fixing it raised the model from 0.62 to 0.68 and the simple rule from 0.68 to 0.77. Scored against the published times alone, the order of the three is the same: 0.17, 0.45 and 0.48.
+
 ## Limits
 
 - **It is my simulation.** I wrote the attackers, the false alarms and the model that separates them. Real attacks and real companies are messier, so the figures compare ways of working here and nothing more.
@@ -95,10 +123,14 @@ In the fake invoice shift, the attacker steals an IT account from the first comp
 - **Low scores are slightly too low.** Of the alerts given less than a 10% chance, 2.6% were real, against the 1% predicted.
 - **Attackers follow a script.** They try another route when blocked, but they don't notice you or change their goal.
 - **Switching things off always works at once,** and phone answers are always honest except from the leaver.
+- **The real alerts are missing some facts.** They have no IT tickets, job roles or travel, so 6 of the model's 15 facts were always zero. A seventh, whether it is a server, was the same for every alert.
+- **AMiner gives no severity,** so I gave its alerts the level of an ordinary error. Putting them all at the top instead lifts severity order to 0.22, still far behind.
+- **Eight networks, one attacker.** The same script attacked all of them with small changes, so this is closer to one test repeated than to eight separate ones.
 
 ## Next steps
 
-- Test the same kind of ranking on real alerts. Microsoft's GUIDE dataset has a million incidents labelled by real analysts, and the AIT alert dataset has real detection tools watching staged attacks.
+- Test on a real company's alerts, where rare things are not always attacks. Microsoft's GUIDE dataset has a million incidents labelled by real analysts.
+- Rebuild the ranking around the simple rule, and keep an extra fact only if it beats that rule on networks it has not seen.
 - Let the ranking learn from the alerts you close during a shift.
 - Add an attacker that notices when it is being blocked, and changes its plan.
 
@@ -115,4 +147,12 @@ python chart.py
 node --test engine.test.mjs
 ```
 
-It takes about a minute and downloads nothing. The page and the tests share the files in [`docs/operations-centre/`](../../docs/operations-centre/engine.js). Every test shift is in [`results/shifts.csv`](results/shifts.csv).
+It takes about a minute and downloads nothing. The test on real tools is separate. It downloads 96 MB, then takes about a minute (run it before `chart.py`):
+
+```bash
+python real.py
+```
+
+The page and the tests share the files in [`docs/operations-centre/`](../../docs/operations-centre/engine.js). Every test shift is in [`results/shifts.csv`](results/shifts.csv), and the scores for each network are in [`results/real-alerts.csv`](results/real-alerts.csv).
+
+The real alerts are by Landauer, Skopik and Wurzenberger, [Introducing a New Alert Data Set for Multi-Step Attack Analysis](https://doi.org/10.1145/3675741.3675748) (2024), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They are downloaded, not copied here.

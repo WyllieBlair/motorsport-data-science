@@ -164,6 +164,7 @@ def from_results() -> None:
     run, read = project("26-operations-centre", "chart.py")
     run.orders_chart(read("shifts"))
     run.unseen_chart(read("ranking", index_col=0))
+    run.real_chart(read("real-alerts"))
 
     run, read = project("31-phishing-detector")
     run.plot(read("development"), read("test"), run.SITE_FIGURE)
