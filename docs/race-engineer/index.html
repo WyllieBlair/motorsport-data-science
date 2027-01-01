@@ -43,7 +43,7 @@
 <p class="why">A race engineer has one car and a few things to change before the lap. Each change helps somewhere and costs somewhere else, and this shows both.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
 <ol class="how" aria-label="How to use it"><li>Move a slider. The lap is worked out again at once, and your blue car pulls away from the pale one or falls behind it. The same car is in all four rooms.</li><li>In the circuit, press or drag along the chart under the picture to take the car anywhere on the lap. In the garage, tap a part of the car to see what it does. Drag the picture to turn it, or use two fingers to come closer.</li><li>In strategy, choose one of three race plans, move its stops, then drive any lap of that race with its fuel and worn tyres. Change the weather to race in rain that really fell.</li></ol>
-<dl class="words"><div><dt>Downforce</dt><dd>Air pushing the car onto the track, which gives more grip in corners.</dd></div><div><dt>Drag</dt><dd>Air holding the car back, which costs speed on the straights.</dd></div><div><dt>Grip</dt><dd>How hard the tyres can push on the track before they slide.</dd></div><div><dt>Aero balance</dt><dd>The share of the downforce that lands on the front wheels. Too much at either end and the other end slides first.</dd></div><div><dt>Understeer</dt><dd>The front tyres slip more than the rear, so the car runs wide and needs more steering.</dd></div><div><dt>Oversteer</dt><dd>The rear tyres slip more than the front, so the car turns in more than asked and needs less steering.</dd></div><div><dt>Stint</dt><dd>The laps between two pit stops, on one set of tyres.</dd></div></dl></details>
+<dl class="words"><div><dt>Downforce</dt><dd>Air pushing the car onto the track, which gives more grip in corners.</dd></div><div><dt>Drag</dt><dd>Air holding the car back, which costs speed on the straights.</dd></div><div><dt>Grip</dt><dd>How hard the tyres can push on the track before they slide.</dd></div><div><dt>Aero balance</dt><dd>The share of the downforce that lands on the front wheels. Too much at either end and the other end slides first.</dd></div><div><dt>Stint</dt><dd>The laps between two pit stops, on one set of tyres.</dd></div></dl></details>
 <!-- /help -->
 </div>
 <p id="message" class="panel busy" role="status">Loading the circuit…</p>
@@ -77,7 +77,7 @@
 </div>
 <div id="part" data-for="garage" aria-live="polite" hidden></div>
 <div class="trace" data-for="circuit strategy"><div id="strip"></div><input type="range" id="place" min="0" max="1000" value="0" aria-label="Place on the lap">
-<p class="reading" id="live"><span id="gap-now"></span> <span id="limit-now"></span></p></div>
+<p class="reading" id="live"><span id="gap-now"></span></p></div>
 </div>
 <details class="tune" id="tune" open><summary>Change the set-up</summary>
 <form class="dials" id="dials">
@@ -93,10 +93,9 @@
 </form></details>
 </div>
 <details class="panel fold" data-for="circuit" open><summary><h2>Where the time goes</h2></summary>
-<div class="map-head"><h3>Time ahead of the starting set-up</h3>
-<label for="paint">Colour the track by<select id="paint"><option value="gain">Time gained or lost</option><option value="limit">What holds the car back</option><option value="">Nothing</option></select></label></div>
+<h3>Time ahead of the starting set-up</h3>
 <svg id="gap" role="img" aria-labelledby="gapname"><title id="gapname">Seconds your car is ahead of the starting set-up at each point of the lap</title></svg>
-<p class="key" id="paint-key"></p>
+<p class="key" id="paint-key" hidden><span><i class="swatch" style="background:var(--gain)"></i>Gaining time</span><span><i class="swatch" style="background:var(--loss)"></i>Losing time</span><span><i class="swatch" style="background:var(--rule)"></i>No change</span></p>
 <p class="reading">A climbing line means your car is gaining there. Press or drag on this chart, or on the one under the picture, to take the car to that point.</p>
 <p class="reading" id="pole-note">The throttle and brake under the picture are worked out from the lap the car is driving. The dashed line is Lando Norris’s real 2025 pole lap. His brake was only recorded as on or off, and he uses more throttle in the middle of corners than the model does.</p>
 </details>
@@ -142,7 +141,8 @@
 </div>
 <details class="panel fold"><summary><h2>How far to trust it</h2></summary>
 <p>The track is measured. Its edges, hills, banking, kerbs, trees and barriers come from a laser survey that the city of São Paulo flew in 2017, and so do the colours of the grass and the run-off areas. The kerbs are yellow, green and blue because that is how they look in Formula 1’s photos of the 2025 and 2026 races. The track has been resurfaced since the survey, so some paint differs today. The run-off inside the second corner, for example, is now dark blue, and that isn’t drawn. The survey can’t tell a guard rail from a wall, so every barrier is drawn as plain concrete. The lap model knows about the hills but not the banking, because adding it did not make the model match real laps any better.</p>
-<p>The lap is a model. I fitted it to Lando Norris's 2025 pole lap and tried it on 14 other qualifying laps from three seasons. It was typically within 1% on lap time and 8 km/h on speed, though on three of them it was nearly 2% out. No team publishes what a set-up change does, so those changes are not tested against real ones.</p>
+<p>The lap is a model. I fitted it to Lando Norris's 2025 pole lap and tried it on 14 other qualifying laps from three seasons. It was typically within 1% on lap time and 8 km/h on speed, though on three of them it was nearly 2% out. No team publishes what a set-up change does, so those changes are not tested against real ones. Its biggest miss is in slow corners, where it is typically about 15 km/h faster than Norris was. For that reason the page doesn’t say which tyres hold the car back at each corner.</p>
+<p>The car follows one racing line, which was worked out as the quickest for a very similar Formula 1 car. It starts most corners from the outside edge, touches the inside and runs wide on the way out. Working it out again for this exact car would save about 0.13 seconds. The line doesn’t change with the set-up, and it stays inside the white lines, while real drivers often put two wheels over them.</p>
 <p>The air under the front wing is calculated from theory, with the downforce corrected by a model that learned from airflow simulations. The rear wing follows textbook wing theory. It never stalls here, as a real one would if you kept adding angle.</p>
 <p>The rain is real too. The grip on each wet lap comes from the lap times of the cars that raced here in 2024 and 2026. Nobody publishes how wet the track was, so you can only choose what really happened, and the shine on the road is only there to show that it is wet. Tyre temperature, tyre pressure and suspension are missing because nothing public shows what they do to a Formula 1 car.</p>
 <p><a href="../projects/race-engineer/">Read the method, tests and limits</a></p></details>

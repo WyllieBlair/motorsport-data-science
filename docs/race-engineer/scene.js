@@ -115,7 +115,6 @@ export async function buildScene(canvas, circuit, track, { picked, turned } = {}
     yours.steer(Math.atan(3.6 * (track.bend[i] + part * (track.bend[(i + 1) % n] - track.bend[i]))) * 1.6);
     if (gone !== null) { const moved = mine - gone; if (Math.abs(moved) < 30) yours.roll(moved * circuit.step); }
     gone = mine;
-    const far = blurs && (view === 'chase' || view === 'onboard') && !glide ? Math.min(speed / 120, 0.9) : 0; world.rush(a.forward.x * far, a.forward.z * far); // the road that passes in half a picture at 60 a second
     yours.setFlap(flapOpen, true);
     posts[0].position.copy(a.position); posts[1].position.copy(b.position);
     sun.target.position.copy(a.position); sun.position.copy(a.position); sun.position.x += SUN[0]; sun.position.y += SUN[1]; sun.position.z += SUN[2];
@@ -192,12 +191,12 @@ export async function buildScene(canvas, circuit, track, { picked, turned } = {}
   }
 
   // Called when pictures come too slowly. Each step gives up what is missed least. Returns whether there was anything left to give up.
-  let sharp = 2, mirrors = true, blurs = true, step = 0;
+  let sharp = 2, mirrors = true, step = 0;
   const soften = (light, dots) => { light.shadow.mapSize.set(dots, dots); light.shadow.map?.dispose(); light.shadow.map = null; };
   function slower() {
     step++;
     if (step === 1) { sharp = 1.25; mirrors = false; }
-    else if (step === 2) { sharp = 1; blurs = false; soften(sun, 1024); }
+    else if (step === 2) { sharp = 1; soften(sun, 1024); }
     else if (step === 3) sharp = 0.75;
     else return false;
     size = [0, 0];
