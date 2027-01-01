@@ -163,13 +163,29 @@ export async function buildWorld(circuit, base = './') {
   return await assemble(surveyed(circuit, survey), measured(land, survey), survey);
 }
 
-// The circuit as the laser survey has it: the road where the survey saw it, with its edges, height and banking. The racing line keeps its share of the width.
-// Only the picture uses this. The lap model stays on the outline it was fitted and tested with.
-function surveyed(circuit, { shift, left, right, bank, height }) {
-  const low = right.map(v => v / 10), high = left.map(v => v / 10), tilt = bank.map(v => v / 1000);
-  const line = circuit.line.map((v, i) => low[i] + (v - circuit.low[i]) / (circuit.high[i] - circuit.low[i]) * (high[i] - low[i]));
-  const middle = height.map((v, i) => v / 100 - tilt[i] * line[i]), mean = list => list.reduce((a, b) => a + b, 0) / list.length, level = mean(circuit.height) - mean(middle);
-  return { ...circuit, middle: circuit.middle.map(([x, y], i) => [x + shift[2 * i] / 100, y + shift[2 * i + 1] / 100]), low, high, line, bank: tilt, height: middle.map(v => v + level) };
+// An average round the lap with a bell-shaped weight, `wide` places across.
+function bell(values, wide) {
+  const n = values.length, reach = Math.ceil(4 * wide), w = Array.from({ length: 2 * reach + 1 }, (_, k) => Math.exp(-0.5 * ((k - reach) / wide) ** 2)), sum = w.reduce((a, b) => a + b);
+  return Array.from(values, (_, i) => w.reduce((s, v, k) => s + v * values[wrap(i + k - reach, n)], 0) / sum);
+}
+// The way to the left of the road at each of its points.
+const leftOf = middle => middle.map((_, i) => { const a = middle[wrap(i - 1, middle.length)], b = middle[wrap(i + 1, middle.length)], long = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / long, (b[0] - a[0]) / long]; });
+const beyond = (middle, left, offset) => middle.map((p, i) => [p[0] + left[i][0] * offset[i], p[1] + left[i][1] * offset[i]]);
+
+// The circuit as the laser survey has it: the road where the survey saw it, with its edges, height and banking.
+// The survey's edges are 5 m apart and can jump by half a metre from one to the next, which shook the car when it followed them one by one. So the racing
+// line keeps the smooth shape it had and is only moved across, slowly, to where it takes the same share of the surveyed road, a metre or more from either edge.
+export function surveyed(circuit, { shift, left, right, bank, height }) {
+  const low = right.map(v => v / 10), high = left.map(v => v / 10), raw = bank.map(v => v / 1000), middle = circuit.middle.map(([x, y], i) => [x + shift[2 * i] / 100, y + shift[2 * i + 1] / 100]), side = leftOf(middle);
+  const share = circuit.line.map((v, i) => low[i] + (v - circuit.low[i]) / (circuit.high[i] - circuit.low[i]) * (high[i] - low[i]));
+  const smooth = beyond(circuit.middle, leftOf(circuit.middle), circuit.line), target = beyond(middle, side, share), move = [0, 1].map(k => bell(target.map((p, i) => p[k] - smooth[i][k]), 4));
+  const path = smooth.map((p, i) => [p[0] + move[0][i], p[1] + move[1][i]]), offset = () => path.map((p, i) => (p[0] - middle[i][0]) * side[i][0] + (p[1] - middle[i][1]) * side[i][1]);
+  for (let pass = 0; pass < 12; pass++) { // gently away from an edge that is too near
+    const push = bell(offset().map((v, i) => Math.max(low[i] + 1.1 - v, 0) - Math.max(v - high[i] + 1.1, 0)), 4);
+    path.forEach((p, i) => { p[0] += side[i][0] * push[i]; p[1] += side[i][1] * push[i]; });
+  }
+  const tilt = bell(raw, 1.5), level = bell(height.map((v, i) => v / 100 - raw[i] * share[i]), 1.5), mean = list => list.reduce((a, b) => a + b, 0) / list.length, lift = mean(circuit.height) - mean(level);
+  return { ...circuit, middle, low, high, line: offset(), path, bank: tilt, height: level.map(v => v + lift) };
 }
 // Roof heights from the survey where the map gave none. Two buildings by the road were not there when it flew over, and the ground was bare, so they stay out.
 function measured(land, { roofs, gone }) {
@@ -181,7 +197,7 @@ export const breathe = () => new Promise(done => setTimeout(done)); // lets the 
 
 async function assemble(circuit, land, survey) {
   const n = circuit.middle.length, pit = evenly(land.pit);
-  const track = curve([circuit.middle.map(p => p[0]), circuit.middle.map(p => p[1]), circuit.height, circuit.low, circuit.high, circuit.line, circuit.bank]);
+  const track = curve([circuit.middle.map(p => p[0]), circuit.middle.map(p => p[1]), circuit.height, circuit.low, circuit.high, circuit.line, circuit.bank, circuit.path.map(p => p[0]), circuit.path.map(p => p[1])]);
   const { value: V, slope: S } = track;
 
   // Land height from the stored grid, smoothly between its points.
@@ -463,21 +479,21 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.07, 0.078), smoothstep(0.
   for (const mesh of [kerbs, trees, trunks]) { mesh.matrixAutoUpdate = false; group.add(mesh); }
   parts.close.castShadow = true;
 
-  const write = (left, out, drift) => {
-    const long = Math.hypot(S[0], S[1]), fx = S[0] / long, fy = S[1] / long;
-    out.position.set(V[0] - fy * left, V[2] + V[6] * left, -(V[1] + fx * left));
-    const ax = S[0] - fy * drift, ay = S[1] + fx * drift;
-    out.forward.set(ax, S[2], -ay).normalize();
-    out.up.set(...upright(S[0], S[1], S[2], V[6]));
+  // Where a car sits: on the road, `left` of its middle, facing along (ax, ay).
+  const write = (x, y, left, ax, ay, drift, out) => {
+    const rise = S[2] + S[6] * left + V[6] * drift;
+    out.position.set(x, V[2] + V[6] * left, -y);
+    out.forward.set(ax, rise, -ay).normalize();
+    out.up.set(...upright(ax, ay, rise, V[6]));
     out.forward.addScaledVector(out.up, -out.forward.dot(out.up)).normalize();
     return out;
   };
   const world = {
     group, land: parts.land, credit: land.credit,
     size: { width: (cols - 1) * cell, depth: (rows - 1) * cell, low: bottom, high: top, middle: [land.x + (cols - 1) * cell / 2, 0, -(land.y + (rows - 1) * cell / 2)] },
-    road(place, left, out) { track.at(wrap(place, n)); return write(left, out, 0); },
+    road(place, left, out) { track.at(wrap(place, n)); const long = Math.hypot(S[0], S[1]); return write(V[0] - S[1] / long * left, V[1] + S[0] / long * left, left, S[0], S[1], 0, out); },
     // The same on the racing line, facing the way the line goes.
-    line(place, out) { track.at(wrap(place, n)); return write(V[5], out, S[5]); },
+    line(place, out) { track.at(wrap(place, n)); return write(V[7], V[8], V[5], S[7], S[8], S[5], out); },
     ground: (x, z) => ground(x, -z),
     paint(colours) {
       for (let i = 0; i < n; i++) { paints[4 * i] = colours[3 * i]; paints[4 * i + 1] = colours[3 * i + 1]; paints[4 * i + 2] = colours[3 * i + 2]; }

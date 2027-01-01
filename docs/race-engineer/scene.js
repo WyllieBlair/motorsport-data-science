@@ -79,8 +79,8 @@ export async function buildScene(canvas, circuit, track, { picked } = {}) {
     at = mine; theirs = pale;
     world.line(mine, a); world.line(pale, b); put(yours, a); put(other, b);
     other.group.visible = a.position.distanceTo(b.position) > CLOSE;
-    const i = Math.floor(wrap(mine));
-    yours.steer(Math.atan(3.6 * track.bend[i]) * 1.6);
+    const i = Math.floor(wrap(mine)), part = wrap(mine) - i;
+    yours.steer(Math.atan(3.6 * (track.bend[i] + part * (track.bend[(i + 1) % n] - track.bend[i]))) * 1.6);
     if (gone !== null) { const moved = mine - gone; if (Math.abs(moved) < 30) yours.roll(moved * circuit.step); }
     gone = mine;
     yours.setFlap(flapOpen, true);
