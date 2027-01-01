@@ -103,6 +103,14 @@ input{accent-color:var(--action)}
 input[type=range]{appearance:none;height:28px;background:linear-gradient(var(--rule),var(--rule)) 50%/100% 4px no-repeat;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:26px;border:0;border-radius:0;background:var(--action)}
 input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radius:0;background:var(--action)}
+/* Shift lights: site.js turns a slider into blocks that climb and light up, cut out of its track by the shape in --blocks.
+   It is still the browser's own slider, so touch, the keyboard and screen readers work as they always do. */
+input.lights[type=range]{--h:44px;height:var(--h);min-height:0;background:none}
+.lights::-webkit-slider-runnable-track{height:var(--h);background:linear-gradient(90deg,var(--action) var(--from),var(--ink) 0 var(--to),var(--line) 0);mask:var(--blocks) 0 0/100% 100% no-repeat}
+.lights::-moz-range-track{height:var(--h);background:linear-gradient(90deg,var(--action) var(--from),var(--ink) 0 var(--to),var(--line) 0);mask:var(--blocks) 0 0/100% 100% no-repeat}
+input.lights[type=range]::-webkit-slider-thumb{width:14px;height:var(--h);background:none}
+input.lights[type=range]::-moz-range-thumb{width:14px;height:var(--h);background:none}
+.lights:disabled{opacity:.4;cursor:default}
 /* Loading: a line runs along the top of the message, over grey blocks the size of what is coming. They wait a moment
    before they show, so a quick answer doesn't make them flash. */
 #message.busy{position:relative;padding-top:12px;color:var(--muted)}
@@ -468,5 +476,5 @@ a.redrawn::after{content:none}
 .choice b{flex:none;color:var(--action)}
 .picker:not(.open){display:none!important}
 }
-@media(forced-colors:active){.gauge i,.steps .on,.tyre,.trace-swatch{forced-color-adjust:none}}
+@media(forced-colors:active){.lights::-webkit-slider-runnable-track,.lights::-moz-range-track{forced-color-adjust:none}.gauge i,.steps .on,.tyre,.trace-swatch{forced-color-adjust:none}}
 @media print{.bar,.contents,.pager,.actions{display:none}:root{color-scheme:light;--bg:#fff;--surface:#fff;--ink:#111;--muted:#555;--line:#ccc}}

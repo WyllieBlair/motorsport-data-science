@@ -403,3 +403,10 @@ def test_the_drawing_of_the_car_matches_the_fitted_car():
 
     assert (DOCS / "assets" / "model-car.svg").read_text(encoding="utf-8") == model_car.wide()
     assert (DOCS / "assets" / "phone" / "model-car.svg").read_text(encoding="utf-8") == model_car.narrow()
+
+
+def test_every_page_with_a_slider_loads_the_script_that_draws_it():
+    pages = [page for page in DOCS.glob("*/index.html") if 'type="range"' in page.read_text(encoding="utf-8")]
+    assert pages
+    for page in pages:
+        assert "assets/site.js" in page.read_text(encoding="utf-8"), f"{page}: its sliders would be plain"

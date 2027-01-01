@@ -182,7 +182,7 @@ async function show(file) {
 
 $('play').addEventListener('click', () => (playing ? stop() : play()));
 $('slow').addEventListener('change', () => { if (playing) { stop(); play(); } });
-$('place').addEventListener('input', e => { stop(); go(+e.target.value); });
+$('place').addEventListener('input', e => { const to = +e.target.value; stop(); go(to); }); // read first: stop() puts the slider back
 $('whole').addEventListener('click', e => {
   const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($('whole').getScreenCTM().inverse());
   stop();
