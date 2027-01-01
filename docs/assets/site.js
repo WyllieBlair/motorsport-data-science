@@ -48,6 +48,39 @@ if(lap){
   draw();
 }
 
+// Sliders are shift lights: blocks that climb and light up. A short scale gets one block for each step it can take, and a
+// long one as many as fit. Sliders laid over a chart (.trace, .scope-strip) keep out of its way.
+{
+  const held=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),LOW=.27; // height of the first block, out of 1
+  const shapes=new Map();
+  const shape=n=>{
+    if(!shapes.has(n)){
+      const bars=Array.from({length:n},(_,i)=>{const h=100*(LOW+(1-LOW)*i/(n-1));return`M${10*i+1} 100v${-h.toFixed(1)}h8v${h.toFixed(1)}z`}).join('');
+      shapes.set(n,`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${10*n} 100" preserveAspectRatio="none"><path d="${bars}"/></svg>`)}")`);
+    }
+    return shapes.get(n);
+  };
+  for(const slider of document.querySelectorAll('input[type=range]')){
+    if(slider.closest('.trace,.scope-strip'))continue;
+    let drawn='';
+    const draw=()=>{
+      const low=+slider.min||0,span=(slider.max===''?100:+slider.max)-low,wide=slider.clientWidth;
+      if(!wide||!(span>0))return;
+      const steps=Math.round(span/(+slider.step||1)),most=Math.max(12,Math.round(wide/13));
+      const n=Math.max(2,Math.min(steps+1,most,90)),at=Math.round((held.get.call(slider)-low)/span*(n-1));
+      if(drawn===`${n} ${at}`)return;
+      drawn=`${n} ${at}`;
+      for(const[name,value]of[['--blocks',shape(n)],['--from',`${100*at/n}%`],['--to',`${100*(at+1)/n}%`]])slider.style.setProperty(name,value);
+    };
+    slider.classList.add('lights');
+    slider.addEventListener('input',draw);
+    // A page's own script moves its sliders too, and that makes no event.
+    Object.defineProperty(slider,'value',{configurable:true,enumerable:true,get(){return held.get.call(this)},set(v){held.set.call(this,v);draw()}});
+    new MutationObserver(draw).observe(slider,{attributeFilter:['min','max','step']});
+    new ResizeObserver(draw).observe(slider);
+  }
+}
+
 // While a tool waits for its data, grey blocks stand where its parts will be (.skeleton in site.css).
 const said=document.querySelector('p#message');
 if(said){
