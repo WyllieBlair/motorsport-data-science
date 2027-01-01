@@ -39,16 +39,20 @@
 <h1>Driver swap</h1>
 <p class="lead">Put any 2026 driver in any car and see where they would be. The model works out what the car and the driver are each worth.</p>
 <!-- help -->
-<p class="why"><strong>Why it matters:</strong> Results mix the driver with the car. Separating them suggests how far a better seat could move someone, though no real mid-season move has tested it.</p>
+<p class="why">Results mix the driver with the car. Separating them suggests how far a better seat could move someone, though no real mid-season move has tested it.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
 <ol class="how" aria-label="How to use it"><li>Choose a driver, and the driver whose seat they take.</li><li>Press "Swap seats". The two change cars.</li><li>See who moves up or down the order. The highlighted rows are the drivers you moved.</li></ol>
-<p class="behind"><a href="../projects/driver-vs-car/">Method and test results</a></p>
 <dl class="words"><div><dt>Pace</dt><dd>How fast a car laps, usually in seconds per lap.</dd></div><div><dt>80% range</dt><dd>A range the model expects to hold the real result 8 times in 10.</dd></div></dl></details>
 <!-- /help -->
 </div>
 <section class="panel" id="swap">
 <form id="pick"><label for="driver">Put<select id="driver"></select></label><label for="other">in the seat of<select id="other"></select></label>
 <button type="submit" class="button">Swap seats</button></form>
+<p id="message" class="busy" role="status">Loading the drivers…</p>
+<!-- waiting -->
+<div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:3;--h:24px"></i><i style="--w:3;--h:0px"></i></div><div style="--n:1"><i style="--w:1;--h:44px"></i><i style="--w:1;--h:44px"></i><i style="--w:5;--h:0px"></i></div><div style="--n:2"><i style="--w:1;--h:830px" class="tall rows"></i></div></div>
+<!-- /waiting -->
+<div id="room" hidden>
 <h2 id="headline" aria-live="polite"></h2>
 <p id="why"></p>
 <div class="controls"><button type="button" id="shuffle" class="button plain">Shuffle the grid</button> <button type="button" id="reset" class="button plain">Reset to real line-up</button></div>
@@ -56,6 +60,7 @@
 <div class="scroll" tabindex="0"><table>
 <thead><tr><th class="num">Expected</th><th>Driver</th><th>Car</th><th class="num">Average place</th><th>Likely range, 1st to 22nd</th><th class="num">Quickest</th><th class="num">Change</th></tr></thead>
 <tbody id="order"></tbody></table></div>
+</div>
 </section>
 <section class="panel"><h2>How far to trust it</h2>
 <p>This is race pace, not finishing places. It leaves out crashes, strategy and grid position. The range covers doubt about each car and driver as well as good and bad weekends.</p>

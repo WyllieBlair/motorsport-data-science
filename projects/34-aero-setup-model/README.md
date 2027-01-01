@@ -2,7 +2,7 @@
 
 Lower a front wing and it grips harder, until it is too low and starts to let go. Simple physics misses that turn, and a model can learn it.
 
-**In short:** I trained a model on 235 airflow simulations of a front wing near the ground. On 45 wings it had never seen, its downforce was typically 0.3% from the full simulation and never more than 1%. It starts from the physics of air with friction, so it has less to learn. Letting it choose its own simulations as well, it needed about 20 to get within 1%, where a model without physics needed about 40 picked at random. A second model maps the drag and front and rear lift of whole cars as they rise, dip and tilt. All of it comes from simulations, and none from a real race car.
+**In short:** I trained a model on 235 airflow simulations of a front wing near the ground. I then locked in its predictions for 100 new wings and ran the simulations myself. Inside the range it had learned, its downforce was typically 0.1% to 0.4% from the simulation and never more than 1.5%. Lower than that range it was about 1% out, and 4% at worst. It starts from the physics of air with friction, so it has less to learn. Letting it choose its own simulations as well, it needed about 20 to get within 1%, where a model without physics needed about 40 picked at random. A second model maps the drag and front and rear lift of whole cars as they rise, dip and tilt. All of it comes from simulations, and none from a real race car.
 
 ![Downforce against height above the ground, from theory and from the model](../../docs/assets/aero-setup.png "Higher is more downforce. Friction closes most of the gap between theory and simulation, and the model learns the rest. This wing is at 4 degrees with 4% curve and 12% thickness.")
 
@@ -36,11 +36,28 @@ The physics also earns its place when simulations are scarce.
 
 With 10 simulations the typical error falls from 8.1% to 4.1%. With 20 it falls from 3.5% to 1.3%.
 
-The 45 wings and the car tests were already used once, for the first version. I chose the friction theory on the learning wings alone, but this is a second look at the same exam and not a fresh one.
+The 45 wings and the car tests were already used once, for the first version. I chose the friction theory on the learning wings alone, but a second look at the same exam proves less than a fresh one.
+
+## A fresh test: 100 wings nobody had simulated
+
+So I set a new one. I chose 100 wings, saved the predictions [in public](https://github.com/WyllieBlair/motorsport-data-science/commit/87878cb9e71f6e838d327c9af9025aa8f5cede6b) and only then ran the simulations, with the data author's own set-up. Four of the published wings came first, to check that my simulations agree with theirs. They did, to within 0.3% on downforce and 0.2% on drag.
+
+| New wings | Settled | Downforce error | Worst | Drag error | Inside the likely range |
+|---|---|---|---|---|---|
+| Across the whole range | 38 of 40 | 0.2% | 1.4% | 0.2% | 36 of 38 |
+| Close to the ground, 0.08 to 0.12 | 30 of 30 | 0.4% | 1.0% | 0.3% | 26 of 30 |
+| Lower than any it learned from, 0.06 to 0.08 | 20 of 20 | 1.0% | 4.0% | 0.8% | 15 of 20 |
+| The same downforce, two ways (below) | 10 of 10 | 0.1% | 0.4% | 0.1% | 10 of 10 |
+
+The likely range is for downforce. It is too narrow close to the ground, and more so below the range.
+
+A model without any physics scored 0.3%, 0.5%, 1.6% and 0.2% on downforce. So the physics helps most at the lowest heights, as it did before. Leaving friction out of the theory made almost no difference this time, which means friction matters less than the first test suggested. Below the range, the model without physics was slightly better on drag again.
 
 ## Which design is better?
 
 A team rarely needs the exact number. It needs to know which of two parts to build. The 45 unseen wings make 990 pairs, and the model put the wrong wing ahead on downforce in 3 of them and on drag in 4. In every one of those the two wings were less than 1% apart.
+
+The fresh test makes 4,753 pairs. Downforce was the wrong way round in 28, and 5 of those were wings more than 1% apart. Drag was wrong in 10, all less than 1% apart.
 
 To see what 1% is worth, I took the [lap time model](../09-what-makes-a-lap-fast/lap-time-simulation/README.md) from another project here. There, 1% more downforce from the whole car gains 0.11 to 0.20 seconds a lap, depending on the circuit, and 1% less drag gains 0.04 to 0.14. A front wing is only part of a car, so 1% of its downforce is worth less than that.
 
@@ -62,7 +79,7 @@ With the physics and its own picks, the typical error is 1.0% after 20 simulatio
 
 In 24 of the 304 simulations the air never settled, because it kept breaking away from the wing. The theory can warn of this without knowing anything about friction. When it promises a downforce coefficient above 4.4, the air is being asked for more than it can give.
 
-I set that limit on the learning wings. On the 48 test wings it caught all three that never settled, with four false alarms among the 45 that did. Three is too few to be sure, but on the learning wings it caught 20 of 21, with 11 false alarms in 235. The tool gives no answer past the limit.
+I set that limit on the learning wings. On the 48 test wings it caught all three that never settled, with four false alarms among the 45 that did. Three is too few to be sure, but on the learning wings it caught 20 of 21, with 11 false alarms in 235. In the fresh test it warned about four wings. Two of them never settled, and the 96 it passed all did. The tool gives no answer past the limit.
 
 ## The same downforce, two ways
 
@@ -76,7 +93,7 @@ These five wings all make the same downforce at a height of 0.25 of their length
 | 5% | 3.6° | 0.0295 | 5.5% |
 | 6% | 3.0° | 0.0311 | 3.9% |
 
-A car rises and dips as it brakes and speeds up. The most curved wing loses less than half as much downforce as the flattest one, and pays for it with 10% more drag. A set-up engineer might take that trade on a bumpy circuit and refuse it at Monza. These are predictions, and I have not run simulations to check these five wings.
+A car rises and dips as it brakes and speeds up. The most curved wing loses less than half as much downforce as the flattest one, and pays for it with 10% more drag. A set-up engineer might take that trade on a bumpy circuit and refuse it at Monza. I have since simulated all five at both heights. The flattest wing lost 8.4% and the most curved 3.7%, so the trade is real in the simulations too.
 
 ## Whole cars
 
@@ -86,11 +103,13 @@ The data has 484 simulated road cars. The second model learned from up to 434 of
 
 Tilting the nose is by far the strongest lever on balance. Going from 0.8 degrees down to 0.8 up adds 0.13 to the front lift coefficient and takes 0.04 off the rear, so the load moves to the back. Raising the car 80 mm adds 0.04 to drag, about 14%, and hardly moves the balance.
 
-A car never holds one height or angle for long, so teams work from an aero map: every force at every attitude. This is one unseen car's map from the model. Simulating its 361 points at 40 hours each would take more than a year and a half.
+A car never holds one height or angle for long, so teams work from an aero map: every force at every [front and rear ride height](https://fenix.tecnico.ulisboa.pt/downloadFile/845043405586592/MiguelCarreira_ExtendedAbstract.pdf). This is one unseen car's map from the model.
 
-![Front lift, rear lift and drag of one car across ride heights and nose angles](../../docs/assets/aero-map.png "Each line joins set-ups with the same force, and stronger blue means less lift or drag. Lines lying flat, as on the left, mean that only the nose angle matters. The steep lines on the right mean drag depends mostly on ride height.")
+![Front lift, rear lift and drag of one car across front and rear ride heights](../../docs/assets/aero-map.png "Each line joins set-ups with the same force, and stronger blue means less lift or drag. Sloping lines mean the tilt of the car matters, and near-upright ones, as for drag, mean only the front height does. The corners are empty because no simulated car was tilted that far.")
 
-On this car, dropping the nose by 1.8 degrees, as hard braking might, moves about 0.14 of lift coefficient off the front and adds 0.05 at the rear. The [tool](../../docs/aero-setup/index.html) draws the same map for all 50 unseen cars.
+On this car, going from 20 mm up at the front and down at the rear to the reverse, as hard braking might, takes 0.12 off the front lift coefficient and adds 0.04 at the rear. The [tool](../../docs/aero-setup/index.html) draws the same map for all 50 unseen cars.
+
+Teams give balance as the percentage of downforce on the front axle. That doesn't work for these road cars, because their front and rear lift add up to almost nothing. I show front lift minus rear lift instead.
 
 The publishers of the data set the tests, so I could not choose easy ones. Errors are in the same units as the chart.
 
@@ -134,16 +153,17 @@ I looked for simulations of a real racing car that may be reused, and found none
 ## Limits
 
 - Simulations, not measurements. [Wind tunnel tests](https://eprints.soton.ac.uk/21339/) of a different wing show the same rise and fall near the ground, but I have not checked these numbers against a tunnel.
-- The wing is a flat slice, with no ends, no flap and no wheel behind it. It shows trends, not the load on a real car.
-- The cars are road cars with wheels that don't turn, so the size of each effect will differ on a race car. For the standard car, the publishers' own comparison with a wind tunnel is about 0.02 out in drag and 0.05 in front lift.
+- The wing is a flat slice, with no ends, no flap and no wheel behind it. The ground under it does move, as it would on track. It shows trends, not the load on a real car.
+- The cars are road cars, simulated over still ground with wheels that don't turn. The authors list [moving ground and turning wheels](https://arxiv.org/html/2408.11969v2) as future work. Air under a real car behaves differently, so the size of each effect will differ on a race car. For the standard car, the publishers' own comparison with a wind tunnel is about 0.02 out in drag and 0.05 in front lift.
 - It cannot say how a set-up change alters lap time, or how it plays out at one corner of a real track. The lap time figures above turn a whole car's downforce into seconds, but a real answer needs the team's own aero map, which is private.
+- The car data gives a ride height and a nose angle, and doesn't say which point the car tilts about. I took the middle of the wheelbase to turn them into front and rear heights. Another point would shift the map.
 - It has never been checked against a car on track. Teams spend much of their effort on that link, and no open data covers it.
 - The model sees numbers that describe a shape, not the shape itself. It can't judge a part nobody has given a number to.
 - It answers for steady air. A car over a kerb or behind another car is not steady.
 
 ## Next steps
 
-Run new simulations the model has never met, mostly close to the ground, and score it once on those. Then add the three-dimensional wings once they are published.
+Make the likely range wider where the model has less to go on, then add the three-dimensional wings once they are published.
 
 ## Sources
 
@@ -160,6 +180,7 @@ Install the repo as described in the [main README](../../README.md), then from t
 ```bash
 python projects/34-aero-setup-model/run.py            # about four minutes on four cores
 python projects/34-aero-setup-model/run.py --charts   # redraw the charts only
+python projects/34-aero-setup-model/fresh.py score    # score the fresh test from the saved simulations
 ```
 
-The first run downloads about a megabyte of results, not the full simulations. The shared code is in [`src/racelab/aero.py`](../../src/racelab/aero.py).
+Running the fresh simulations again needs Docker, gmsh and about 75 minutes. [`fresh.py`](fresh.py) says how. The first run downloads about a megabyte of results, not the full simulations. The shared code is in [`src/racelab/aero.py`](../../src/racelab/aero.py).

@@ -4,8 +4,9 @@
       "title": "MoTeC telemetry from my own laps",
       "about": "Race teams read their car data in MoTeC, so I want to analyse my iRacing laps in it too.",
       "stage": "Planned",
-      "now": "Not started yet. The first job is getting one lap into MoTeC with every channel reading correctly.",
-      "goal": "A MoTeC workbook that shows where a session's lap time went and what the car was doing there, ready for an engineer to open."
+      "now": "Coming soon. I'm collecting more laps first, then checking that every channel reads correctly in MoTeC.",
+      "goal": "A MoTeC workbook that shows where a session's lap time went and what the car was doing there, ready for an engineer to open.",
+      "soon": true
     }
   ],
   "security": [

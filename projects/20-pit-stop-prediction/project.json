@@ -4,7 +4,7 @@
   "stage": "The race",
   "card": "Gives every car a chance of stopping within three laps, updated each lap. Tested on 44 races it had not seen.",
   "question": "Can machine learning see a rival's pit stop coming?",
-  "plain": "Knowing when a rival is about to stop helps a team react first. I trained a model on past races to give a warning. It is right about one time in three, which sounds low but beats the simple rule and is far better than guessing.",
+  "plain": "Knowing when a rival is about to stop helps a team react first. I trained a model on past races to warn when a stop is coming.",
   "status": "First results",
   "finding": "A machine learning model warned of pit stops within three laps, and was right 34% of the time on 44 races it had never seen. A rule based on tyre age was right 19% of the time with as many warnings.",
   "image": "assets/pit-stop-prediction.png",

@@ -67,10 +67,9 @@ label{display:grid;gap:6px;font-size:var(--t1);color:var(--muted);flex:0 1 280px
 <h1>Race strategy simulator</h1>
 <p class="lead">Which pit plan gives a driver the best chance? Each one is raced 1,000 times, using only what was known before the real race.</p>
 <!-- help -->
-<p class="why"><strong>Why it matters:</strong> Luck moves the result as well as the plan. Running each plan many times shows the spread, not only the average.</p>
+<p class="why">Luck moves the result as well as the plan. Running each plan many times shows the spread, not only the average.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
 <ol class="how" aria-label="How to use it"><li>Pick a race and a driver.</li><li>Each chart is one pit plan. The bars show how often it led to each finishing place, with first place on the left.</li><li>Compare the average finishes. A lower number is better.</li></ol>
-<p class="behind"><a href="../projects/control-room/#which-plan-should-we-start-with">Method and test results</a></p>
 <dl class="words"><div><dt>Grid</dt><dd>The starting order, set mainly by qualifying.</dd></div><div><dt>Stint</dt><dd>The laps between two pit stops, on one set of tyres.</dd></div><div><dt>Tyre compound</dt><dd>The type of rubber. Soft tyres grip more and hard tyres are built to last longer.</dd></div><div><dt>Safety car</dt><dd>A car sent out to slow the field after an incident. Pit stops cost less time while it is out.</dd></div></dl></details>
 <!-- /help -->
 <form id="pick">
@@ -82,7 +81,11 @@ label{display:grid;gap:6px;font-size:var(--t1);color:var(--muted);flex:0 1 280px
 <h2 id="summary" aria-live="polite">Loading results…</h2>
 <p id="actual"></p>
 <p class="reads">The taller the bar, the more often the plan led to that place. White line: average finish. Orange: the real result. Retirements count as last, which makes the small group on the right.</p>
-<div id="plans"></div>
+<div id="plans">
+<!-- waiting -->
+<div class="skeleton inside" aria-hidden="true"><div style="--n:0"><i style="--w:1;--h:150px" class="tall"></i></div><div style="--n:1"><i style="--w:1;--h:150px" class="tall"></i></div><div style="--n:2"><i style="--w:1;--h:150px" class="tall"></i></div><div style="--n:3"><i style="--w:1;--h:150px" class="tall"></i></div><div style="--n:4"><i style="--w:1;--h:150px" class="tall"></i></div></div>
+<!-- /waiting -->
+</div>
 <p><a href="../stops/">Set tyre degradation and gaps by hand in One stop or two</a></p>
 </section>
 <section class="panel">

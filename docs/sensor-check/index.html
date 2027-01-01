@@ -39,15 +39,17 @@
 <h1>Break a sensor</h1>
 <p class="lead">A car's speed can also be worked out from its engine, so the engine can check the speed sensor. Break the sensor on a real car and see how fast the fault is caught.</p>
 <!-- help -->
-<p class="why"><strong>Why it matters:</strong> A wrong reading can mislead a team without anyone noticing, and too many false alarms teach people to ignore the real ones.</p>
+<p class="why">A wrong reading can mislead a team without anyone noticing, and too many false alarms teach people to ignore the real ones.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
 <ol class="how" aria-label="How to use it"><li>Choose how the speed sensor should go wrong, and when.</li><li>Press "Break the sensor".</li><li>See how long the fault stays hidden before the alarm sounds.</li></ol>
-<p class="behind"><a href="../projects/sensor-anomaly-detection/">Method and test results</a></p>
 <dl class="words"><div><dt>Telemetry</dt><dd>Measurements sent from the car, such as speed, gear and throttle.</dd></div><div><dt>False alarm</dt><dd>A warning when nothing is wrong.</dd></div></dl></details>
 <!-- /help -->
 <form id="pick"><label for="year">Season<select id="year"></select></label><label for="race">Race<select id="race"></select></label><label for="driver">Driver<select id="driver"></select></label></form>
 </div>
-<p id="message" class="panel" role="status">Loading the car's telemetry from OpenF1…</p>
+<p id="message" class="panel busy" role="status">Loading the car's telemetry from OpenF1…</p>
+<!-- waiting -->
+<div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:1;--h:44px"></i><i style="--w:1;--h:44px"></i><i style="--w:1;--h:44px"></i><i style="--w:1;--h:44px"></i><i style="--w:1;--h:44px"></i></div><div style="--n:1"><i style="--w:1;--h:62px"></i><i style="--w:1;--h:62px"></i></div><div style="--n:2"><i style="--w:1;--h:44px"></i><i style="--w:4;--h:0px"></i></div><div style="--n:3"><i style="--w:3;--h:26px"></i><i style="--w:2;--h:0px"></i></div><div style="--n:4"><i style="--w:1;--h:330px" class="tall"></i></div></div>
+<!-- /waiting -->
 <div id="room" hidden>
 <section class="panel">
 <fieldset id="faults"><legend>Fault</legend></fieldset>

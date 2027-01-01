@@ -10,7 +10,7 @@
   },
   "card": "Replays real 2025 and 2026 races. You make the pit stop calls, and a simulation shows where each is likely to lead.",
   "question": "Could you have run the race better than the team did?",
-  "plain": "This is a playable version of a race strategist's job. You take over a driver in a real race and decide when to stop, with forecasts of where each choice leads. Behind it are the smaller questions a strategist asks: where a stop would put the car, whether to go before a rival, and how many stops to plan.",
+  "plain": "This is a playable version of a race strategist's job, on real races. Behind it are the smaller questions a strategist asks: where a stop would put the car, whether to go before a rival, and how many stops to plan.",
   "status": "First results",
   "finding": "Make the pit calls in a real Grand Prix with a tyre model that learns during the race and a simulation of what comes next. Over 40 races its forecasts of the finish were 1.4 places out on average, against 1.8 for the running order.",
   "image": "assets/control-room.png",

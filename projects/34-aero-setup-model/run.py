@@ -42,6 +42,7 @@ SPLITS = ["super_scarce", "scarce", "medium", "full", "geometry", "high_drag", "
 FORCES = ["cd", "clf", "clr"]
 THEORY = [f"theory_{name}" for name in aero.THEORY]
 STARTS = ["friction", "ideal", "nothing"]
+WHEELBASE = 2786  # mm, of the standard car
 SETUP = ["Vehicle_Ride_Height", "Vehicle_Pitch", "Rear_Diffusor_Angle"]
 
 
@@ -191,11 +192,16 @@ def setup_effects(models) -> pd.DataFrame:
 
 
 def aero_map(models, run) -> pd.DataFrame:
-    """One unseen car's forces at every ride height and nose angle: what teams call an aero map."""
+    """One unseen car's forces at every front and rear ride height: what teams call an aero map.
+
+    The data gives one ride height and a nose angle. The angle is taken to turn the car about the middle of its wheelbase."""
     names = shape_names()
-    ride, pitch = np.meshgrid(np.linspace(-45, 45, 19), np.linspace(-0.9, 0.9, 19))
-    rows = pd.DataFrame([cars().loc[run, names].astype(float)] * ride.size).assign(Vehicle_Ride_Height=ride.ravel(), Vehicle_Pitch=pitch.ravel())
-    return pd.DataFrame({"run": run, "ride": ride.ravel(), "pitch": pitch.ravel(), **{f: m.predict(rows[names])[0] for f, m in models.items()}})
+    front, rear = (a.ravel() for a in np.meshgrid(np.linspace(-50, 50, 41), np.linspace(-50, 50, 41)))
+    ride, pitch = (front + rear) / 2, np.degrees(np.arctan((front - rear) / WHEELBASE))
+    inside = np.abs(pitch) <= 1  # the data has no cars tilted further than this
+    front, rear, ride, pitch = front[inside], rear[inside], ride[inside], pitch[inside]
+    rows = pd.DataFrame([cars().loc[run, names].astype(float)] * ride.size).assign(Vehicle_Ride_Height=ride, Vehicle_Pitch=pitch)
+    return pd.DataFrame({"run": run, "front": front, "rear": rear, **{f: m.predict(rows[names])[0] for f, m in models.items()}})
 
 
 def made_up(pool, rows) -> pd.DataFrame:
@@ -377,13 +383,13 @@ def plot_choice(table):
 def plot_map(table):
     fig, axes = plt.subplots(1, 3, figsize=(12, 4.6), layout="constrained")
     for ax, (force, name, step) in zip(np.ravel(axes), (("clf", "Lift at the front wheels", 0.02), ("clr", "Lift at the rear wheels", 0.01), ("cd", "Drag", 0.01))):
-        grid = table.pivot(index="pitch", columns="ride", values=force)
+        grid = table.pivot(index="rear", columns="front", values=force)
         levels = np.arange(np.floor(table[force].min() / step), np.ceil(table[force].max() / step) + 1) * step
         ax.contourf(grid.columns, grid.index, grid, levels=levels, cmap=charts.shades("#7f88ff", "#b4b9ee", charts.PALE))
         lines = ax.contour(grid.columns, grid.index, grid, levels=levels, colors=charts.INK, linewidths=1, linestyles="solid")
         ax.clabel(lines, fontsize=9, fmt=lambda v: f"{v:.2f}")
         ax.set_title(name, loc="left", fontsize=12)
-        ax.set(xlabel="Ride height (mm from standard)", ylabel="Nose angle (degrees, up is positive)")
+        ax.set(xlabel="Front ride height (mm from standard)", ylabel="Rear ride height (mm from standard)", xticks=range(-40, 41, 20), yticks=range(-40, 41, 20))
     fig.savefig(ASSETS / "aero-map.png", dpi=170)
     plt.close(fig)
 

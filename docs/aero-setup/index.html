@@ -39,14 +39,16 @@
 <h1>Wing and set-up tester</h1>
 <p class="lead">Racing wings are upside down, so the air pulls the car onto the road. Move this one and see what a model expects, in a moment instead of minutes of simulation.</p>
 <!-- help -->
-<p class="why"><strong>Why it matters:</strong> Every simulation or wind tunnel run costs time and money. A quick, tested prediction says which ones are worth running.</p>
+<p class="why">Every simulation or wind tunnel run costs time and money. A quick, tested prediction says which ones are worth running.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Move the sliders to change the wing's height, angle and shape.</li><li>Watch the downforce fall short of the theory as the wing nears the ground.</li><li>Load a wing or car the model never saw, and compare its guess with the full simulation.</li><li>On the car's aero map, see how the balance moves as the car rises, dips and tilts.</li></ol>
-<p class="behind"><a href="../projects/aero-setup-model/">Method and test results</a></p>
+<ol class="how" aria-label="How to use it"><li>Move the sliders to change the wing's height, angle and shape.</li><li>Watch the downforce fall short of the theory as the wing nears the ground.</li><li>Load a wing or car the model never saw, and compare its guess with the full simulation.</li><li>On the car's aero map, see how the balance moves as each end of the car rises and dips.</li></ol>
 <dl class="words"><div><dt>Downforce</dt><dd>Air pushing the car onto the track, which gives more grip in corners.</dd></div><div><dt>Drag</dt><dd>Air holding the car back, which costs speed on the straights.</dd></div></dl></details>
 <!-- /help -->
 </div>
-<p id="message" class="panel" role="status">Loading the model…</p>
+<p id="message" class="panel busy" role="status">Loading the model…</p>
+<!-- waiting -->
+<div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:2;--h:24px"></i><i style="--w:5;--h:0px"></i></div><div style="--n:1"><i style="--w:4;--h:462px" class="tall"></i><i style="--w:9;--h:462px" class="tall"></i></div><div style="--n:2"><i style="--w:1;--h:120px" class="tall"></i><i style="--w:1;--h:120px" class="tall"></i><i style="--w:1;--h:120px" class="tall"></i><i style="--w:1;--h:120px" class="tall"></i></div><div style="--n:3"><i style="--w:1;--h:280px" class="tall"></i></div></div>
+<!-- /waiting -->
 <div id="room" hidden>
 <section class="panel" aria-labelledby="wing-title">
 <h2 id="wing-title">A front wing near the ground</h2>
@@ -100,11 +102,12 @@
 <label for="map-of">Show<select id="map-of"><option value="balance">Balance, front against rear</option><option value="front">Front lift</option><option value="rear">Rear lift</option><option value="drag">Drag</option></select></label></div>
 <p>A car rises, dips and tilts all the way round a lap. Teams judge a car on the whole map, since one good spot is no use if the balance moves as soon as the driver brakes.</p>
 <svg id="map" role="img" aria-labelledby="mapname"><title id="mapname">Aero map</title></svg>
-<p class="reading">Up the side is the nose angle, with nose up at the top. <span id="map-note"></span></p>
+<p class="reading">Up the side is the rear ride height, in mm from standard. <span id="map-note"></span> The corners are empty because no simulated car was tilted or raised that far.</p>
+<p class="reading">Race teams give balance as the share of downforce on the front axle. That doesn't work here, because the lift on these road cars adds up to almost nothing, and a share of almost nothing says little. The map shows front lift minus rear lift.</p>
 </section></div>
 <section class="panel"><h2>How far to trust it</h2>
 <p>Everything here was learned from computer simulations, not from a wind tunnel or a real race car. The wing is a flat slice with no ends, so it misses the swirling air at the tips of a real one.</p>
-<p>On 45 wings it had never seen, the wing model's downforce was within 1% of the full simulation every time. The likely range held the true answer for 43 of the 45. It is less dependable outside the heights and shapes the model learned from. The simulations are themselves up to about 2% uncertain close to the ground.</p>
+<p>On 45 wings it had never seen, the wing model's downforce was within 1% of the full simulation every time. I then simulated 100 new wings after locking in its guesses. Where it had learned, it was never more than 1.5% out. Lower than that it could be 4% out. The likely range held the true answer for 87 of the 98 that settled, so treat it as a little too narrow near the ground. The simulations are themselves up to about 2% uncertain close to the ground.</p>
 <p>The numbers are coefficients: forces with speed and size taken out, so that shapes can be compared fairly.</p>
 <p><a href="../projects/aero-setup-model/">Read the method, tests and limits</a></p></section>
 </main>

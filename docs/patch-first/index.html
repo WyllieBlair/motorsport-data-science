@@ -38,14 +38,16 @@
 <h1>Patch day</h1>
 <p class="lead">Eight real security holes, and time to fix three. Attackers went on to use three of them within the month. Can you tell which?</p>
 <!-- help -->
-<p class="why"><strong>Why it matters:</strong> Teams can fix only a few of the holes waiting, and the severity score alone is a weak guide to which will be attacked.</p>
+<p class="why">Teams can fix only a few of the holes waiting, and the severity score alone is a weak guide to which will be attacked.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
 <ol class="how" aria-label="How to use it"><li>Read the eight security holes. This is all anyone knew that morning.</li><li>Choose the three you would fix, then press "Fix these three".</li><li>See which were attacked, and whether you beat the severity score and my model.</li></ol>
-<p class="behind"><a href="../projects/vulnerability-priority/">Method and test results</a></p>
 <dl class="words"><div><dt>Vulnerability</dt><dd>A flaw in software or a device that an attacker could use. Also called a security hole.</dd></div><div><dt>Exploit</dt><dd>Code or a method that uses a security hole to break in.</dd></div><div><dt>Patch</dt><dd>An update that closes a security hole.</dd></div><div><dt>CVSS</dt><dd>The standard severity score from 0 to 10. It says how bad a security hole could be, not how likely an attack is. Versions 3.1 and 4.0 are both in use.</dd></div><div><dt>KEV</dt><dd>The Known Exploited Vulnerabilities list, kept by the US cyber security agency CISA. It names holes that attackers have really used.</dd></div><div><dt>EPSS</dt><dd>Exploit Prediction Scoring System. A free daily estimate of the chance that each security hole will be attacked in the next 30 days.</dd></div></dl></details>
 <!-- /help -->
 </div>
-<p id="message" class="panel" role="status">Loading the security holes…</p>
+<p id="message" class="panel busy" role="status">Loading the security holes…</p>
+<!-- waiting -->
+<div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:3;--h:26px"></i><i style="--w:3;--h:0px"></i></div><div style="--n:1"><i style="--w:1;--h:195px" class="tall"></i><i style="--w:1;--h:195px" class="tall"></i></div><div style="--n:2"><i style="--w:1;--h:195px" class="tall"></i><i style="--w:1;--h:195px" class="tall"></i></div><div style="--n:3"><i style="--w:1;--h:195px" class="tall"></i><i style="--w:1;--h:195px" class="tall"></i></div><div style="--n:4"><i style="--w:1;--h:195px" class="tall"></i><i style="--w:1;--h:195px" class="tall"></i></div></div>
+<!-- /waiting -->
 <div id="room" hidden>
 <section class="panel" id="game">
 <h2 id="headline" tabindex="-1" aria-live="polite"></h2>

@@ -103,12 +103,23 @@ input{accent-color:var(--action)}
 input[type=range]{appearance:none;height:28px;background:linear-gradient(var(--rule),var(--rule)) 50%/100% 4px no-repeat;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:26px;border:0;border-radius:0;background:var(--action)}
 input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radius:0;background:var(--action)}
-/* Loading: a line runs along the top of the message. */
-[role=status]:is(#message):not(:has(button)){position:relative;padding-top:12px;color:var(--muted)}
-[role=status]:is(#message):not(:has(button))::before{content:"";position:absolute;inset:0 auto auto 0;width:120px;height:2px;background:var(--action)}
+/* Loading: a line runs along the top of the message, over grey blocks the size of what is coming. They wait a moment
+   before they show, so a quick answer doesn't make them flash. */
+#message.busy{position:relative;padding-top:12px;color:var(--muted)}
+#message.busy::before{content:"";position:absolute;inset:0 auto auto 0;width:120px;height:2px;background:var(--action)}
+.skeleton{display:none;grid-column:1/-1;gap:var(--gap);margin-bottom:44px}
+#message.busy+.skeleton:has(+[hidden]),.skeleton.inside{display:grid}
+.skeleton div{display:flex;flex-wrap:wrap;gap:var(--gap)}
+.skeleton i{flex:var(--w) 1 0;height:var(--h);background:var(--raised)}
+.skeleton .tall{flex-basis:calc(var(--w)*130px)}
+.skeleton .rows{background:repeating-linear-gradient(var(--raised) 0 38px,transparent 38px 44px)}
 @media(prefers-reduced-motion:no-preference){
-[role=status]:is(#message):not(:has(button))::before{animation:sweep 1.2s ease-in-out infinite alternate}
+#message.busy::before{animation:sweep 1.2s ease-in-out infinite alternate}
 @keyframes sweep{from{transform:scaleX(.15);transform-origin:0 0}to{transform:scaleX(1);transform-origin:0 0}}
+.skeleton{animation:show .25s .15s backwards}
+.skeleton div{animation:wait 1.6s calc(var(--n)*.12s) ease-in-out infinite}
+@keyframes show{from{opacity:0}}
+@keyframes wait{50%{opacity:.5}}
 }
 
 /* Homepages. Motorsport is a circuit between two stacks of slabs, one slab for each corner. The slab for the
@@ -119,8 +130,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 /* home_screen.py says how many slabs each stack has, and so where each one starts. */
 .circuit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto repeat(var(--rows),1fr);gap:0 var(--gap)}
 .circuit>header{grid-row:1;grid-column:1/-1}
-.lap{grid-area:2/2/-9/3;display:flex;flex-direction:column;gap:8px;margin:0;padding:0 40px 16px;text-align:center}
-.lap svg{overflow:visible;flex:1;height:0;min-height:560px}
+/* The map stays in view while the longer stacks scroll past it. */
+.lap{grid-area:2/2/-1/3;align-self:start;position:sticky;top:24px;display:flex;flex-direction:column;gap:8px;margin:0;padding:0 40px 16px;text-align:center}
+.lap svg{overflow:visible;width:100%;max-height:max(560px,100vh - 90px)}
 .lap path{fill:none;stroke-linejoin:round;stroke-linecap:round}
 .lap .track{fill:var(--ink);stroke:var(--ink);stroke-width:7}
 .leg{stroke:var(--mark);stroke-width:34;opacity:0;transition:opacity .3s}
@@ -131,15 +143,12 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .lap a:hover{background:none}
 .lap .on rect:not(.touch){fill:var(--mark)}
 .lap .on text{fill:#fff}
-.shape{transform:scale(1.55)}
-.shape .edge{fill:#fff;stroke:#fff;stroke-width:3}
-.shape .arms{stroke:#121414}
-.shape .tyres{fill:#121414}
-.shape .body{fill:var(--mark)}
+#car{fill:var(--mark);stroke:#fff;stroke-width:5}
 #tour{min-height:32px;padding:0 14px;border:0;background:var(--ink);color:var(--bg);font:600 var(--t1) var(--font);cursor:pointer}
 #tour:hover{background:var(--mark);color:#fff}
-/* The project at the car's corner. Every one takes the same space, so nothing jumps between them. */
-.at-corner{overflow:clip;grid-area:-9/2/-1/3;margin-bottom:var(--gap)!important;display:grid;align-items:center;margin:0 44px;padding:12px 20px;background:var(--mark);color:#fff}
+/* On a smaller screen the slabs are out of sight, so the project at the dot's corner shows beside the map. Every one
+   takes the same space, so nothing jumps between them. */
+.at-corner{display:none;overflow:clip;align-items:center;padding:12px 20px;background:var(--mark);color:#fff}
 .at-corner>div{grid-area:1/1}
 .at-corner>[hidden]{display:block!important;visibility:hidden}
 .at-corner small,.at-corner b{display:block}
@@ -217,8 +226,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .details{display:grid;padding:18px;background:var(--surface);overflow:clip}
 .details article{grid-area:1/1}
 .details [hidden]{display:block!important;visibility:hidden}
-.details details p{margin:0 0 8px 18px}
-.details summary{padding-block:3px;font-weight:600}
+.details p{margin:0}
+.details .asks{margin-bottom:10px;font:800 var(--t4)/1.25 var(--wide);letter-spacing:-.02em}
 .opens{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;margin:16px 0 0;font-weight:600}
 .tally{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:none;margin:0;padding:4px 18px;font:500 var(--t1) var(--font);color:var(--muted)}
 .unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -256,8 +265,10 @@ input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radiu
 .contents a:hover,.contents a[aria-current]{background:var(--mark);color:#fff}
 .unfold{margin-top:8px;padding:8px 0;border:0;background:none;color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;font:600 var(--t2) var(--font);cursor:pointer}
 .plain{font-size:var(--t4);line-height:1.45}
-.plain strong{display:block;font-size:var(--t2)}
-.plain+h2{margin-top:28px}
+.opening{display:grid;gap:16px 56px}
+.opening p{margin:0}
+.opening+h2{margin-top:36px}
+.closing{display:grid;gap:0 56px;margin-top:64px;padding-top:4px}
 article.panel{font-size:var(--t3);line-height:1.6}
 .panel{max-width:none}
 .panel>:first-child{margin-top:0}
@@ -279,7 +290,8 @@ article.panel h2{font-size:var(--t5);letter-spacing:-.03em}
 .part>summary::before{content:"+";width:18px;font:600 28px/1 var(--font)}
 .part[open]>summary::before{content:"−"}
 .panel .part h2{margin:0}
-:not(.part)+.part{margin-top:36px}
+.parts{display:grid;gap:var(--gap);align-items:start;margin-top:36px}
+.parts .part{margin:0}
 article.panel .part h2{font-size:var(--t4)}
 .part>:last-child:not(summary){margin-bottom:0;padding-bottom:24px}
 .pager{display:flex;flex-wrap:wrap;gap:var(--gap);margin:56px 0 0}
@@ -301,7 +313,6 @@ main>.title>.lead{margin:6px 0 0;max-width:90ch}
 .how li{counter-increment:how;display:flex;gap:10px;max-width:48ch}
 .how li::before{content:counter(how);color:var(--muted)}
 .why{margin:10px 0 0;max-width:90ch;color:var(--muted)}
-.why strong{color:var(--ink)}
 .rule,.behind{margin:12px 0 0}
 .terms{margin:14px 0;font-size:var(--t2)}
 .words,.terms dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px 32px;margin:14px 0 0}
@@ -351,9 +362,14 @@ article.panel{display:grid;grid-template-columns:minmax(0,13fr) minmax(0,27fr);g
 article.panel>*{grid-column:2}
 article.panel>h2{grid-column:1;margin-top:40px}
 article.panel>h2+*{margin-top:42px}
-article.panel>:is(.plain,.part,.scroll,p:has(>.zoom),p:has(>.sheet)){grid-column:1/-1;max-width:none}
-article.panel>.plain{max-width:none;font-size:var(--t5);line-height:1.4}
-article.panel>:is(h2+.part,h2+.scroll){margin-top:16px}
+article.panel>:is(.opening,.opening+.terms,.closing,.parts,.scroll,p:has(>.zoom),p:has(>.sheet)){grid-column:1/-1;max-width:none}
+.opening{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
+.opening .plain{font-size:var(--t5);line-height:1.4}
+.opening p+p{padding-top:5px}
+.closing{grid-template-columns:repeat(2,minmax(0,1fr))}
+.parts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.parts [open]{grid-column:1/-1}
+article.panel>h2+.scroll{margin-top:16px}
 /* Tools: what it does on the left, why it matters on the right. */
 main>.title{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
 main>.title>*{grid-column:1/-1}
@@ -376,9 +392,9 @@ main>section.panel:last-child>:not(h2,p){grid-column:2/-1}
 }
 @media(max-width:1100px){
 .circuit{grid-template:auto auto auto/minmax(0,1.3fr) minmax(0,1fr);gap:20px 0}
-.lap{grid-area:2/1;padding:0}
-.lap svg{flex:none;height:auto;min-height:0;max-height:640px}
-.at-corner{grid-area:2/2;align-self:center;margin:0 -24px 0 0;padding:24px}
+.lap{grid-area:2/1;position:static;padding:0}
+.lap svg{max-height:640px}
+.at-corner{display:grid;grid-area:2/2;align-self:center;margin:0 -24px 0 0;padding:24px}
 .at-corner p{margin:6px 0 10px;font-size:var(--t3)}
 .standings{grid-area:3/1/4/3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);margin:0;padding:0}
 .standings li{grid-area:auto;margin:0}
@@ -421,7 +437,7 @@ input[type=range]{height:44px}
 .lap svg{width:min(100%,350px)}
 .lap rect:not(.touch){transform-box:fill-box;transform-origin:center;transform:scale(1.3)}
 .lap text{font-size:35px}
-.shape{transform:scale(1.9)}
+#car{r:20px;stroke-width:6}
 .at-corner{order:2;align-self:stretch;margin-inline:-16px;padding:18px 16px}
 .at-corner a{display:inline-block;padding-block:10px}
 .standings{order:3;grid-template-columns:minmax(0,1fr);gap:4px}

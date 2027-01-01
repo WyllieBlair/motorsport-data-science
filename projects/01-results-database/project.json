@@ -4,7 +4,7 @@
   "stage": "After the flag",
   "card": "Every F1 race since 1950 in one SQL database, checked by rebuilding each championship from the race results.",
   "question": "Can one tested SQL database answer questions across every F1 season?",
-  "plain": "I put every Formula 1 race since 1950 into one database, then checked it by working out each championship again from the race results. It almost always matches the official table, so it can be trusted to answer questions about any season.",
+  "plain": "I put every Formula 1 race since 1950 into one database, then worked out each championship again from the race results to check it.",
   "status": "First results",
   "finding": "Every F1 season since 1950 in one checked database, with 640,000 lap times. It shows that two titles, in 1964 and 1988, went to a driver who had scored fewer points than a rival, because only the best results counted.",
   "image": "assets/results-database.png",
