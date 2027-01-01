@@ -116,6 +116,19 @@
     ],
     "words": ["Pace", "80% range"]
   },
+  "bearing-alarm": {
+    "waiting": [[[1, 44], [1, 44], [1, 44]], [[1, 62]], [[3, 30], [2, 0]], [[1, 520]], [[1, 330]]],
+    "project": "failing-parts",
+    "name": "Vibration alarm",
+    "why": "An alarm set too low throws away good parts. Set too high, it sounds after the part has broken. Every team that watches vibration has to choose.",
+    "section": "where-should-the-limit-go",
+    "steps": [
+      "Choose what the alarm watches: overall vibration, all the measurements together, or the LSTM.",
+      "Move the limit and watch where the alarm sounds in each bearing's life.",
+      "Press a bearing to see its vibration, and to hear it if there is a recording."
+    ],
+    "words": ["Bearing", "False alarm", "Neural network"]
+  },
   "aero-setup": {
     "waiting": [[[2, 24], [5, 0]], [[4, 462], [9, 462]], [[1, 120], [1, 120], [1, 120], [1, 120]], [[1, 280]]],
     "project": "aero-setup-model",

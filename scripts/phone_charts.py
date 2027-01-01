@@ -188,6 +188,9 @@ def from_results(narrow: bool = True) -> None:
     run, read = project("24-car-network-attacks")
     run.chart(read("attacks"), run.ROOT / "docs" / "assets" / "car-network-attacks.png", phone=narrow)
 
+    run, read = project("37-failing-parts")
+    run.draw()
+
     run, read = project("34-aero-setup-model")
     run.draw()
 

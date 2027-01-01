@@ -122,8 +122,9 @@ def load(folder: Path) -> dict[str, Bearing]:
         kept = speed >= SLOWEST * np.median(speed)
         minutes = part.t_min.to_numpy(float)[kept]
         minutes = minutes - minutes[0]
+        weight = part.load_N.fillna(1)  # one rig doesn't give its load, which never changed
         window = 15 if np.median(np.diff(minutes)) <= 1.01 else 24 * 60
-        found[name] = Bearing(name, part.dataset.iloc[0].rstrip("123").removesuffix("-SY"), minutes, np.column_stack([speed, part.load_N])[kept],
+        found[name] = Bearing(name, part.dataset.iloc[0].rstrip("123").removesuffix("-SY"), minutes, np.column_stack([speed, weight])[kept],
                               measured[kept], max(15, int((minutes < window).sum())))
     return found
 

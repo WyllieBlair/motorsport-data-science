@@ -1,0 +1,17 @@
+{
+  "title": "Failing parts from vibration",
+  "order": 6.5,
+  "stage": "Setting up the car",
+  "card": "Listens to bearings as they wear out, and tests whether an LSTM can raise the alarm sooner and more reliably than a simple limit.",
+  "question": "Can a neural network tell that a part is about to fail better than a simple limit can?",
+  "plain": "A worn part shakes differently before it breaks. I took vibration measurements from 63 bearings that were run until they failed, and built alarms to warn in time. One is a plain limit on how much the part shakes. Another is a neural network that learns what a healthy part sounds like. On bearings they had never seen, the network was no better.",
+  "status": "First results",
+  "finding": "On 18 bearings it had never seen, an LSTM and a simple limit on overall vibration each caught 11 in time. The LSTM usually warned a little earlier, but it was not more reliable.",
+  "image": "assets/failing-parts.png",
+  "alt": "The lives of 18 test bearings as bars, with marks where the simple limit and the LSTM sounded. Most marks sit close together near the end. For four bearings neither alarm sounded.",
+  "demo": "bearing-alarm/",
+  "terms": ["Bearing", "Machine learning", "Neural network", "False alarm"],
+  "opening": "A bearing often starts to shake hours before it fails. The hard part is knowing when to believe it.",
+  "first": "picture",
+  "open": ["Where should the limit go?"]
+}
