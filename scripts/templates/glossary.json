@@ -69,6 +69,7 @@
   "Shell": "The text screen where commands are typed and answered.",
   "Side channel": "Something a device gives away by accident while it works, such as how long it takes or how much power it uses.",
   "Sideslip": "The angle between where the car points and where it is really going.",
+  "Kalman filter": "A method that combines a prediction with sensor readings, and trusts each by how reliable it has been.",
   "Spam": "Unwanted advertising sent in bulk. Annoying, but not always a scam.",
   "SQL injection": "Slipping database commands into a form field or web address, so the app runs them instead of treating them as plain text.",
   "SSH": "The usual way to log in to a server from far away and type commands on it.",

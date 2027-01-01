@@ -1,0 +1,7 @@
+Sensors,High,Low
+Perfect sensors,0.622,0.622
+Yaw rate reads 0.2 degrees a second high,0.623,0.623
+Sideways force reads 0.1 m/s2 high,0.621,0.623
+Steering wheel is 1 degree off centre,0.629,0.629
+Speed reads 1% high,0.657,0.593
+"All four, and noise",0.663,0.6

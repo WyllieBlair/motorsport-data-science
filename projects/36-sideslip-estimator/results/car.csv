@@ -1,0 +1,15 @@
+Part,Value
+ratio,18.8466
+centre,0.0003
+inertia,0.8875
+height,0.1
+brake_front,0.7849
+downforce,0.0005
+aero_front,0.2291
+sag,0.0576
+stiff_front,35.4145
+shape_front,0.7
+grip_front,2.2386
+stiff_rear,21.0769
+shape_rear,1.5
+grip_rear,1.5697

@@ -12,6 +12,7 @@ A portfolio of motorsport data projects by Wyllie Blair: race strategy, car perf
 | [Pit stop prediction with machine learning](projects/20-pit-stop-prediction) | Can machine learning see a rival's pit stop coming? |
 | [What makes a lap fast](projects/09-what-makes-a-lap-fast) | What holds a Formula 1 car back on a lap, and where is there time to find? |
 | [Aero and set-up model](projects/34-aero-setup-model) | Can a model predict what the air will do to a wing or a car it has never seen? |
+| [Sideslip estimator](projects/36-sideslip-estimator) | Can a car's ordinary sensors show how far it is sliding? |
 | [Tyres and race pace](projects/04-tyres-and-race-pace) | How fast do tyres degrade, and who was really quickest once that is taken out? |
 | [Comparing laps](projects/21-comparing-laps) | Where does one lap beat another, and does it happen again? |
 | [My own driving](projects/18-my-own-driving) | Where do I lose time on a lap, and what is the car doing there? |

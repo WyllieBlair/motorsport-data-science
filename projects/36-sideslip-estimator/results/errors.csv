@@ -1,0 +1,49 @@
+Session,Way,RMS,P95,Bias
+Zandvoort,Assume no slip,1.524,2.638,-0.569
+Red Bull Ring,Assume no slip,1.639,2.737,-0.482
+Suzuka,Assume no slip,1.802,2.864,-0.161
+Phillip Island,Assume no slip,1.631,2.583,0.697
+Nürburgring,Assume no slip,1.353,2.385,-0.061
+Road America,Assume no slip,1.706,2.806,-0.612
+"Hockenheim, rain in February",Assume no slip,2.43,4.06,-0.76
+"Hockenheim, rain in August",Assume no slip,2.642,4.47,-0.509
+Zandvoort,Adding up the sensors,1.956,4.676,-0.135
+Red Bull Ring,Adding up the sensors,0.837,1.5,0.083
+Suzuka,Adding up the sensors,0.962,1.925,-0.042
+Phillip Island,Adding up the sensors,0.704,1.498,-0.187
+Nürburgring,Adding up the sensors,0.983,2.012,0.401
+Road America,Adding up the sensors,1.19,2.021,-0.262
+"Hockenheim, rain in February",Adding up the sensors,1.315,2.415,-0.399
+"Hockenheim, rain in August",Adding up the sensors,1.102,2.096,-0.272
+Zandvoort,Machine learning,0.84,1.778,0.094
+Red Bull Ring,Machine learning,0.614,1.28,-0.026
+Suzuka,Machine learning,1.002,1.776,-0.094
+Phillip Island,Machine learning,0.546,1.183,-0.114
+Nürburgring,Machine learning,0.945,1.739,0.161
+Road America,Machine learning,0.601,1.142,0.196
+"Hockenheim, rain in February",Machine learning,0.837,1.761,-0.089
+"Hockenheim, rain in August",Machine learning,0.816,1.759,0.024
+Zandvoort,Linear filter,1.603,3.269,0.359
+Red Bull Ring,Linear filter,0.626,1.148,0.135
+Suzuka,Linear filter,0.926,1.709,0.015
+Phillip Island,Linear filter,1.035,1.973,-0.283
+Nürburgring,Linear filter,1.006,1.727,0.223
+Road America,Linear filter,0.5,0.967,0.123
+"Hockenheim, rain in February",Linear filter,0.893,1.843,-0.033
+"Hockenheim, rain in August",Linear filter,0.904,1.968,-0.059
+Zandvoort,"Extended filter, fixed grip",0.844,1.757,0.006
+Red Bull Ring,"Extended filter, fixed grip",0.467,0.961,0.008
+Suzuka,"Extended filter, fixed grip",0.571,1.196,-0.064
+Phillip Island,"Extended filter, fixed grip",0.517,1.13,-0.011
+Nürburgring,"Extended filter, fixed grip",0.644,1.345,0.177
+Road America,"Extended filter, fixed grip",0.492,1.065,0.032
+"Hockenheim, rain in February","Extended filter, fixed grip",1.313,2.513,-0.211
+"Hockenheim, rain in August","Extended filter, fixed grip",1.608,3.23,-0.115
+Zandvoort,Extended filter,0.807,1.687,-0.03
+Red Bull Ring,Extended filter,0.489,1.069,-0.024
+Suzuka,Extended filter,0.656,1.393,-0.093
+Phillip Island,Extended filter,0.565,1.216,-0.092
+Nürburgring,Extended filter,0.644,1.353,0.173
+Road America,Extended filter,0.602,1.176,0.157
+"Hockenheim, rain in February",Extended filter,0.964,1.969,0.015
+"Hockenheim, rain in August",Extended filter,1.071,2.167,-0.028
