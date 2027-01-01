@@ -1,6 +1,7 @@
 {
   "80% range": "A range the model expects to hold the real result 8 times in 10.",
   "95% interval": "The range of values that fit the data. If the interval for a difference includes zero, there may be no real difference.",
+  "Aero balance": "The share of the downforce that lands on the front wheels. Too much at either end and the other end slides first.",
   "Backtest": "Running a model on past races, with only what was known beforehand, to see how it would have done.",
   "Bearing": "A ring of small balls or rollers that holds a turning shaft in place with very little friction.",
   "Brier score": "How far off a set of predicted chances was. Lower is better, and 0 is perfect.",
@@ -38,6 +39,7 @@
   "Honeypot": "A decoy computer or service with no real use, so anyone who touches it is either lost or attacking.",
   "Injection": "Getting your own code or content into someone else's page.",
   "JSON Web Token": "A signed ticket a site gives you after you log in, which your browser sends back to prove who you are.",
+  "Kalman filter": "A method that combines a prediction with sensor readings, and trusts each by how reliable it has been.",
   "KEV": "The Known Exploited Vulnerabilities list, kept by the US cyber security agency CISA. It names holes that attackers have really used.",
   "Lateral movement": "Spreading from the first machine an attacker breaks into to other machines deeper inside the network.",
   "Log loss": "A score for predicted chances that punishes confident mistakes. Lower is better.",
@@ -70,7 +72,6 @@
   "Shell": "The text screen where commands are typed and answered.",
   "Side channel": "Something a device gives away by accident while it works, such as how long it takes or how much power it uses.",
   "Sideslip": "The angle between where the car points and where it is really going.",
-  "Kalman filter": "A method that combines a prediction with sensor readings, and trusts each by how reliable it has been.",
   "Spam": "Unwanted advertising sent in bulk. Annoying, but not always a scam.",
   "SQL injection": "Slipping database commands into a form field or web address, so the app runs them instead of treating them as plain text.",
   "SSH": "The usual way to log in to a server from far away and type commands on it.",

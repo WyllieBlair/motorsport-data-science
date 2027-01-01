@@ -7,6 +7,7 @@ from pathlib import Path
 
 TRACK = Path(__file__).parent / "templates" / "interlagos.json"  # measured by home_circuit.mjs, in metres with north up
 EDGE, AWAY = 72, 47  # metres of space round the drawing, and from the track to the middle of a number
+CORNERS = 15
 NEAR = 24  # how much of the centre line lights up on each side of a corner, in points
 INNER = {2, 7, 8}  # corners numbered inside the bend, where the pit lane or another part of the track is outside
 
@@ -24,13 +25,13 @@ def beside(points: list[list[float]], i: int, away: float) -> tuple[float, float
 
 
 def entries(projects: list[dict], work: list[dict], root: str) -> list[dict]:
-    """What each corner stands for: every finished project, then the work under way."""
+    """What each corner stands for: every finished project, then as much of the work under way as there are corners left for."""
     listed = [{"title": p["title"], "href": f'{root}projects/{p["slug"]}/', "card": p["card"],
                "stage": p["stage"].lower().replace(" ", "-")}
               for p in projects]
     listed += [{"title": w["title"], "href": f"#work-{n}", "card": w["about"], "new": "Coming soon" if w.get("soon") else w["stage"]}
                for n, w in enumerate(work, 1)]
-    return listed
+    return listed[:max(len(projects), CORNERS)]  # the rest is still in the Working on section
 
 
 def circuit(listed: list[dict]) -> str:

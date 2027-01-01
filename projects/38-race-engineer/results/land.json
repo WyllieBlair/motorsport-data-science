@@ -1,0 +1,27 @@
+{
+  "turn_degrees": -0.6784,
+  "middle_error_m": 1.2518,
+  "rms_error_m": 1.9491,
+  "error_95_m": 3.8541,
+  "worst_error_m": 5.6736,
+  "size_difference_percent": -0.0504,
+  "satellite_minus_cars_m": 740.139,
+  "height_spread_m": 0.9511,
+  "height_correlation": 0.9972,
+  "worst_low_m": -3.5788,
+  "worst_high_m": 4.2743,
+  "range_cars_m": 42.93,
+  "range_satellite_m": 45.0344,
+  "zero_of_cars_m": 738.9,
+  "ground_minus_satellite_far_m": 0.2492,
+  "buildings": {
+    "close": 25,
+    "far": 3361,
+    "without_height": {
+      "close": 11,
+      "far": 47
+    },
+    "assumed_height_m": 5.0,
+    "lakes": 1
+  }
+}

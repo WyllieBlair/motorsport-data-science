@@ -1,0 +1,425 @@
+{
+ "car": {
+  "grip": 1.87817,
+  "downforce": 5.09632,
+  "drag": 1.57296,
+  "power": 583138,
+  "traction": 0.688939,
+  "braking": 0.949971,
+  "openDrag": 0.758782,
+  "dry": 798
+ },
+ "check": {
+  "fitted": {
+   "session": "2025 qualifying",
+   "driver": "NOR",
+   "tyre": "SOFT",
+   "seconds": 69.511,
+   "time": 69.517,
+   "error": 0.01,
+   "speed": 5.7,
+   "flat": 6.4
+  },
+  "laps": 14,
+  "time": 0.68,
+  "speed": 7.8,
+  "flat": 8.3
+ },
+ "fuel": {
+  "model": 0.0274,
+  "measured": 0.0294
+ },
+ "sweeps": {
+  "front": [
+   [
+    2,
+    0.428
+   ],
+   [
+    3,
+    0.017
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    5,
+    0.249
+   ],
+   [
+    6,
+    0.454
+   ]
+  ],
+  "height": [
+   [
+    0.15,
+    0.155
+   ],
+   [
+    0.2,
+    0.111
+   ],
+   [
+    0.25,
+    0
+   ],
+   [
+    0.3,
+    0.027
+   ],
+   [
+    0.4,
+    0.041
+   ]
+  ],
+  "rear": [
+   [
+    4,
+    1.053
+   ],
+   [
+    7,
+    0.514
+   ],
+   [
+    10,
+    0
+   ],
+   [
+    13,
+    -0.32
+   ],
+   [
+    16,
+    -0.598
+   ]
+  ],
+  "brakes": [
+   [
+    0.5,
+    0.211
+   ],
+   [
+    0.56,
+    0
+   ],
+   [
+    0.6,
+    -0.161
+   ],
+   [
+    0.64,
+    -0.289
+   ],
+   [
+    0.68,
+    -0.268
+   ]
+  ],
+  "fuel": [
+   [
+    10,
+    0
+   ],
+   [
+    50,
+    0.816
+   ],
+   [
+    100,
+    1.759
+   ]
+  ]
+ },
+ "best": {
+  "front": 5,
+  "height": 0.25,
+  "rear": 16,
+  "brakes": 0.65,
+  "fuel": 10,
+  "tyre": "SOFT",
+  "saved": 0.93
+ },
+ "bestInRace": {
+  "front": 5.5,
+  "height": 0.37,
+  "rear": 16,
+  "brakes": 0.64,
+  "fuel": 10,
+  "tyre": "SOFT",
+  "saved": 0.85
+ },
+ "assumed": {
+  "frontShare": [
+   {
+    "value": 0.2,
+    "best": {
+     "front": 6,
+     "height": 0.32,
+     "rear": 16,
+     "brakes": 0.66,
+     "fuel": 10,
+     "tyre": "SOFT",
+     "saved": 0.95
+    }
+   },
+   {
+    "value": 0.25,
+    "best": {
+     "front": 5,
+     "height": 0.25,
+     "rear": 16,
+     "brakes": 0.65,
+     "fuel": 10,
+     "tyre": "SOFT",
+     "saved": 0.93
+    }
+   },
+   {
+    "value": 0.3,
+    "best": {
+     "front": 5,
+     "height": 0.26,
+     "rear": 16,
+     "brakes": 0.66,
+     "fuel": 10,
+     "tyre": "SOFT",
+     "saved": 0.94
+    }
+   }
+  ],
+  "height": [
+   {
+    "value": 0.25,
+    "best": {
+     "front": 5.5,
+     "height": 0.32,
+     "rear": 16,
+     "brakes": 0.64,
+     "fuel": 10,
+     "tyre": "SOFT",
+     "saved": 0.82
+    }
+   },
+   {
+    "value": 0.3,
+    "best": {
+     "front": 5,
+     "height": 0.25,
+     "rear": 16,
+     "brakes": 0.65,
+     "fuel": 10,
+     "tyre": "SOFT",
+     "saved": 0.93
+    }
+   },
+   {
+    "value": 0.35,
+    "best": {
+     "front": 5,
+     "height": 0.25,
+     "rear": 16,
+     "brakes": 0.66,
+     "fuel": 10,
+     "tyre": "SOFT",
+     "saved": 1.04
+    }
+   }
+  ]
+ },
+ "plans": [
+  {
+   "tyres": [
+    "SOFT",
+    "MEDIUM"
+   ],
+   "stops": [
+    35
+   ],
+   "loss": 90.80279999999999,
+   "total": 5330.8
+  },
+  {
+   "tyres": [
+    "SOFT",
+    "SOFT",
+    "MEDIUM"
+   ],
+   "stops": [
+    24,
+    48
+   ],
+   "loss": 87.26079999999999,
+   "total": 5325.5
+  },
+  {
+   "tyres": [
+    "MEDIUM",
+    "SOFT",
+    "SOFT",
+    "SOFT"
+   ],
+   "stops": [
+    17,
+    35,
+    53
+   ],
+   "loss": 96.18450000000001,
+   "total": 5333.6
+  }
+ ],
+ "laps": [
+  {
+   "session": "2025 qualifying",
+   "driver": "NOR",
+   "tyre": "SOFT",
+   "seconds": 69.511,
+   "time": 69.517,
+   "error": 0.01,
+   "speed": 5.7,
+   "flat": 6.4
+  },
+  {
+   "session": "2025 qualifying",
+   "driver": "ANT",
+   "tyre": "SOFT",
+   "seconds": 69.685,
+   "time": 69.517,
+   "error": -0.24,
+   "speed": 6.4,
+   "flat": 7.1
+  },
+  {
+   "session": "2025 qualifying",
+   "driver": "BEA",
+   "tyre": "SOFT",
+   "seconds": 69.755,
+   "time": 69.517,
+   "error": -0.34,
+   "speed": 6.7,
+   "flat": 7.1
+  },
+  {
+   "session": "2025 sprint qualifying",
+   "driver": "NOR",
+   "tyre": "SOFT",
+   "seconds": 69.243,
+   "time": 69.284,
+   "error": 0.06,
+   "speed": 6.8,
+   "flat": 7.7
+  },
+  {
+   "session": "2025 sprint qualifying",
+   "driver": "ALO",
+   "tyre": "MEDIUM",
+   "seconds": 69.33,
+   "time": 69.284,
+   "error": -0.07,
+   "speed": 7.8,
+   "flat": 8.1
+  },
+  {
+   "session": "2025 sprint qualifying",
+   "driver": "ANT",
+   "tyre": "SOFT",
+   "seconds": 69.34,
+   "time": 69.284,
+   "error": -0.08,
+   "speed": 7.2,
+   "flat": 7.9
+  },
+  {
+   "session": "2024 sprint qualifying",
+   "driver": "PIA",
+   "tyre": "SOFT",
+   "seconds": 68.899,
+   "time": 69.294,
+   "error": 0.57,
+   "speed": 7.4,
+   "flat": 8.4
+  },
+  {
+   "session": "2024 sprint qualifying",
+   "driver": "NOR",
+   "tyre": "SOFT",
+   "seconds": 68.928,
+   "time": 69.294,
+   "error": 0.53,
+   "speed": 8.6,
+   "flat": 9.6
+  },
+  {
+   "session": "2024 sprint qualifying",
+   "driver": "LEC",
+   "tyre": "SOFT",
+   "seconds": 69.153,
+   "time": 69.294,
+   "error": 0.2,
+   "speed": 7.9,
+   "flat": 8.1
+  },
+  {
+   "session": "2023 qualifying",
+   "driver": "NOR",
+   "tyre": "SOFT",
+   "seconds": 70.021,
+   "time": 69.628,
+   "error": -0.56,
+   "speed": 7.9,
+   "flat": 8.2
+  },
+  {
+   "session": "2023 qualifying",
+   "driver": "VER",
+   "tyre": "SOFT",
+   "seconds": 70.162,
+   "time": 69.628,
+   "error": -0.76,
+   "speed": 7.8,
+   "flat": 8.2
+  },
+  {
+   "session": "2023 qualifying",
+   "driver": "PER",
+   "tyre": "SOFT",
+   "seconds": 70.219,
+   "time": 69.628,
+   "error": -0.84,
+   "speed": 9.2,
+   "flat": 9.4
+  },
+  {
+   "session": "2023 sprint qualifying",
+   "driver": "NOR",
+   "tyre": "SOFT",
+   "seconds": 70.622,
+   "time": 69.455,
+   "error": -1.65,
+   "speed": 7.7,
+   "flat": 8
+  },
+  {
+   "session": "2023 sprint qualifying",
+   "driver": "VER",
+   "tyre": "SOFT",
+   "seconds": 70.683,
+   "time": 69.455,
+   "error": -1.74,
+   "speed": 8.3,
+   "flat": 8.5
+  },
+  {
+   "session": "2023 sprint qualifying",
+   "driver": "PER",
+   "tyre": "SOFT",
+   "seconds": 70.756,
+   "time": 69.455,
+   "error": -1.84,
+   "speed": 9,
+   "flat": 9.2
+  }
+ ]
+}

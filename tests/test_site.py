@@ -357,7 +357,7 @@ def test_every_corner_of_the_homepage_leads_somewhere(tmp_path):
     html = (tmp_path / "index.html").read_text(encoding="utf-8")
     work = json.loads((ROOT / "scripts/templates/working-on.json").read_text(encoding="utf-8"))["motorsport"]
     corners = re.findall(r'<a href="([^"]+)" tabindex="-1"', html)
-    assert corners == [f"./projects/{p['slug']}/" for p in load_projects()] + [f"#work-{i}" for i in range(1, len(work) + 1)]
+    assert corners == [f"./projects/{p['slug']}/" for p in load_projects()] + [f"#work-{i}" for i in range(1, len(work) + 1)][:15 - len(load_projects())]
     assert corners == re.findall(r'<li[^>]*><(?:h3|p)><a href="([^"]+)"', html)
     assert all(f'<details id="{c[1:]}">' in html for c in corners if c.startswith("#"))
 

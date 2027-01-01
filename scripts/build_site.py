@@ -29,7 +29,7 @@ SIDES = ("motorsport", "security")
 HOMES = {"motorsport": "", "security": "security/"}
 LISTS = {"motorsport": "#projects", "security": "security/#projects"}  # where each side lists its projects
 NOT_CHARTS = {"race-futures.png", "juice-shop.png", "trackside-vision-frames.jpg", "control-room.png", "pit-wall.png", "strategy-simulator.png",
-              "lap-comparison.png", "honeypot.png", "operations-centre.png", "larkspur-ctf.png"}  # photos and pictures of dark pages
+              "lap-comparison.png", "honeypot.png", "operations-centre.png", "larkspur-ctf.png", "race-engineer.png"}  # photos and pictures of dark pages
 STAGES = {  # the homepage and menu follow a race weekend
     "Setting up the car": "What makes a lap fast, and what a driver or a sensor is getting wrong.",
     "Qualifying": "Where drivers find time, and where they lose it.",
