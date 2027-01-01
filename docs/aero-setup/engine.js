@@ -193,8 +193,16 @@ export function car(model, inputs) {
   return Object.fromEntries(Object.entries(model.forces).map(([name, gp]) => [name, guess(gp, model.z, inputs)]));
 }
 
-// The car's forces at every ride height and nose angle, with everything else left as it is.
-export function aeroMap(model, inputs, rides, pitches) {
+// The data gives one ride height and a nose angle. Teams use the height of each end, in mm, so the angle is taken to turn the car about the middle of its wheelbase.
+const WHEELBASE = 2786, DEGREE = Math.PI / 180;
+export const ends = (ride, pitch) => [1, -1].map((side) => ride + side * WHEELBASE / 2 * Math.tan(pitch * DEGREE));
+
+// The car's forces at every front and rear ride height, with everything else left as it is. Empty where the data has no cars tilted or raised that far.
+export function aeroMap(model, inputs, fronts, rears) {
   const [ride, pitch] = ["Vehicle_Ride_Height", "Vehicle_Pitch"].map((name) => model.names.indexOf(name));
-  return pitches.map((p) => rides.map((r) => { const x = [...inputs]; x[ride] = r; x[pitch] = p; return car(model, x); }));
+  return rears.map((rear) => fronts.map((front) => {
+    const x = [...inputs], tilt = Math.atan((front - rear) / WHEELBASE) / DEGREE;
+    x[ride] = (front + rear) / 2; x[pitch] = tilt;
+    return Math.abs(tilt) <= 1 && Math.abs(x[ride]) <= 50 ? car(model, x) : null;
+  }));
 }

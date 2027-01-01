@@ -1,5 +1,5 @@
 import { drawIn } from '../assets/motion.js';
-import { aeroMap, car, wing } from './engine.js';
+import { aeroMap, car, ends, wing } from './engine.js';
 
 const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
 const wingDials = ['height', 'angle', 'camber', 'thickness'], carDials = { ride: 'Vehicle_Ride_Height', pitch: 'Vehicle_Pitch', diffuser: 'Rear_Diffusor_Angle' };
@@ -132,33 +132,36 @@ function showCar(fresh) {
     : `The rear changes most: ${rear < 0 ? 'more grip from the air there' : 'the air presses less on the rear wheels'}.`;
 }
 
-// What teams call an aero map: one force at every ride height and nose angle.
+// What teams call an aero map: one force at every front and rear ride height.
 const views = {
   balance: ['Front lift minus rear lift', f => f.clf - f.clr, 'Stronger blue means more of the air’s grip is at the front.'],
   front: ['Front lift', f => f.clf, 'Stronger blue means the air presses harder on the front wheels.'],
   rear: ['Rear lift', f => f.clr, 'Stronger blue means the air presses harder on the rear wheels.'],
   drag: ['Drag', f => f.cd, 'Stronger blue means less drag.'],
 };
-const steps = (most, count) => Array.from({ length: count }, (_, i) => most * (2 * i / (count - 1) - 1));
+const SIZE = 13, heights = Array.from({ length: SIZE }, (_, i) => -60 + i * 10);
 function drawMap(inputs, ride, pitch) {
   const key = inputs.filter((_, i) => ![carDials.ride, carDials.pitch].includes(cars.names[i])).join();
-  const rides = steps(50, 13), pitches = steps(1, 11);
-  if (mapping?.key !== key) mapping = { key, forces: aeroMap(cars, inputs, rides, pitches) };
-  const [name, read, note] = views[$('map-of').value], values = mapping.forces.map(row => row.map(read)), all = values.flat(), low = Math.min(...all), high = Math.max(...all);
-  const width = $('map').clientWidth || 600, tall = Math.min(380, width * 0.72), left = 52, bottom = tall - 50, w = (width - left) / 13, h = bottom / 11;
+  if (mapping?.key !== key) mapping = { key, forces: aeroMap(cars, inputs, heights, heights) };
+  const [name, read, note] = views[$('map-of').value], values = mapping.forces.map(row => row.map(f => f && read(f))), all = values.flat().filter(v => v !== null), low = Math.min(...all), high = Math.max(...all);
+  const width = $('map').clientWidth || 600, tall = Math.min(440, width * 0.9), left = 52, bottom = tall - 50, w = (width - left) / SIZE, h = bottom / SIZE;
+  const [front, rear] = ends(ride, pitch), at = (x, y) => [left + (x / 10 + SIZE / 2) * w, bottom - (y / 10 + SIZE / 2) * h], ring = at(front, rear), parts = [];
   $('map').setAttribute('viewBox', `0 0 ${width} ${tall}`);
-  const spot = [Math.min(50, Math.max(-50, ride)) / 100 * 12 * w, -Math.min(1, Math.max(-1, pitch)) * 5 * h];  // from the middle of the map
-  const parts = values.flatMap((row, j) => row.map((v, i) => make('rect', { class: 'cell', x: left + i * w, y: bottom - (j + 1) * h, width: w, height: h, 'fill-opacity': (0.06 + 0.6 * (high - v) / (high - low)).toFixed(3) })));
-  for (const j of [1, 5, 9]) for (const i of width < 480 ? [1, 6, 11] : [0, 3, 6, 9, 12]) {
-    if (Math.hypot((i - 6) * w - spot[0], (j - 5) * h + spot[1]) > 30) parts.push(make('text', { x: left + (i + 0.5) * w, y: bottom - (j + 0.5) * h + 5, 'text-anchor': 'middle' }, signed(values[j][i], 2)));
+  values.forEach((row, j) => row.forEach((v, i) => {
+    if (v !== null) parts.push(make('rect', { class: 'cell', x: left + i * w, y: bottom - (j + 1) * h, width: w, height: h, 'fill-opacity': (0.06 + 0.6 * (high - v) / (high - low)).toFixed(3) }));
+  }));
+  for (const j of [0, 2, 4, 6, 8, 10, 12]) for (const i of width < 480 ? [1, 4, 8, 11] : [0, 2, 4, 6, 8, 10, 12]) {
+    const [x, y] = at(heights[i], heights[j]);
+    if (values[j][i] !== null && Math.hypot(x - ring[0], y - ring[1]) > 30) parts.push(make('text', { x, y: y + 5, 'text-anchor': 'middle' }, signed(values[j][i], 2)));
   }
-  for (const [i, text] of [[0, '−50'], [6, '0'], [12, '+50']]) parts.push(make('text', { class: 'tick', x: left + (i + 0.5) * w, y: bottom + 19, 'text-anchor': 'middle' }, text));
-  for (const [j, text] of [[0, '−1°'], [5, '0°'], [10, '+1°']]) parts.push(make('text', { class: 'tick', x: left - 8, y: bottom - (j + 0.5) * h + 5, 'text-anchor': 'end' }, text));
-  parts.push(make('text', { class: 'tick', x: left + (width - left) / 2, y: bottom + 42, 'text-anchor': 'middle' }, 'Ride height (mm)'),
-    make('circle', { class: 'here', cx: left + 6.5 * w + spot[0], cy: bottom - 5.5 * h + spot[1], r: 8 }));
+  for (const v of [-50, 0, 50]) {
+    const text = v ? `${v < 0 ? '−' : '+'}50` : '0';
+    parts.push(make('text', { class: 'tick', x: at(v, 0)[0], y: bottom + 19, 'text-anchor': 'middle' }, text), make('text', { class: 'tick', x: left - 8, y: at(0, v)[1] + 5, 'text-anchor': 'end' }, text));
+  }
+  parts.push(make('text', { class: 'tick', x: left + (width - left) / 2, y: bottom + 42, 'text-anchor': 'middle' }, 'Front ride height (mm)'), make('circle', { class: 'here', cx: ring[0], cy: ring[1], r: 8 }));
   redraw($('map'), ...parts);
-  $('mapname').textContent = `${name} at every ride height and nose angle, from ${signed(low, 2)} to ${signed(high, 2)}`;
-  $('map-note').textContent = `${note} The ring is your set-up.`;
+  $('mapname').textContent = `${name} at every front and rear ride height, from ${signed(low, 2)} to ${signed(high, 2)}`;
+  $('map-note').textContent = `${note} The ring is your set-up: front ${signed(front, 0)} mm, rear ${signed(rear, 0)} mm.`;
 }
 
 function drawCar(now, was) {

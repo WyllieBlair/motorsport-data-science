@@ -1,7 +1,7 @@
 """A test on wings nobody had simulated: lock in the predictions, run the simulations, then score once.
 
   python projects/34-aero-setup-model/fresh.py predict                       # choose 100 wings and write down the predictions
-  python projects/34-aero-setup-model/fresh.py simulate <groundeffect-ml>    # run them (about 90 minutes on four cores)
+  python projects/34-aero-setup-model/fresh.py simulate <groundeffect-ml>    # run them (about 75 minutes on four cores)
   python projects/34-aero-setup-model/fresh.py score                         # compare the two
 
 `simulate` uses groundeffect-ml's own pipeline unchanged, so it needs a copy of that repository, gmsh and Docker.
@@ -78,6 +78,13 @@ def score():
             rows.append(row)
     table = pd.DataFrame(rows)
     table.to_csv(run.RESULTS / "fresh-tests.csv", index=False, float_format="%.4g")
+    ok = both[both.status == "ok"]
+    i, j = np.triu_indices(len(ok), 1)
+    ranks = []
+    for name, guess, truth in (("downforce", ok.friction_cl.to_numpy(), ok.cl_down.to_numpy()), ("drag", ok.friction_cd.to_numpy(), ok.cd.to_numpy())):
+        gap, wrong = np.abs(truth[i] / truth[j] - 1), np.sign(guess[i] - guess[j]) != np.sign(truth[i] - truth[j])
+        ranks += [{"of": name, "differ_by_at_least": least, "pairs": int((gap >= least).sum()), "wrong_way_round": int((wrong & (gap >= least)).sum())} for least in (0, 0.01)]
+    pd.DataFrame(ranks).to_csv(run.RESULTS / "fresh-which-is-better.csv", index=False)
     print(table.to_string(), "\n", both.groupby(["group", "steady", "status"]).size())
 
 

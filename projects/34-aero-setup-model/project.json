@@ -6,7 +6,7 @@
   "question": "Can a model predict what the air will do to a wing or a car it has never seen?",
   "plain": "Working out how air flows round a car takes a computer minutes to days for each shape. I trained a model on hundreds of finished simulations, so it can guess the answer for a new shape at once. For the wing I also gave it a head start: the physics of the air round it, so it only had to learn what the physics gets wrong. It also says how sure it is, and which simulation to run next. None of the simulations is of a real race car.",
   "status": "First results",
-  "finding": "A model that starts from simple physics predicts the downforce of 45 wings it has never seen to within 1%, and needs about half as many simulations to learn from. Close to the ground its downforce holds up well, but its drag is less certain than it thinks.",
+  "finding": "A model that starts from simple physics predicted the downforce of 78 new wings to within 1.5%, before any of them had been simulated, and needs about half as many simulations to learn from. For wings lower than any it learned from, it can be 4% out and is surer of itself than it should be.",
   "image": "assets/aero-setup.png",
   "alt": "Downforce against height above the ground for one wing. Theory keeps climbing as the wing gets lower, by less once friction is included. The learned model peaks at a height of 0.18 of the wing's length and then falls.",
   "demo": "aero-setup/",
