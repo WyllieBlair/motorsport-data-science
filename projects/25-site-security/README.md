@@ -17,7 +17,7 @@
 
 The first one matters most because the site's other defences could not have stopped it. To prove it, I made a harmless package that adds a hidden note to pages. Installed next to the real ones, it changed all 32 pages when the site was built. A real attacker could have changed the security rules on the page in the same way.
 
-I also searched all 157 saved versions of the code, on every branch, for passwords, access keys and personal details. There were none.
+I also searched all 157 saved versions of the code, on every branch, for passwords, access keys and personal details, and found none.
 
 ## Why attack a site with nothing to steal
 

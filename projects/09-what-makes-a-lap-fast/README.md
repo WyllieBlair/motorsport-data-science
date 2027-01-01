@@ -32,7 +32,7 @@ Everything a car does goes through four patches of rubber. Tyres can slow the ca
 
 Forces are in g, where 1 g equals the car's own weight.
 
-Speed makes grip. Cornering rises from 2.4 g below 100 km/h to 4.7 g between 220 and 260, because the air presses harder on the wings and floor as speed climbs. It matches the car's weight at about 178 km/h.
+A faster car has more grip. Cornering rises from 2.4 g below 100 km/h to 4.7 g between 220 and 260, because the air presses harder on the wings and floor as speed climbs. It matches the car's weight at about 178 km/h.
 
 Braking gains twice, because drag helps the tyres slow the car. Drivers reach 4.5 g above 260 km/h but only 1.2 g below 100, which is why they brake hardest first and then ease off. Speeding up goes the other way. It peaks at 1.4 g between 140 and 180 km/h, and above 300 km/h drag pulls back with about 0.7 g.
 
@@ -81,7 +81,7 @@ Grip is worth 0.27 to 0.45 seconds, more than any other property at every circui
 | Mexico City | 75.95 s | 75.20 s | -1.0% |
 | Interlagos (2025) | 69.51 s | 67.63 s | -2.7% |
 
-Some circuits are predicted too quick, and the likely reason is grip. Changing only the car's grip until it matched each pole lap, for every dry session from 2023 to 2025, showed that Sakhir and Suzuka needed 3% to 7% less every year. Both always get the hardest tyres. Shanghai was 5% short in 2024 and 2% above in 2025, after the track was [completely resurfaced](https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2026-chinese-grand-prix.2KbEu5okNlIMtVgklEpGJT). The model was not told about that. Interlagos is still open.
+Some circuits are predicted too quick, and the likely reason is grip. Changing only the car's grip until it matched each pole lap, for every dry session from 2023 to 2025, showed that Sakhir and Suzuka needed 3% to 7% less every year. Both always get the hardest tyres. Shanghai was 5% short in 2024 and 2% above in 2025, after the track was [completely resurfaced](https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2026-chinese-grand-prix.2KbEu5okNlIMtVgklEpGJT). The model was not told about that. I have not explained Interlagos yet.
 
 ![Grip shown by the pole lap at 12 circuits in three seasons, coloured by tyre compound](../../docs/assets/lap-time-grip.png "Right of the line, the lap showed more grip than the shared car in my model. Each mark is one season.")
 
@@ -155,8 +155,8 @@ For six circuits I worked out the centre and edges from my own iRacing laps. I t
 
 ## Limits
 
-- One simple car for every circuit. It is a single point, with no suspension, tyre temperature or weight transfer. Real teams change wings.
-- Fitted, not measured. Some properties can stand in for each other, such as power and drag. The fitted car has about 780 horsepower, while F1 engines are usually said to make [around 1,000](https://www.redbull.com/au-en/how-much-horsepower-do-f1-cars-have) at their peak. Use it to compare changes, not as a description of a real car.
+- One simple car for every circuit. It is a single point, with no suspension, tyre temperature or weight transfer. Real teams fit different wings at different circuits.
+- The car's properties are fitted to lap data, not measured on a real car. Some can stand in for each other, such as power and drag. The fitted car has about 780 horsepower, while F1 engines are usually said to make [around 1,000](https://www.redbull.com/au-en/how-much-horsepower-do-f1-cars-have) at their peak. Use it to compare changes, not as a description of a real car.
 - Speed arrives about four times a second, so short peaks are blurred and real forces are higher than shown.
 - The lines are good, not perfect. The searches finished up to 0.9 seconds apart at 11 circuits and 2.3 at Austin, so a slightly faster line may exist. Kerbs, camber and hills are left out.
 - Widths in Australia are estimates, and the Supercar comes from a simulator.

@@ -29,11 +29,12 @@ if(lap){
   // The reading must not change under someone about to press its link.
   for(const[name,on]of[['pointerenter',true],['pointerleave',false],['focusin',true],['focusout',false]])now.addEventListener(name,()=>{held=on});
 
-  const car=id('car'),button=id('drive');
-  let told=-1,last=0,frame=0,seen=true,playing=!still;
+  const car=id('car');
+  let told=-1,last=0,frame=0,seen=true;
   const draw=()=>{
-    const f=Math.min(t/every,drive.length-1.001),i=Math.floor(f),a=drive[i],b=drive[i+1],x=b[0]-a[0],y=b[1]-a[1];
-    car.setAttribute('transform',`translate(${a[0]+(f-i)*x} ${a[1]+(f-i)*y}) rotate(${Math.atan2(y,x)*180/Math.PI})`);
+    const at=f=>{const g=Math.max(0,Math.min(f,drive.length-1.001)),i=Math.floor(g),a=drive[i],b=drive[i+1];return[a[0]+(g-i)*(b[0]-a[0]),a[1]+(g-i)*(b[1]-a[1])]};
+    const f=t/every,[x,y]=at(f),a=at(f-.5),b=at(f+.5); // it points along the line between its two axles, so it turns smoothly
+    car.setAttribute('transform',`translate(${x} ${y}) rotate(${Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI})`);
     if(Math.abs(t-told)>.08){
       told=t;
       near=turns.reduce((best,at,n)=>Math.abs(at-t)<Math.abs(turns[best]-t)?n:best,0);
@@ -42,12 +43,9 @@ if(lap){
     }
   };
   const tick=ms=>{t=(t+Math.min(Math.max(ms-last,0)/1000,.1))%time;last=ms;draw();frame=requestAnimationFrame(tick)};
-  const run=()=>{cancelAnimationFrame(frame);if(playing&&seen){last=performance.now();frame=requestAnimationFrame(tick)}};
-  const label=()=>{button.textContent=playing?'Pause':'Play lap'};
-  button.addEventListener('click',()=>{playing=!playing;label();run()});
+  const run=()=>{cancelAnimationFrame(frame);if(!still&&seen){last=performance.now();frame=requestAnimationFrame(tick)}};
   new IntersectionObserver(([e])=>{seen=e.isIntersecting;run()}).observe(lap); // rest while it is off the screen
-  button.hidden=false;
-  draw();label();
+  draw();
 }
 
 // A link to a piece of work under way opens it.
@@ -123,7 +121,7 @@ if(!still){
   reach(all('.home h2:not(.unseen)'),rise);
   // Project slabs come in from their own side of the track. On a phone that is as each is scrolled to.
   const wide=matchMedia('(min-width:1101px)').matches;
-  reach(all('.standings li'),(e,i)=>from(wide&&getComputedStyle(e).gridColumnStart==='3'?90:-90,0)(e,i%8));
+  reach(all('.standings li'),(e,i)=>from(wide&&e.style.getPropertyValue('--side')?90:-90,0)(e,i%8));
   reach(all('.packets li'),from(-60,0,500));
   reach(all('.tools li'),from(-60,0));
   reach(all('.steps .on'),(e,i)=>e.animate({transform:['scaleX(0)','none']},{duration:300,delay:300+i*160,easing:EASE,fill:'backwards'}).effect.target.style.transformOrigin='0 0');

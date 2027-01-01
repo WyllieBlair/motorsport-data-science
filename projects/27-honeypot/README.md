@@ -51,7 +51,7 @@ I ran the same analysis on eight days of the public [CyberLab record](https://do
 
 Each address counts once, by the furthest it got.
 
-Most only guess. The password tried from most addresses was `123456`, by 4,351 of them. A few busy addresses use the machine as a stepping stone: 209 gave no commands and only asked it to pass traffic on, often to email servers, which is how spam is sent through somebody else's computer.
+Most attackers only guess passwords. The password tried from most addresses was `123456`, by 4,351 of them. A few busy addresses use the machine as a stepping stone: 209 gave no commands and only asked it to pass traffic on, often to email servers, which is how spam is sent through somebody else's computer.
 
 Most of those who gave commands ran the same program. 4,016 of 4,258 addresses wrote a file with the same odd name. That program tests the machine first, by writing a small file and reading it back. It also changes the password, so the owner is locked out.
 
@@ -122,7 +122,7 @@ Correcting the rules after the first test got them to 87 of the same 88 kinds. O
 
 ## Limits
 
-- No real attackers yet. I wrote both the attacks and the defences, so there may be holes I didn't think of.
+- No real attacker has reached it yet. I wrote both the attacks and the defences, so there may be holes I didn't think of.
 - The attacks came from one computer. A crowd from many addresses could fill all 200 places and keep others out.
 - The real attacks are eight days from 2019 and 2020, on honeypots with different settings from mine. Today's attackers may behave differently.
 - One person labelled the commands, so there was no second opinion.

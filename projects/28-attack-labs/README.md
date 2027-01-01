@@ -123,7 +123,7 @@ I first checked it on a page that returned an empty user, so I assumed it had fa
 
 One step shows that the attacker cannot reach the internal server directly. Its network cannot even find the name, which raised an error the script did not expect. I had to catch that case, or "working as intended" looked like a bug.
 
-### Watching the attack quietly stopped it
+### Watching the attack stopped it from working
 
 Adding the detection logging broke the company attack in a way that looked like the fix was working. The watcher that records which programs a user runs follows them with `ptrace`; my first version let the program ask to be watched, and that made the kernel strip the root powers from the SUID tool, so the attacker's escalation silently failed. Attaching the watcher from its own side, with full rights, let the escape behave exactly as it does unwatched. Observing a system can change it.
 

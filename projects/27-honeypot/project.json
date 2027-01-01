@@ -5,7 +5,7 @@
   "order": 6,
   "card": "A decoy server that records what intruders type and runs none of it. Tested with my own attacks and against records of real ones.",
   "question": "Can a decoy computer record what attackers do without becoming a way in?",
-  "plain": "A honeypot is a fake computer left out as bait. Attackers think they have broken in, while it quietly writes down every password and command they try. I attacked mine to check it can't be turned against anyone, then used a public record of real attacks to see what attackers do and to make the trap harder to spot.",
+  "plain": "A honeypot is a fake computer left out as bait. Attackers think they have broken in, while it writes down every password and command they try. I attacked mine to check it can't be turned against anyone, then used a public record of real attacks to see what attackers do and to make the trap harder to spot.",
   "status": "First results",
   "finding": "The decoy held off all 11 kinds of attack I tried on it. Records of 782,472 real visits to other honeypots showed that the most common attack program checks for a fake, and that my first version would have failed. It now passes.",
   "image": "assets/honeypot.png",
