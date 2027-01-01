@@ -362,7 +362,7 @@ article.panel{display:grid;grid-template-columns:minmax(0,13fr) minmax(0,27fr);g
 article.panel>*{grid-column:2}
 article.panel>h2{grid-column:1;margin-top:40px}
 article.panel>h2+*{margin-top:42px}
-article.panel>:is(.opening,.closing,.parts,.scroll,p:has(>.zoom),p:has(>.sheet)){grid-column:1/-1;max-width:none}
+article.panel>:is(.opening,.opening+.terms,.closing,.parts,.scroll,p:has(>.zoom),p:has(>.sheet)){grid-column:1/-1;max-width:none}
 .opening{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
 .opening .plain{font-size:var(--t5);line-height:1.4}
 .opening p+p{padding-top:5px}
