@@ -28,7 +28,7 @@ The track climbs and falls by 43 metres. The cars and the survey measured that s
 
 The banking is good to about a quarter of a point of slope: fitting it to two halves of the survey gives almost the same answer. The track has been resurfaced since 2017, so I can't confirm that every corner still tilts the same way.
 
-The survey also showed that the track outline I started with was typically 2.2 m from the real road. The picture uses the surveyed road. The lap model still uses the old outline, for a reason given below.
+The survey also showed that the track outline I started with was typically 2.2 m from the real road. The picture combines the two: the outline gives the smooth shape of the road, and the survey gives its place and width. The drawn edge is typically 5 cm from the surveyed one. The lap model still uses the old outline, for a reason given below.
 
 ## How the car works
 
@@ -122,9 +122,11 @@ Banking on its own was worse as well, 8.2 against 7.8. The surveyed outline, hil
 
 The first fitted car matched the speed trace and was still 0.7 seconds slow over the lap it was fitted to. Large misses were counted gently, and they all leaned the same way. Adding the lap time itself to the fit fixed that.
 
-### The survey shook the car
+### The survey was right but rough
 
-With the surveyed road in place, the cars twitched from side to side. They followed a line worked out from the road's edges, and each edge is measured on its own every 5 metres, so it can jump by half a metre from one to the next. At 250 km/h that is a knock 14 times a second. Now the line keeps its smooth shape and is only moved across to fit the surveyed road. At that speed the sideways shaking is about sixteen times smaller, and a test checks it.
+The survey measures each edge of the road on its own every 5 metres, so an edge can jump by half a metre from one point to the next. Used directly, it made the track limits lumpy and knocked the cars from side to side.
+
+The older outline had the opposite problem: a smooth shape, up to 6 metres from where the road really is. So I kept its shape and moved it slowly across to where the survey saw the road. The edges are now smoother than in either source, and tests check both the edges and the path of the cars.
 
 ### The land had cliffs in it
 

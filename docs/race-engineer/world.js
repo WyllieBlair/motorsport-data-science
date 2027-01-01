@@ -5,7 +5,7 @@ import { BoxGeometry, BufferAttribute, BufferGeometry, DataTexture, Group, Insta
 export const TONES = { land: '#8b9192', road: '#41474a', building: '#b9bebc', line: '#eef0ec', tree: '#75817a' };
 
 const STEP = 5;
-const RIBS = 3; // slices of road for each place
+const RIBS = 5; // slices of road for each place
 const PIT = 4; // metres, half the pit lane. Assumed: no source gives its width
 const SEAM = 15; // metres over which the land leaves the road's height for its own
 const ROWS = [[-1, 1], [0.06, 0.5], [4, 2], [10, 2], [20, 3]]; // metres outside the road's edge, and the places between points
@@ -172,20 +172,28 @@ function bell(values, wide) {
 const leftOf = middle => middle.map((_, i) => { const a = middle[wrap(i - 1, middle.length)], b = middle[wrap(i + 1, middle.length)], long = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / long, (b[0] - a[0]) / long]; });
 const beyond = (middle, left, offset) => middle.map((p, i) => [p[0] + left[i][0] * offset[i], p[1] + left[i][1] * offset[i]]);
 
-// The circuit as the laser survey has it: the road where the survey saw it, with its edges, height and banking.
-// The survey's edges are 5 m apart and can jump by half a metre from one to the next, which shook the car when it followed them one by one. So the racing
-// line keeps the smooth shape it had and is only moved across, slowly, to where it takes the same share of the surveyed road, a metre or more from either edge.
+// The circuit outline and the laser survey put together. The outline knows the shape of the road but sits up to 6 m to one side. The survey knows where the road is,
+// but its edges are 5 m apart and can jump by half a metre from one to the next. So the road keeps the outline's smooth shape and is moved and widened, slowly, to lie
+// where the survey saw it. The racing line goes with it, a metre or more from either edge. Only the picture uses this. The lap model stays on the outline it was fitted
+// and tested with.
+const SLOW = 2; // places, of 5 m, over which the difference between the two is averaged
 export function surveyed(circuit, { shift, left, right, bank, height }) {
-  const low = right.map(v => v / 10), high = left.map(v => v / 10), raw = bank.map(v => v / 1000), middle = circuit.middle.map(([x, y], i) => [x + shift[2 * i] / 100, y + shift[2 * i + 1] / 100]), side = leftOf(middle);
-  const share = circuit.line.map((v, i) => low[i] + (v - circuit.low[i]) / (circuit.high[i] - circuit.low[i]) * (high[i] - low[i]));
-  const smooth = beyond(circuit.middle, leftOf(circuit.middle), circuit.line), target = beyond(middle, side, share), move = [0, 1].map(k => bell(target.map((p, i) => p[k] - smooth[i][k]), 4));
-  const path = smooth.map((p, i) => [p[0] + move[0][i], p[1] + move[1][i]]), offset = () => path.map((p, i) => (p[0] - middle[i][0]) * side[i][0] + (p[1] - middle[i][1]) * side[i][1]);
+  const seen = circuit.middle.map(([x, y], i) => [x + shift[2 * i] / 100, y + shift[2 * i + 1] / 100]), across = leftOf(seen), edges = [right, left].map(e => beyond(seen, across, e.map(v => v / 10)));
+  const move = [0, 1].map(k => bell(circuit.middle.map((p, i) => (edges[0][i][k] + edges[1][i][k]) / 2 - p[k]), SLOW)), centre = circuit.low.map((v, i) => (v + circuit.high[i]) / 2);
+  const was = leftOf(circuit.middle), middle = circuit.middle.map((p, i) => [p[0] + move[0][i] - was[i][0] * centre[i], p[1] + move[1][i] - was[i][1] * centre[i]]), side = leftOf(middle);
+  const from = (points, i) => (points[i][0] - middle[i][0]) * side[i][0] + (points[i][1] - middle[i][1]) * side[i][1];
+  const [low, high] = [circuit.low, circuit.high].map((own, k) => { const gap = bell(own.map((v, i) => from(edges[k], i) - v), SLOW); return own.map((v, i) => v + gap[i]); });
+  // The racing line keeps its own shape too, and is moved to take the same share of the road as before.
+  const share = circuit.line.map((v, i) => (v - circuit.low[i]) / (circuit.high[i] - circuit.low[i])), own = beyond(circuit.middle, was, circuit.line), aim = beyond(middle, side, share.map((v, i) => low[i] + v * (high[i] - low[i])));
+  const gap = [0, 1].map(k => bell(own.map((p, i) => aim[i][k] - p[k]), 2 * SLOW)), path = own.map((p, i) => [p[0] + gap[0][i], p[1] + gap[1][i]]);
   for (let pass = 0; pass < 12; pass++) { // gently away from an edge that is too near
-    const push = bell(offset().map((v, i) => Math.max(low[i] + 1.1 - v, 0) - Math.max(v - high[i] + 1.1, 0)), 4);
+    const push = bell(path.map((_, i) => Math.max(low[i] + 1.1 - from(path, i), 0) - Math.max(from(path, i) - high[i] + 1.1, 0)), 4);
     path.forEach((p, i) => { p[0] += side[i][0] * push[i]; p[1] += side[i][1] * push[i]; });
   }
-  const tilt = bell(raw, 1.5), level = bell(height.map((v, i) => v / 100 - raw[i] * share[i]), 1.5), mean = list => list.reduce((a, b) => a + b, 0) / list.length, lift = mean(circuit.height) - mean(level);
-  return { ...circuit, middle, low, high, line: offset(), path, bank: tilt, height: level.map(v => v + lift) };
+  // Heights were measured where the line crossed the surveyed road.
+  const measuredAt = beyond(seen, across, share.map((v, i) => (right[i] + v * (left[i] - right[i])) / 10)), raw = bank.map(v => v / 1000), tilt = bell(raw, 1.5), level = bell(height.map((v, i) => v / 100 - raw[i] * from(measuredAt, i)), 1.5);
+  const mean = list => list.reduce((a, b) => a + b, 0) / list.length, lift = mean(circuit.height) - mean(level);
+  return { ...circuit, middle, low, high, line: path.map((_, i) => from(path, i)), path, bank: tilt, height: level.map(v => v + lift) };
 }
 // Roof heights from the survey where the map gave none. Two buildings by the road were not there when it flew over, and the ground was bare, so they stay out.
 function measured(land, { roofs, gone }) {
