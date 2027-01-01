@@ -219,12 +219,12 @@ function show() {
 
 function seek(share) { if (lost) return; seconds = Math.min(Math.max(timeAt(mine, track.start + share * track.n) - begin(mine), 0), mine.lap - 1e-3); show(); }
 
-// If the pictures come slower than about 30 a second for a second and a half, the scene draws less.
+// If the pictures come slower than about 45 a second for a second and a half, the scene draws less.
 let slow = 0, counted = 0, settled = false;
 function pace(passed) {
   slow += passed; counted++;
   if (slow < 1.5) return;
-  if (settled && slow / counted > 1 / 32) scene?.slower();
+  if (settled && slow / counted > 1 / 45) scene?.slower();
   settled = true; slow = counted = 0; // the first moments are always slow
 }
 

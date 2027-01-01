@@ -486,15 +486,13 @@ async function assemble(circuit, land, survey, { walls, photo, sky }) {
     return geometry({ position: [position, 3], normal: [normal, 3], shade: [shade, 1] }, index);
   }
 
-  const paints = new Float32Array(4 * n), picture = new DataTexture(paints, n, 1, RGBA, FLOAT), uniforms = { paints: { value: picture }, painted: { value: 0 }, grit: { value: grit() }, wet: { value: 0 }, rush: { value: [0, 0] }, photo: { value: null }, frame: { value: walls.picture } };
+  const paints = new Float32Array(4 * n), picture = new DataTexture(paints, n, 1, RGBA, FLOAT), uniforms = { paints: { value: picture }, painted: { value: 0 }, grit: { value: grit() }, wet: { value: 0 }, photo: { value: null }, frame: { value: walls.picture } };
   if (photo) uniforms.photo.value = fromAbove(photo.data, photo.wide);
   picture.needsUpdate = true;
-  // The same stones at two sizes, so the repeat never shows. `rush` is how far the road moves past in one picture, which smears them along the way the car goes.
-  const STONES = `uniform sampler2D grit; uniform float wet; uniform vec2 rush;
+  // The same stones at two sizes, so the repeat never shows.
+  const STONES = `uniform sampler2D grit; uniform float wet;
 vec3 stones(vec2 p) {
-  vec3 fine = texture2D(grit, p / 0.9).rgb;
-  if (dot(rush, rush) > 0.0001 && fwidth(p.x) + fwidth(p.y) < 0.06) { fine *= 0.25; for (int i = 1; i < 4; i++) fine += 0.25 * texture2D(grit, (p + rush * (float(i) / 3.0 - 0.5)) / 0.9).rgb; }
-  return (0.6 * fine + 0.4 * texture2D(grit, p.yx / 5.3).rgb) * 2.0 - 1.0;
+  return (0.6 * texture2D(grit, p / 0.9).rgb + 0.4 * texture2D(grit, p.yx / 5.3).rgb) * 2.0 - 1.0;
 }`;
   const roadLook = concrete(TONES.road, { solid: true, more: { envMap: sky, envMapIntensity: 0.55, roughness: 0.9, metalness: 0 },
     bump: 'normal = normalize(normal + mat3(viewMatrix) * vec3(stone.x, 0.0, stone.y) * mix(0.55, 0.05, wet));', // water fills the gaps between the stones
@@ -574,7 +572,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.07, 0.078), smoothstep(0.
       uniforms.painted.value = 1;
     },
     setWet(on) { uniforms.wet.value = on ? 1 : 0; },
-    rush(x, z) { uniforms.rush.value = [x, z]; },
     clearPaint() { uniforms.painted.value = 0; },
   };
   let spots;
