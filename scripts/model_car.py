@@ -38,7 +38,7 @@ def line(d: str, width: float = 1.2, colour: str = INK) -> str:
 
 
 def words(x: float, y: float, text: str, size: int = 13, colour: str = INK, weight: int = 400, anchor: str = "start") -> str:
-    return (f'<text x="{x:.1f}" y="{y:.1f}" font-family="Geist,system-ui,sans-serif" font-size="{size}" font-weight="{weight}" '
+    return (f'<text x="{x:.1f}" y="{y:.1f}" font-family="Plus Jakarta Sans,system-ui,sans-serif" font-size="{size}" font-weight="{weight}" '
             f'fill="{colour}" text-anchor="{anchor}">{text}</text>')
 
 

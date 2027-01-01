@@ -8,9 +8,9 @@
    --third   a third series, always with its own dash as well
    --soft, --medium, --hard  tyre compounds, as on a race broadcast */
 @font-face{font-family:"Archivo Wide";src:url(archivo-wide.woff2) format("woff2");font-weight:800;font-display:swap}
-@font-face{font-family:Geist;src:url(geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
-/* Two typefaces: Archivo for headings and Geist for everything else. Its figures are all one width, so they line up. */
-:root{--font:Geist,system-ui,sans-serif;--wide:"Archivo Wide","Arial Black",sans-serif;--mark:#3d4dff;--gap:6px;
+@font-face{font-family:"Plus Jakarta Sans";src:url(plus-jakarta-sans.woff2) format("woff2");font-weight:200 800;font-display:swap}
+/* Two typefaces: Archivo for headings and Plus Jakarta Sans for everything else. Its figures are all one width, so they line up. */
+:root{--font:"Plus Jakarta Sans",system-ui,sans-serif;--wide:"Archivo Wide","Arial Black",sans-serif;--mark:#3d4dff;--gap:6px;
 /* Text comes in six sizes. Only page titles stretch with the screen. */
 --t1:13px;--t2:15px;--t3:17px;--t4:20px;--t5:26px;--t6:36px;
 --ease:cubic-bezier(.2,.8,.2,1);--radius:0px}
