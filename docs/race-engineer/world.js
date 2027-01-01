@@ -563,6 +563,13 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.07, 0.078), smoothstep(0.
     group, land: parts.land, credit: land.credit,
     size: { width: (cols - 1) * cell, depth: (rows - 1) * cell, low: bottom, high: top, middle: [land.x + (cols - 1) * cell / 2, 0, -(land.y + (rows - 1) * cell / 2)] },
     road(place, left, out) { track.at(wrap(place, n)); const long = Math.hypot(S[0], S[1]); return write(V[0] - S[1] / long * left, V[1] + S[0] / long * left, left, S[0], S[1], 0, out); },
+    // The same anywhere on the map, for a car that has left the road: it lies on whatever ground its wheels are on.
+    stand(x, y, yaw, out) {
+      const c = Math.cos(yaw), s = Math.sin(yaw), h = [[1.8, 0], [-1.8, 0], [0, 0.8], [0, -0.8]].map(([a, b]) => ground(x + a * c - b * s, y + a * s + b * c));
+      out.position.set(x, (h[0] + h[1]) / 2, -y); out.forward.set(c, (h[0] - h[1]) / 3.6, -s).normalize();
+      const side = (h[2] - h[3]) / 1.6; out.up.set(s * side, 1, c * side); out.up.addScaledVector(out.forward, -out.up.dot(out.forward)).normalize();
+      return out;
+    },
     // The same on the racing line, facing the way the line goes.
     line(place, out) { track.at(wrap(place, n)); return write(V[7], V[8], V[5], S[7], S[8], S[5], out); },
     ground: (x, z) => ground(x, -z),

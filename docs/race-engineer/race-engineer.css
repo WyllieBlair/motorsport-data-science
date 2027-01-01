@@ -9,7 +9,7 @@
 
 .garage{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(300px,1fr);gap:var(--gap);margin-bottom:40px}
 .stage{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
-.screen3d{position:relative;height:clamp(420px,100vh - 330px,640px);background:#17191a;overflow:hidden}
+.screen3d{position:relative;height:clamp(380px,100vh - 470px,600px);background:#17191a;overflow:hidden}
 .screen3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #scene.turns{cursor:grab;touch-action:pan-y}
 #before{opacity:0;pointer-events:none}
@@ -20,8 +20,11 @@
 #where{bottom:0;display:flex;gap:16px;align-items:baseline}
 #where b{font:800 var(--t3)/1.3 var(--wide);letter-spacing:-.02em}
 #where span{min-width:5.2em;text-align:right}
+#where #slip-now{min-width:0;font-weight:600;color:var(--loss)}
 #air-note{bottom:0;max-width:60ch}
 #lap-now{top:0;display:none;font-weight:600}
+#scale{position:absolute;right:0;bottom:0;display:flex;gap:10px;align-items:center;margin:0;padding:8px 16px;background:var(--bg);font-size:var(--t2)}
+#scale i{width:120px;height:12px;background:linear-gradient(90deg,#3d4dff,#3a4144 75%,#f2f3ef)}
 .force{position:absolute;left:0;top:0;margin:0;padding:2px 8px;background:var(--bg);font:600 var(--t2)/1.4 var(--font);white-space:nowrap;pointer-events:none}
 
 .deck{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;min-height:60px;padding:8px 16px;background:var(--surface)}
@@ -34,15 +37,20 @@
 .deck .tick input{width:22px;height:22px;min-height:0;accent-color:var(--mark)}
 .deck .button{min-width:104px;font:600 var(--t2)/1.35 var(--font)}
 #part{flex:1 0 auto;min-height:168px;padding:16px 20px;background:var(--surface)}
-[data-at=tunnel] .screen3d{flex:1 1 auto;min-height:420px}
+[data-at=garage] .screen3d,[data-at=strategy] .screen3d,[data-at=tunnel] .stage:has(#pressure-box[hidden]) .screen3d{flex:1 1 auto}
+#force-note{margin:0;padding:14px 20px;max-width:none;background:var(--surface)}
+#pressure-box{flex:1 0 auto;padding:14px 20px;background:var(--surface)}
+#pressure-box h3{margin:0 0 8px}
+#pressure{display:block;width:100%}
 #part :is(h3,p){margin:0 0 8px;max-width:75ch}
 #part p:last-child{margin:0}
 
 .trace{position:relative;padding:10px 16px 12px;background:var(--surface)}
 .trace:has(#place:focus-visible){outline:3px solid var(--action)}
-#strip{height:auto}
+#strip{height:auto;min-height:280px}
+#strip .key{margin:8px 0 0}
 #place{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
-#live{margin:4px 0 0;max-width:none;color:var(--ink)}
+#live{margin:2px 0 0;max-width:none;color:var(--ink)}
 
 .tune>summary{display:none}
 .dials{display:grid;align-content:start;gap:12px;margin:0;padding:20px;background:var(--surface)}
@@ -81,7 +89,6 @@
 .map-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
 .map-head h3{margin:0}
 .charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);margin:0 0 16px}
-.charts .broad{grid-column:1/-1}
 .charts svg{display:block;width:100%}
 .charts>div{min-width:0;padding:20px;background:var(--surface)}
 .charts h3{margin-top:0}
@@ -124,7 +131,7 @@
 
 .lost :is(#scene,.trace,#facts,.charts,#gap,#plans,#race,#race-gap){opacity:.35}
 .lost[data-at=garage] #scene{opacity:1}
-.flat :is(.views,[for=camera],[for=angle],[for=spread],[for=paint]){display:none}
+.flat :is(.views,[for=camera],[for=angle]){display:none}
 #status{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 
 /* On a narrow screen the picture stays at the top and the set-up moves underneath it. */

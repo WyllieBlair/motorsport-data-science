@@ -1,4 +1,4 @@
-// The garage: the car on a concrete floor, to turn round, pull apart and point at. The page draws `group` in a scene of its own and moves the camera to view().
+// The garage: the car on a concrete floor, to turn round and point at. The page draws `group` in a scene of its own and moves the camera to view().
 import {
   BufferGeometry, Color, DataTexture, DataUtils, DirectionalLight, EquirectangularReflectionMapping, Float32BufferAttribute, Group, HalfFloatType,
   HemisphereLight, LinearFilter, Matrix4, Mesh, MeshStandardMaterial, PerspectiveCamera, Raycaster, Vector2, Vector3, WebGLRenderTarget,
@@ -10,11 +10,7 @@ const BLUE = 0x3d4dff, DARK = [0x17, 0x19, 0x1a].map((v) => ((v / 255 + 0.055) /
 const { PI, abs, sin, cos, tan, max, min, hypot } = Math;
 const clamp = (v, a, b) => min(b, max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-// How far each piece moves when the car is fully apart, in metres: forward, up and out to its own side. The floor stays down and the rest rises off it.
-const AWAY = {
-  'front-wing': [1.15, 0.12, 0], nose: [0.55, 0.42, 0], chassis: [0, 0.42, 0], halo: [0.4, 0.95, 0], sidepods: [0, 0.42, 0.62], 'engine-cover': [-0.35, 1.1, 0], floor: [0, 0, 0],
-  'rear-wing': [-1.0, 0.42, 0], flap: [-1.35, 0.85, 0], suspension: [0, 0.3, 0.24], brakes: [0, 0.15, 0.56], wheels: [0, 0, 1.0],
-};
+const OFF = 0.5; // metres a wheel comes off so that its brake can be seen
 // A point on each piece for a label to hold on to.
 const HOLD = {
   'front-wing': [2.62, 0.2, 0.55], nose: [2.5, 0.32, 0], chassis: [1.15, 0.63, 0], halo: [0.16, 0.876, 0.272], sidepods: [-0.3, 0.58, 0.62], 'engine-cover': [-1, 0.93, 0], floor: [0.7, 0.185, 0.55],
@@ -124,16 +120,14 @@ export function buildGarage({ whole = { value: 0 }, shade = (m) => m, bytes } = 
   Object.assign(sun.shadow.camera, { left: -5.2, right: 5.2, top: 5.2, bottom: -5.2, near: 2, far: 17 }); sun.shadow.camera.updateProjectionMatrix();
   group.add(new HemisphereLight('#e3e9ec', '#4a4e50', 0.75), sun, sun.target, fill);
 
-  let share = 0, chosen = null, yaw = -2.42, lift = 0.24, far = 1, moved = false;
+  let chosen = null, yaw = -2.42, lift = 0.24, far = 1, moved = false;
   const ray = new Raycaster(), at = new Vector2(), v = new Vector3(), meshes = [];
   for (const id of ids) for (const mesh of pieces[id].meshes) { mesh.userData.id = id; meshes.push(mesh); }
 
   function place() {
-    for (const id of ids) {
-      const [x, y, z] = AWAY[id], s = chosen === 'brakes' && id === 'wheels' ? max(share, 0.5) : share; // the wheel has to come off before its brake can be seen
-      for (const half of pieces[id].halves) half.position.set(x * s, y * s, z * s);
-    }
-    if (bytes) { whole.value = 1 - ease(0, 0.35, chosen === 'brakes' ? 1 : share); bytes.under.material.opacity = 1 - ease(0, 0.5, share); }
+    const off = chosen === 'brakes';
+    for (const half of pieces.wheels.halves) half.position.z = off ? OFF : 0;
+    if (bytes) whole.value = off ? 0 : 1; // the shade worked out in advance is for a car in one piece
     turning.rotation.y = yaw; group.updateMatrixWorld(true);
   }
   function choose(id) {
@@ -149,13 +143,13 @@ export function buildGarage({ whole = { value: 0 }, shade = (m) => m, bytes } = 
     return halves.length > 1 ? halves[side > 0 ? 0 : 1].localToWorld(out.set(x, y, z)) : halves[0].localToWorld(out.set(x, y, z * side));
   }
 
-  // The camera looks straight at the wall and the car turns under fixed light. It stands just far enough back for the car, however apart it is, to fit.
+  // The camera looks straight at the wall and the car turns under fixed light. It stands just far enough back for the car to fit.
   const corner = [0, 0, 0];
   function view(aspect) {
     if (!moved) { const start = aspect < 1.1 ? -2.1 : -2.42; if (yaw !== start) { yaw = start; place(); } } // a narrow picture starts nearer the front, which fills it better
-    const fov = aspect < 1.1 ? 34 : 27, t = tan(fov * PI / 360), reach = 1 + 0.9 * share, c = cos(yaw), s = sin(yaw), up = sin(lift), flat = cos(lift), high = 0.45 + 0.3 * share;
+    const fov = aspect < 1.1 ? 34 : 27, t = tan(fov * PI / 360), reach = chosen === 'brakes' ? 1 + OFF : 1, c = cos(yaw), s = sin(yaw), up = sin(lift), flat = cos(lift), high = 0.45;
     let away = 0;
-    for (const x of [-2.74 - 1.3 * share, 2.74 + 1.15 * share]) for (const y of [0, 0.98 + 0.95 * share]) for (const z of [-reach, reach]) {
+    for (const x of [-2.74, 2.74]) for (const y of [0, 0.98]) for (const z of [-reach, reach]) {
       const wide = (x * c + z * s), deep = -x * s + z * c, rise = y - high;
       away = max(away, deep * flat + rise * up + max(abs(wide) / (t * aspect), abs(rise * flat - deep * up) / t));
     }
@@ -185,14 +179,13 @@ export function buildGarage({ whole = { value: 0 }, shade = (m) => m, bytes } = 
     choose(id, smooth) { choose(id); drift({ far: chosen ? 0.85 : 1 }, smooth); }, // a chosen part comes a little closer
     set(setup) { car.setWings(setup); if (setup.tyre) car.setTyre(setup.tyre); },
     flap(open) { car.setFlap(open); }, // true or false, or a share of the way for a smooth movement
-    spread(to) { share = clamp(to, 0, 1); place(); },
     pick(x, y, camera) { // x and y from -1 to 1, y up, as three.js counts them
       camera.updateMatrixWorld(); ray.setFromCamera(at.set(x, y), camera);
       return ray.intersectObjects(meshes, false)[0]?.object.userData.id ?? null;
     },
     spot(id, camera) {
       camera.updateMatrixWorld(); hold(id, camera, v).project(camera);
-      const covered = share < 0.25 && id === 'brakes' && chosen !== 'brakes';
+      const covered = id === 'brakes' && chosen !== 'brakes';
       return { x: v.x, y: v.y, hidden: covered || abs(v.x) > 1 || abs(v.y) > 1 || v.z > 1 };
     },
     turnBy(dx, dy = 0) { if (dx || dy) { moved = true; aim = null; } yaw = (yaw + dx * 0.008) % (2 * PI); lift = clamp(lift + dy * 0.006, 0.03, 1.45); place(); }, // pixels dragged

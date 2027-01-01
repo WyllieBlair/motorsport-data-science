@@ -5,10 +5,10 @@
     "name": "Race engineer",
     "why": "A race engineer has one car and a few things to change before the lap. Each change helps somewhere and costs somewhere else, and this shows both.",
     "steps": [
-      "Move a slider. The lap is worked out again at once, and your blue car pulls away from the pale one or falls behind it. The same car is in every room.",
-      "In the circuit, press or drag along the chart under the picture to take the car anywhere on the lap. In the garage, tap a part of the car to see what it does. Drag the picture to turn it, or use two fingers to come closer.",
-      "In strategy, choose one of three race plans, move its stops, then drive any lap of that race with its fuel and worn tyres. Change the weather to race in rain that really fell.",
-      "In learning, choose how many hours of practice a computer driver has had and watch what it could do by then. It taught itself from nothing."
+      "Move a slider. The lap is worked out again at once. Your car is blue, and the pale one has the set-up you started with. The same car is in every room.",
+      "In the circuit, the traces under the picture move with the car. Drag them, or press the bar below them, to go anywhere on the lap. In the garage, tap a part to see what it does.",
+      "In strategy, choose a race plan, move its stops, then drive any lap of that race. Change the weather to race in rain that really fell.",
+      "In learning, choose how many hours of practice a computer driver has had and watch what it could do by then."
     ],
     "words": ["Downforce", "Drag", "Grip", "Aero balance", "Stint"]
   },

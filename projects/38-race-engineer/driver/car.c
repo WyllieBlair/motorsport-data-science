@@ -1,20 +1,22 @@
-// Many Formula 1 cars on one Interlagos. Each has a front and a rear axle, tyres that can slide, and a white line on either side.
+// Many Formula 1 cars on one Interlagos. Each has a front and a rear axle, wheels that can lock or spin, tyres that can slide, and a white line on either side.
 // The grip, downforce, drag and power are those of the lap model on the page. What that model doesn't need is marked "assumed" or has its source.
 #include <math.h>
 #include <string.h>
 #define G 9.81
 #define N 862      // places along the track
 #define LOOK 14    // places ahead that the driver sees
-#define SEEN (11 + 3 * LOOK)
+#define SEEN (13 + 3 * LOOK)
 
-typedef struct { double x, y, yaw, u, v, r, steer, pedal, s, d, h, ax, dist; int seg, age, slow; } Car;  // u and v: speed along and across the car. r: how fast it turns
+typedef struct { double x, y, yaw, u, v, r, steer, pedal, s, d, h, ax, dist, wf, wr; int seg, age, slow; } Car;  // u and v: speed along and across the car. r: how fast it turns. wf and wr: how fast the tread of the front and rear wheels goes round
 
 static double P[N][2], L[N][2], low[N], high[N], slope[N], cum[N + 1], bend[N], step_m[N];
 static int flap[N];
-static double MU, NOSE, TAIL, DRAG, OPEN, POWER, TRACTION, BRAKING, AIR;
+static double MU, NOSE, TAIL, DRAG, OPEN, POWER, TRACTION, BRAKING, AIR, STOP;
 static const double MASS = 808, WHEELBASE = 3.6, FRONT = 0.4525, HEIGHT = 0.3, BRAKES = 0.56;  // as on the page, with 10 kg of fuel
-static const double TURNING = 620;  // kg m2. Perantoni and Limebeer (2014) give 450 for a 660 kg car 3.4 m long; this is the same car made heavier and longer
-static const double PEAK = 0.148, SHAPE = 1.9;  // rad, the slip at which a tyre grips best (8.5 degrees), and the shape of its curve, from the same paper
+static const double TURNING = 620;  // kg m2. Limebeer, Perantoni and Rao (2014) give 450 for a 660 kg car 3.4 m long; this is the same car made heavier and longer
+static const double PEAK = 0.148, LONG = 0.105, SHAPE = 1.9;  // the slip at which a tyre grips best, sideways (8.5 degrees) and along (10.5%), and the shape of its curve, from the same paper
+static const double SLIDING = 0.88;  // a tyre that only slides keeps this share of its best grip: 0.75 against 0.85 for a road tyre on dry tarmac (Wong, Theory of Ground Vehicles, table 1.2)
+static const double WHEELS = 17, DRIVEN = 40;  // kg at the tread for two wheels. 1.1 and 1.3 kg m2 a wheel are a GT car's (University of Southampton), on a 0.36 m wheel. That the engine and gears double it at the back is assumed
 static const double LOCK = 0.35, STEERING = 0.9, FIRST = 14000;  // assumed: most steering (rad), how fast it moves (rad/s) and the most push in the low gears (N)
 static const double ahead[LOOK] = {5, 10, 18, 28, 40, 55, 72, 92, 115, 140, 170, 205, 245, 290};  // metres
 
@@ -23,6 +25,7 @@ static inline int w(int i) { return ((i % N) + N) % N; }
 void setup(const double *middle, const double *lo, const double *hi, const double *hill, const int *open, const double *c) {
   memcpy(P, middle, sizeof P); memcpy(low, lo, sizeof low); memcpy(high, hi, sizeof high); memcpy(slope, hill, sizeof slope); memcpy(flap, open, sizeof flap);
   MU = c[0]; NOSE = c[1]; TAIL = c[2]; DRAG = c[3]; OPEN = c[4]; POWER = c[5]; TRACTION = c[6]; BRAKING = c[7]; AIR = c[8];
+  STOP = 1.05 * BRAKING * MU * (MASS * G + AIR / 2 * 92 * 92 * (NOSE + TAIL));  // assumed: a full press can just lock the wheels at 330 km/h, so slower than that the driver has to ease off as the car loses downforce
   cum[0] = 0;
   for (int i = 0; i < N; i++) {
     int a = w(i - 1), b = w(i + 1);
@@ -64,35 +67,38 @@ static void locate(Car *c) {
 }
 static double edge(const double *e, const Car *c) { double t = (c->s - cum[c->seg]) / step_m[c->seg]; return e[c->seg] * (1 - t) + e[w(c->seg + 1)] * t; }
 
-// The force from one axle. `want` is the push or braking asked for and `best` the share of the grip that the lap model can use for it.
-// When both together ask for too much, both shrink, so a locked or spinning wheel can't steer.
-static void tyre(double want, double slip, double load, double best, double *fx, double *fy) {
-  double cap = MU * load;
-  if (cap < 1) { *fx = *fy = 0; return; }
-  *fx = want; *fy = -cap * sin(SHAPE * atan(M_PI / (2 * atan(SHAPE)) * slip / PEAK));
-  double total = hypot(want / best, *fy);
-  if (total > cap) { *fx *= cap / total; *fy *= cap / total; }
+// One axle over a short time: what its wheels do and the force on the road. `turn` is the push of the engine, `stop` the most the brakes can hold back,
+// `best` the share of the grip that the lap model can use along the car. A tyre has one grip to share, so a locked or spinning wheel can hardly steer.
+static void axle(double *wheel, double turn, double stop, double heavy, double slip, double load, double u, double best, double grip, double t, double *fx, double *fy) {
+  double cap = grip * MU * load, uu = fmax(fabs(u), 3), side = slip / PEAK;
+  *fx = *fy = 0;
+  for (int k = 0; k < 2; k++) {
+    double along = (*wheel - u) / uu / LONG, all = fmax(hypot(along, side), 1e-6), hold = sin(SHAPE * atan(M_PI / (2 * atan(SHAPE)) * all));
+    if (all > 1 && hold < SLIDING) hold = SLIDING;
+    double stiff = best * cap * hold / all / LONG / uu;  // newtons for each metre a second between the tread and the road
+    double next = (*wheel + t / 2 / heavy * (stiff * u + turn)) / (1 + t / 2 / heavy * stiff), held = t / 2 / heavy * stop / (1 + t / 2 / heavy * stiff);
+    *wheel = next > held ? next - held : next < -held ? next + held : 0;  // brakes can stop a wheel, whichever way it goes round, but not turn it
+    *fx += stiff * (*wheel - u) / 2; *fy -= cap * hold * side / all / 2;
+  }
 }
 
 static double toward(double now, double goal, double most) { double gap = goal - now; return now + (gap > most ? most : gap < -most ? -most : gap); }
 
-static void step(Car *c, double steering, double pedal, double t) {
+static void step(Car *c, double steering, double pedal, double grip, double t) {
   c->steer = toward(c->steer, steering * LOCK, STEERING * t); c->pedal = toward(c->pedal, pedal, 10 * t);
-  double u = c->u, v = c->v, r = c->r, a = (1 - FRONT) * WHEELBASE, b = FRONT * WHEELBASE, q = AIR / 2 * u * u, uu = u < 3 ? 3 : u;
+  double u = c->u, v = c->v, r = c->r, a = (1 - FRONT) * WHEELBASE, b = FRONT * WHEELBASE, q = AIR / 2 * u * u, uu = fmax(fabs(u), 3), whole = hypot(u, v);
   double front = fmax(FRONT * MASS * G + q * NOSE - MASS * c->ax * HEIGHT / WHEELBASE, 0), rear = fmax((1 - FRONT) * MASS * G + q * TAIL + MASS * c->ax * HEIGHT / WHEELBASE, 0);
-  double push = c->pedal > 0 ? c->pedal * fmin(POWER / uu, FIRST) : 0, stop = 0;
-  if (c->pedal < 0) stop = -c->pedal * 1.15 * BRAKING * MU * (MASS * G + q * (NOSE + TAIL)) * fmin(1, u);  // the pedal can ask for a little more than the tyres can give, so wheels can lock
+  double push = c->pedal > 0 ? c->pedal * fmin(POWER / fmax(c->wr, 3), FIRST) : 0, stop = c->pedal < 0 ? -c->pedal * STOP : 0;
   double xf, yf, xr, yr;
-  tyre(-stop * BRAKES, atan2(v + a * r, uu) - c->steer, front, BRAKING, &xf, &yf);
-  tyre(push - stop * (1 - BRAKES), atan2(v - b * r, uu), rear, stop > 0 ? BRAKING : TRACTION, &xr, &yr);
+  axle(&c->wf, 0, stop * BRAKES, WHEELS, atan2(v + a * r, uu) - c->steer, front, u, BRAKING, grip, t, &xf, &yf);
+  axle(&c->wr, push, stop * (1 - BRAKES), DRIVEN, atan2(v - b * r, uu), rear, u, stop > 0 ? BRAKING : TRACTION, grip, t, &xr, &yr);
   double cs = cos(c->steer), sn = sin(c->steer), X = xf * cs - yf * sn + xr, side = xf * sn + yf * cs;
   double drag = AIR / 2 * (flap[c->seg] && c->pedal >= 0 ? OPEN : DRAG) * u * fabs(u);
   c->ax += (X / MASS - c->ax) * fmin(1, t / 0.03);
   c->u += t * ((X - drag - MASS * G * slope[c->seg]) / MASS + v * r);
   c->v += t * ((side + yr) / MASS - u * r);
   c->r += t * (a * side - b * yr) / TURNING;
-  if (c->u < 0) c->u = 0;
-  if (u < 3) { c->v *= exp(-t * 8 * (3 - u) / 3); if (u < 0.5) c->r *= exp(-t * 8 * (3 - u) / 3); }  // the sums above break down when the car barely moves
+  if (whole < 3) { c->v *= exp(-t * 8 * (3 - whole) / 3); if (whole < 0.5) c->r *= exp(-t * 8 * (3 - whole) / 3); }  // the sums above break down when the car barely moves
   c->yaw += t * c->r;
   c->x += t * (c->u * cos(c->yaw) - c->v * sin(c->yaw)); c->y += t * (c->u * sin(c->yaw) + c->v * cos(c->yaw));
 }
@@ -105,6 +111,7 @@ static void see(const Car *c, float *o) {
   int k = 0;
   o[k++] = c->u / 50; o[k++] = c->v / 5; o[k++] = c->r; o[k++] = c->steer / LOCK; o[k++] = c->pedal; o[k++] = (edge(high, c) - c->d) / 8; o[k++] = (c->d - edge(low, c)) / 8;
   o[k++] = c->h * 2; o[k++] = c->ax / 30; o[k++] = slope[c->seg] * 10; o[k++] = flap[c->seg];
+  double uu = fmax(c->u, 3); o[k++] = fmin((c->wf - c->u) / uu * 3, 2); o[k++] = fmin((c->wr - c->u) / uu * 3, 2);  // it can feel a wheel lock or spin
   for (int j = 0; j < LOOK; j++) {
     double s = c->s + ahead[j];
     if (s >= cum[N]) s -= cum[N];
@@ -133,7 +140,7 @@ void place(Car *c, double s, double d, double turn, double speed) {
   double t = (s - cum[g]) / step_m[g];
   int m = w(g + 1);
   c->x = P[g][0] * (1 - t) + P[m][0] * t + d * L[g][0]; c->y = P[g][1] * (1 - t) + P[m][1] * t + d * L[g][1];
-  c->yaw = atan2(-L[g][0], L[g][1]) + turn; c->u = speed; c->seg = g;
+  c->yaw = atan2(-L[g][0], L[g][1]) + turn; c->u = c->wf = c->wr = speed; c->seg = g;
   locate(c);
 }
 
@@ -144,7 +151,7 @@ void run(Car *cars, int n, const float *acts, float *o, float *reward, int *ende
     Car *c = cars + i;
     double was = c->s, steering = fmin(fmax(acts[2 * i], -1), 1), pedal = fmin(fmax(acts[2 * i + 1], -1), 1);
     int off = 0;
-    for (int k = 0; k < 10 && !off; k++) { step(c, steering, pedal, 0.005); locate(c); off = gone(c); }
+    for (int k = 0; k < 10 && !off; k++) { step(c, steering, pedal, 1, 0.005); locate(c); off = gone(c); }
     double went = c->s - was;
     if (went > cum[N] / 2) went -= cum[N];
     if (went < -cum[N] / 2) went += cum[N];
@@ -155,4 +162,7 @@ void run(Car *cars, int n, const float *acts, float *o, float *reward, int *ende
     see(c, o + i * SEEN);
   }
 }
-void tell(const Car *c, double *o) { o[0] = c->seg + (c->s - cum[c->seg]) / step_m[c->seg]; o[1] = c->d; o[2] = c->h; o[3] = c->u; o[4] = c->v; o[5] = c->steer; o[6] = c->pedal; o[7] = c->dist; o[8] = c->r; }
+void tell(const Car *c, double *o) { o[0] = c->seg + (c->s - cum[c->seg]) / step_m[c->seg]; o[1] = c->d; o[2] = c->h; o[3] = c->u; o[4] = c->v; o[5] = c->steer; o[6] = c->pedal; o[7] = c->dist; o[8] = c->r; o[9] = c->wf; o[10] = c->wr; o[11] = c->x; o[12] = c->y; o[13] = c->yaw; }
+
+// What is left of an attempt once the car is lost: for 50 ms it slides on ground with `grip` times the road's grip, with the pedals and steering as told.
+void slide(Car *c, double steering, double pedal, double grip) { for (int k = 0; k < 10; k++) step(c, steering, pedal, grip, 0.005); }

@@ -1,5 +1,5 @@
 // Charts of what the car is doing: a live strip of speed and pedals, and three about the wings. Each works out its own size from the space it is given.
-// The strip is a canvas because its cursor moves every frame. The lines are drawn once for each set-up and then only copied.
+// The strip is a canvas because it moves every frame.
 import { forces, sectionAt } from './engine.js';
 
 const NS = 'http://www.w3.org/2000/svg', PAD = { left: 40, right: 6 }, TEXT = 14; // the same margins as the other charts round the lap, so places line up
@@ -7,83 +7,98 @@ const make = (tag, attributes, text) => { const e = document.createElementNS(NS,
 const spot = (i, n) => ((i % n) + n) % n;
 const clamp = (v, low, high) => Math.min(Math.max(v, low), high);
 
-// --- The strip -------------------------------------------------------------------------------------------------
+// --- The traces that follow the car ------------------------------------------------------------------------------
 
 // strip(root, { turns, start, seek, names }). `turns` and `start` come from circuit.json and seek(share) is called as someone drags, with the share of the lap from the start line.
+// The car stays still at the line and the lap runs past it, so a few hundred metres fill the width. The thin bar underneath is the whole lap, for jumping about.
 // name() changes the words for the pale lap.
 // set() takes laps as { speed (m/s), throttle, brake (both 0 to 1) }, with a value for each place. `first` and `real` are optional, and so are their pedals.
+const HERE = 0.4, SHOWN = [110, 180]; // where the car stands across the width, and how many places fit on a phone and on a wide screen
 export function strip(root, { turns = [], start = 0, seek, names = {} } = {}) {
-  const canvas = document.createElement('canvas'), key = document.createElement('p'), back = document.createElement('canvas'), lines = document.createElement('canvas'), g = canvas.getContext('2d');
-  let laps = {}, n = 0, width = 0, tall = 0, sharp = 1, place = start, drawn = -1, ink = '#fff';
-  key.style.cssText = `display:flex;flex-wrap:wrap;gap:0 16px;margin:0;max-width:none;font:500 ${TEXT}px/20px var(--font);color:var(--ink)`;
-  canvas.style.cssText = `display:block;width:100%;touch-action:pan-y;cursor:${seek ? 'crosshair' : 'default'}`;
-  canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Speed, throttle and brake of your car round the lap, by corner number');
-  const mark = style => { const i = document.createElement('i'); i.style.cssText = `display:inline-block;width:14px;margin-right:6px;${style}`; return i; };
-  const entry = (style, word, room) => { const box = document.createElement('span'), value = document.createElement('b'); value.style.cssText = `display:inline-block;min-width:${room}`; box.append(mark(style), word, ' ', value); key.append(box); return [box, value]; };
-  const [, speedText] = entry('height:3px;vertical-align:4px;background:var(--action)', 'Speed', '4.9em');
-  const [throttleBox, throttleText] = entry('height:10px;background:var(--mark);border-top:2px solid var(--action)', 'Throttle', '2.9em'), [brakeBox, brakeText] = entry('height:10px;background:var(--action)', 'Brake', '2.9em');
-  const [firstBox] = entry('height:2px;vertical-align:4px;background:var(--ink)', names.first ?? 'Starting set-up', '0'), [realBox] = entry('height:0;vertical-align:4px;border-top:2px dashed var(--rule)', names.real ?? 'Real pole lap', '0');
-  root.replaceChildren(key, canvas);
+  const canvas = document.createElement('canvas'), bar = document.createElement('canvas'), still = document.createElement('canvas'), key = document.createElement('p'), g = canvas.getContext('2d'), b = bar.getContext('2d');
+  let laps = {}, n = 0, width = 0, sharp = 1, place = start, shade = {}, font = '', rows = [], high = 350, foot = 0, shown = 1;
+  key.className = 'key';
+  for (const c of [canvas, bar]) c.style.cssText = `display:block;width:100%;touch-action:pan-y;cursor:${seek ? c === bar ? 'pointer' : 'grab' : 'default'}`;
+  bar.style.marginTop = '6px';
+  canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Speed, throttle and brake where your car is now, with the track just behind and ahead of it'); bar.setAttribute('aria-hidden', 'true');
+  const entry = (style, word) => { const box = document.createElement('span'), i = document.createElement('i'); i.style.cssText = `background:none;height:0;border-top:${style}`; box.append(i, word); key.append(box); return box; };
+  const mineBox = entry('3px solid var(--action)', names.mine ?? 'Your car'), firstBox = entry('2px solid var(--ink)', names.first ?? 'Starting set-up'), realBox = entry('2px dashed var(--muted)', names.real ?? 'Real pole lap');
+  root.replaceChildren(canvas, bar, key);
 
-  const x = done => PAD.left + done / n * (width - PAD.left - PAD.right), from = Math.round(start);
-  const sheet = c => { c.width = canvas.width; c.height = canvas.height; const p = c.getContext('2d'); p.setTransform(sharp, 0, 0, sharp, 0, 0); return p; };
+  const size = (c, tall) => { c.width = Math.round(width * sharp); c.height = Math.round(tall * sharp); c.style.height = `${tall}px`; c.getContext('2d').setTransform(sharp, 0, 0, sharp, 0, 0); };
+  const BAR = 34, barX = done => done / n * width, barY = v => BAR - 2 - (v - 40) / (high - 40) * (BAR - 4);
 
   function draw() {
     if (!laps.mine || !width) return;
-    const style = getComputedStyle(root), colour = name => style.getPropertyValue(`--${name}`).trim(), shade = Object.fromEntries(['ink', 'muted', 'raised', 'line', 'rule', 'action', 'mark'].map(k => [k, colour(k)]));
-    const wide = width >= 640, top = 4, low = top + (wide ? 72 : 60), half = wide ? 22 : 18, zero = low + 10 + half, floor = zero + half;
-    tall = floor + 20; sharp = Math.min(devicePixelRatio || 1, 2); ink = shade.ink;
-    canvas.width = Math.round(width * sharp); canvas.height = Math.round(tall * sharp); canvas.style.height = `${tall}px`;
-    const p = sheet(back), q = sheet(lines), all = [laps.mine, laps.first, laps.real].filter(Boolean), quick = 3.6 * Math.max(...all.map(l => l.speed.reduce((a, b) => b > a ? b : a))), high = Math.max(350, quick + 5), y = v => low - (v - 50) / (high - 50) * (low - top);
-    p.font = `500 ${TEXT}px ${style.fontFamily}`; p.textAlign = 'center'; p.textBaseline = 'alphabetic';
-    let last = -99;
-    turns.forEach((t, i) => {
-      const at = x(spot(t.at - start, n));
-      p.fillStyle = shade.raised; p.fillRect(at - 1, top, 2, floor - top);
-      if (at - last > 20) { p.fillStyle = shade.muted; p.fillText(i + 1, at, tall - 4); last = at; }
-    });
-    p.textAlign = 'right';
-    for (const v of [100, 200, 300]) { p.fillStyle = shade.line; p.fillRect(PAD.left, Math.round(y(v)), width - PAD.left - PAD.right, 1); if (v !== 200) { p.fillStyle = shade.muted; p.fillText(v, PAD.left - 8, y(v) + 5); } }
-    p.fillStyle = shade.rule; p.fillRect(PAD.left, zero - 0.5, width - PAD.left - PAD.right, 1);
-
-    const trace = (read, close) => { q.beginPath(); for (let i = 0; i <= n; i++) if (!Number.isNaN(read(spot(from + i, n)))) q.lineTo(x(i), read(spot(from + i, n))); if (close) { q.lineTo(x(n), zero); q.lineTo(x(0), zero); q.closePath(); } };
-    const stroke = (read, name, thick, dash = []) => { trace(read); q.strokeStyle = shade[name]; q.lineWidth = thick; q.setLineDash(dash); q.stroke(); q.setLineDash([]); };
-    const fill = (read, name) => { trace(read, true); q.fillStyle = shade[name]; q.fill(); };
-    const open = l => i => zero - half * l.throttle[i], shut = l => i => zero + half * l.brake[i];
-    q.lineJoin = 'round';
-    const { mine, first, real } = laps;
-    if (mine.throttle) { fill(open(mine), 'mark'); fill(shut(mine), 'action'); }
-    for (const [lap, name, dash] of [[first, 'ink', []], [real, 'rule', [5, 3]]]) if (lap) {
-      if (lap.throttle) { stroke(open(lap), name, 1.25, dash); stroke(shut(lap), name, 1.25, dash); }
-      stroke(i => y(3.6 * lap.speed[i]), name, 1.5, dash);
-    }
-    if (mine.throttle) stroke(open(mine), 'action', 1.75);
-    stroke(i => y(3.6 * mine.speed[i]), 'action', 2.5);
-    drawn = -1; now(place);
+    const style = getComputedStyle(root), wide = width >= 640, tall = wide ? [112, 44, 44] : [84, 34, 34], head = wide ? 0 : 22, left = wide ? 116 : 0;
+    shade = Object.fromEntries(['ink', 'muted', 'raised', 'surface', 'line', 'action', 'mark'].map(k => [k, style.getPropertyValue(`--${k}`).trim()])); font = style.fontFamily; sharp = Math.min(devicePixelRatio || 1, 2); shown = SHOWN[+wide];
+    high = Math.max(350, 3.6 * Math.max(...[laps.mine, laps.first, laps.real].filter(Boolean).map(l => l.speed.reduce((a, v) => v > a ? v : a, 0))) + 5);
+    let y = 22; // the corner names go above
+    rows = tall.map((h, i) => { const row = { label: ['Speed', 'Throttle', 'Brake'][i], left, head: y, top: y + head, low: y + head + h }; y = row.low + (wide ? 12 : 6); return row; });
+    foot = rows.at(-1).low;
+    size(canvas, foot + 2); size(bar, BAR); size(still, BAR);
+    const p = still.getContext('2d'), from = Math.round(start), { speed } = laps.mine;
+    p.beginPath(); p.moveTo(0, BAR);
+    let end = 0;
+    for (let i = 0; i <= n; i++) { const v = speed[spot(from + i, n)]; if (Number.isNaN(v)) break; p.lineTo(barX(i), barY(3.6 * v)); end = i; }
+    p.lineTo(barX(end), BAR); p.closePath(); p.fillStyle = shade.raised; p.fill();
+    now(place);
   }
 
-  const write = (e, text) => { if (e.textContent !== text) e.textContent = text; };
   function now(at) {
     place = at;
     if (!laps.mine || !width) return;
-    const done = spot(at - start, n), edge = Math.round(x(done) * sharp), i = spot(Math.floor(at), n), { speed, throttle, brake } = laps.mine;
-    write(speedText, `${Math.round(3.6 * speed[i])} km/h`);
-    if (throttle) { write(throttleText, `${Math.round(100 * throttle[i])}%`); write(brakeText, `${Math.round(100 * brake[i])}%`); }
-    if (edge === drawn) return;
-    drawn = edge;
-    g.clearRect(0, 0, canvas.width, canvas.height); g.drawImage(back, 0, 0);
-    g.globalAlpha = 0.38; g.drawImage(lines, edge, 0, canvas.width - edge, canvas.height, edge, 0, canvas.width - edge, canvas.height);
-    g.globalAlpha = 1; g.drawImage(lines, 0, 0, edge, canvas.height, 0, 0, edge, canvas.height);
-    g.fillStyle = ink; g.fillRect(edge - sharp, 0, 2 * sharp, canvas.height - 20 * sharp);
+    const { mine, first, real } = laps, { left } = rows[0], room = width - left, each = room / shown, here = left + HERE * room, x = i => here + (i - at) * each, a = Math.floor(at - HERE * shown) - 1, z = Math.ceil(at + (1 - HERE) * shown) + 1, i = spot(Math.floor(at), n), loose = mine.speed.some(Number.isNaN);
+    const inLap = k => !loose || (k >= start - 1 && k < start + n); // an attempt that ended has nothing before its start
+    g.clearRect(0, 0, width, foot + 2); g.textBaseline = 'alphabetic';
+    g.save(); g.beginPath(); g.rect(left, 0, room, foot + 2); g.clip();
+    const [fast, go, stop] = rows, y = v => fast.low - (v - 40) / (high - 40) * (fast.low - fast.top);
+    for (const r of rows) { g.fillStyle = shade.line; for (const v of r === fast ? [100, 200, 300].map(y) : [r.top, r.low]) g.fillRect(left, Math.round(v), room, 1); }
+    g.font = `600 ${TEXT}px ${font}`; g.textAlign = 'left';
+    let taken = 0;
+    for (let lap = -1; lap <= 1; lap++) turns.forEach((t, k) => {
+      const px = x(t.at + lap * n);
+      if (px < left - 200 || px > width) return;
+      g.fillStyle = shade.raised; g.fillRect(px - 1, 20, 2, foot - 20); g.fillStyle = shade.muted; const words = turns[k - 1]?.name === t.name ? `${k + 1}` : `${k + 1} ${t.name}`;
+      if (px >= Math.max(left, taken)) { g.fillText(words, px + 1, 14); taken = px + g.measureText(words).width + 8; }
+    });
+    const trace = (read, all) => { g.beginPath(); let on = false; for (let k = a; k <= z; k++) { const v = all || inLap(k) ? read(spot(k, n)) : NaN; if (Number.isNaN(v)) { on = false; continue; } if (on) g.lineTo(x(k), v); else g.moveTo(x(k), v); on = true; } };
+    const part = (r, v) => r.low - v * (r.low - r.top);
+    const stroke = (read, colour, thick, dash = []) => { trace(read, colour !== 'action'); g.strokeStyle = shade[colour]; g.lineWidth = thick; g.setLineDash(dash); g.stroke(); g.setLineDash([]); };
+    g.lineJoin = 'round';
+    if (mine.throttle) for (const [r, list] of [[go, mine.throttle], [stop, mine.brake]]) { g.beginPath(); g.moveTo(x(a), r.low); for (let k = a; k <= z; k++) { const i = spot(k, n); g.lineTo(x(k), part(r, inLap(k) && !Number.isNaN(mine.speed[i]) ? list[i] : 0)); } g.lineTo(x(z), r.low); g.closePath(); g.fillStyle = shade.mark; g.fill(); }
+    for (const [lap, colour, dash] of [[real, 'muted', [5, 4]], [first, 'ink', []]]) if (lap) {
+      if (lap.throttle) for (const [r, list] of [[go, lap.throttle], [stop, lap.brake]]) stroke(k => part(r, list[k]), colour, 1.5, dash);
+      stroke(k => y(3.6 * lap.speed[k]), colour, 1.75, dash);
+    }
+    stroke(k => y(3.6 * mine.speed[k]), 'action', 3.5);
+    g.fillStyle = shade.ink; g.fillRect(Math.round(here) - 1, 20, 2, foot - 20);
+    g.restore();
+    const values = [`${Number.isNaN(mine.speed[i]) ? 0 : Math.round(3.6 * mine.speed[i])}`, ...(mine.throttle ? [mine.throttle[i], mine.brake[i]].map(v => `${Math.round(100 * v)}%`) : ['', ''])];
+    rows.forEach((r, k) => {
+      const beside = left > 0;
+      g.textAlign = 'left'; g.fillStyle = shade.muted; g.font = `500 ${TEXT}px ${font}`; g.fillText(k || beside ? r.label : 'Speed, km/h', 0, beside ? r.top + 13 : r.head + 16);
+      g.fillStyle = shade.ink; g.font = `700 ${beside ? k ? 22 : 30 : 17}px ${font}`; g.fillText(values[k], beside ? 0 : 92, beside ? r.top + (k ? 36 : 44) : r.head + 17);
+      if (!k) { g.textAlign = 'right'; g.fillStyle = shade.muted; g.font = `500 13px ${font}`; if (beside) { g.textAlign = 'left'; g.fillText('km/h', 0, r.top + 62); g.textAlign = 'right'; } for (const v of [100, 200, 300]) if (beside) g.fillText(v, left - 8, y(v) + 5); else g.fillText(v, width, y(v) - 3); }
+    });
+    // The whole lap, and the part of it that is shown above.
+    const done = spot(at - start, n);
+    b.clearRect(0, 0, width, BAR); b.fillStyle = shade.line; b.fillRect(0, BAR - 1, width, 1); b.drawImage(still, 0, 0, width, BAR);
+    b.save(); b.beginPath(); for (const shift of [-n, 0, n]) b.rect(barX(done - HERE * shown + shift), 0, barX(shown), BAR); b.clip(); b.globalCompositeOperation = 'source-atop'; b.fillStyle = shade.mark; b.fillRect(0, 0, width, BAR); b.restore();
+    b.fillStyle = shade.ink; b.fillRect(Math.round(barX(done)) - 1, 0, 2, BAR);
   }
 
   // Measures the space again and draws for it. It runs by itself when the strip changes size. True if the strip is a wide one.
-  function wide() { const room = key.clientWidth; if (room && room !== width) { width = room; draw(); } return width >= 640; }
+  function wide() { const room = root.clientWidth; if (room && room !== width) { width = room; draw(); } return width >= 640; }
 
   if (seek) {
-    const jump = e => { const box = canvas.getBoundingClientRect(); seek(clamp((e.clientX - box.left - PAD.left) / (box.width - PAD.left - PAD.right), 0, 0.9999)); };
-    canvas.addEventListener('pointerdown', e => { if (e.button) return; canvas.setPointerCapture(e.pointerId); jump(e); });
-    canvas.addEventListener('pointermove', e => { if (canvas.hasPointerCapture(e.pointerId)) jump(e); });
+    const jump = e => { const box = bar.getBoundingClientRect(); seek(clamp((e.clientX - box.left) / box.width, 0, 0.9999)); };
+    let held = null;
+    bar.addEventListener('pointerdown', e => { if (e.button) return; bar.setPointerCapture(e.pointerId); jump(e); });
+    bar.addEventListener('pointermove', e => { if (bar.hasPointerCapture(e.pointerId)) jump(e); });
+    canvas.addEventListener('pointerdown', e => { if (e.button) return; canvas.setPointerCapture(e.pointerId); held = [e.clientX, spot(place - start, n)]; canvas.style.cursor = 'grabbing'; });
+    canvas.addEventListener('pointermove', e => { if (held && canvas.hasPointerCapture(e.pointerId)) seek(clamp(held[1] - (e.clientX - held[0]) / (width - rows[0].left) * shown, 0, n * 0.9999) / n); });
+    for (const k of ['pointerup', 'pointercancel']) canvas.addEventListener(k, () => { held = null; canvas.style.cursor = 'grab'; });
   }
   new ResizeObserver(wide).observe(root);
   document.fonts?.ready.then(draw);
@@ -91,11 +106,12 @@ export function strip(root, { turns = [], start = 0, seek, names = {} } = {}) {
     // With no lap of yours, because the wing has no steady answer, the last one stays.
     set({ mine, first, real }) {
       if (!mine) return;
+      if (first && first.speed.every((v, i) => Math.abs(v - mine.speed[i]) < 1e-6)) first = undefined; // the same lap twice is one line
       laps = { mine, first, real }; n = mine.speed.length;
-      throttleBox.hidden = brakeBox.hidden = !mine.throttle; firstBox.hidden = !first; realBox.hidden = !real;
-      width = key.clientWidth; draw();
+      firstBox.hidden = !first; realBox.hidden = !real;
+      width = root.clientWidth; draw();
     },
-    name(text) { firstBox.childNodes[1].textContent = text; },
+    name(mine, first) { mineBox.lastChild.textContent = mine; firstBox.lastChild.textContent = first; },
     now, wide,
   };
 }
@@ -121,54 +137,33 @@ function finish(svg, width, tall, title, label, parts) {
   svg.querySelectorAll(':scope>:not(title)').forEach(e => e.remove()); svg.append(...parts);
 }
 
-// Downforce and drag at every speed, with one speed marked. `first` is another { setup, section } to compare with.
-export function forceChart(svg, { model, track, setup, section, speed, flap = false, first }) {
-  const width = svg.clientWidth || 800, tall = width < 600 ? 250 : 290, left = 34, right = width - 12, bottom = tall - 44, top = 26, fast = 350, steps = Array.from({ length: 36 }, (_, i) => i * 10);
-  const at = (s, v) => forces(model, track, s.setup, s.section, v / 3.6, flap), mine = { setup, section }, here = at(mine, 3.6 * speed), most = Math.max(...[mine, first].filter(Boolean).map(s => at(s, fast).total)) / 1000;
-  const x = v => left + v / fast * (right - left), y = kn => bottom - kn / most * (bottom - top), parts = [words(0, 14, flap ? 'kN, with the flap open' : 'kN', { token: 'muted' })];
-  for (const v of ticks(0, most, 6).list) parts.push(rule(left, y(v), right, y(v), v ? 'line' : 'rule'), words(left - 8, y(v) + 5, v, { anchor: 'end', token: 'muted' }));
-  for (const v of [0, 100, 200, 300]) parts.push(words(x(v), bottom + 19, v, { anchor: 'middle', token: 'muted' }));
-  parts.push(words((left + right) / 2, tall - 4, 'Speed in km/h', { anchor: 'middle', token: 'muted' }), rule(x(3.6 * speed), top, x(3.6 * speed), bottom, 'ink', 1.5));
-  const curve = (s, k) => steps.map(v => [x(v), y(at(s, v)[k] / 1000)]);
-  if (first) parts.push(path(curve(first, 'total'), paint('ink', 1.5)), path(curve(first, 'drag'), paint('ink', 1.5, '7 4')));
-  parts.push(path(curve(mine, 'total'), paint('action', 3)), path(curve(mine, 'drag'), paint('action', 3, '7 4')));
-  // The words go where the lines leave room: by the dots at high speed, otherwise at the top, with each line named at its end.
-  const kmh = 3.6 * speed, tell = k => `${k === 'drag' ? 'Drag' : 'Downforce'} ${(here[k] / 1000).toFixed(1)} kN`, h = { total: y(here.total / 1000), drag: y(here.drag / 1000) }, strong = true;
-  if (kmh > 210) {
-    const under = kmh < 275;
-    parts.push(words(x(kmh) - 12, h.total - 10, tell('total'), { anchor: 'end', strong }), under ? words(x(kmh) + 8, h.drag + 19, tell('drag'), { strong }) : words(x(kmh) - 12, h.drag - 14, tell('drag'), { anchor: 'end', strong }));
-  } else parts.push(words(x(kmh) + 10, top + 12, tell('total'), { strong }), words(x(kmh) + 10, top + 32, tell('drag'), { strong }), words(x(305), y(at(mine, 305).total / 1000) - 8, 'Downforce', { anchor: 'end' }), words(right, y(at(mine, fast).drag / 1000) - 12, 'Drag', { anchor: 'end' }));
-  parts.push(dot(x(kmh), h.total), dot(x(kmh), h.drag));
-  finish(svg, width, tall, 'Downforce and drag at each speed', `At ${Math.round(3.6 * speed)} km/h the car has ${(here.total / 1000).toFixed(1)} kilonewtons of downforce and ${(here.drag / 1000).toFixed(1)} of drag.`, parts);
+// Pressure along the front wing, top and bottom, as engineers draw it: suction goes up. `mine` and `first` come from frontWing() in engine.js.
+export function pressureChart(svg, { mine, first }) {
+  const width = svg.clientWidth || 800, tall = width < 600 ? 230 : 210, left = 44, right = width - 12, top = 26, bottom = tall - 42;
+  const sides = ({ surface }) => { const sharp = surface.reduce((b, q, i) => q.x < surface[b].x ? i : b, 0), x = [surface[sharp].x, Math.max(...surface.map(q => q.x))], list = surface.map(q => [(q.x - x[0]) / (x[1] - x[0]), q.cp, q.ny]), [a, b] = [list.slice(0, sharp + 1), list.slice(sharp)]; return a.reduce((t, q) => t + q[2], 0) < 0 ? { under: a, over: b } : { under: b, over: a }; };
+  const wings = [first, mine].filter(Boolean).map(w => ({ w, ...sides(w) })), peak = Math.min(...wings.flatMap(w => w.under.map(q => q[1]))), low = Math.min(-2, Math.floor(peak * 2) / 2), x = v => left + v * (right - left), y = v => top + (v - low) / (1 - low) * (bottom - top), parts = [words(0, 14, 'Pressure coefficient', { token: 'muted' })];
+  for (const v of ticks(low, 1, 6).list) parts.push(rule(left, y(v), right, y(v), Math.abs(v) < 1e-9 ? 'rule' : 'line'), words(left - 8, y(v) + 5, `${v < -1e-9 ? '−' : ''}${Math.abs(v)}`, { anchor: 'end', token: 'muted' }));
+  for (const [v, text, anchor] of [[0, 'Front edge', 'start'], [0.5, 'Half way', 'middle'], [1, 'Back edge', 'end']]) parts.push(words(x(v), bottom + 19, text, { anchor, token: 'muted' }));
+  for (const { w, under, over } of wings) { const look = w === mine ? ['action', 3] : ['ink', 1.5]; for (const list of [under, over]) parts.push(path(list.map(([a, v]) => [x(a), y(v)]), paint(...look))); }
+  const now = wings.at(-1), at = (list, share) => list.reduce((b, q) => Math.abs(q[0] - share) < Math.abs(b[0] - share) ? q : b), strong = true;
+  parts.push(words(x(0.62), y(at(now.under, 0.62)[1]) - 10, 'Under the wing', { strong }), words(x(0.34), y(at(now.over, 0.34)[1]) + 20, 'Over the wing', { strong }));
+  finish(svg, width, tall, 'Pressure along the front wing', `The strongest suction is a coefficient of ${now.under.reduce((a, q) => Math.min(a, q[1]), 0).toFixed(1)}, under the wing.`, parts);
 }
 
-// Lap time at each angle of each wing, from sweep(). Both halves share one scale of seconds.
-export function wingChart(svg, { front, rear, setup }) {
-  const width = svg.clientWidth || 800, small = width < 600, tall = small ? 270 : 290, left = 44, gap = small ? 18 : 40, top = 48, bottom = tall - 44, each = (width - left - gap - 8) / 2;
-  const found = [...front, ...rear].flatMap(p => p.lap === null ? [] : [p.lap]), spread = Math.max(Math.max(...found) - Math.min(...found), 0.2), low = Math.min(...found) - 0.24 * spread, high = Math.max(...found) + 0.1 * spread;
-  const y = v => bottom - (v - low) / (high - low) * (bottom - top), { step, list } = ticks(low, high, 6), parts = [words(0, 14, 'Lap time in seconds', { token: 'muted' })], said = [];
-  let gone = false;
-  for (const v of list) parts.push(words(left - 8, y(v) + 5, v.toFixed(places(step)), { anchor: 'end', token: 'muted' }));
-  [[front, 'Front wing', setup.front], [rear, 'Rear wing', setup.rear]].forEach(([points, name, now], side) => {
-    const x0 = left + side * (each + gap), a = points[0].value, b = points.at(-1).value, x = v => x0 + 8 + (v - a) / (b - a) * (each - 16), good = points.filter(p => p.lap !== null), best = good.reduce((p, q) => q.lap < p.lap ? q : p, good[0]), mine = good.find(p => p.value === now);
-    for (const v of list) parts.push(rule(x0, y(v), x0 + each, y(v)));
-    parts.push(words(x0, 38, name, { strong: true }), words(x0 + each / 2, tall - 4, small ? 'Angle in degrees' : `${name} angle in degrees`, { anchor: 'middle', token: 'muted' }));
-    for (const v of ticks(a, b, small ? 4 : 7).list) parts.push(words(x(v), bottom + 19, v, { anchor: 'middle', token: 'muted' }));
-    let run = []; // a gap in the line is an angle the front wing has no steady answer for
-    for (const p of [...points, { lap: null }]) if (p.lap !== null) run.push([x(p.value), y(p.lap)]); else { if (run.length) parts.push(path(run, paint('action', 3))); run = []; }
-    const lost = points.find(p => p.lap === null);
-    gone ||= !!lost;
-    if (lost) parts.push(make('rect', { x: x(lost.value), y: top, width: x0 + each - x(lost.value), height: bottom - top, style: 'fill:var(--raised)' }));
-    if (!good.length) return;
-    const place = (v, text) => { const half = text.length * 3.9; return clamp(x(v), x0 + half, x0 + each - half); }, same = mine && best.value === mine.value;
-    parts.push(ring(x(best.value), y(best.lap), same ? 9 : 7));
-    const low = same ? `Quickest and now ${now}°` : `Quickest ${best.value}°`;
-    parts.push(words(place(best.value, low), y(best.lap) + 24, low, { anchor: 'middle' }));
-    if (mine) { parts.push(dot(x(now), y(mine.lap))); if (!same) parts.push(words(place(now, `Now ${now}°`), y(mine.lap) - 13, `Now ${now}°`, { anchor: 'middle', strong: true })); }
-    said.push(`${name}: quickest at ${best.value} degrees in ${best.lap.toFixed(2)} seconds${mine ? `, now ${now} degrees in ${mine.lap.toFixed(2)}` : ', with no steady answer at the angle it has now'}.`);
-  });
-  if (gone) parts.push(words(width - 8, 14, 'Grey: no steady answer', { anchor: 'end', token: 'muted' }));
-  finish(svg, width, tall, 'Lap time at each front and rear wing angle', said.join(' '), parts);
+// The front wing's downforce at every height, one line for each angle. A line ends where the air is likely to break away. The numbers are the solved grid in model.json.
+export function groundChart(svg, { model, setup }) {
+  const { fronts, heights, answers } = model.sections, width = svg.clientWidth || 800, tall = width < 600 ? 270 : 300, left = 44, right = width - 46, top = 28, bottom = tall - 44, all = answers.flat().filter(Boolean).map(a => a[0]), y0 = Math.floor(Math.min(...all) * 5) / 5, y1 = Math.ceil(Math.max(...all) * 10) / 10;
+  const x = v => left + (v - heights[0]) / (heights.at(-1) - heights[0]) * (right - left), y = v => bottom - (v - y0) / (y1 - y0) * (bottom - top), parts = [words(0, 14, 'Downforce coefficient', { token: 'muted' })], now = sectionAt(model, setup);
+  for (const v of ticks(y0, y1, 6).list) parts.push(rule(left, y(v), right, y(v)), words(left - 8, y(v) + 5, v.toFixed(1), { anchor: 'end', token: 'muted' }));
+  for (const v of [0.15, 0.2, 0.3, 0.4]) parts.push(words(x(v), bottom + 19, `${Math.round(100 * v)}%`, { anchor: 'middle', token: 'muted' }));
+  parts.push(words((left + right) / 2, tall - 4, 'Height above the road, share of the wing’s length', { anchor: 'middle', token: 'muted' }));
+  const at = front => Array.from({ length: 67 }, (_, i) => heights[0] + (heights.at(-1) - heights[0]) * i / 66).flatMap(height => { const s = sectionAt(model, { front, height }); return s ? [[x(height), y(s.downforce)]] : []; });
+  for (const front of fronts.filter(a => Number.isInteger(a) && a % 2 && a !== setup.front)) { const list = at(front); parts.push(path(list, paint('muted', 1.25)), words(right + 6, list.at(-1)[1] + 5, `${front}°`, { token: 'muted' })); }
+  const mine = at(setup.front);
+  parts.push(path(mine, paint('action', 3)));
+  if (!fronts.some(a => Number.isInteger(a) && a % 2 && a !== setup.front && Math.abs(a - setup.front) < 0.75)) parts.push(words(right + 6, mine.at(-1)[1] + 5, `${setup.front}°`, { strong: true }));
+  if (now) parts.push(dot(x(setup.height), y(now.downforce)));
+  finish(svg, width, tall, 'Downforce of the front wing at each height', now ? `At ${Math.round(100 * setup.height)}% height and ${setup.front} degrees the coefficient is ${now.downforce.toFixed(2)}.` : 'There is no steady answer at this setting.', parts);
 }
 
 // Downforce against drag as the rear wing turns through its angles, at one speed. Up and to the left is better.

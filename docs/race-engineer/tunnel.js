@@ -1,21 +1,32 @@
-// A slice of the front wing over a rolling road, with the air round it. Every line and every packet of air comes from the sums in air.js.
+// A slice of the front wing over a rolling road, with the air round it. Every line, every packet of air and the pressure behind them come from the sums in air.js.
 // One unit is one metre and the wing is 1 m from front to back. The air goes towards +x, the road is y = 0 and the slice runs along z.
 import { BoxGeometry, BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, SphereGeometry } from '../assets/three/three.min.js';
 import { air, streamlines } from './air.js';
 
-const SPAN = 1.3, MIDDLE = 0.5, FROM = -1.6, END = 3, LINES = 17;
+const SPAN = 0.5, MIDDLE = 0.5, FROM = -1.6, END = 3, LINES = 20;
 // Where each line starts: close together near the road, further apart up high, and the same for every set-up so that they can be compared.
 const STARTS = Array.from({ length: LINES }, (_, i) => [FROM, 0.025 + 0.042 * i + 0.0012 * i * i]);
-const SLICES = [SPAN / 2 + 0.012, -SPAN / 6], KEPT = 84, SIDES = 4, THIN = 0.0036;
+const SLICES = [SPAN / 2 + 0.012], KEPT = 84, SIDES = 4, THIN = 0.0028;
 const TICK = 0.02, TABLE = 400, EVERY = 0.4, PACKETS = Math.ceil(TICK * TABLE / EVERY), PACE = 0.9, FAT = 0.0095;  // PACE: wing lengths of road a second, so slow motion
-const SLAB = 0.23, WIDE = 2, DEEP = 0.07, ROLLER = 0.16, LEFT = -2.1, RIGHT = 2.5;
+const SLAB = 0.23, WIDE = 0.9, DEEP = 0.07, ROLLER = 0.16, LEFT = -2.1, RIGHT = 2.5;
 
-// The colour of a speed, as a share of the car's own speed.
-export const speedScale = [[0.5, '#596064'], [1, '#e2e4de'], [1.8, '#3d4dff']];
-const stops = speedScale.map(([at, colour]) => [at, new Color(colour)]), grey = new Color('#8d9493');
-function shade(speed, out, k) {
-  const i = speed < 1 ? 0 : 1, from = stops[i][1], to = stops[i + 1][1], t = Math.min(1, Math.max(0, (speed - stops[i][0]) / (stops[i + 1][0] - stops[i][0])));
+// The colour of a pressure coefficient: 0 is the pressure of still air far away, 1 is where the air is brought to a stop, and below 0 it sucks.
+export const pressureScale = [[1, '#f2f3ef'], [0, '#3a4144'], [-3, '#3d4dff']];
+const stops = pressureScale.map(([at, colour]) => [at, new Color(colour)]), pale = new Color('#dfe2dd'), grey = new Color('#8d9493');
+function shade(cp, out, k) {
+  const i = cp > 0 ? 0 : 1, from = stops[i][1], to = stops[i + 1][1], t = Math.min(1, Math.max(0, (cp - stops[i][0]) / (stops[i + 1][0] - stops[i][0])));
   out[k] = from.r + (to.r - from.r) * t; out[k + 1] = from.g + (to.g - from.g) * t; out[k + 2] = from.b + (to.b - from.b) * t;
+}
+// The sheet behind the wing that shows the pressure. Its squares are small by the wing, where the pressure changes fast, and larger further off.
+const spaced = (from, to, count, close, at) => { const wide = v => Math.sinh(v) * close, back = v => Math.asinh(v / close), a = back(from - at), b = back(to - at); return Array.from({ length: count + 1 }, (_, i) => at + wide(a + (b - a) * i / count)); };
+const SHEET = { x: spaced(LEFT + MIDDLE, RIGHT + MIDDLE, 120, 0.5, 0.35), y: spaced(0.002, 1.55, 64, 0.3, 0.2) };
+function makeSheet() {
+  const { x, y } = SHEET, g = new BufferGeometry(), place = [], index = [];
+  for (const b of y) for (const a of x) place.push(a - MIDDLE, b, 0);
+  for (let j = 0; j < y.length - 1; j++) for (let i = 0; i < x.length - 1; i++) { const a = j * x.length + i; index.push(a, a + 1, a + x.length, a + 1, a + x.length + 1, a + x.length); }
+  g.setIndex(index); g.setAttribute('position', new BufferAttribute(new Float32Array(place), 3)); g.setAttribute('color', changing(x.length * y.length));
+  const sheet = new Mesh(g, new MeshBasicMaterial({ vertexColors: true, toneMapped: false })); sheet.position.z = -SPAN / 2; sheet.frustumCulled = false;
+  return sheet;
 }
 
 const changing = (size, per = 3) => { const a = new BufferAttribute(new Float32Array(size * per), per); a.setUsage(DynamicDrawUsage); return a; };
@@ -51,7 +62,7 @@ function makeLines() {
     index.push(a, b, a + SIDES, b, b + SIDES, a + SIDES);
   }
   geometry.setIndex(index);
-  geometry.setAttribute('position', changing(LINES * KEPT * SIDES)); geometry.setAttribute('color', changing(LINES * KEPT * SIDES));
+  geometry.setAttribute('position', changing(LINES * KEPT * SIDES));
   return geometry;
 }
 
@@ -79,10 +90,10 @@ function makeRoad() {
 
 export function buildTunnel() {
   const group = new Group(), { road, move } = makeRoad();
-  const wingMaterial = new MeshLambertMaterial({ color: '#3d4dff' });
-  const lines = new InstancedMesh(makeLines(), new MeshBasicMaterial({ vertexColors: true }), SLICES.length);
+  const wingMaterial = new MeshLambertMaterial({ color: '#c9cdc9' });
+  const lines = new InstancedMesh(makeLines(), new MeshBasicMaterial({ color: pale }), SLICES.length);
   const packets = new InstancedMesh(new SphereGeometry(1, 7, 5), new MeshBasicMaterial(), LINES * PACKETS * SLICES.length);
-  packets.setColorAt(0, grey); packets.instanceColor.setUsage(DynamicDrawUsage); packets.instanceMatrix.setUsage(DynamicDrawUsage);
+  packets.instanceMatrix.setUsage(DynamicDrawUsage);
   SLICES.forEach((z, i) => lines.setMatrixAt(i, new Matrix4().makeTranslation(0, 0, z)));
   lines.frustumCulled = packets.frustumCulled = false;
   let solid = null, gone = 0;
@@ -90,10 +101,11 @@ export function buildTunnel() {
   const way = new Float32Array(LINES * TABLE * 2), lasts = new Float32Array(LINES);
   const bed = new Mesh(new BoxGeometry(RIGHT - LEFT, 2 * ROLLER - 2 * DEEP - 0.02, WIDE - 0.1), new MeshLambertMaterial({ color: '#25292b' }));
   bed.position.set((LEFT + RIGHT) / 2, -ROLLER, 0);
-  group.add(road, bed, lines, packets);
+  const sheet = makeSheet();
+  group.add(sheet, road, bed, lines, packets);
 
   function place() {
-    const at = packets.instanceMatrix.array, colour = packets.instanceColor.array, first = gone % EVERY;
+    const at = packets.instanceMatrix.array, first = gone % EVERY;
     let count = 0;
     for (let line = 0; line < LINES; line++) for (let time = first; time < lasts[line]; time += EVERY) {
       const t = time / TICK, i = Math.floor(t), part = t - i, k = 2 * (line * TABLE + i);
@@ -102,27 +114,26 @@ export function buildTunnel() {
         const m = 16 * count;
         at[m] = c * long; at[m + 1] = s * long; at[m + 4] = -s * FAT; at[m + 5] = c * FAT; at[m + 10] = FAT; at[m + 15] = 1;
         at[m + 12] = way[k] + dx * part; at[m + 13] = way[k + 1] + dy * part; at[m + 14] = SLICES[z];
-        shade(speed, colour, 3 * count);
       }
     }
-    packets.count = count; packets.instanceMatrix.needsUpdate = packets.instanceColor.needsUpdate = true;
+    packets.count = count; packets.instanceMatrix.needsUpdate = true;
   }
 
   // Draws the wing and the air for what wing() in docs/aero-setup/engine.js returned. The set-up is already in that answer.
   function set(setup, answer) {
     if (!solid) { solid = new Mesh(makeWing(answer.points), wingMaterial); solid.castShadow = solid.receiveShadow = true; solid.frustumCulled = false; group.add(solid); }
     shapeWing(solid.geometry, answer);
-    const drawn = streamlines(air(answer), STARTS, { end: END });
-    const spot = lines.geometry.attributes.position, tint = lines.geometry.attributes.color;
-    drawn.forEach(({ points, speed, time }, line) => {
-      const last = speed.length - 1, mix = (list, i, part, per = 1, k = 0) => list[per * i + k] + (list[per * Math.min(i + 1, last) + k] - list[per * i + k]) * part;
+    const flow = air(answer), drawn = streamlines(flow, STARTS, { end: END }), spot = lines.geometry.attributes.position, tint = sheet.geometry.attributes.color, v = [0, 0, 0];
+    sheet.visible = answer.settles; lines.material.color.copy(answer.settles ? pale : grey);
+    if (answer.settles) { SHEET.y.forEach((y, j) => SHEET.x.forEach((x, i) => { flow(x, y, v); shade(1 - v[0] * v[0] - v[1] * v[1], tint.array, 3 * (j * SHEET.x.length + i)); })); tint.needsUpdate = true; }
+    drawn.forEach(({ points, time }, line) => {
+      const last = time.length - 1, mix = (list, i, part, per = 1, k = 0) => list[per * i + k] + (list[per * Math.min(i + 1, last) + k] - list[per * i + k]) * part;
       for (let j = 0; j < KEPT; j++) {
         const t = j / (KEPT - 1) * last, i = Math.min(Math.floor(t), last - 1), part = t - i, x = mix(points, i, part, 2) - MIDDLE, y = mix(points, i, part, 2, 1);
         const dx = points[2 * i + 2] - points[2 * i], dy = points[2 * i + 3] - points[2 * i + 1], long = Math.hypot(dx, dy);
         for (let s = 0; s < SIDES; s++) {
           const k = (line * KEPT + j) * SIDES + s, a = (s + 0.5) / SIDES * 2 * Math.PI, up = THIN * Math.sin(a);
           spot.setXYZ(k, x - dy / long * up, y + dx / long * up, THIN * Math.cos(a));
-          if (answer.settles) shade(mix(speed, i, part), tint.array, 3 * k); else tint.setXYZ(k, grey.r, grey.g, grey.b);
         }
       }
       const until = Math.min(time[last], (TABLE - 1) * TICK);
@@ -134,7 +145,7 @@ export function buildTunnel() {
       }
       lasts[line] = until - TICK;
     });
-    spot.needsUpdate = tint.needsUpdate = true;
+    spot.needsUpdate = true;
     packets.visible = answer.settles;
     place();
   }
@@ -145,10 +156,10 @@ export function buildTunnel() {
     if (packets.visible) place();
   }
 
-  // A wide canvas sees the air come and go. A narrow one moves in on the wing.
+  // Nearly square on, as a slice is drawn on paper. A wide canvas sees the air come and go, and a narrow one moves in on the wing.
   function camera(aspect) {
-    const fov = 30, wide = aspect > 1, far = Math.max((wide ? 2.5 : 1.5) / aspect, wide ? 1.1 : 1.35) / (2 * Math.tan(fov * Math.PI / 360)) + SPAN / 2, target = [wide ? 0.12 : 0.04, wide ? 0.32 : 0.3, 0];
-    return { fov, target, position: [target[0] - far * 0.3, target[1] + far * 0.13, far * 0.945] };
+    const fov = 20, wide = aspect > 1, tall = Math.min(1.45, (wide ? 3.9 : 1.75) / aspect), far = tall / (2 * Math.tan(fov * Math.PI / 360)) + SPAN / 2, target = [wide ? 0.12 : 0.02, tall / 2 - 0.14, 0];
+    return { fov, target, position: [target[0], target[1] + far * 0.05, far] };
   }
   move(0);
   return { group, set, step, camera };

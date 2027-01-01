@@ -1,19 +1,19 @@
 {
  "1": {
-  "hours_to_two_laps": 218.5,
-  "first_lap": 74.338,
-  "last_lap": 70.261,
-  "best_lap": 70.218,
-  "went_off_later": 3,
-  "still_going_of_100": 99
+  "hours_to_two_laps": 95.6,
+  "first_lap": 91.787,
+  "last_lap": 70.603,
+  "best_lap": 70.588,
+  "went_off_later": 5,
+  "still_going_of_100": 100
  },
  "2": {
   "hours_to_two_laps": 122.9,
-  "first_lap": 81.875,
-  "last_lap": 70.642,
-  "best_lap": 70.642,
-  "went_off_later": 1,
-  "still_going_of_100": 95
+  "first_lap": 90.864,
+  "last_lap": 70.432,
+  "best_lap": 70.378,
+  "went_off_later": 3,
+  "still_going_of_100": 100
  },
  "minutes": 20,
  "hours": 955.7,

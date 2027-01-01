@@ -16,6 +16,7 @@ subprocess.run(["cc", "-O3", "-march=native", "-ffast-math", "-shared", "-fPIC",
 _c = ctypes.CDLL(f"{_build.name}/car.so")
 _c.length.restype = ctypes.c_double
 _c.place.argtypes = [ctypes.c_void_p] + [ctypes.c_double] * 4
+_c.slide.argtypes = [ctypes.c_void_p] + [ctypes.c_double] * 3
 
 
 def _at(array: np.ndarray) -> ctypes.c_void_p:
@@ -52,7 +53,11 @@ class Cars:
 
         list(_pool.map(part, range(0, self.n, share))) if self.n > 1 else part(0)
 
-    def tell(self, i: int = 0) -> np.ndarray:  # place, metres left of the middle, turn from the road, speed along and across, steering, pedal, metres covered, how fast it turns
-        out = np.zeros(9)
+    def tell(self, i: int = 0) -> np.ndarray:  # place, metres left of the middle, turn from the road, speed along and across, steering, pedal, metres covered, how fast it turns,
+        # how fast the front and rear wheels go round, where it is, which way it points
+        out = np.zeros(14)
         _c.tell(ctypes.c_void_p(self.state.ctypes.data + i * self.size), _at(out))
         return out
+
+    def slide(self, steering: float, pedal: float, grip: float) -> None:
+        _c.slide(ctypes.c_void_p(self.state.ctypes.data), steering, pedal, grip)
