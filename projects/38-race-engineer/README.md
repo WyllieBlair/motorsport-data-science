@@ -85,7 +85,7 @@ The model was fitted at the same circuit it was tested on, so this says it suits
 
 ## What the set-ups show
 
-Move one wing and the other end of the car usually complains. From the starting set-up, a degree more front wing costs a quarter of a second, because the rear can't keep up. Six degrees more rear wing gains 0.6 seconds, and the front tyres then become the limit in far more of the corners. Moving the front wing up with it is worth a little more.
+Move one wing and the other end of the car usually complains. From the starting set-up, a degree more front wing costs a quarter of a second, because the rear can't keep up. Six degrees more rear wing gains 0.6 seconds, and in the model the front tyres then become the limit in far more of the corners. Moving the front wing up with it is worth a little more.
 
 The search always asks for the most rear wing on offer. I don't believe that. The flap hides the extra drag on the straights in qualifying, which is real, but the model never lets the wing stall, which is not. Real teams stop sooner.
 
@@ -158,7 +158,9 @@ Trackside cameras are placed by testing sight lines round the real hills and bui
 - Nobody outside a team can check what these set-up changes are really worth. Use the page to see how the parts of a car pull against each other, not to set up a real one.
 - The front wing is a flat slice of a simple wing. A real one has several parts and swirling air at its tips.
 - Most of a Formula 1 car's downforce comes from its floor. Ride height matters a great deal there, and no open data shows how much, so the floor can't be adjusted here.
-- There is no suspension, tyre temperature or driver. Both cars follow the same racing line whatever the set-up.
+- There is no suspension, tyre temperature or driver.
+- In slow corners the car is too quick. At the slowest point of the six slowest corners it is typically 15 km/h faster than Norris's pole lap. The model does work out whether the front or rear tyres run out of grip first, but that rests on assumed sizes and no open data can check it, so the page no longer shows it.
+- Both cars follow the same racing line whatever the set-up. It was worked out as the quickest for the car in my earlier project. I searched again with this car and found 0.13 seconds, with the line moving 7 cm on average, too little to refit everything for. If the car could put its wheels up to a metre further over the white lines on each side, which the rules allow, the model would find 1.4 seconds. It would also match the real pole lap less well, unless the car was fitted again.
 - The lap model thinks the road is level from side to side, though the picture shows the real banking.
 - No race has traffic. Safety cars appear only where they really came out in 2024.
 - The rain can't be changed, and grip on a wet lap is the same all the way round.
@@ -192,6 +194,7 @@ node projects/38-race-engineer/fit.mjs                              # fits and t
 node projects/38-race-engineer/pedals.mjs                           # the real pedals, and the check on the model's
 NODE_USE_ENV_PROXY=1 node projects/38-race-engineer/wet.mjs         # rain and hard tyres
 python projects/38-race-engineer/survey.py                          # road, kerbs and trees from the laser survey
+PYTHONPATH=src python projects/38-race-engineer/line.py             # is the racing line the quickest for this car
 python projects/38-race-engineer/ground.py                          # ground colours and barriers from the same survey
 node projects/38-race-engineer/shade.mjs                            # shade on the car, after any change to its shape
 python projects/38-race-engineer/land.py                            # land and buildings, about ten minutes the first time

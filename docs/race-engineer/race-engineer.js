@@ -1,4 +1,4 @@
-import { LIMITS, RANGE, SETUP, buildTrack, forces, frontWing, lapOf, pedals, placeAt, quickestPlan, quickestSetup, raceCar, replay, runRace, sectionAt, sweep, timeAt, wetCar, wetRoad } from './engine.js';
+import { RANGE, SETUP, buildTrack, forces, frontWing, lapOf, pedals, placeAt, quickestPlan, quickestSetup, raceCar, replay, runRace, sectionAt, sweep, timeAt, wetCar, wetRoad } from './engine.js';
 import { PARTS } from './parts.js';
 import { forceChart, polar, strip, wingChart } from './traces.js';
 
@@ -59,7 +59,7 @@ function update(fresh = false) {
   if (!next) {
     $('lap').textContent = $('lap-now').textContent = 'No answer'; $('change').textContent = '';
     $('advice').textContent = 'The air is likely to break away from a front wing this low and this steep, so there is no steady downforce to drive with. Raise it or flatten it.';
-    $('speed-now').textContent = 'No answer'; $('gap-now').textContent = $('limit-now').textContent = '';
+    $('speed-now').textContent = 'No answer'; $('gap-now').textContent = '';
     if (room === 'strategy') planRace();
     if (MODEL_ONLY.has(view)) scene?.render();
     return;
@@ -95,20 +95,15 @@ function say() {
   said = words;
 }
 
-// What gives way first in the corners, then the one small change that helps this lap most. Every change is driven before it is suggested.
+// The one small change that helps this lap most. Every change is driven before it is suggested.
 const CHANGES = [['front', 1, 'a little more front wing angle'], ['front', -1, 'a little less front wing angle'], ['height', 1, 'the front wing a little higher'], ['height', -1, 'the front wing a little lower'],
   ['rear', 1, 'a little more rear wing'], ['rear', -1, 'a little less rear wing'], ['brakes', 1, 'a little more braking at the front'], ['brakes', -1, 'a little less braking at the front']];
 function advice() {
-  const spent = [0, 0, 0, 0, 0];
-  mine.limit.forEach((v, i) => { spent[v] += mine.time[i + 1] - mine.time[i]; });
-  const front = spent[1], rear = spent[2] + spent[4], ends = front > 1.6 * rear ? 'Where grip sets the limit, it is mostly the front tyres that run out first, which drivers call understeer.'
-    : rear > 1.6 * front ? `Where grip sets the limit, it is mostly the rear tyres that run out first${spent[4] > spent[2] ? ', usually as the car accelerates out of a corner' : ', which drivers call oversteer'}.`
-    : 'The front and rear tyres hold the car back for about the same time.';
   const tried = CHANGES.flatMap(([id, way, words]) => {
     const [low, high, step] = RANGE[id], value = +(setup[id] + way * step).toFixed(3), run = value < low || value > high ? null : lapWith({ ...setup, [id]: value });
     return run ? [{ words, saved: mine.lap - run.lap }] : [];
   }).sort((a, b) => b.saved - a.saved)[0];
-  return `${ends} ${tried?.saved >= 0.005 ? `Of all the small changes, ${tried.words} helps most. It gains ${tried.saved.toFixed(2)} seconds.` : 'No single small change makes this lap quicker.'}`;
+  return tried?.saved >= 0.005 ? `Of all the small changes, ${tried.words} helps most in this model. It gains ${tried.saved.toFixed(2)} seconds.` : 'No single small change makes this lap quicker in this model.';
 }
 
 // --- The wind tunnel ------------------------------------------------------------------------------------------
@@ -188,18 +183,16 @@ function drawGap() {
   redraw(svg, parts);
 }
 
-const HOLDS = [[0, 'rule'], [1, 'cmp'], [2, 'third'], [4, 'third'], [3, 'medium']];
+// The road is coloured where your car gains or loses time against the starting set-up, once there is a difference to show.
 function paint() {
-  const how = $('paint').value, key = $('paint-key'), list = how === 'limit' ? [['Engine power', 'rule'], ['Front grip', 'cmp'], ['Rear grip', 'third'], ['Brakes', 'medium']] : how ? [['Gaining time', 'gain'], ['Losing time', 'loss'], ['No change', 'rule']] : [];
-  key.replaceChildren(...list.map(([text, token]) => { const s = document.createElement('span'), i = document.createElement('i'); i.className = 'swatch'; i.style.background = `var(--${token})`; s.append(i, text); return s; }));
-  key.hidden = !how || !scene;
+  const key = $('paint-key'), even = Math.abs(first.lap - mine.lap) < 1e-6;
+  key.hidden = even || !scene;
   if (!scene) return;
-  if (!how || (how === 'gain' && Math.abs(first.lap - mine.lap) < 1e-6)) return scene.paint(null);
-  const { Color } = paint, shade = Object.fromEntries(['rule', 'cmp', 'third', 'medium', 'gain', 'loss'].map(t => [t, new Color(colour(t))])), holds = new Map(HOLDS), out = new Float32Array(track.n * 3), mix = new Color();
+  if (even) return scene.paint(null);
+  const { Color } = paint, shade = Object.fromEntries(['rule', 'gain', 'loss'].map(t => [t, new Color(colour(t))])), out = new Float32Array(track.n * 3), mix = new Color();
   for (let i = 0; i < track.n; i++) {
-    if (how === 'limit') mix.copy(shade[holds.get(mine.limit[i])]);
-    else { const d = 1000 * (1 / first.speed[i] - 1 / mine.speed[i]); mix.copy(shade.rule).lerp(shade[d > 0 ? 'gain' : 'loss'], Math.abs(d) < 0.02 ? 0 : Math.min(1, 0.35 + Math.abs(d) / 0.5)); } // thousandths of a second a metre
-    mix.toArray(out, i * 3);
+    const d = 1000 * (1 / first.speed[i] - 1 / mine.speed[i]); // thousandths of a second a metre
+    mix.copy(shade.rule).lerp(shade[d > 0 ? 'gain' : 'loss'], Math.abs(d) < 0.02 ? 0 : Math.min(1, 0.35 + Math.abs(d) / 0.5)).toArray(out, i * 3);
   }
   scene.paint(out);
 }
@@ -215,7 +208,6 @@ function show() {
   write('corner', near ? circuit.turns[turn].name : 'Interlagos');
   write('speed-now', `${Math.round(3.6 * mine.speed[i])} km/h`);
   write('gap-now', Math.abs(gap) < 0.005 ? 'Level with the starting set-up.' : `${Math.abs(gap).toFixed(2)} seconds ${gap > 0 ? 'ahead of' : 'behind'} the starting set-up.`);
-  write('limit-now', `Held back by ${LIMITS[mine.limit[i]].toLowerCase()}.`);
   $('place').value = 1000 * done / track.n;
   const spoken = `${near ? circuit.turns[turn].name : `${Math.round(100 * done / track.n)}% of the lap`}`; if ($('place').ariaValueText !== spoken) $('place').ariaValueText = spoken;
   trace.now(place);
@@ -475,7 +467,6 @@ function listen() {
   $('spread').addEventListener('input', () => scene?.setSpread(+$('spread').value));
   $('wind').addEventListener('input', () => { drawForces(); show(); restDue = performance.now() + 120; });
   $('flap').addEventListener('change', () => { scene?.setFlap($('flap').checked); drawForces(); show(); rest(); });
-  $('paint').addEventListener('change', () => { paint(); show(); });
   $('weather').addEventListener('change', () => { setWeather($('weather').value); rest(); });
   $('best-plan').addEventListener('click', () => { plans = freshPlans(); drawStints(); rest(); $('drive-lap').focus({ preventScroll: true }); });
   $('race-lap').addEventListener('input', planRace);
