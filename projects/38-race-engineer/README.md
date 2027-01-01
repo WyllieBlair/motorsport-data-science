@@ -1,0 +1,141 @@
+# Race engineer
+
+Add rear wing and the car should be quicker round the corners. Add it on its own and the front starts to slide instead.
+
+**In short:** This is a race car you can set up and drive in the browser. The circuit is a 3D Interlagos built from measured edges and heights, and one model of the car works out every lap, in qualifying and in the race. On 14 real qualifying laps it had not seen, the model was typically within 1% on lap time and 8 km/h on speed. No team publishes what a set-up change is worth, so that part can't be checked against real cars.
+
+![The race engineer page: a blue Formula 1 car on a grey 3D model of Interlagos, beside the sliders that set it up](../../docs/assets/race-engineer.png "The blue car has your set-up. The track is green where it gains on the set-up you started with and red where it loses.")
+
+[Set up the car and drive it](../../docs/race-engineer/index.html).
+
+## Why an engineer needs one model
+
+My earlier projects each answer one question. One finds [what makes a lap fast](../09-what-makes-a-lap-fast/README.md), one predicts [what the air does to a wing](../34-aero-setup-model/README.md) and one plans [pit stops](../23-control-room/README.md). An engineer has to answer them together, because a wing that is quick in qualifying also has to carry a full tank of fuel and worn tyres on Sunday.
+
+So everything here runs on one car. Move the front wing and the air under it is worked out again, which changes the downforce, which changes every corner of the lap, which changes all 71 laps of the race.
+
+## How the circuit was measured
+
+| What you see | Where it comes from | How well it agrees |
+|---|---|---|
+| Edges of the track | TUM racetrack database | 1.3 m typical gap from OpenStreetMap's drawing |
+| Hills on the track | Height in Formula 1 cars' own position data | Within about 1 m of a satellite height map, once a steady offset is removed |
+| Land around it | The Copernicus satellite height map | Blended into the track's own heights near the road |
+| Buildings and lake | OpenStreetMap | Real outlines. Where no height is given, 5 m is assumed |
+
+The track climbs and falls by 43 metres. The two sources for that never met before this project, and they follow each other closely (correlation 0.997 at 862 points).
+
+I left out kerbs, barriers and trees, because I have no measurements of them.
+
+## How the car works
+
+The car has two axles. In a corner, under braking and on the throttle, whichever axle runs out of grip first sets the limit. That is what makes the set-up matter. With a single point for a car, as in my earlier model, more downforce always helps and there is nothing to balance.
+
+| Setting | What it does in the model | How well founded it is |
+|---|---|---|
+| Front wing angle and height | Downforce from the model that learned from airflow simulations, near the ground | Tested, on a flat slice of a simple wing |
+| Rear wing angle | Downforce and drag from textbook wing theory | Theory only, and it never stalls |
+| Braking at the front | Braking stops growing when either end reaches its grip | Physics, with the height of the car's mass assumed |
+| Fuel | Weight | Checked against real races below |
+| Tyres | Grip and wear measured from races at Interlagos | Measured, at this circuit only |
+
+Aero balance, the share of the downforce on the front axle, starts equal to the share of the weight there. The 2022 rules leave the weight almost no room to move: at least 44.5% at the front and 54% at the rear. The real balance is a team secret, so I assumed the starting car is balanced.
+
+The rear wing's size is a secret too. I worked back to it from real data. Opening the flap, which cars did on two straights here until 2025, cut the drag of the fitted car by about a quarter. Wing theory then says how hard the wing was working.
+
+## How well does the lap match real ones?
+
+I fitted the car to Lando Norris's 2025 pole lap. Then I ran it on 14 other laps, the three fastest drivers from each of five sessions between 2023 and 2025.
+
+![Real and modelled speed on a lap the model had not seen](../../docs/assets/race-engineer-lap.png "The closer the two lines, the better. The model is much too quick through the long right-hander just after 2 km, called Ferradura.")
+
+| Session | Laps | Typical miss on lap time | Typical miss on speed |
+|---|---|---|---|
+| 2025 sprint qualifying | 3 | 0.1% | 7.3 km/h |
+| 2025 qualifying | 2 | 0.3% | 6.6 km/h |
+| 2024 sprint qualifying | 3 | 0.4% | 8.0 km/h |
+| 2023 sprint qualifying | 3 | 1.7% | 8.3 km/h |
+| 2023 qualifying | 3 | 0.7% | 8.3 km/h |
+
+The model was fitted at the same circuit it was tested on, so this says it suits Interlagos and nothing about other tracks. Its biggest misses are on the 2023 sprint laps, where it is more than a second too quick. It knows about the air that day but not the grip of the track.
+
+**Do the hills help?** A little. The same model on a flat Interlagos missed by 8.3 km/h on those 14 laps, against 7.8 with the hills.
+
+**Does fuel cost the right amount?** In the races I measured, cars gained 0.029 seconds a lap as fuel burned off. The model says 0.027. The car was not fitted to that number, though the grip it has in the race was matched to real race pace. I did have to assume 100 kg of fuel at the start.
+
+## What the set-ups show
+
+Move one wing and the other end of the car usually complains. From the starting set-up, a degree more front wing costs a quarter of a second, because the rear can't keep up. Six degrees more rear wing gains 0.6 seconds, and the front tyres then become the limit in far more of the corners. Moving the front wing up with it is worth a little more.
+
+The search always asks for the most rear wing on offer. I don't believe that. The flap hides the extra drag on the straights in qualifying, which is real, but the model never lets the wing stall, which is not. Real teams stop sooner.
+
+It also wants about 65% of the braking at the front. The likely reason is that heavy braking takes weight off the rear while the car is still turning, which leaves the rear tyres little to spare.
+
+Two sizes in the model are assumed: how much of the downforce comes from the front wing, and how high the car's mass sits. I changed both by about a fifth. The advice barely moved: still the most rear wing, with 64% to 66% of the braking at the front.
+
+## How I built it
+
+The lap comes first. Each bend has a highest speed for each axle, then one sweep forwards adds the engine and one backwards adds the brakes. It takes under a millisecond, so the page can work out a new lap while a slider is still moving. Race lap times are read from a small table of whole laps at different fuel loads and grip, which gives all 71 laps at once.
+
+The car, the land and the air were built separately against one agreed plan of measurements, axes and functions, and then joined. The car is drawn from code to the sizes in the rules. It is not any team's.
+
+Every line of air in the front wing view is calculated. The theory treats the wing as 120 short panels with a mirror image under the road, and the lines follow the speed it gives at each point. Nine checks cover it, including that no air passes through the road or the wing.
+
+## Problems I ran into
+
+### Crests made the car worse
+
+Going over a crest should make a car light, so I added it. When I tried it during the build, the speed error on unseen laps grew from about 8 to 10 km/h. Heights from car positions are good to about a metre, which is fine for a slope and much too rough for how sharply the road bends over a crest. I took it out and kept the slopes.
+
+### The fit was quick in the wrong places
+
+The first fitted car matched the speed trace and was still 0.7 seconds slow over the lap it was fitted to. Large misses were counted gently, and they all leaned the same way. Adding the lap time itself to the fit fixed that.
+
+### The land had cliffs in it
+
+The first picture of the land had walls hundreds of metres high, because the first height of each row was stored wrongly. The road was missing as well, since its triangles faced down.
+
+### A building stood on the track
+
+Some map buildings are found by software in aerial photos, and one of them sat on the racing line. I kept only the ones people had drawn.
+
+### The cameras lost the car
+
+Trackside cameras are placed by testing sight lines round the real hills and buildings. The first set lost the car behind the grandstand for a third of one stretch. Moving where one camera hands over to the next raised the worst stretch to 92% visible.
+
+## Limits
+
+- Nobody outside a team can check what these set-up changes are really worth. Use the page to see how the parts of a car pull against each other, not to set up a real one.
+- The front wing is a flat slice of a simple wing. A real one has several parts and swirling air at its tips.
+- Most of a Formula 1 car's downforce comes from its floor. Ride height matters a great deal there, and no open data shows how much, so the floor can't be adjusted here.
+- There is no suspension, tyre temperature or driver. Both cars follow the same racing line whatever the set-up.
+- The road is level from side to side. Interlagos has some banking that this leaves out.
+- The race has no traffic, safety cars or weather.
+- The car is from the rules used until 2025. In 2026 the flap was replaced by wings that move at both ends.
+
+## Next steps
+
+- Add a stall to the rear wing, once there is open data on a wing with a flap.
+- Let the racing line change with the set-up, using the line finder from [what makes a lap fast](../09-what-makes-a-lap-fast/README.md).
+- Measure the banking, which the tilt of a car in my own iRacing laps could show.
+
+## Sources
+
+- [OpenF1](https://openf1.org/docs): laps, speed and car positions, CC BY-NC-SA 4.0.
+- [TUM racetrack database](https://github.com/TUMFTM/racetrack-database): the edges of the track.
+- [OpenStreetMap](https://www.openstreetmap.org/copyright): buildings, the lake and the check on the track, © OpenStreetMap contributors, through [Overture Maps](https://overturemaps.org) and Daylight. The land file made from it is under the Open Database License.
+- [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM): land heights, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- FIA, [2022 technical regulations](https://www.fia.com/sites/default/files/2022_formula_1_technical_regulations_-_iss_4_-_2021-04-30.pdf): wheelbase, width and the split of the weight.
+- Mercedes, [Downforce in Formula One, explained](https://www.mercedesamgf1.com/news/feature-downforce-in-formula-one-explained): where the downforce comes from.
+- Milliken and Milliken, [Race Car Vehicle Dynamics](https://saemobilus.sae.org/content/r-146/) (SAE): grip, load and balance.
+- [three.js](https://threejs.org): the 3D drawing, MIT licence.
+
+## Reproduce it
+
+```bash
+node projects/38-race-engineer/circuit.mjs                          # puts the hills on the track
+NODE_USE_ENV_PROXY=1 node projects/38-race-engineer/laps.mjs        # real laps from OpenF1, about two minutes
+node projects/38-race-engineer/fit.mjs                              # fits and tests the car, then writes what the page uses
+python projects/38-race-engineer/land.py                            # land and buildings, about ten minutes the first time
+python projects/38-race-engineer/plot.py
+```

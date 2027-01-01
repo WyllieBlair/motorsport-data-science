@@ -1,4 +1,16 @@
 {
+  "race-engineer": {
+    "waiting": [[[7, 620], [3, 620]], [[1, 90], [1, 90], [1, 90], [1, 90]], [[1, 280]], [[1, 190]]],
+    "project": "race-engineer",
+    "name": "Race engineer",
+    "why": "A race engineer has one car and a few things to change before the lap. Each change helps somewhere and costs somewhere else, and this shows both.",
+    "steps": [
+      "Move a slider. The lap is worked out again at once, and your blue car pulls away from the pale one or falls behind it. The camera called \"In front\" looks back, for when the pale car is behind you.",
+      "Change the camera, or press a place on the charts to take the car there. \"Front wing\" shows the air under the wing you have set.",
+      "Plan the pit stops further down, then drive any lap of that race with its fuel and worn tyres."
+    ],
+    "words": ["Downforce", "Drag", "Grip", "Aero balance", "Understeer", "Oversteer", "Stint"]
+  },
   "control-room": {
     "waiting": [[[1, 78]], [[5, 26], [4, 0]], [[2, 44], [2, 44], [5, 0]], [[1, 200]], [[1, 300, "rows"]]],
     "project": "control-room",

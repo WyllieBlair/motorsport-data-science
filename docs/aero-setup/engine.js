@@ -128,7 +128,7 @@ function slopes(f, s) {
 // What the theory says: downforce without friction, then downforce, drag and the slow layer with it.
 export function theory(height, angle, camber, thickness) {
   const { parts, points, speeds } = flow(height, angle, camber, thickness), n = parts.length;
-  let pushed = new Float64Array(n), ideal = 0, surface, cl = 0, cd = 0, layer = 0;
+  let pushed = new Float64Array(n), ideal = 0, surface, free, cl = 0, cd = 0, layer = 0;
   const nose = Math.min(...parts.map((q) => q.x));
   for (let turn = 0; turn < ROUNDS; turn++) {
     const speed = speeds(pushed), push = new Float64Array(n);
@@ -146,7 +146,8 @@ export function theory(height, angle, camber, thickness) {
       parts.forEach((q, i) => { cl += (1 - speed[i] ** 2 - pushed[i] ** 2) * q.ny * q.length / KEPT; });
       cd += drag / KEPT; layer += under / KEPT;
     }
-    surface = parts.map((q, i) => ({ x: q.x, y: q.y, nx: q.nx, ny: q.ny, cp: 1 - speed[i] ** 2 - pushed[i] ** 2 }));
+    if (!turn) free = speed;
+    surface = parts.map((q, i) => ({ x: q.x, y: q.y, nx: q.nx, ny: q.ny, cp: 1 - speed[i] ** 2 - pushed[i] ** 2, speed: speed[i], pushed: pushed[i], free: free[i] }));  // free: the speed without friction
     const move = STEP * Math.min(1, (EARLY / Math.max(turn, 1)) ** 2);  // smaller moves late on, or the two never settle
     pushed = pushed.map((v, i) => (1 - move) * v + move * Math.min(0.3, Math.max(-0.3, push[i])));
   }
