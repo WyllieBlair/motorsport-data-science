@@ -19,6 +19,8 @@ const HOLD = {
   'front-wing': [2.62, 0.2, 0.55], nose: [2.5, 0.32, 0], chassis: [1.15, 0.63, 0], halo: [0.16, 0.876, 0.272], sidepods: [-0.3, 0.58, 0.62], 'engine-cover': [-1, 0.93, 0], floor: [0.7, 0.185, 0.55],
   'rear-wing': [-2.25, 0.72, 0.5], flap: [-2.42, 0.97, 0], suspension: [1.65, 0.51, 0.378], brakes: [1.8, 0.5, 0.78], wheels: [1.8, 0.7, 0.88],
 };
+// Which way the car is turned and how high the camera stands, to look from each side.
+const FACES = { corner: [-2.42, 0.24], front: [-PI / 2, 0.16], side: [0, 0.14], rear: [PI / 2 + 0.45, 0.28], top: [0, 1.45] };
 const MIDDLE = 0.25; // the car turns about the middle of its length, not of its wheelbase
 
 // What the paint reflects: a grey hall with one long window in the roof and a low one behind the camera.
@@ -133,10 +135,24 @@ export function buildGarage() {
     return { position: [corner[0], max(0.12, corner[1] + away * up), corner[2] + away * flat], target: [...corner], fov };
   }
 
+  // Choosing a side to look from, or a part, moves there over about half a second.
+  let aim = null;
+  const near = (angle) => angle - 2 * PI * Math.round(angle / (2 * PI));
+  function drift(to, smooth) { if (!smooth) { aim = null; ({ yaw = yaw, lift = lift, far = far } = to); place(); } else aim = { to, from: { yaw, lift, far }, done: 0, last: performance.now() }; }
+  function step() {
+    if (!aim) return false;
+    const now = performance.now(), { to, from } = aim; aim.done = min(1, aim.done + min(now - aim.last, 50) / 500); aim.last = now;
+    const k = ease(0, 1, aim.done);
+    yaw = mix(from.yaw, to.yaw ?? from.yaw, k); lift = mix(from.lift, to.lift ?? from.lift, k); far = mix(from.far, to.far ?? from.far, k); place();
+    if (aim.done === 1) aim = null;
+    return true;
+  }
+
   const triangles = (list) => list.reduce((sum, m) => sum + m.geometry.index.count / 3, 0);
   choose(null);
   return {
-    group, parts: ids, view, choose,
+    group, parts: ids, view,
+    choose(id, smooth) { choose(id); drift({ far: chosen ? 0.85 : 1 }, smooth); }, // a chosen part comes a little closer
     set(setup) { car.setWings(setup); if (setup.tyre) car.setTyre(setup.tyre); },
     flap(open) { car.setFlap(open); }, // true or false, or a share of the way for a smooth movement
     spread(to) { share = clamp(to, 0, 1); place(); },
@@ -149,8 +165,10 @@ export function buildGarage() {
       const covered = share < 0.25 && id === 'brakes' && chosen !== 'brakes';
       return { x: v.x, y: v.y, hidden: covered || abs(v.x) > 1 || abs(v.y) > 1 || v.z > 1 };
     },
-    turnBy(dx, dy = 0) { if (dx || dy) moved = true; yaw = (yaw + dx * 0.008) % (2 * PI); lift = clamp(lift + dy * 0.006, 0.03, 1.45); place(); }, // pixels dragged
-    zoomBy(way) { far = clamp(far * (way > 0 ? 0.8 : 1.25), 0.3, 1.25); },
+    turnBy(dx, dy = 0) { if (dx || dy) { moved = true; aim = null; } yaw = (yaw + dx * 0.008) % (2 * PI); lift = clamp(lift + dy * 0.006, 0.03, 1.45); place(); }, // pixels dragged
+    zoomTo(by) { aim = null; far = clamp(far * by, 0.3, 1.25); }, // less than 1 comes closer
+    face(side, smooth) { const to = FACES[side]; if (!to) return; moved = true; drift({ yaw: yaw + near(to[0] - yaw), lift: to[1], far: 1 }, smooth); },
+    step, // moves on by one frame, and says whether there is more to come
     info: { triangles: triangles(meshes) + triangles([group.children[1]]), meshes: meshes.length + 1 },
   };
 }

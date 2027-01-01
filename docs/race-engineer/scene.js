@@ -5,8 +5,9 @@ import { buildGarage } from './garage.js';
 import { buildTunnel } from './tunnel.js';
 import { breathe, buildWorld } from './world.js';
 
-const SKY = '#17191a', BLUE = 0x3d4dff, INK = 0xeef0ec, UP = new Vector3(0, 1, 0), CLOSE = 3; // metres at which the two cars count as side by side
-const HALL = new Set(['garage', 'forces']), TURNS = new Set(['garage', 'forces', 'free', 'whole']), AXLE = 1.8, NEWTONS = 6000; // newtons for each metre of arrow
+const SKY = '#17191a', BLUE = 0x3d4dff, INK = 0xeef0ec, UP = new Vector3(0, 1, 0), CLOSE = 3, GLIDE = 800; // metres at which the two cars count as side by side
+const HALL = new Set(['garage', 'forces']), TURNS = new Set(['garage', 'forces', 'whole']), AXLE = 1.8, NEWTONS = 6000; // newtons for each metre of arrow
+const SIDES = { corner: [0.75, 0.62], south: [0, 0.62], east: [Math.PI / 2, 0.62], north: [Math.PI, 0.62], west: [-Math.PI / 2, 0.62], top: [0, 1.45] }; // the whole circuit, seen from each side
 const lights = (scene, strong, soft) => {
   const sun = new DirectionalLight('#fff6e8', strong);
   scene.add(new HemisphereLight('#dfe6ea', '#4a4f50', soft), sun, sun.target);
@@ -24,7 +25,7 @@ function arrow() {
   return { group, set(long) { group.visible = long > 0.02; shaft.scale.x = Math.max(long - 0.3, 0.001); tip.position.x = Math.max(long - 0.3, 0); tip.scale.x = Math.min(1, long / 0.3); } };
 }
 
-export async function buildScene(canvas, circuit, track, { picked } = {}) {
+export async function buildScene(canvas, circuit, track, { picked, turned } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
   const world = await buildWorld(circuit), scene = new Scene(), air = new Scene(), camera = new PerspectiveCamera(50, 1, 0.3, 6000);
@@ -35,7 +36,7 @@ export async function buildScene(canvas, circuit, track, { picked } = {}) {
   const other = buildCar({ body: INK, ghost: true });
   await breathe();
   const tunnel = buildTunnel();
-  scene.background = air.background = sky;
+  scene.background = air.background = sky; scene.fog = fog;
   const sun = lights(scene, 2.5, 1.7), lamp = lights(air, 2.4, 1.7), reach = sun.shadow.camera;
   Object.assign(reach, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 60 }); reach.updateProjectionMatrix();
   lamp.position.set(-2, 5, 3);
@@ -51,7 +52,7 @@ export async function buildScene(canvas, circuit, track, { picked } = {}) {
   let view = 'chase', size = [0, 0], turn = 0.75, lift = 0.62, far = 1, at = 0, gone = null, theirs = 0;
 
   // The garage is built the first time someone walks in.
-  let hall = null, garage = null, spin = 0, high = 0.3, away = 9, ready = null;
+  let hall = null, garage = null, ready = null;
   const arrows = { front: arrow(), rear: arrow(), drag: arrow() }, pressed = { front: 0, rear: 0, drag: 0 }, kept = { setup: null, spread: 0, flap: false, part: null };
   function enter() {
     if (garage) return;
@@ -94,31 +95,18 @@ export async function buildScene(canvas, circuit, track, { picked } = {}) {
   function aim() {
     const wide = view === 'whole';
     camera.up.copy(UP);
-    scene.fog = wide || view === 'above' ? null : fog;
-    for (const p of posts) p.visible = wide;
     if (view === 'chase') {
       world.line(at - 1.6, behind); world.line(at + 2.2, ahead);
       eye.copy(behind.position).addScaledVector(behind.up, 2.2); look.copy(ahead.position).addScaledVector(ahead.up, 0.1);
       camera.fov = tall() ? 62 : 46;
       if (theirs < at - 1e-6 && apart(99) < 14) other.group.visible = false; // it would be inside the camera
-    } else if (view === 'front') { // from ahead, looking back, for when the pale car is behind
-      world.line(at + 2.2, ahead); world.line(at - 2, behind);
-      eye.copy(ahead.position).addScaledVector(ahead.up, 2.6).addScaledVector(right.crossVectors(ahead.forward, ahead.up), 1.6); look.copy(behind.position).addScaledVector(behind.up, 0.5);
-      camera.fov = tall() ? 62 : 46;
     } else if (view === 'onboard') { // where the camera pod sits, on top of the airbox
       eye.copy(a.position).addScaledVector(a.up, 1.22).addScaledVector(a.forward, -0.32); look.copy(eye).addScaledVector(a.forward, 20).addScaledVector(a.up, -2.6);
       camera.up.copy(a.up); camera.fov = tall() ? 74 : 58;
-    } else if (view === 'free') {
-      right.crossVectors(a.forward, UP).normalize();
-      look.copy(a.position); look.y += 0.5;
-      eye.copy(look).addScaledVector(a.forward, -away * Math.cos(high) * Math.cos(spin)).addScaledVector(right, away * Math.cos(high) * Math.sin(spin)); eye.y += away * Math.sin(high);
-      eye.y = Math.max(eye.y, world.ground(eye.x, eye.z) + 0.5); camera.fov = tall() ? 52 : 42;
     } else if (view === 'trackside') {
       const i = wrap(at), s = world.spots.find(p => (i >= p.from && i < p.to) || (i + n >= p.from && i + n < p.to)) ?? world.spots[0];
       eye.fromArray(s.position); both(60); look.y += 0.5;
       camera.fov = Math.min(55, Math.max(7, 2 * Math.atan(Math.max(tall() ? 7 : 4.5, (apart(60) / 2 + 5) / camera.aspect) / eye.distanceTo(look)) * 180 / Math.PI));
-    } else if (view === 'above') {
-      both(90); eye.copy(look); eye.y += Math.max(62, 30 + apart(90) * 2.2); camera.up.copy(a.forward); camera.up.y = 0; camera.fov = 40;
     } else if (wide) {
       const [x, y, z] = world.size.middle, away = (tall() ? 2900 : 1750) * far;
       look.set(x, y, z); eye.set(x + away * Math.cos(lift) * Math.sin(turn), y + away * Math.sin(lift), z + away * Math.cos(lift) * Math.cos(turn)); camera.fov = 38;
@@ -132,8 +120,32 @@ export async function buildScene(canvas, circuit, track, { picked } = {}) {
       look.fromArray(c.target); eye.fromArray(c.position).sub(look).multiplyScalar(back).add(look); if (back > 1) { eye.y += 0.4; look.y += 0.4; }
       camera.fov = c.fov; camera.up.copy(UP);
     }
-    camera.near = wide ? 20 : view === 'onboard' ? 0.08 : 0.3;
+    if (glide) ease();
+    const out = HALL.has(view) || view === 'wing' ? 0 : eye.distanceTo(a.position); // from high up the land has to stay clear of the haze, and the posts stand in for the cars
+    fog.near = 300 + 4 * out; fog.far = 1600 + 8 * out;
+    for (const p of posts) p.visible = out > 600;
+    camera.near = glide ? Math.min(20, Math.max(0.08, eye.distanceTo(look) * 0.02)) : wide ? 20 : view === 'onboard' ? 0.08 : 0.3;
+    if (view !== 'wing') kept.pose = pose();
     camera.position.copy(eye); camera.lookAt(look); camera.updateProjectionMatrix();
+  }
+
+  // Moving from one camera to another. Both are measured from the car, so the car holds its place in the picture while the camera swings round it, even into another room.
+  const place = () => view === 'wing' ? 'air' : HALL.has(view) ? 'hall' : 'track', home = new Matrix4(), back = new Matrix4(), from = new Vector3(), to = new Vector3();
+  let glide = null;
+  const axes = () => { if (HALL.has(view)) { const car = garage.group.children[0].children[0]; car.updateWorldMatrix(true, false); return home.copy(car.matrixWorld); } yours.group.updateMatrixWorld(); return home.copy(yours.group.matrixWorld); };
+  function pose() { // the point looked at is taken where the gaze passes nearest the car, so that swinging round it keeps the car in the middle
+    back.copy(axes()).invert(); const from = eye.clone().applyMatrix4(back), gaze = look.clone().applyMatrix4(back).sub(from).normalize(), long = Math.max(2, -from.dot(gaze));
+    return { eye: from, look: gaze.multiplyScalar(long).add(from), up: camera.up.clone().transformDirection(back), fov: camera.fov }; }
+  function ease() {
+    const now = performance.now(); glide.done += Math.min(now - glide.last, 50) / GLIDE; glide.last = now;
+    if (glide.done >= 1) { glide = null; return; }
+    const t = glide.done, k = t * t * (3 - 2 * t), a = glide.from, b = pose(), mix = (p, q, s = k) => p + (q - p) * s, far0 = a.eye.length(), far1 = b.eye.length(), far = Math.exp(mix(Math.log(far0), Math.log(far1)));
+    const round = v => Math.atan2(v.z, v.x), rise = v => Math.asin(Math.min(1, Math.max(-1, v.y / v.length()))); let swing = round(b.eye) - round(a.eye); swing -= 2 * Math.PI * Math.round(swing / (2 * Math.PI));
+    const turned = round(a.eye) + swing * k, tilt = mix(rise(a.eye), rise(b.eye)), near = Math.abs(far1 - far0) > 50 ? (far - far0) / (far1 - far0) : k; // a long way out, the point looked at moves off only as fast as the camera does
+    from.set(far * Math.cos(tilt) * Math.cos(turned), far * Math.sin(tilt), far * Math.cos(tilt) * Math.sin(turned)); to.copy(a.look).lerp(b.look, near);
+    camera.up.copy(a.up).lerp(b.up, k).normalize().transformDirection(home); eye.copy(from).applyMatrix4(home); look.copy(to).applyMatrix4(home);
+    if (place() === 'track') eye.y = Math.max(eye.y, world.ground(eye.x, eye.z) + 0.3);
+    camera.fov = Math.exp(mix(Math.log(a.fov), Math.log(b.fov)));
   }
 
   function render() {
@@ -146,35 +158,51 @@ export async function buildScene(canvas, circuit, track, { picked } = {}) {
 
   const turnBy = (dx, dy) => { // pixels
     if (HALL.has(view)) garage.turnBy(dx, dy);
-    else if (view === 'free') { spin -= dx * 0.008; high = Math.min(1.4, Math.max(0.02, high + dy * 0.006)); }
     else { turn -= dx * 0.006; lift = Math.min(1.45, Math.max(0.15, lift + dy * 0.005)); }
     render(); ready?.();
   };
-  // Dragging sideways turns the model. Up and down is left to the page, so a phone can still scroll past. A tap picks a part of the car.
-  let held = null, travel = 0;
-  canvas.addEventListener('pointerdown', e => { if (TURNS.has(view) && !e.button) { held = [e.clientX, e.clientY]; travel = 0; canvas.setPointerCapture(e.pointerId); } });
+  const closer = by => { if (HALL.has(view)) garage.zoomTo(by); else far = Math.min(1.5, Math.max(0.35, far * by)); render(); ready?.(); };
+  // Dragging sideways turns the model and two fingers bring it closer. Up and down is left to the page, so a phone can still scroll past. A tap picks a part of the car.
+  const fingers = new Map(), span = () => { const [p, q] = [...fingers.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]); };
+  let travel = 0;
+  canvas.addEventListener('pointerdown', e => { if (TURNS.has(view) && !e.button && fingers.size < 2) { if (!fingers.size) travel = 0; fingers.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); } });
   canvas.addEventListener('pointermove', e => {
+    const held = fingers.get(e.pointerId);
     if (!held) return;
-    const dx = e.clientX - held[0], dy = e.clientY - held[1];
-    travel += Math.abs(dx) + Math.abs(dy); held = [e.clientX, e.clientY];
-    turnBy(dx, e.pointerType === 'mouse' ? dy : 0);
+    const dx = e.clientX - held[0], dy = e.clientY - held[1], was = fingers.size > 1 ? span() : 0;
+    travel += Math.abs(dx) + Math.abs(dy); fingers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (was) { closer(was / Math.max(span(), 1)); return; }
+    if (travel < 6) return;
+    turnBy(dx, e.pointerType === 'mouse' ? dy : 0); turned?.();
   });
   canvas.addEventListener('pointerup', e => {
-    if (held && travel < 6 && view === 'garage') { const box = canvas.getBoundingClientRect(); picked?.(garage.pick(2 * (e.clientX - box.left) / box.width - 1, 1 - 2 * (e.clientY - box.top) / box.height, camera)); }
-    held = null;
+    if (fingers.size === 1 && fingers.has(e.pointerId) && travel < 6 && view === 'garage') { const box = canvas.getBoundingClientRect(); picked?.(garage.pick(2 * (e.clientX - box.left) / box.width - 1, 1 - 2 * (e.clientY - box.top) / box.height, camera)); }
+    fingers.delete(e.pointerId);
   });
-  canvas.addEventListener('pointercancel', () => { held = null; });
+  canvas.addEventListener('pointercancel', e => { fingers.delete(e.pointerId); travel = 99; });
+  canvas.addEventListener('wheel', e => { if (e.ctrlKey && TURNS.has(view)) { e.preventDefault(); closer(Math.exp(e.deltaY * 0.01)); } }, { passive: false }); // two fingers on a trackpad
 
   return {
     world, render, setCars,
-    setView(name) { view = name; if (HALL.has(name)) { enter(); press(); } canvas.classList.toggle('turns', TURNS.has(name)); gone = null; render(); },
-    turnBy(way) { turnBy(way * 45, 0); },
-    zoomBy(way) { if (HALL.has(view)) garage.zoomBy(way); else if (view === 'free') away = Math.min(60, Math.max(4, away * (way > 0 ? 0.8 : 1.25))); else far = Math.min(1.5, Math.max(0.35, far * (way > 0 ? 0.8 : 1.25))); render(); ready?.(); },
+    // With `smooth` the camera swings to its new place. If that is in another room, the last picture is copied onto `before` for the page to fade.
+    setView(name, smooth = false, before = null) {
+      const was = place(), old = kept.pose;
+      if (smooth && before && old) render();
+      view = name;
+      if (HALL.has(name)) { enter(); press(); }
+      const moved = was !== place();
+      if (smooth && moved && before && old) { before.width = canvas.width; before.height = canvas.height; before.getContext('2d').drawImage(canvas, 0, 0); }
+      glide = smooth && old && was !== 'air' && place() !== 'air' ? { from: old, done: 0, last: performance.now() } : null;
+      canvas.classList.toggle('turns', TURNS.has(name)); gone = null; render();
+      return moved;
+    },
+    moving: () => !!glide || (HALL.has(view) && garage.step()),
+    face(side, smooth) { if (HALL.has(view)) garage.face(side, smooth); else if (side in SIDES) [turn, lift] = SIDES[side]; render(); ready?.(); },
     setWings(setup) { kept.setup = { ...setup }; yours.setWings(setup); yours.setTyre(setup.tyre); garage?.set(setup); },
     setReference(setup) { other.setWings(setup); },
     setAir(setup, answer) { tunnel.set(setup, answer); },
     stepAir(seconds) { tunnel.step(seconds); },
-    setPart(id) { kept.part = id; garage?.choose(id); render(); },
+    setPart(id, smooth) { kept.part = id; garage?.choose(id, smooth); render(); },
     setSpread(share) { kept.spread = share; garage?.spread(share); render(); },
     setFlap(open) { kept.flap = open; garage?.flap(open); render(); },
     setForces(next) { Object.assign(pressed, next); if (garage) press(); },

@@ -56,6 +56,8 @@ The rear wing's size is a secret too. I worked back to it from real data. Openin
 
 **Strategy.** Three plans run side by side, in the dry or in the rain of 2026. In the 2024 rain nobody used dry tyres, so only the set-up can change.
 
+The four rooms share one car. When you move between them the camera swings round it, so you never lose sight of what you changed. Anyone who asks their device for less motion gets a plain cut instead.
+
 ## How well does the lap match real ones?
 
 I fitted the car to Lando Norris's 2025 pole lap. Then I ran it on 14 other laps, the three fastest drivers from each of five sessions between 2023 and 2025.

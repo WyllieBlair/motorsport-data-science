@@ -12,7 +12,7 @@ const line = (cls, points) => make('path', { class: cls, d: points.map(([x, y], 
 const redraw = (svg, parts) => { svg.querySelectorAll(':scope>:not(title)').forEach(e => e.remove()); svg.append(...parts); };
 const colour = token => getComputedStyle(document.body).getPropertyValue(`--${token}`).trim();
 
-const ROOMS = { garage: 'garage', circuit: 'chase', tunnel: 'forces', strategy: 'chase' }, MODEL_ONLY = new Set(['garage', 'forces']), TURNS = new Set(['garage', 'forces', 'free', 'whole']);
+const ROOMS = { garage: 'garage', circuit: 'chase', tunnel: 'forces', strategy: 'chase' }, MODEL_ONLY = new Set(['garage', 'forces']), TURNS = new Set(['garage', 'forces', 'whole']);
 
 let circuit, model, wings, track, scene, trace, pole, setup = { ...SETUP }, mine, first, raceLap = null, told = '', room = 'circuit', view = 'chase', camera = 'chase';
 let seconds = 0, playing = false, seen = true, then = 0, airDue = 0, restDue = 0, lost = false;
@@ -41,6 +41,7 @@ function update(fresh = false) {
   $('rear-text').textContent = `${setup.rear}°`;
   $('brakes-text').textContent = `${Math.round(setup.brakes * 100)}%`;
   $('fuel-text').textContent = raceLap ? `${Math.round(raceLap.fuel)} kg` : `${setup.fuel} kg`;
+  $('reset').hidden = DIALS.every(id => setup[id] === SETUP[id]) && setup.tyre === SETUP.tyre;
   $('fuel').disabled = $('tyre').parentElement.hidden = !!raceLap; $('fuel').value = raceLap ? raceLap.fuel : setup.fuel;
   $('session').textContent = raceLap ? `${raceLap.wet ? raceLap.weather : 'Dry'} race, lap ${raceLap.lap}, ${raceLap.tyre.toLowerCase()} tyres ${raceLap.age} ${raceLap.age === 1 ? 'lap' : 'laps'} old` : 'Qualifying lap';
   $('height').ariaValueText = $('height-text').textContent; $('brakes').ariaValueText = $('brakes-text').textContent;
@@ -57,8 +58,8 @@ function update(fresh = false) {
   if (!next) {
     $('lap').textContent = $('lap-now').textContent = 'No answer'; $('change').textContent = '';
     $('advice').textContent = 'The air is likely to break away from a front wing this low and this steep, so there is no steady downforce to drive with. Raise it or flatten it.';
-    for (const id of ['gap-now', 'limit-now', 'speed-now']) $(id).textContent = 'No answer';
-    $('away').textContent = ''; if (room === 'strategy') planRace();
+    $('speed-now').textContent = 'No answer'; $('gap-now').textContent = $('limit-now').textContent = '';
+    if (room === 'strategy') planRace();
     if (MODEL_ONLY.has(view)) scene?.render();
     return;
   }
@@ -150,15 +151,15 @@ function placeLabels() { // keeps the words by the arrows inside the picture
 
 let part = null;
 function choosePart(id) {
-  part = id;
-  scene?.setPart(id);
-  for (const b of $('parts').children) b.setAttribute('aria-pressed', b.dataset.part === id);
-  const found = PARTS.find(p => p.id === id);
-  if (!found) { const p = document.createElement('p'); p.textContent = scene ? 'Choose a part here, or tap it on the car.' : 'Choose a part here.'; return $('part').replaceChildren(p); }
-  const head = document.createElement('h3'), does = document.createElement('p'), title = document.createElement('h4'), here = document.createElement('p'), from = document.createElement('p'), link = document.createElement('a');
-  head.textContent = found.name; does.textContent = found.does; title.textContent = 'In this simulator'; here.textContent = found.here;
+  part = id === part ? null : id;
+  scene?.setPart(part, !still.matches);
+  const found = PARTS.find(p => p.id === part);
+  $('piece').value = part ?? '';
+  if (!found) { const p = document.createElement('p'); p.textContent = scene ? 'Tap a part of the car, or choose one from the list, to see what it does. Drag the picture to turn the car round.' : 'Choose a part to see what it does.'; return $('part').replaceChildren(p); }
+  const [head, does, here, from] = ['h3', 'p', 'p', 'p'].map(tag => document.createElement(tag)), link = document.createElement('a');
+  head.textContent = found.name; does.textContent = found.does; here.textContent = `In this simulator: ${found.here}`;
   [link.textContent, link.href] = found.source; from.className = 'reading'; from.append('Source: ', link, '.');
-  $('part').replaceChildren(head, does, title, here, from);
+  $('part').replaceChildren(head, does, here, from);
 }
 
 // --- Charts ----------------------------------------------------------------------------------------------------
@@ -212,10 +213,8 @@ function show() {
   const near = circuit.turns[turn] && i - circuit.turns[turn].at < 22;
   write('corner', near ? circuit.turns[turn].name : 'Interlagos');
   write('speed-now', `${Math.round(3.6 * mine.speed[i])} km/h`);
-  write('gap-now', Math.abs(gap) < 0.005 ? 'Level' : `${Math.abs(gap).toFixed(2)} s ${gap > 0 ? 'ahead' : 'behind'}`);
-  const apart = Math.round((place - placeOf(first, seconds)) * circuit.step);
-  write('away', apart ? `The pale car is ${Math.abs(apart)} m ${apart > 0 ? 'behind' : 'ahead'}` : 'Side by side');
-  write('limit-now', LIMITS[mine.limit[i]]);
+  write('gap-now', Math.abs(gap) < 0.005 ? 'Level with the starting set-up.' : `${Math.abs(gap).toFixed(2)} seconds ${gap > 0 ? 'ahead of' : 'behind'} the starting set-up.`);
+  write('limit-now', `Held back by ${LIMITS[mine.limit[i]].toLowerCase()}.`);
   $('place').value = 1000 * done / track.n;
   const spoken = `${near ? circuit.turns[turn].name : `${Math.round(100 * done / track.n)}% of the lap`}`; if ($('place').ariaValueText !== spoken) $('place').ariaValueText = spoken;
   trace.now(place);
@@ -232,6 +231,8 @@ function frame(now) {
   const passed = Math.min((now - then) / 1000, 0.1); then = now;
   if (airDue && now > airDue && view === 'wing') { solveAir(); scene.render(); }
   if (restDue && now > restDue) rest();
+  const moving = seen && scene?.moving();
+  if (moving && (MODEL_ONLY.has(view) || !playing || lost)) { scene.render(); placeLabels(); }
   if (!playing || !seen || document.hidden || MODEL_ONLY.has(view)) return;
   if (view === 'wing') { scene?.stepAir(passed); return scene?.render(); }
   if (lost) return;
@@ -250,37 +251,48 @@ function solveAir() {
 }
 
 function play(on) { playing = on; $('play').textContent = on ? 'Pause' : 'Play'; }
-function look(name) {
+// The places to look from, for the car and for the whole circuit. Dragging does the same by hand.
+const FACES = { car: [['corner', 'Front corner'], ['front', 'Front'], ['side', 'Side'], ['rear', 'Rear'], ['top', 'Above']], land: [['corner', 'South-east'], ['south', 'South'], ['west', 'West'], ['north', 'North'], ['east', 'East'], ['top', 'Above']] };
+function offer(kind) {
+  const list = $('angle');
+  if (list.dataset.kind === kind) return;
+  list.dataset.kind = kind;
+  const own = new Option('Turned by hand', ''); own.hidden = true;
+  list.replaceChildren(own, ...FACES[kind].map(([value, text]) => new Option(text, value))); list.value = 'corner';
+}
+
+function look(name, smooth = !still.matches) {
   view = name;
-  const moving = !MODEL_ONLY.has(name);
-  if (room === 'circuit' || room === 'strategy') camera = name;
+  const moving = !MODEL_ONLY.has(name), before = $('before');
+  if (room === 'circuit' || room === 'strategy') camera = $('camera').value = name;
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === name);
-  $('turners').hidden = !TURNS.has(name) || !scene; $('where').hidden = !moving || name === 'wing'; $('air-note').hidden = name !== 'wing';
-  $('run').hidden = !moving; $('place').hidden = name === 'wing'; stoppable();
+  if (TURNS.has(name)) offer(name === 'whole' ? 'land' : 'car');
+  $('angle').parentElement.hidden = !TURNS.has(name) || !scene; $('where').hidden = !moving || name === 'wing'; $('air-note').hidden = name !== 'wing';
+  $('play').hidden = !moving; stoppable();
   if (name === 'wing' && airDue && scene) solveAir();
   drawForces();
-  scene?.setView(name);
+  before.classList.remove('fading');
+  if (scene?.setView(name, smooth, before) && smooth) { void before.offsetWidth; before.classList.add('fading'); }
   show();
 }
 
-// On a narrow screen the parts sit right under the picture, and the race comes before the sliders.
-const narrow = matchMedia('(max-width:1000px)');
+// On a narrow screen the charts wait to be opened, and so does the set-up in the rooms that are about something else.
+const narrow = matchMedia('(max-width:1000px)'), folds = [...document.querySelectorAll('.fold')];
 function arrange() {
-  const stage = document.querySelector('.stage'), parts = $('parts').closest('.panel');
-  stage.after($('dials')); document.querySelector('.garage').after(parts);
-  if (narrow.matches && room === 'garage') stage.after(parts);
-  if (narrow.matches && room === 'strategy') $('race-room').after($('dials'));
+  const tune = $('tune'), away = narrow.matches && (room === 'garage' || room === 'strategy');
+  tune.toggleAttribute('data-folds', away); tune.open = !away;
 }
+const unfold = () => { for (const f of folds) f.open = !narrow.matches; };
 
-function enter(next) {
+function enter(next, smooth) {
   room = next;
   arrange();
   $('room').dataset.at = next;
   for (const b of document.querySelectorAll('[data-room]')) b.setAttribute('aria-pressed', b.dataset.room === next);
   for (const e of document.querySelectorAll('[data-for]')) e.hidden = !e.dataset.for.split(' ').includes(next);
   for (const k of ['front', 'rear', 'drag']) $(`force-${k}`).hidden = true;
+  look(next === 'circuit' || next === 'strategy' ? camera : ROOMS[next], smooth);
   scene?.setSpread(next === 'garage' ? +$('spread').value : 0); scene?.setPart(next === 'garage' ? part : null);
-  look(next === 'circuit' || next === 'strategy' ? camera : ROOMS[next]);
   if (next === 'circuit' && mine && !lost) { drawGap(); show(); }
   paint();
   rest();
@@ -318,7 +330,6 @@ function between(i) {
 function drawStints() {
   const plan = plans[chosen];
   $('plan-title').textContent = wet() && !plan.stops.length ? 'The 2024 race' : COUNT[plan.stops.length];
-  $('best-plan').hidden = !plan.stops.length;
   $('stints').replaceChildren(...plan.tyres.map((tyre, i) => {
     const box = document.createElement('fieldset'), title = document.createElement('legend');
     title.textContent = i ? `After stop ${i}` : 'To start';
@@ -345,7 +356,7 @@ function drawStints() {
 }
 
 function setWeather(next) {
-  weather = next; plans = freshPlans(); chosen = 0;
+  weather = next; plans = freshPlans(); chosen = 0; (freshPlans.first ??= {})[next] = JSON.stringify(plans);
   usual[weather] ??= (() => { const run = racer(SETUP, model.usual), all = plans.map(run), i = all.reduce((b, r, k) => r.total < all[b].total ? k : b, 0); return { ...all[i], i }; })();
   chosen = usual[weather].i;
   const dial = $('race-lap');
@@ -363,14 +374,15 @@ function planRace() {
   const section = sectionAt(model, setup), plan = plans[chosen], ends = [...plan.stops, finish()], long = !wet() && plan.tyres.map((t, i) => [t, ends[i] - (ends[i - 1] ?? 0)]).find(([t, n]) => n > model.day.maxStint[t]);
   $('rule').textContent = !wet() && new Set(plan.tyres).size < 2 ? 'This plan breaks the rules: every driver must use two types of tyre in a dry race.'
     : long ? `No ${long[0].toLowerCase()} tyre has lasted ${long[1]} laps here in a race I have data for. The longest was ${model.day.maxStint[long[0]]}.` : '';
+  const asked = freshPlans.first[weather]; $('best-plan').hidden = JSON.stringify(plans) === asked;
   $('hard-note').hidden = !plan.tyres.includes('HARD');
   const change = $('race-change'), lap = +$('race-lap').value;
   const cards = (total, note) => [...$('plans').children].forEach((b, i) => {
     const { tyres, stops } = plans[i], edges = [...stops, finish()], bar = document.createElement('span'), put = (tag, text, cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
-    bar.className = 'stints';
+    bar.className = 'stints wide';
     bar.append(...tyres.map((t, k) => { const e = document.createElement('i'); e.className = t; e.style.flex = `${edges[k] - (edges[k - 1] ?? 0)} 1 0`; return e; }));
     b.setAttribute('aria-pressed', i === chosen);
-    b.replaceChildren(put('b', COUNT[stops.length]), bar, put('span', `${tyres.map(name).join(', ')}. ${stops.length > 1 ? 'Stops on laps' : 'Stop on lap'} ${stops.join(', ')}.`), put('span', total(i), 'total'), put('span', note(i)));
+    b.replaceChildren(put('b', COUNT[stops.length]), put('span', total(i)), bar, put('span', `${tyres.map(name).join(', ')}. ${stops.length > 1 ? 'Stops on laps' : 'Stop on lap'} ${stops.join(', ')}.`, 'wide'), put('span', note(i), 'wide'));
   });
   if (!section) { $('race-lap-text').textContent = lap; $('drive-lap').disabled = true; change.textContent = 'The front wing is set too low and steep to race.'; change.className = ''; cards(() => 'No answer', () => ''); return; }
   const run = racer(setup, section), all = plans.map(run), ran = all[chosen], quickest = all.reduce((b, r) => r.total < b.total ? r : b), saved = usual[weather].total - ran.total, laps = ran.laps;
@@ -433,7 +445,7 @@ function listen() {
   for (const id of DIALS) $(id).addEventListener('input', () => change());
   $('tyre').addEventListener('change', () => change());
   for (const id of ['dials', 'plan']) $(id).addEventListener('submit', e => e.preventDefault());
-  $('reset').addEventListener('click', () => { sliders(SETUP); change(); });
+  $('reset').addEventListener('click', () => { sliders(SETUP); change(); $('find').focus({ preventScroll: true }); });
   $('find').addEventListener('click', () => {
     const stuck = lost, from = stuck ? { ...SETUP, fuel: setup.fuel, tyre: setup.tyre } : setup, { setup: found, saved } = quickestSetup(model, road(), loaded(from), !raceLap ? false : raceLap.wet ? extras() : true), edge = found.rear === 16;
     const words = stuck ? 'There was no lap to improve on, so the search began from the starting wings and brakes.' : saved < 0.005 ? 'This is already the quickest set-up the search can find.' : `The search moved the wings and brakes and found ${saved.toFixed(2)} seconds${raceLap && !raceLap.wet ? ' on a lap with half a tank of fuel' : ''}.`;
@@ -442,21 +454,23 @@ function listen() {
   });
   for (const b of document.querySelectorAll('[data-room]')) b.addEventListener('click', () => enter(b.dataset.room));
   for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => look(b.dataset.view));
-  for (const [id, act] of [['turn-left', () => scene.turnBy(-1)], ['turn-right', () => scene.turnBy(1)], ['closer', () => scene.zoomBy(1)], ['further', () => scene.zoomBy(-1)]]) $(id).addEventListener('click', act);
+  $('camera').addEventListener('change', () => look($('camera').value));
+  $('angle').addEventListener('change', () => scene?.face($('angle').value, !still.matches));
+  $('piece').append(...PARTS.map(p => new Option(p.name, p.id))); $('piece').addEventListener('change', () => { part = null; choosePart($('piece').value || null); });
+  for (const f of folds) f.addEventListener('toggle', () => { if (!f.open) return; if (room === 'circuit' && !lost) { drawGap(); show(); } rest(); });
   $('play').addEventListener('click', () => play(!playing));
   $('place').addEventListener('input', () => seek(Math.min($('place').value / 1000, 0.9999)));
   $('gap').addEventListener('pointerdown', jump); $('gap').addEventListener('pointermove', e => e.buttons && jump(e));
   $('spread').addEventListener('input', () => scene?.setSpread(+$('spread').value));
   $('wind').addEventListener('input', () => { drawForces(); show(); restDue = performance.now() + 120; });
   $('flap').addEventListener('change', () => { scene?.setFlap($('flap').checked); drawForces(); show(); rest(); });
-  for (const { id, name: title } of PARTS) { const b = document.createElement('button'); b.type = 'button'; b.dataset.part = id; b.textContent = title; b.setAttribute('aria-pressed', false); b.addEventListener('click', () => choosePart(part === id ? null : id)); $('parts').append(b); }
   $('paint').addEventListener('change', () => { paint(); show(); });
   $('weather').addEventListener('change', () => { setWeather($('weather').value); rest(); });
-  $('best-plan').addEventListener('click', () => { plans = freshPlans(); drawStints(); rest(); });
+  $('best-plan').addEventListener('click', () => { plans = freshPlans(); drawStints(); rest(); $('drive-lap').focus({ preventScroll: true }); });
   $('race-lap').addEventListener('input', planRace);
   $('drive-lap').addEventListener('click', () => { const lap = planRace.laps.find(l => l.lap === +$('race-lap').value); if (!lap || lap.neutral) return; raceLap = onLap(lap); $('back').hidden = false; $('back').focus({ preventScroll: true }); told = ''; update(true); document.querySelector('.garage').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); if (!still.matches) play(true); });
   $('back').addEventListener('click', () => { raceLap = null; (room === 'strategy' ? $('drive-lap') : document.querySelector(`[data-room=${room}]`)).focus({ preventScroll: true }); $('back').hidden = true; told = ''; update(true); });
-  narrow.addEventListener('change', () => { arrange(); show(); });
+  narrow.addEventListener('change', () => { arrange(); unfold(); show(); });
   addEventListener('resize', () => { if (room === 'circuit' && !lost) drawGap(); rest(); show(); });
   $('scene').addEventListener('webglcontextlost', () => { $('flat').hidden = false; });
   $('scene').addEventListener('webglcontextrestored', () => { $('flat').hidden = true; show(); });
@@ -476,14 +490,14 @@ async function start() {
   try {
     const [{ buildScene }, { Color }] = await Promise.all([import('./scene.js'), import('../assets/three/three.min.js')]);
     paint.Color = Color;
-    scene = await buildScene($('scene'), circuit, track, { picked: choosePart });
+    scene = await buildScene($('scene'), circuit, track, { picked: id => id ? choosePart(id) : part && choosePart(part), turned: () => { $('angle').value = ''; } });
     scene.setReference(SETUP); scene.labels(placeLabels);
   } catch (error) { // no 3D here, so the page goes on without the picture
     console.warn(error);
     scene = null; $('flat').hidden = false; $('scene').hidden = true; $('room').classList.add('flat');
   }
   $('message').hidden = true; $('room').hidden = false;
-  sliders(SETUP); setWeather('dry'); listen(); choosePart(null); update(true); enter('circuit');
+  sliders(SETUP); setWeather('dry'); listen(); unfold(); choosePart(null); update(true); enter('circuit', false);
   play(!still.matches);
   requestAnimationFrame(t => { then = t; frame(t); });
 }
