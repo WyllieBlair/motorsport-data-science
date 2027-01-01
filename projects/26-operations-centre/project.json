@@ -12,7 +12,7 @@
   "alt": "The operations centre partway through a shift: a ranked list of alerts, one open with its evidence, and the time at the top.",
   "demo": "operations-centre/",
   "terms": ["False alarm", "Detection rule", "Malware", "Phishing", "Logistic regression"],
-  "opening": "Your queue is full of alerts. Most mean nothing. One of them may be the start of a break-in.",
+  "opening": "Your queue is full of alerts, and most of them mean nothing. One of them may be the start of a break-in.",
   "first": "picture",
   "open": ["Results"]
 }
