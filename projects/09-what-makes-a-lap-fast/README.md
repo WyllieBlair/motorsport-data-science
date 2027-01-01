@@ -117,7 +117,7 @@ The fastest line swings back across the track between these two corners, so it c
 
 ![Seconds a lap each car loses on the other's fastest line, at 23 circuits](../../docs/assets/racing-line-cars.png "Further right means that borrowing the other car's line costs more.")
 
-The F1 car's downforce is over five times as large in this model, so it gains more by carrying speed. The Supercar's laps were 2.9% away from the real lap record on average at the 11 Australian circuits, and my own six iRacing laps at Bathurst were all closer to the Supercar's line than to the F1 car's.
+The Supercar is fitted to my own laps in iRacing, a simulator, and I assumed its weight and downforce. The F1 car's fitted downforce is over five times the figure I assumed for the Supercar, so the F1 car gains more by carrying speed. The Supercar's laps were 2.9% away from the real lap record on average at the 11 Australian circuits, and my own six iRacing laps at Bathurst were all closer to the Supercar's line than to the F1 car's.
 
 [Full notes and code](racing-line).
 
@@ -161,7 +161,7 @@ For six circuits I worked out the centre and edges from my own iRacing laps. I t
 - The car's properties are fitted to lap data, not measured on a real car. Some can stand in for each other, such as power and drag. The fitted car has about 780 horsepower, while F1 engines are usually said to make [around 1,000](https://www.redbull.com/au-en/how-much-horsepower-do-f1-cars-have) at their peak. Use it to compare changes, not as a description of a real car.
 - Speed arrives about four times a second, so short peaks are blurred and real forces are higher than shown.
 - The lines are good, not perfect. The searches finished up to 0.9 seconds apart at 11 circuits and 2.3 at Austin, so a slightly faster line may exist. Kerbs, camber and hills are left out.
-- Widths in Australia are estimates, and the Supercar comes from a simulator.
+- Widths in Australia are estimates, and the Supercar comes from a simulator, with its weight and downforce assumed.
 - Eleven or 12 circuits is a small sample.
 - Pole laps, not race laps. Race cars are heavier and slower.
 
