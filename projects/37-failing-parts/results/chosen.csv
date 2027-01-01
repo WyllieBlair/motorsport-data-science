@@ -1,0 +1,6 @@
+method,limit,useful,early,late
+distance,3.2,32,4,9
+level,9.0,27,6,12
+failures,3.0,25,4,16
+forecast,1.9,28,8,9
+rebuild,2.8,27,7,11
