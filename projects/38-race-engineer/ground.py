@@ -1,7 +1,8 @@
 """Colour the ground round the track, and find its barriers, in the same laser survey as survey.py.
 
 The survey plane carried a camera, so every point has the colour it had in 2017. The low points, averaged on to a grid of
-half a metre, make a picture of the ground as it really was: grass, old tarmac, turquoise run-off and painted kerbs.
+half a metre, show what the ground is made of: grass, tarmac, concrete or painted run-off. The camera's colours are pale and
+run into each other at every edge, so each kind of ground gets one colour from Formula 1's photos of the 2024 to 2026 races.
 Barriers are walls and rails thinner than a metre that stand up from the ground on both sides and run on for at least 25 m.
 
 Writes docs/race-engineer/ground.webp, docs/race-engineer/barriers.json and results/ground.json.
@@ -21,6 +22,9 @@ CELL = 0.5  # metres
 LEFT, BOTTOM, WIDE, HIGH = -337, -634, 1576, 2340  # the picture's corner in circuit axes, and its size in cells
 LAND = (0x8B, 0x91, 0x92)  # the model's own grey, which the picture fades into where nothing was read
 LONG, TURN = 21, 7.5  # cells: length of the piece of line looked for; degrees between the directions tried
+# What the ground is made of, and its colour in daylight in the photos. The run-off inside turn 2 was teal and green in 2017 and is dark blue now.
+TONES = {"grass": (0.34, 0.4, 0.19), "tarmac": (0.44, 0.44, 0.45), "concrete": (0.66, 0.65, 0.62), "green": (0.25, 0.62, 0.46), "dark green": (0.2, 0.38, 0.35), "blue": (0.19, 0.26, 0.37)}
+TURN_2 = (520, 720, 2110, 2330)  # cells from the left and the top: a box round that run-off
 TALL = (0.4, 2.6)  # metres: how high a barrier may be
 
 
@@ -106,6 +110,41 @@ def follow(best: np.ndarray, way: np.ndarray, rise: np.ndarray, start: float = 0
     return found
 
 
+def lightness(colour: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """CIE Lab: how light a colour is, how red rather than green, and how yellow rather than blue."""
+    linear = np.where(colour <= 0.04045, colour / 12.92, ((colour + 0.055) / 1.055) ** 2.4)
+    x, y, z = np.moveaxis(linear @ np.array([[0.4124, 0.2126, 0.0193], [0.3576, 0.7152, 0.1192], [0.1805, 0.0722, 0.9505]]) / [0.9505, 1, 1.089], -1, 0)
+    x, y, z = (np.where(v > 0.008856, np.cbrt(v), 7.787 * v + 16 / 116) for v in (x, y, z))
+    return 116 * y - 16, 500 * (x - y), 200 * (y - z)
+
+
+def painted(seen: np.ndarray) -> tuple[np.ndarray, dict]:
+    """The same ground in clean colours: each square takes the kind most of its neighbours are. `seen` has north at the top."""
+    light, red, yellow = lightness(ndimage.gaussian_filter(seen, (1, 1, 0)))
+    away = np.abs(seen - np.array(LAND) / 255).max(-1)  # nothing where the survey read nothing
+    green, grass = red < -13, (yellow > 4) & (red >= -13)
+    dark = (red < -4.5) & ~green & (yellow < -2)
+    concrete = (light > 72) & (red > -10) & ~grass
+    kinds = np.stack([grass, ~(grass | concrete | green | dark), concrete, green, dark])
+    sure = (light > 36) & (away > 0.004)  # shadows say nothing about what lies in them
+    near, wide = (np.stack([ndimage.gaussian_filter((k & sure).astype(float), size) for k in kinds]) for size in (2.2, 12))
+    kind = np.where(near.sum(0) > 0.05, near.argmax(0), wide.argmax(0))
+    for which in range(len(kinds)):  # patches under 60 square metres are mostly shadows and roofs, so they take what lies round them
+        spots, count = ndimage.label(kind == which)
+        small = np.isin(spots, 1 + np.flatnonzero(ndimage.sum_labels(np.ones_like(spots), spots, np.arange(1, count + 1)) * CELL**2 < 60))
+        nearest = ndimage.distance_transform_edt(small, return_distances=False, return_indices=True)
+        kind = kind[tuple(nearest)]
+    left, right, top, low = TURN_2
+    box = kind[top:low, left:right]
+    (patches, _), (spots, _) = ndimage.label(box == 3), ndimage.label(box >= 3)
+    box[spots == spots[patches == np.bincount(patches[patches > 0]).argmax()][0]] = 5  # the paint joined to the largest green patch
+    shades = ndimage.gaussian_filter(light, 2) - ndimage.gaussian_filter(light, 40)
+    out = np.array(list(TONES.values()))[kind] * (1 + np.clip(0.009 * shades, -0.15, 0.15))[..., None]  # lighter and darker places stay so
+    known = np.clip(ndimage.gaussian_filter(away, 10) / 0.1, 0, 1)[..., None]
+    share = {name: round(float((kind[known[..., 0] > 0.5] == i).mean()), 3) for i, name in enumerate(TONES)}
+    return ndimage.gaussian_filter(out, (0.7, 0.7, 0)) * known + np.array(LAND) / 255 * (1 - known), share
+
+
 def simpler(path: np.ndarray, most: float = 0.12) -> np.ndarray:
     """Leaves out points that lie within `most` metres of the straight line between the ones kept."""
     a, b = path[0], path[-1]
@@ -116,11 +155,13 @@ def simpler(path: np.ndarray, most: float = 0.12) -> np.ndarray:
 
 
 def make(p: np.ndarray) -> None:
+    p = p[(p[:, 0] > LEFT) & (p[:, 0] < LEFT + WIDE * CELL) & (p[:, 1] > BOTTOM) & (p[:, 1] < BOTTOM + HIGH * CELL)]
     low = p[np.isin(p[:, KIND], (GROUND, OTHER, REST))]
     survey = json.loads((PAGE / "survey.json").read_text())
     lap = Lap(middle + np.array(survey["shift"]).reshape(-1, 2) / 100)
     edges = np.column_stack([survey["right"], survey["left"]]) / 10
-    Image.fromarray((np.clip(picture(low), 0, 1) * 255).astype("u1")[::-1]).save(PAGE / "ground.webp", quality=62, method=6)
+    clean, share = painted(np.clip(picture(low), 0, 1)[::-1])
+    Image.fromarray((np.clip(clean, 0, 1) * 255).astype("u1")).save(PAGE / "ground.webp", quality=75, method=6)
 
     place, left = lap.find(low[:, :2])
     k = np.round(place).astype(int) % n
@@ -172,7 +213,7 @@ def make(p: np.ndarray) -> None:
     page = {"credit": survey["credit"], "note": "Each barrier is x, y and height in decimetres, in circuit.json's axes, one point after another. From ground.py.",
             "picture": [LEFT, BOTTOM, WIDE * CELL, HIGH * CELL], "barriers": [np.round(10 * w).astype(int).ravel().tolist() for w in walls]}
     (PAGE / "barriers.json").write_text(json.dumps(page, separators=(",", ":")) + "\n")
-    report = {"cell_m": CELL, "barriers": len(walls), "barrier_length_m": length, "barrier_height_m_10_50_90": np.percentile(np.concatenate([w[:, 2] for w in walls]), [10, 50, 90]),
+    report = {"cell_m": CELL, "ground_share": share, "barriers": len(walls), "barrier_length_m": length, "barrier_height_m_10_50_90": np.percentile(np.concatenate([w[:, 2] for w in walls]), [10, 50, 90]),
               "kerb_colours": {"yellow": np.median(tone[tint > np.percentile(tint, 80)], axis=0), "green": np.median(tone[tint < np.percentile(tint, 20)], axis=0)}, "kerb_stripe_pair_m": best, "kerb_rise_m": profile}
     (HERE / "results" / "ground.json").write_text(json.dumps(tidy(report), indent=1) + "\n")
     print(json.dumps(tidy(report), indent=1))

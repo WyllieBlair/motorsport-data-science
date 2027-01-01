@@ -20,9 +20,9 @@ So everything here runs on one car. Move the front wing and the air under it is 
 |---|---|---|
 | Edges, hills and banking of the road | São Paulo's laser survey of 2017, about 900 points at every place on the track | Heights within 0.3 m of Formula 1 cars' own position data, once a steady offset is removed |
 | Kerbs | Brightness of the same survey | 22 kerbs, with where each begins and ends read from the picture of the road |
-| Colours of the grass and run-off | The survey plane's camera, which gave every point a colour | One colour for each half metre of ground, as it was in 2017 |
-| Colours of the kerbs | Formula 1's own photos of the 2025 and 2026 races, used only to look at | Three paint colours, read from two photos and rounded |
-| Barriers | Thin walls that stand up from the ground in the same survey | 8.7 km, each with its measured height. The survey can't tell a guard rail from a wall |
+| Where there is grass, tarmac, concrete or painted run-off | The survey plane's camera, which gave every point a colour | One kind for each half metre of ground, as it was in 2017 |
+| Colours of the ground and kerbs | Formula 1's own photos of the 2024 to 2026 races, used only to look at | One colour for each kind of ground and three for the kerbs, read from a few photos and rounded |
+| Barriers | Thin walls that stand up from the ground in the same survey | 8.8 km, each with its measured height. The survey can't tell a guard rail from a wall |
 | Trees | The same survey | 500 trees with their real place, height and width. Half the points find 85% of the same trees |
 | Land around it | The Copernicus satellite height map | Blended into the track's own heights near the road |
 | Buildings and lake | OpenStreetMap, with 98 roof heights from the survey | Real outlines. Where no height is known, 5 m is assumed |
@@ -129,7 +129,9 @@ The first fitted car matched the speed trace and was still 0.7 seconds slow over
 
 ### Making it look real without making it up
 
-Everything you see beside the track was measured. The kerbs repeat yellow, green and blue, as they do in Formula 1's photos of the 2025 and 2026 races. The 2017 survey showed only yellow and green. The blue may have been painted later, or the survey may have been too coarse to catch it. It does give the length of the pattern, about 2.5 metres, and a photo of a car beside a kerb agrees. Two things are simpler than the real ones. The photos show low steps on the outer half of some kerbs, while mine are flat because the survey measured them level with the road. The order of the colours also differs between kerbs, and I use one order for all of them. The run-off inside the second corner is dark blue today, and I have left it as the survey saw it.
+Everything you see beside the track was measured. The kerbs repeat yellow, green and blue, as they do in Formula 1's photos of the 2025 and 2026 races. The 2017 survey showed only yellow and green. The blue may have been painted later, or the survey may have been too coarse to catch it. It does give the length of the pattern, about 2.5 metres, and a photo of a car beside a kerb agrees. Two things are simpler than the real ones. The photos show low steps on the outer half of some kerbs, while mine are flat because the survey measured them level with the road. The order of the colours also differs between kerbs, and I use one order for all of them.
+
+At first I drew the ground in the survey's own colours. They are pale, and at every edge they run into each other, so on a good screen the grass came out in rainbow patches. Now the survey only decides what each half metre is made of, and every kind of ground has one colour from recent photos. Dry grass and bare soil both count as grass. Places the camera saw in shadow take whatever lies around them. The run-off inside the second corner was teal and green in 2017 and is dark blue in the photos, so I changed that one by hand. Where the blue ends towards the first corner is a guess.
 
 The grain of the tarmac and the patches on a wet road are not measured. They are patterns I made, and they only change how the light falls.
 
