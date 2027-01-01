@@ -5,5 +5,5 @@
 export {
   BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DataUtils, DirectionalLight, DynamicDrawUsage, EquirectangularReflectionMapping,
   Float32BufferAttribute, Fog, Group, HalfFloatType, HemisphereLight, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera,
-  Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer,
+  Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three';

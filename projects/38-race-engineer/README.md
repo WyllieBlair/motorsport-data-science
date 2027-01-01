@@ -20,6 +20,8 @@ So everything here runs on one car. Move the front wing and the air under it is 
 |---|---|---|
 | Edges, hills and banking of the road | São Paulo's laser survey of 2017, about 900 points at every place on the track | Heights within 0.3 m of Formula 1 cars' own position data, once a steady offset is removed |
 | Kerbs | Brightness of the same survey | 22 kerbs, with where each begins and ends read from the picture of the road |
+| Colours of the kerbs, grass and run-off | The survey plane's camera, which gave every point a colour | One colour for each half metre of ground, as it was in 2017 |
+| Barriers | Thin walls that stand up from the ground in the same survey | 8.7 km, each with its measured height. The survey can't tell a guard rail from a wall |
 | Trees | The same survey | 500 trees with their real place, height and width. Half the points find 85% of the same trees |
 | Land around it | The Copernicus satellite height map | Blended into the track's own heights near the road |
 | Buildings and lake | OpenStreetMap, with 98 roof heights from the survey | Real outlines. Where no height is known, 5 m is assumed |
@@ -124,6 +126,14 @@ Banking on its own was worse as well, 8.2 against 7.8. The surveyed outline, hil
 
 The first fitted car matched the speed trace and was still 0.7 seconds slow over the lap it was fitted to. Large misses were counted gently, and they all leaned the same way. Adding the lap time itself to the fit fixed that.
 
+### Making it look real without making it up
+
+Everything you see beside the track was measured. The stripes on the kerbs are yellow and green because the survey saw them that way, about 1.25 metres each. They are flat because it measured them level with the road.
+
+The grain of the tarmac and the patches on a wet road are not measured. They are patterns I made, and they only change how the light falls.
+
+Shade is worked out before the page loads. I looked at the car from 220 directions and counted how much of the sky each point can see. That gives the dark gaps under the floor and behind the wheels at no cost to a phone. If a phone still struggles, the page lowers the sharpness first, then the blur and shadows.
+
 ### The survey was right but rough
 
 The survey measures each edge of the road on its own every 5 metres, so an edge can jump by half a metre from one point to the next. Used directly, it made the track limits lumpy and knocked the cars from side to side.
@@ -163,7 +173,7 @@ Trackside cameras are placed by testing sight lines round the real hills and bui
 
 - [OpenF1](https://openf1.org/docs): laps, speed and car positions, CC BY-NC-SA 4.0.
 - [TUM racetrack database](https://github.com/TUMFTM/racetrack-database): the outline the lap model drives.
-- Prefeitura de São Paulo, [GeoSampa laser survey, 2017](https://registry.opendata.aws/pmsp-lidar/): road, kerbs, trees and roofs, GPL 3. `docs/race-engineer/survey.json` is made from it and has the same licence.
+- Prefeitura de São Paulo, [GeoSampa laser survey, 2017](https://registry.opendata.aws/pmsp-lidar/): road, kerbs, trees and roofs, GPL 3. `survey.json`, `barriers.json` and `ground.webp` in `docs/race-engineer/` are made from it and have the same licence.
 - [OpenStreetMap](https://www.openstreetmap.org/copyright): buildings, the lake and the check on the track, © OpenStreetMap contributors, through [Overture Maps](https://overturemaps.org) and Daylight. The land file made from it is under the Open Database License.
 - [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM): land heights, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - FIA, [2022 technical regulations](https://www.fia.com/sites/default/files/2022_formula_1_technical_regulations_-_iss_4_-_2021-04-30.pdf): wheelbase, width and the split of the weight.
@@ -180,6 +190,8 @@ node projects/38-race-engineer/fit.mjs                              # fits and t
 node projects/38-race-engineer/pedals.mjs                           # the real pedals, and the check on the model's
 NODE_USE_ENV_PROXY=1 node projects/38-race-engineer/wet.mjs         # rain and hard tyres
 python projects/38-race-engineer/survey.py                          # road, kerbs and trees from the laser survey
+python projects/38-race-engineer/ground.py                          # ground colours and barriers from the same survey
+node projects/38-race-engineer/shade.mjs                            # shade on the car, after any change to its shape
 python projects/38-race-engineer/land.py                            # land and buildings, about ten minutes the first time
 python projects/38-race-engineer/plot.py
 ```
