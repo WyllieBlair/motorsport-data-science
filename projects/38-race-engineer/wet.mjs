@@ -296,6 +296,12 @@ const all = {
   sprint2024: { session: 9635, tyre: 'MEDIUM', laps: sprintLaps },
 };
 writeFileSync(new URL('results/wet.json', import.meta.url), `${JSON.stringify(all)}\n`);
+// What the page needs to replay both races.
+const laps = t => Object.entries(t).filter(([, e]) => e.neutral !== 'red').map(([lap, e]) => ({ lap: +lap, ...(e.neutral ? { neutral: e.neutral, seconds: e.seconds } : {}), ...(e.tyres.soft ? { SOFT: e.tyres.soft.grip } : {}), ...(e.tyres.intermediate ? { INTERMEDIATE: e.tyres.intermediate.grip } : {}) }));
+writeFileSync(new URL('../../docs/race-engineer/rain.json', import.meta.url), `${JSON.stringify({
+  kink: { from: grip.kink.from, bend: grip.kink.bend }, traction: all.wetTyreTraction, hard: { offset: asGrip.offset, wear: asGrip.wear, longest: asGrip.longest },
+  races: { 2024: { laps: laps(t24), stop: null, wear: 0 }, 2026: { laps: laps(t26), stop: stop26.total, wear: all.race2026.softWear.secondsPerLap, windows: WINDOWS, plans: quickest } },
+})}\n`);
 console.log(JSON.stringify(all.grip.raceLapChecks)); console.log(all.race2024.usable, all.race2026.usable, all.race2024.noise, all.race2026.noise, all.race2026.softWear, stop26, all.race2026.dry);
 for (const t of [t24, t26]) for (const [l, e] of Object.entries(t)) console.log(l, e.start, e.neutral ?? '', e.seconds, ...Object.entries(e.tyres).map(([k, v]) => `${k} ${v.seconds} (${v.low} to ${v.high}) ${v.clean}+${v.fromStops} grip ${v.grip} (${v.gripLow} to ${v.gripHigh}) ${v.share ?? ''}`));
 for (const [l, c] of Object.entries(change)) console.log(l, c.softMinusIntermediate, c.low, c.high, 'inter', c.intermediateSeconds, c.intermediateShareOfDry, 'n', c.soft.clean, c.soft.fromStops, c.intermediate.clean, c.intermediate.fromStops);

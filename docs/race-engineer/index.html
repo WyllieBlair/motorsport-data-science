@@ -5,9 +5,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Race engineer | Wyllie Blair</title>
-<meta name="description" content="Set up a Formula 1 car, drive it round a 3D Interlagos with its real hills, and plan a race with it.">
+<meta name="description" content="Set up a Formula 1 car, drive it round a 3D Interlagos with its real hills and banking, and plan a race with it.">
 <meta property="og:title" content="Race engineer | Wyllie Blair">
-<meta property="og:description" content="Set up a Formula 1 car, drive it round a 3D Interlagos with its real hills, and plan a race with it.">
+<meta property="og:description" content="Set up a Formula 1 car, drive it round a 3D Interlagos with its real hills and banking, and plan a race with it.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/race-engineer/">
 <meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/race-engineer.png">
@@ -38,11 +38,11 @@
 <p class="crumb"><a href="../#projects">All projects</a></p>
 <!-- /crumb -->
 <h1>Race engineer</h1>
-<p class="lead">Set up a Formula 1 car and send it round Interlagos. Your car is blue. The pale one is driving the same lap with the set-up you started with.</p>
+<p class="lead">Set up a Formula 1 car and send it round Interlagos. Your car is blue. The pale one drives the same lap with the set-up you started with.</p>
 <!-- help -->
 <p class="why">A race engineer has one car and a few things to change before the lap. Each change helps somewhere and costs somewhere else, and this shows both.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Move a slider. The lap is worked out again at once, and your blue car pulls away from the pale one or falls behind it. The camera called "In front" looks back, for when the pale car is behind you.</li><li>Change the camera, or press a place on the charts to take the car there. "Front wing" shows the air under the wing you have set.</li><li>Plan the pit stops further down, then drive any lap of that race with its fuel and worn tyres.</li></ol>
+<ol class="how" aria-label="How to use it"><li>Move a slider. The lap is worked out again at once, and your blue car pulls away from the pale one or falls behind it. The same car is in all four rooms.</li><li>In the circuit, change the camera or drag along the chart under the picture to take the car anywhere on the lap. In the garage, pull the car apart and choose a part.</li><li>In strategy, choose one of three race plans, move its stops, then drive any lap of that race with its fuel and worn tyres. Change the weather to race in rain that really fell.</li></ol>
 <dl class="words"><div><dt>Downforce</dt><dd>Air pushing the car onto the track, which gives more grip in corners.</dd></div><div><dt>Drag</dt><dd>Air holding the car back, which costs speed on the straights.</dd></div><div><dt>Grip</dt><dd>How hard the tyres can push on the track before they slide.</dd></div><div><dt>Aero balance</dt><dd>The share of the downforce that lands on the front wheels. Too much at either end and the other end slides first.</dd></div><div><dt>Understeer</dt><dd>The front tyres slip more than the rear, so the car runs wide and needs more steering.</dd></div><div><dt>Oversteer</dt><dd>The rear tyres slip more than the front, so the car turns in more than asked and needs less steering.</dd></div><div><dt>Stint</dt><dd>The laps between two pit stops, on one set of tyres.</dd></div></dl></details>
 <!-- /help -->
 </div>
@@ -51,19 +51,24 @@
 <div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:7;--h:620px" class="tall"></i><i style="--w:3;--h:620px" class="tall"></i></div><div style="--n:1"><i style="--w:1;--h:90px"></i><i style="--w:1;--h:90px"></i><i style="--w:1;--h:90px"></i><i style="--w:1;--h:90px"></i></div><div style="--n:2"><i style="--w:1;--h:280px" class="tall"></i></div><div style="--n:3"><i style="--w:1;--h:190px" class="tall"></i></div></div>
 <!-- /waiting -->
 <div id="room" hidden>
+<nav class="rooms" aria-label="Rooms"><button type="button" data-room="garage" aria-pressed="false">Garage</button><button type="button" data-room="circuit" aria-pressed="true">Circuit</button><button type="button" data-room="tunnel" aria-pressed="false">Wind tunnel</button><button type="button" data-room="strategy" aria-pressed="false">Strategy</button></nav>
 <div class="garage">
 <div class="stage">
 <div class="screen3d">
 <canvas id="scene" role="img" aria-label="A 3D model of Interlagos with your car on the track"></canvas>
-<p id="flat" hidden>Your browser can't draw 3D, so the car is missing here. Everything else on this page still works.</p>
+<p id="flat" hidden>Your browser can't draw 3D, so the picture is missing here. Everything else on this page still works.</p>
 <p id="lap-now" aria-hidden="true"></p>
 <p id="where"><b id="corner"></b><span id="speed-now"></span></p>
 <p id="air-note" hidden></p>
+<p class="force" id="force-front" hidden></p><p class="force" id="force-rear" hidden></p><p class="force" id="force-drag" hidden></p>
 <p id="turners" hidden><button type="button" id="turn-left">Turn left</button><button type="button" id="turn-right">Turn right</button><button type="button" id="closer">Closer</button><button type="button" id="further">Further</button></p>
 </div>
-<div class="views" role="group" aria-label="Camera"><button type="button" data-view="chase" aria-pressed="true">Behind</button><button type="button" data-view="front" aria-pressed="false">In front</button><button type="button" data-view="trackside" aria-pressed="false">Trackside</button><button type="button" data-view="above" aria-pressed="false">Above</button><button type="button" data-view="whole" aria-pressed="false">Whole circuit</button><button type="button" data-view="wing" aria-pressed="false">Front wing</button></div>
-<div class="run"><button type="button" id="play" class="button">Pause</button><input type="range" id="place" min="0" max="1000" value="0" aria-label="Place on the lap"></div>
-<dl class="numbers live">
+<div class="views" role="group" aria-label="Camera" data-for="circuit strategy"><button type="button" data-view="chase" aria-pressed="true">Behind</button><button type="button" data-view="front" aria-pressed="false">In front</button><button type="button" data-view="onboard" aria-pressed="false">Onboard</button><button type="button" data-view="trackside" aria-pressed="false">Trackside</button><button type="button" data-view="above" aria-pressed="false">Above</button><button type="button" data-view="free" aria-pressed="false">Free</button><button type="button" data-view="whole" aria-pressed="false">Whole circuit</button></div>
+<div class="views" role="group" aria-label="What to look at" data-for="tunnel" hidden><button type="button" data-view="forces" aria-pressed="true">Forces on the car</button><button type="button" data-view="wing" aria-pressed="false">Air under the front wing</button></div>
+<div class="tools" data-for="garage tunnel" hidden><label for="spread" data-for="garage"><span>Pull the car apart</span><input type="range" id="spread" min="0" max="1" step="0.01" value="0"></label><label for="wind" data-for="tunnel"><span>Wind speed <b id="wind-text"></b></span><input type="range" id="wind" min="50" max="350" step="5" value="250"></label><label class="tick" for="flap"><input type="checkbox" id="flap"> Open the rear wing flap</label></div>
+<div class="run" id="run"><button type="button" id="play" class="button">Pause</button><input type="range" id="place" min="0" max="1000" value="0" aria-label="Place on the lap"></div>
+<div id="strip" data-for="circuit strategy"></div>
+<dl class="numbers live" data-for="circuit strategy">
 <div><dt>Against the starting set-up</dt><dd id="gap-now"></dd><small id="away"></small></div>
 <div><dt>Held back by</dt><dd id="limit-now"></dd></div>
 </dl>
@@ -77,56 +82,76 @@
 <label for="fuel"><span>Fuel <b id="fuel-text"></b></span><input type="range" id="fuel" min="2" max="110" step="1"></label>
 <label for="tyre">Tyres<select id="tyre"><option value="SOFT">Soft</option><option value="MEDIUM">Medium</option></select></label>
 <p id="advice"></p>
-<div class="actions"><button type="button" id="find" class="button">Find the quickest set-up</button><button type="button" id="reset" class="button plain">Start again</button></div>
+<div class="actions"><button type="button" id="find" class="button">Find the quickest set-up</button><button type="button" id="reset" class="button plain">Start again</button><button type="button" id="back" class="button plain" hidden>Back to qualifying</button></div>
 </form>
 </div>
-<section class="panel" aria-labelledby="lap-title">
-<h2 id="lap-title">Where the time goes</h2>
-<dl class="numbers" id="facts">
-<div><dt>Top speed</dt><dd id="top"></dd><small id="top-note"></small></div>
-<div><dt>Downforce at 250 km/h</dt><dd id="downforce"></dd><small id="downforce-note"></small></div>
-<div><dt>Drag at 250 km/h</dt><dd id="drag"></dd><small id="drag-note"></small></div>
-<div><dt>Aero balance, share at the front</dt><dd id="balance"></dd><small id="balance-note"></small></div>
-</dl>
-<div class="map-head"><h3>Speed round the lap</h3>
+<section class="panel" data-for="garage" aria-labelledby="parts-title" hidden>
+<h2 id="parts-title">What each part does</h2>
+<div class="bench">
+<div id="parts" role="group" aria-label="Parts of the car"></div>
+<div class="view" id="part" aria-live="polite"><p>Choose a part here, or tap it on the car.</p></div>
+</div>
+</section>
+<section class="panel" data-for="circuit" aria-labelledby="lap-title">
+<div class="map-head"><h2 id="lap-title">Where the time goes</h2>
 <label for="paint">Colour the track by<select id="paint"><option value="gain">Time gained or lost</option><option value="limit">What holds the car back</option><option value="">Nothing</option></select></label></div>
-<svg id="speed" role="img" aria-labelledby="speedname"><title id="speedname">Speed of your car round the lap, with the starting set-up and a real pole lap</title></svg>
-<p class="key"><span><i class="mine"></i>Your car</span> <span><i class="first"></i>Starting set-up</span> <span><i class="real"></i><span id="pole-name"></span></span></p>
+<p class="key" id="paint-key"></p>
 <h3>Time ahead of the starting set-up</h3>
 <svg id="gap" role="img" aria-labelledby="gapname"><title id="gapname">Seconds your car is ahead of the starting set-up at each point of the lap</title></svg>
-<p class="reading">A climbing line means your car is gaining there. Press or drag on either chart to take the car to that point.</p>
-<p class="key" id="paint-key"></p>
+<p class="reading">A climbing line means your car is gaining there. Press or drag on this chart, or on the one under the picture, to take the car to that point.</p>
+<p>The throttle and brake above are worked out from the lap the car is driving. Compare them with Lando Norris’s real pedals on his 2025 pole lap, the dashed line. His brake was only recorded as on or off, and he uses more throttle in the middle of corners than the model does.</p>
 </section>
-<section class="panel" id="race-room" aria-labelledby="race-title">
-<h2 id="race-title">Take it into the race</h2>
-<p>The same car now starts with a full tank, loses grip as its tyres age and can't open the flap in its rear wing. Change the wings or brakes above and the race changes with them.</p>
+<section class="panel" data-for="tunnel" aria-labelledby="air-title" hidden>
+<h2 id="air-title">What the air does to this car</h2>
+<dl class="numbers" id="facts">
+<div><dt>Downforce</dt><dd id="downforce"></dd><small id="downforce-note"></small></div>
+<div><dt>Drag</dt><dd id="drag"></dd><small id="drag-note"></small></div>
+<div><dt>Downforce for each newton of drag</dt><dd id="efficiency"></dd><small id="efficiency-note"></small></div>
+<div><dt>Aero balance, share at the front</dt><dd id="balance"></dd><small id="balance-note"></small></div>
+</dl>
+<div class="charts">
+<div><h3>Force at every speed</h3><svg id="force-chart"></svg></div>
+<div><h3>Downforce against drag</h3><svg id="polar"></svg></div>
+<div class="broad"><h3>Lap time for each wing angle</h3><svg id="wing-chart"></svg></div>
+</div>
+<p class="reading">Every point is the same car model that drives the lap. Real Formula 1 figures are secret, so only the lap times and speeds it gives have been checked. Its rear wing never stalls, which is why more rear wing nearly always looks better here.</p>
+</section>
+<section class="panel" id="race-room" data-for="strategy" aria-labelledby="race-title" hidden>
+<div class="map-head"><h2 id="race-title">Plan the race</h2>
+<label for="weather">Weather<select id="weather"><option value="dry">Dry</option><option value="2026">The real rain of 2026</option><option value="2024">The real rain of 2024</option></select></label></div>
+<p id="weather-note"></p>
+<div id="plans" role="group" aria-label="Race plans"></div>
 <div class="bench">
 <form class="dials" id="plan">
-<label for="stops">Pit stops<select id="stops"><option value="1">One</option><option value="2" selected>Two</option><option value="3">Three</option></select></label>
+<h3 id="plan-title"></h3>
 <div id="stints"></div>
-<div class="actions"><button type="button" id="best-plan" class="button plain">Use the quickest plan</button></div>
 <p id="rule"></p>
+<p id="hard-note" hidden>The hard tyre is measured from only 48 race laps, and it borrows the medium’s wear because its own could not be measured.</p>
+<label for="race-lap" id="ride"><span>Lap to drive <b id="race-lap-text"></b></span><input type="range" id="race-lap" min="1" max="71" value="30"></label>
+<div class="actions"><button type="button" id="drive-lap" class="button">Drive this lap in 3D</button><button type="button" id="best-plan" class="button plain">Undo my plan changes</button></div>
 </form>
 <div class="view">
-<div class="result"><p>Race time with no traffic</p><p id="race-time"></p><p id="race-change" aria-live="polite"></p></div>
-<div id="bar" aria-hidden="true"></div>
+<p id="race-change" aria-live="polite"></p>
+<div id="compare"><h3>Each plan against the quickest</h3>
+<svg id="race-gap" role="img" aria-labelledby="racegapname"><title id="racegapname">Seconds each plan is ahead of or behind the quickest one after every lap</title></svg>
+<p class="reading">Lines above zero are ahead of the quickest plan at that moment. A line drops when its own plan stops, and jumps when the quickest plan does.</p></div>
+<h3>Lap times</h3>
 <svg id="race" role="img" aria-labelledby="racename"><title id="racename">Lap time on each lap of the race</title></svg>
-<p class="key"><span><i class="mine"></i>Your plan and set-up</span> <span><i class="first"></i>Quickest plan, starting set-up</span></p>
-<p class="reading">Lower is quicker. Laps get slower as the tyres age and quicker as the fuel burns off.</p>
-<label for="race-lap" id="ride"><span>Lap to drive <b id="race-lap-text"></b></span><input type="range" id="race-lap" min="1" max="71" value="30"></label>
-<div class="actions"><button type="button" id="drive-lap" class="button">Drive this lap in 3D</button><button type="button" id="back" class="button plain" hidden>Back to qualifying</button></div>
+<p class="key"><span><i class="mine"></i>This plan with your set-up</span> <span><i class="first"></i><span id="first-name"></span></span> <span id="grey" hidden><i class="swatch grey"></i>Behind the safety car</span></p>
+<p class="reading">Lower is quicker. Your car has the track to itself in every race here.</p>
 </div></div>
 </section>
 </div>
 <section class="panel"><h2>How far to trust it</h2>
-<p>The track is measured. Its edges come from a published database and its hills from the cars' own position data, which a satellite height map confirms. The buildings are where OpenStreetMap has them, though some of their heights are guesses.</p>
+<p>The track is measured. Its edges, hills, banking, kerbs and trees come from a laser survey that the city of São Paulo flew in 2017. The track has been resurfaced since, so small details may differ today. The lap model knows about the hills but not the banking, because adding it did not make the model match real laps any better.</p>
 <p>The lap is a model. I fitted it to Lando Norris's 2025 pole lap and tried it on 14 other qualifying laps from three seasons. It was typically within 1% on lap time and 8 km/h on speed, though on three of them it was nearly 2% out. No team publishes what a set-up change does, so those changes are not tested against real ones.</p>
 <p>The air under the front wing is calculated from theory, with the downforce corrected by a model that learned from airflow simulations. The rear wing follows textbook wing theory. It never stalls here, as a real one would if you kept adding angle.</p>
+<p>The rain is real too. The grip on each wet lap comes from the lap times of the cars that raced here in 2024 and 2026. Nobody publishes how wet the track was, so you can only choose what really happened. Tyre temperature, tyre pressure and suspension are missing because nothing public shows what they do to a Formula 1 car.</p>
 <p><a href="../projects/race-engineer/">Read the method, tests and limits</a></p></section>
 </main>
 <footer><div class="in">
 <p class="reach"><strong>Wyllie Blair</strong> <a href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a> <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a></p>
-<p>Car positions and laps from <a href="https://openf1.org">OpenF1</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>). Track edges from the <a href="https://github.com/TUMFTM/racetrack-database">TUM racetrack database</a>. Buildings and lake © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, and the <a href="land.json">land file</a> made with them is under the same Open Database License.</p>
+<p>Car positions and laps from <a href="https://openf1.org">OpenF1</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>). Track from the <a href="https://github.com/TUMFTM/racetrack-database">TUM racetrack database</a> and the <a href="https://registry.opendata.aws/pmsp-lidar/">laser survey by Prefeitura de São Paulo, GeoSampa</a>. The <a href="survey.json">survey file</a> made from it is under the same licence, GPL 3. Buildings and lake © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, and the <a href="land.json">land file</a> made with them is under the same Open Database License.</p>
 <p>Land heights produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. They provide the data as it is and accept no liability for its use. 3D drawing by <a href="https://threejs.org">three.js</a> (<a href="../assets/three/LICENSE">MIT licence</a>). This is an independent student project, not associated with Formula 1 or any team.</p>
 </div></footer>
 <script src="../assets/site.js"></script>
