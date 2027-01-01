@@ -1,10 +1,10 @@
 import { drawIn } from '../assets/motion.js';
-import { car, wing } from './engine.js';
+import { aeroMap, car, wing } from './engine.js';
 
 const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
 const wingDials = ['height', 'angle', 'camber', 'thickness'], carDials = { ride: 'Vehicle_Ride_Height', pitch: 'Vehicle_Pitch', diffuser: 'Rear_Diffusor_Angle' };
 const signed = (v, digits = 3) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(digits)}`;
-let wings, cars, loaded = null, sweepFor = '', curve = [], waiting;
+let wings, cars, loaded = null, sweepFor = '', curve = [], waiting, mapping, turn = 0;
 
 function make(tag, attributes, text) {
   const e = document.createElementNS(NS, tag);
@@ -40,24 +40,31 @@ function drawWing(now) {
   redraw($('wing'), ...parts);
 }
 
-// Working out every height is the slow part, so it waits until a slider pauses.
-function findCurve(inputs) {
-  const [, ...rest] = inputs, key = rest.join();
-  if (key === sweepFor) return;
-  curve = Array.from({ length: 24 }, (_, i) => { const h = 0.08 * 7.5 ** (i / 23), p = wing(wings, h, ...rest); return { h, cl: p.downforce, ideal: p.cl, settles: p.settles }; });
-  sweepFor = key;
+// Working out every height is the slow part, so it waits until a slider pauses, and lets the page breathe between heights.
+async function findCurve(inputs) {
+  const [, ...rest] = inputs, key = rest.join(), mine = ++turn, next = [];
+  if (key === sweepFor) return true;
+  for (let i = 0; i < 24; i++) {
+    const h = 0.08 * 7.5 ** (i / 23), p = wing(wings, h, ...rest);
+    next.push({ h, cl: p.downforce, sd: p.sd, theory: p.cl, settles: p.settles });
+    if (i % 3 === 2) await new Promise(done => setTimeout(done));
+    if (mine !== turn) return false;  // a slider has moved since
+  }
+  curve = next; sweepFor = key;
+  return true;
 }
 
 function drawSweep(inputs, now) {
   const [height] = inputs;
-  const good = curve.filter(p => p.settles), first = good[0]?.h ?? 0.6, most = Math.max(1, ...good.map(p => p.ideal)) * 1.05, step = most > 2.5 ? 1 : 0.5;
+  const good = curve.filter(p => p.settles), first = good[0]?.h ?? 0.6, most = Math.max(1, ...good.map(p => Math.max(p.theory, p.cl))) * 1.05, step = most > 2.5 ? 1 : 0.5;
   const width = $('sweep').clientWidth || 800, tall = 280, x = h => 34 + (h - 0.08) / 0.52 * (width - 50), y = c => 240 - c / most * 225;
   $('sweep').setAttribute('viewBox', `0 0 ${width} ${tall}`);
   const parts = [];
   if (first > 0.081) parts.push(make('rect', { class: 'unsettled', x: x(0.08), y: 15, width: x(first) - x(0.08), height: 225 }));
   for (let c = 0; c <= most; c += step) parts.push(make('line', { class: 'grid', x1: 34, x2: width - 16, y1: y(c), y2: y(c) }), make('text', { class: 'tick', x: 0, y: y(c) + 5 }, c));
   for (const h of [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]) parts.push(make('text', { class: 'tick', x: x(h), y: 260, 'text-anchor': h === 0.6 ? 'end' : 'middle' }, `${Math.round(h * 100)}%`));
-  parts.push(make('path', { class: 'theory', d: path(good.map(p => [x(p.h), y(p.ideal)])) }), make('path', { class: 'learned', d: path(good.map(p => [x(p.h), y(p.cl)])) }),
+  parts.push(make('path', { class: 'likely', d: `${path([...good.map(p => [x(p.h), y(p.cl + 2 * p.sd)]), ...[...good].reverse().map(p => [x(p.h), y(p.cl - 2 * p.sd)])])}Z` }),
+    make('path', { class: 'theory', d: path(good.map(p => [x(p.h), y(p.theory)])) }), make('path', { class: 'learned', d: path(good.map(p => [x(p.h), y(p.cl)])) }),
     make('line', { class: 'cursor', x1: x(height), x2: x(height), y1: 15, y2: 240 }));
   if (loaded) parts.push(make('rect', { class: 'real', x: x(height) - 7, y: y(loaded.cl) - 7, width: 14, height: 14 }));
   if (now.settles) parts.push(make('circle', { class: 'here', cx: x(height), cy: y(now.downforce), r: 5 }));
@@ -75,8 +82,9 @@ function showWing(quick = false) {
   $('real-key').hidden = $('dot-key').hidden = !loaded;
   $('theory').textContent = now.cl.toFixed(2);
   for (const [id, value] of [['downforce', now.downforce.toFixed(3)], ['drag', now.drag.toFixed(4)], ['ratio', (now.downforce / now.drag).toFixed(0)]]) $(id).textContent = now.settles ? value : 'No answer';
-  $('theory-note').textContent = now.settles ? `${Math.round(now.downforce / now.cl * 100)}% of it survives friction` : '';
+  $('theory-note').textContent = `Without friction: ${now.ideal.toFixed(2)}`;
   $('downforce-note').textContent = loaded ? `Full simulation: ${loaded.cl.toFixed(3)}` : '';
+  $('likely').textContent = now.settles ? `Likely between ${(now.downforce - 2 * now.sd).toFixed(3)} and ${(now.downforce + 2 * now.sd).toFixed(3)}` : '';
   $('drag-note').textContent = loaded ? `Full simulation: ${loaded.cd.toFixed(4)}` : '';
   $('ratio-note').textContent = loaded ? `Full simulation: ${(loaded.cl / loaded.cd).toFixed(0)}` : '';
   clearTimeout(waiting);
@@ -85,9 +93,9 @@ function showWing(quick = false) {
 }
 
 // The chart of every height, and the sentence that depends on it.
-function describe(inputs, now) {
+async function describe(inputs, now) {
   const [height] = inputs;
-  findCurve(inputs);
+  if (!await findCurve(inputs)) return;
   drawSweep(inputs, now);
   const good = curve.filter(p => p.settles), best = good.reduce((a, b) => b.cl > a.cl ? b : a, good[0]);
   if (!now.settles) $('headline').textContent = 'Too much to ask of the air. It is likely to break away from this wing, so there is no steady answer.';
@@ -116,12 +124,41 @@ function showCar(fresh) {
     const change = now[force] - was[force];
     $(`${id}-note`).textContent = moved ? `${change < 0 ? 'Down' : 'Up'} ${Math.abs(change).toFixed(3)}` : `Full simulation: ${signed(chosen[force])}`;
   }
-  drawCar(now, was);
+  drawCar(now, was); drawMap(inputs, ride, pitch);
   const front = now.clf - was.clf, rear = now.clr - was.clr;
   $('car-headline').textContent = !moved ? 'The car as it was simulated, beside what the model expected.'
     : Math.max(Math.abs(front), Math.abs(rear)) < 0.006 ? 'Hardly any change in lift at either end.'
     : Math.abs(front) > Math.abs(rear) ? `The front changes most: ${front < 0 ? 'more grip from the air there' : 'the air presses less on the front wheels'}.`
     : `The rear changes most: ${rear < 0 ? 'more grip from the air there' : 'the air presses less on the rear wheels'}.`;
+}
+
+// What teams call an aero map: one force at every ride height and nose angle.
+const views = {
+  balance: ['Front lift minus rear lift', f => f.clf - f.clr, 'Stronger blue means more of the air’s grip is at the front.'],
+  front: ['Front lift', f => f.clf, 'Stronger blue means the air presses harder on the front wheels.'],
+  rear: ['Rear lift', f => f.clr, 'Stronger blue means the air presses harder on the rear wheels.'],
+  drag: ['Drag', f => f.cd, 'Stronger blue means less drag.'],
+};
+const steps = (most, count) => Array.from({ length: count }, (_, i) => most * (2 * i / (count - 1) - 1));
+function drawMap(inputs, ride, pitch) {
+  const key = inputs.filter((_, i) => ![carDials.ride, carDials.pitch].includes(cars.names[i])).join();
+  const rides = steps(50, 13), pitches = steps(1, 11);
+  if (mapping?.key !== key) mapping = { key, forces: aeroMap(cars, inputs, rides, pitches) };
+  const [name, read, note] = views[$('map-of').value], values = mapping.forces.map(row => row.map(read)), all = values.flat(), low = Math.min(...all), high = Math.max(...all);
+  const width = $('map').clientWidth || 600, tall = Math.min(380, width * 0.72), left = 52, bottom = tall - 50, w = (width - left) / 13, h = bottom / 11;
+  $('map').setAttribute('viewBox', `0 0 ${width} ${tall}`);
+  const spot = [Math.min(50, Math.max(-50, ride)) / 100 * 12 * w, -Math.min(1, Math.max(-1, pitch)) * 5 * h];  // from the middle of the map
+  const parts = values.flatMap((row, j) => row.map((v, i) => make('rect', { class: 'cell', x: left + i * w, y: bottom - (j + 1) * h, width: w, height: h, 'fill-opacity': (0.06 + 0.6 * (high - v) / (high - low)).toFixed(3) })));
+  for (const j of [1, 5, 9]) for (const i of width < 480 ? [1, 6, 11] : [0, 3, 6, 9, 12]) {
+    if (Math.hypot((i - 6) * w - spot[0], (j - 5) * h + spot[1]) > 30) parts.push(make('text', { x: left + (i + 0.5) * w, y: bottom - (j + 0.5) * h + 5, 'text-anchor': 'middle' }, signed(values[j][i], 2)));
+  }
+  for (const [i, text] of [[0, '−50'], [6, '0'], [12, '+50']]) parts.push(make('text', { class: 'tick', x: left + (i + 0.5) * w, y: bottom + 19, 'text-anchor': 'middle' }, text));
+  for (const [j, text] of [[0, '−1°'], [5, '0°'], [10, '+1°']]) parts.push(make('text', { class: 'tick', x: left - 8, y: bottom - (j + 0.5) * h + 5, 'text-anchor': 'end' }, text));
+  parts.push(make('text', { class: 'tick', x: left + (width - left) / 2, y: bottom + 42, 'text-anchor': 'middle' }, 'Ride height (mm)'),
+    make('circle', { class: 'here', cx: left + 6.5 * w + spot[0], cy: bottom - 5.5 * h + spot[1], r: 8 }));
+  redraw($('map'), ...parts);
+  $('mapname').textContent = `${name} at every ride height and nose angle, from ${signed(low, 2)} to ${signed(high, 2)}`;
+  $('map-note').textContent = `${note} The ring is your set-up.`;
 }
 
 function drawCar(now, was) {
@@ -139,6 +176,7 @@ function drawCar(now, was) {
 
 async function start() {
   [wings, cars] = await Promise.all(['wing', 'car'].map(async name => (await fetch(`${name}.json`)).json()));
+  wings.half = new Float64Array(await (await fetch('wing-sure.bin')).arrayBuffer());
   const wide = t => `${Math.round(t.in[0] * 100)}% high, ${t.in[1].toFixed(1)}° angle, ${(t.in[2] * 100).toFixed(1)}% curve`;
   $('unseen').replaceChildren(new Option('None, use the sliders', ''), ...wings.tests.map((t, i) => [t, i]).sort((a, b) => a[0].in[0] - b[0].in[0]).map(([t, i]) => new Option(wide(t), i)));
   $('car').replaceChildren(...cars.tests.map((t, i) => new Option(`Car ${t.run}`, i)));
@@ -157,6 +195,7 @@ $('unseen').addEventListener('change', () => {
   showWing(); drawIn($('sweep'));
 });
 $('car').addEventListener('change', () => showCar(true));
+$('map-of').addEventListener('change', () => showCar(false));
 $('reset').addEventListener('click', () => showCar(true));
 for (const id of Object.keys(carDials)) $(id).addEventListener('input', () => showCar(false));
 for (const id of ['wing-dials', 'car-dials']) $(id).addEventListener('submit', e => e.preventDefault());

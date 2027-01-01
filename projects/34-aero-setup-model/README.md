@@ -2,37 +2,61 @@
 
 Lower a front wing and it grips harder, until it is too low and starts to let go. Simple physics misses that turn, and a model can learn it.
 
-**In short:** I trained a model on 235 airflow simulations of a front wing near the ground. On 45 wings it had never seen, its downforce was typically 0.3% from the full simulation and never more than 1%. Starting from the physics of frictionless air cut its error by about a third when it had only 10 to 20 simulations to learn from. It also made one test worse: wings lower than any it had learned from. A second model does the same for the drag and front and rear lift of whole cars. All of it comes from simulations, and none from a real race car.
+**In short:** I trained a model on 235 airflow simulations of a front wing near the ground. On 45 wings it had never seen, its downforce was typically 0.3% from the full simulation and never more than 1%. It starts from the physics of air with friction, so it has less to learn. Letting it choose its own simulations as well, it needed about 20 to get within 1%, where a model without physics needed about 40 picked at random. A second model maps the drag and front and rear lift of whole cars as they rise, dip and tilt. All of it comes from simulations, and none from a real race car.
 
-![Downforce against height above the ground, from theory and from the model](../../docs/assets/aero-setup.png "Higher is more downforce. The gap between the lines is what friction takes away, and it grows as the wing gets lower. This wing is at 4 degrees with 4% curve and 12% thickness.")
+![Downforce against height above the ground, from theory and from the model](../../docs/assets/aero-setup.png "Higher is more downforce. Friction closes most of the gap between theory and simulation, and the model learns the rest. This wing is at 4 degrees with 4% curve and 12% thickness.")
 
 [Move the wing yourself](../../docs/aero-setup/index.html).
 
-## Why teams want this
+## What a race team would want from it
 
-Each car simulation used here took [about 40 hours on 1,536 processor cores](https://arxiv.org/abs/2408.11969), and Formula 1 limits how much of it each team may do. A model that answers at once can sort through thousands of ideas, so the slow simulations go to the few that deserve them. [IBM and Dallara](https://arxiv.org/abs/2604.18491) published work of this kind on a Le Mans prototype in 2026. The paper names no public copy of its data, so I used open simulations instead.
+Each car simulation used here took [about 40 hours on 1,536 processor cores](https://arxiv.org/abs/2408.11969), and Formula 1 limits how much wind tunnel and simulation work each team may do. [IBM and Dallara](https://arxiv.org/abs/2604.18491) published a model of this kind for a Le Mans prototype in 2026. Their paper says the balance over the whole range of ride heights matters at least as much as the best single number, and names knowing how sure a model is as work still to do.
+
+So after the first version I added what a team would ask next: how sure is it, can it pick the better of two designs, which simulation should we run next, and what does the whole map look like? The paper names no public copy of its data, so I used open simulations instead.
 
 ## How well does it do on wings it has never seen?
 
 The first number in each pair is downforce error, the second is drag error. Both are averages, in percent.
 
-| Test | Starting from the theory | Learning from simulations alone |
-|---|---|---|
-| 45 unseen wings of the usual kind | 0.3 / 0.3 | 0.3 / 0.3 |
-| Closer to the ground than any it learned from | 2.2 / 3.0 | 1.0 / 1.4 |
-| More curved than any it learned from | 0.4 / 0.3 | 0.4 / 0.5 |
-| At a steeper angle than any it learned from | 0.6 / 0.6 | 0.4 / 0.7 |
-| Thicker than any it learned from | 0.6 / 0.5 | 0.6 / 0.6 |
+| Test | Theory with friction | Theory without friction | Simulations alone |
+|---|---|---|---|
+| 45 unseen wings of the usual kind | 0.28 / 0.30 | 0.25 / 0.29 | 0.29 / 0.31 |
+| Closer to the ground than any it learned from | 0.8 / 2.0 | 1.0 / 2.1 | 1.9 / 1.4 |
+| More curved than any it learned from | 0.3 / 0.3 | 0.3 / 0.3 | 0.5 / 0.5 |
+| At a steeper angle than any it learned from | 0.4 / 0.5 | 0.4 / 0.6 | 0.5 / 0.7 |
+| Thicker than any it learned from | 0.6 / 0.6 | 0.5 / 0.5 | 0.6 / 0.6 |
 
-With plenty of simulations, the physics adds almost nothing. Both versions are already closer to the simulations than the simulations are to the truth: their author puts the uncertainty from the grid at 0.5% to 2.2% of downforce.
+On ordinary wings with plenty of simulations, the starting point hardly matters. All three are closer to the simulations than the simulations are to the truth: their author puts the uncertainty from the grid at 0.5% to 2.2% of downforce.
 
-The physics earns its place when simulations are scarce.
+Close to the ground, where a front wing works hardest, physics more than halves the downforce error. The first version of this page had the opposite result, 2.2% with physics, because its theory promised ever more downforce as the gap closed. Drag there is still better without the physics.
+
+The physics also earns its place when simulations are scarce.
 
 ![Downforce error against the number of simulations learned from](../../docs/assets/aero-few-simulations.png "Lower is better. Each line is the middle of 20 tries with different simulations, and the shading covers most of them.")
 
-With 10 simulations the typical error falls from 6.6% to 4.3%. With 20 it falls from 3.0% to 1.8%. By 180 the two are nearly level.
+With 10 simulations the typical error falls from 8.1% to 4.1%. With 20 it falls from 3.5% to 1.3%.
 
-It does harm close to the ground, and for a reason. Without friction the air can squeeze through any gap, so the theory promises more and more downforce as the wing drops. That is where it is most wrong, and the model leans on it. In that test the model was also too sure of itself: 83% of answers fell inside a range that should hold about 95%.
+The 45 wings and the car tests were already used once, for the first version. I chose the friction theory on the learning wings alone, but this is a second look at the same exam and not a fresh one.
+
+## Which design is better?
+
+A team rarely needs the exact number. It needs to know which of two parts to build. The 45 unseen wings make 990 pairs, and the model put the wrong wing ahead on downforce in 3 of them and on drag in 4. In every one of those the two wings were less than 1% apart.
+
+To see what 1% is worth, I took the [lap time model](../09-what-makes-a-lap-fast/lap-time-simulation/README.md) from another project here. There, 1% more downforce from the whole car gains 0.11 to 0.20 seconds a lap, depending on the circuit, and 1% less drag gains 0.04 to 0.14. A front wing is only part of a car, so 1% of its downforce is worth less than that.
+
+## How sure is it?
+
+Each answer comes with a likely range that should hold the truth about 95% of the time. For downforce it held 43 of the 45 unseen wings. For drag it held 39, which is a little too confident.
+
+Outside what it has learned, trust the range less. Closer to the ground it held the downforce of 84% of wings, and the drag of only 38%. A team should treat a prediction there as a reason to run the simulation, not a replacement for it.
+
+## Which simulation should run next?
+
+The model can point to the wing it is least sure of. I let it start with 8 simulations and add four at a time, either its own picks or random ones, and repeated that 12 times.
+
+![Downforce error against simulations run, for three ways of choosing them](../../docs/assets/aero-next-simulation.png "Lower is better. The thin line marks 1%. The blue line gets there with about half the simulations.")
+
+With the physics and its own picks, the typical error is 1.0% after 20 simulations. Without either, it is still 4.1% there and takes a little over 40 to reach 1%. Most of that saving comes from the physics. Choosing well adds more later on: at 40 simulations it cuts the error from 0.7% to 0.4%.
 
 ## Knowing when not to answer
 
@@ -46,13 +70,13 @@ These five wings all make the same downforce at a height of 0.25 of their length
 
 | Curve | Angle | Drag | Downforce lost by rising from 0.20 to 0.30 |
 |---|---|---|---|
-| 2% | 6.1° | 0.0284 | 8.2% |
-| 3% | 5.2° | 0.0280 | 7.9% |
-| 4% | 4.4° | 0.0286 | 6.8% |
-| 5% | 3.7° | 0.0296 | 5.5% |
-| 6% | 3.0° | 0.0310 | 3.8% |
+| 2% | 6.0° | 0.0284 | 8.1% |
+| 3% | 5.2° | 0.0280 | 7.8% |
+| 4% | 4.3° | 0.0284 | 6.9% |
+| 5% | 3.6° | 0.0295 | 5.5% |
+| 6% | 3.0° | 0.0311 | 3.9% |
 
-A car rises and dips as it brakes and speeds up. The most curved wing loses less than half as much downforce as the flattest one, and pays for it with 9% more drag. A set-up engineer might take that trade on a bumpy circuit and refuse it at Monza. These are predictions, and I have not run simulations to check these five wings.
+A car rises and dips as it brakes and speeds up. The most curved wing loses less than half as much downforce as the flattest one, and pays for it with 10% more drag. A set-up engineer might take that trade on a bumpy circuit and refuse it at Monza. These are predictions, and I have not run simulations to check these five wings.
 
 ## Whole cars
 
@@ -61,6 +85,12 @@ The data has 484 simulated road cars. The second model learned from up to 434 of
 ![What three set-up changes do to front lift, rear lift and drag](../../docs/assets/aero-car-setup.png "Bars to the left mean less lift or less drag. The thin lines show how much the answer differs from car to car.")
 
 Tilting the nose is by far the strongest lever on balance. Going from 0.8 degrees down to 0.8 up adds 0.13 to the front lift coefficient and takes 0.04 off the rear, so the load moves to the back. Raising the car 80 mm adds 0.04 to drag, about 14%, and hardly moves the balance.
+
+A car never holds one height or angle for long, so teams work from an aero map: every force at every attitude. This is one unseen car's map from the model. Simulating its 361 points at 40 hours each would take more than a year and a half.
+
+![Front lift, rear lift and drag of one car across ride heights and nose angles](../../docs/assets/aero-map.png "Each line joins set-ups with the same force, and stronger blue means less lift or drag. Lines lying flat, as on the left, mean that only the nose angle matters. The steep lines on the right mean drag depends mostly on ride height.")
+
+On this car, dropping the nose by 1.8 degrees, as hard braking might, moves about 0.14 of lift coefficient off the front and adds 0.05 at the rear. The [tool](../../docs/aero-setup/index.html) draws the same map for all 50 unseen cars.
 
 The publishers of the data set the tests, so I could not choose easy ones. Errors are in the same units as the chart.
 
@@ -72,21 +102,26 @@ The publishers of the data set the tests, so I could not choose easy ones. Error
 | The 97 most unusual shapes | 339 | 0.003 | 0.005 | 0.005 |
 | The 97 with most drag | 339 | 0.004 | 0.005 | 0.006 |
 
-Guessing the average car every time gives errors of 0.026 for drag and 0.042 at each end. Drawing straight lines through 400 cars gives 0.005, 0.008 and 0.006, so the curves the model adds are worth having. Eleven cars are too few: there it does no better than the straight lines.
+Guessing the average car every time gives errors of 0.026 for drag and 0.042 at each end. Drawing straight lines through 400 cars gives 0.005, 0.008 and 0.006, so the curves the model adds are worth having. Given two unseen cars whose drag differs by at least 0.01, the model always picked the right one. For lift it was right more than 99% of the time. Eleven cars are too few: there it does no better than the straight lines.
 
 ## How it works
 
-1. The theory. A wing section is cut into 120 flat pieces. Each one pushes and spins the air by the amount that stops it flowing through the surface, and a mirror image below stands in for the ground. This is called a panel method, and gives downforce and pressure in milliseconds.
-2. The learned part. A Gaussian process predicts a new case from how alike it is to the ones it has seen, and says how unsure it is. For downforce it learns only the share of the theory that survives friction.
-3. What it is told. Height, angle, curve and thickness, with the theory's downforce and strongest suction.
+1. The theory. A wing section is cut into 120 flat pieces. Each one pushes and spins the air by the amount that stops it flowing through the surface, and a mirror image below stands in for the ground. This is called a panel method.
+2. Friction. Air sticks to the wing and builds a slow layer that thickens towards the back. The layer pushes the rest of the air outwards, which weakens the pull, so the two are worked out in turns until they agree. This is Head's method, and the two steps together take a few hundredths of a second in the browser.
+3. The learned part. A Gaussian process predicts a new case from how alike it is to the ones it has seen, and says how unsure it is. For downforce it learns only the ratio between the simulation and the theory.
+4. What it is told. Height, angle, curve and thickness, with the theory's downforce and the thickness of its slow layer. For drag it also gets the theory's drag.
 
-I compared six ways of adding the physics, using the 235 learning wings only, and fixed the choice before touching the test wings. The browser runs its own copy of the same sums, and a test checks that both give the same answers.
+On its own, the theory with friction misses downforce by 21% on average and drag by 6%. Without friction it misses downforce by 94%. I compared ways of adding the physics on the 235 learning wings only. The browser runs its own copy of the same sums, and a test checks that both give the same answers.
 
 ## Problems I ran into
 
 ### The physics made the hardest test worse
 
-I expected the theory to help most outside the range of the simulations, because physics should hold where data runs out. It did the opposite near the ground. The theory leaves out friction, and friction is what decides the answer there. I kept the result, and it is why the tool stops where the simulations do.
+I expected the theory to help most outside the range of the simulations, because physics should hold where data runs out. In the first version it did the opposite near the ground. That theory left out friction, and friction is what decides the answer there. Adding it turned the result round for downforce, though not for drag.
+
+### The theory would not hold still
+
+With friction in, the page and Python disagreed by up to half a percent. Rounding a wing's height in the sixth digit changed the answer by as much as 2%, because the outer air and the slow layer kept chasing each other and never settled. Making each correction smaller towards the end fixed it. On unseen wings that took the average error from 0.32% to 0.28%.
 
 ### The answers overwrote the truth
 
@@ -101,19 +136,21 @@ I looked for simulations of a real racing car that may be reused, and found none
 - Simulations, not measurements. [Wind tunnel tests](https://eprints.soton.ac.uk/21339/) of a different wing show the same rise and fall near the ground, but I have not checked these numbers against a tunnel.
 - The wing is a flat slice, with no ends, no flap and no wheel behind it. It shows trends, not the load on a real car.
 - The cars are road cars with wheels that don't turn, so the size of each effect will differ on a race car. For the standard car, the publishers' own comparison with a wind tunnel is about 0.02 out in drag and 0.05 in front lift.
-- It cannot say how a set-up change alters lap time, or how it plays out at one corner of a real track. That needs a car's own aero map, which teams keep private.
+- It cannot say how a set-up change alters lap time, or how it plays out at one corner of a real track. The lap time figures above turn a whole car's downforce into seconds, but a real answer needs the team's own aero map, which is private.
+- It has never been checked against a car on track. Teams spend much of their effort on that link, and no open data covers it.
 - The model sees numbers that describe a shape, not the shape itself. It can't judge a part nobody has given a number to.
 - It answers for steady air. A car over a kerb or behind another car is not steady.
 
 ## Next steps
 
-Add the three-dimensional wings once they are published, and teach the theory about friction so that it stops misleading the model near the ground.
+Run new simulations the model has never met, mostly close to the ground, and score it once on those. Then add the three-dimensional wings once they are published.
 
 ## Sources
 
-- [groundeffect-ml](https://github.com/danielbruno77/groundeffect-ml) by Daniel Bruno: the 304 wing simulations and their accuracy checks, under the MIT licence. It includes its own prediction models, which are about as accurate as mine on the same 45 wings. The frictionless theory, the tests outside the range and the settling limit are my additions.
+- [groundeffect-ml](https://github.com/danielbruno77/groundeffect-ml) by Daniel Bruno: the 304 wing simulations and their accuracy checks, under the MIT licence. It includes its own prediction models, which are about as accurate as mine on the same 45 wings. The theory, the choice of simulations, the tests outside the range and the settling limit are my additions.
 - [DrivAerML](https://huggingface.co/datasets/neashton/drivaerml) by Ashton and others ([paper](https://arxiv.org/abs/2408.11969)): the car simulations and official tests, under CC BY-SA 4.0. The car results here and the page's car model are shared under the same licence.
 - Zerihan and Zhang, [Aerodynamics of a single element wing in ground effect](https://eprints.soton.ac.uk/21339/) (2000): the wind tunnel study behind this kind of wing.
+- Head, [Entrainment in the turbulent boundary layer](https://reports.aerade.cranfield.ac.uk/handle/1826.2/3720) (1958): the method for the slow layer.
 - [Faster by Design](https://arxiv.org/abs/2604.18491) (2026): IBM and Dallara's model of a Le Mans prototype.
 
 ## Reproduce it
@@ -121,7 +158,7 @@ Add the three-dimensional wings once they are published, and teach the theory ab
 Install the repo as described in the [main README](../../README.md), then from the top folder:
 
 ```bash
-python projects/34-aero-setup-model/run.py            # about three minutes on four cores
+python projects/34-aero-setup-model/run.py            # about four minutes on four cores
 python projects/34-aero-setup-model/run.py --charts   # redraw the charts only
 ```
 

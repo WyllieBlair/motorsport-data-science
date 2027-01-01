@@ -41,7 +41,7 @@
 <!-- help -->
 <p class="why"><strong>Why it matters:</strong> Every simulation or wind tunnel run costs time and money. A quick, tested prediction says which ones are worth running.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Move the sliders to change the wing's height, angle and shape.</li><li>Watch the downforce fall short of the theory as the wing nears the ground.</li><li>Load a wing or car the model never saw, and compare its guess with the full simulation.</li></ol>
+<ol class="how" aria-label="How to use it"><li>Move the sliders to change the wing's height, angle and shape.</li><li>Watch the downforce fall short of the theory as the wing nears the ground.</li><li>Load a wing or car the model never saw, and compare its guess with the full simulation.</li><li>On the car's aero map, see how the balance moves as the car rises, dips and tilts.</li></ol>
 <p class="behind"><a href="../projects/aero-setup-model/">Method and test results</a></p>
 <dl class="words"><div><dt>Downforce</dt><dd>Air pushing the car onto the track, which gives more grip in corners.</dd></div><div><dt>Drag</dt><dd>Air holding the car back, which costs speed on the straights.</dd></div></dl></details>
 <!-- /help -->
@@ -64,15 +64,15 @@
 <p class="key"><span><i class="pull"></i>Pull of the air in theory</span> <span id="real-key"><i class="second"></i>Pull in the full simulation</span></p>
 </div></div>
 <dl class="numbers">
-<div><dt>Downforce</dt><dd id="downforce"></dd><small id="downforce-note"></small></div>
-<div><dt>Theory without friction</dt><dd id="theory"></dd><small id="theory-note"></small></div>
+<div><dt>Downforce</dt><dd id="downforce"></dd><small id="likely"></small><small id="downforce-note"></small></div>
+<div><dt>Theory alone</dt><dd id="theory"></dd><small id="theory-note"></small></div>
 <div><dt>Drag</dt><dd id="drag"></dd><small id="drag-note"></small></div>
 <div><dt>Downforce for each unit of drag</dt><dd id="ratio"></dd><small id="ratio-note"></small></div>
 </dl>
 <h3>The same wing at every height</h3>
 <svg id="sweep" role="img" aria-labelledby="sweepname"><title id="sweepname">Downforce of this wing against its height above the ground</title></svg>
-<p class="key"><span><i class="first"></i>Model</span> <span><i class="theory"></i>Theory without friction</span> <span id="dot-key"><i class="second"></i>Full simulation of the loaded wing</span></p>
-<p class="reading">Higher is more downforce. <span id="no-answer">In the shaded area the air is likely to break away from the wing. Most simulations there never settled, so the model gives no answer.</span></p>
+<p class="key"><span><i class="first"></i>Model</span> <span><i class="theory"></i>Theory alone</span> <span><i class="likely"></i>Likely range</span> <span id="dot-key"><i class="second"></i>Full simulation of the loaded wing</span></p>
+<p class="reading">Higher is more downforce. The likely range is usually thinner than the line, and widens where the model has little to go on. <span id="no-answer">In the shaded area the air is likely to break away from the wing. Most simulations there never settled, so the model gives no answer.</span></p>
 </section>
 <section class="panel" id="car-room" aria-labelledby="car-title">
 <h2 id="car-title">Set-up of a whole car</h2>
@@ -96,10 +96,15 @@
 <p class="key"><span><i class="action"></i>With your set-up</span> <span><i class="first"></i>With its own set-up</span></p>
 <p class="reading">Below zero, the air presses that end of the car onto the road. Above zero, it lifts it.</p>
 </div></div>
+<div class="map-head"><h3>This car's aero map</h3>
+<label for="map-of">Show<select id="map-of"><option value="balance">Balance, front against rear</option><option value="front">Front lift</option><option value="rear">Rear lift</option><option value="drag">Drag</option></select></label></div>
+<p>A car rises, dips and tilts all the way round a lap. Teams judge a car on the whole map, since one good spot is no use if the balance moves as soon as the driver brakes.</p>
+<svg id="map" role="img" aria-labelledby="mapname"><title id="mapname">Aero map</title></svg>
+<p class="reading">Up the side is the nose angle, with nose up at the top. <span id="map-note"></span></p>
 </section></div>
 <section class="panel"><h2>How far to trust it</h2>
 <p>Everything here was learned from computer simulations, not from a wind tunnel or a real race car. The wing is a flat slice with no ends, so it misses the swirling air at the tips of a real one.</p>
-<p>On 45 wings it had never seen, the wing model's downforce was within 1% of the full simulation every time. The simulations are themselves up to about 2% uncertain close to the ground.</p>
+<p>On 45 wings it had never seen, the wing model's downforce was within 1% of the full simulation every time. The likely range held the true answer for 43 of the 45. It is less dependable outside the heights and shapes the model learned from. The simulations are themselves up to about 2% uncertain close to the ground.</p>
 <p>The numbers are coefficients: forces with speed and size taken out, so that shapes can be compared fairly.</p>
 <p><a href="../projects/aero-setup-model/">Read the method, tests and limits</a></p></section>
 </main>

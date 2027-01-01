@@ -1,0 +1,3 @@
+theory,downforce_error,drag_error
+without friction,94.08,
+with friction,20.76,6.463

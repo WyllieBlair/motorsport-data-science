@@ -1,4 +1,4 @@
-// The same sums as src/racelab/aero.py: ideal flow round an upside-down wing near the ground, and what the model learned.
+// The same sums as src/racelab/aero.py: the air round an upside-down wing near the ground, the slow layer on its surface, and what the model learned.
 const PANELS = 60;
 
 export function shape(height, angle, camber, thickness, n = PANELS) {
@@ -25,27 +25,24 @@ function source(px, py, [x1, y1], [x2, y2]) {
   return [u * c - v * s, u * s + v * c];
 }
 
-function solve(rows) {
-  const n = rows.length;
+function invert(rows) {
+  const n = rows.length, all = rows.map((row, i) => { const wide = new Float64Array(2 * n); wide.set(row); wide[n + i] = 1; return wide; });
   for (let i = 0; i < n; i++) {
     let best = i;
-    for (let r = i + 1; r < n; r++) if (Math.abs(rows[r][i]) > Math.abs(rows[best][i])) best = r;
-    [rows[i], rows[best]] = [rows[best], rows[i]];
-    for (let r = i + 1; r < n; r++) {
-      const f = rows[r][i] / rows[i][i];
-      if (f) for (let k = i; k <= n; k++) rows[r][k] -= f * rows[i][k];
+    for (let r = i + 1; r < n; r++) if (Math.abs(all[r][i]) > Math.abs(all[best][i])) best = r;
+    [all[i], all[best]] = [all[best], all[i]];
+    const top = all[i], first = top[i];
+    for (let k = i; k < 2 * n; k++) top[k] /= first;
+    for (let r = 0; r < n; r++) {
+      const row = all[r], f = row[i];
+      if (r !== i && f) for (let k = i; k < 2 * n; k++) row[k] -= f * top[k];
     }
   }
-  const x = new Float64Array(n);
-  for (let i = n - 1; i >= 0; i--) {
-    let sum = rows[i][n];
-    for (let k = i + 1; k < n; k++) sum -= rows[i][k] * x[k];
-    x[i] = sum / rows[i][i];
-  }
-  return x;
+  return all.map((row) => row.subarray(n));
 }
 
-export function ideal(height, angle, camber, thickness) {
+// The pieces of the wing, and the speed of the air along each one for a given push of air out of every piece.
+function flow(height, angle, camber, thickness) {
   const points = shape(height, angle, camber, thickness), n = points.length - 1;
   let area = 0;
   for (let i = 0; i < n; i++) area += points[i][0] * points[i + 1][1] - points[i + 1][0] * points[i][1];
@@ -64,34 +61,101 @@ export function ideal(height, angle, camber, thickness) {
       su[i][j] = own[0] + image[0]; sv[i][j] = own[1] + image[1];
       vu[i] += -own[1] + image[1]; vv[i] += own[0] - image[0];
     });
-    const row = new Float64Array(n + 2);
+    const row = new Float64Array(n + 1);
     for (let j = 0; j < n; j++) row[j] = su[i][j] * q.nx + sv[i][j] * q.ny;
-    row[n] = vu[i] * q.nx + vv[i] * q.ny; row[n + 1] = -q.nx;
+    row[n] = vu[i] * q.nx + vv[i] * q.ny;
     rows.push(row);
   });
-  const last = new Float64Array(n + 2);  // air leaves the trailing edge smoothly
+  const last = new Float64Array(n + 1);  // air leaves the trailing edge smoothly
   for (const i of [0, n - 1]) {
     const q = parts[i];
     for (let j = 0; j < n; j++) last[j] += su[i][j] * q.tx + sv[i][j] * q.ty;
-    last[n] += vu[i] * q.tx + vv[i] * q.ty; last[n + 1] -= q.tx;
+    last[n] += vu[i] * q.tx + vv[i] * q.ty;
   }
   rows.push(last);
-  const strength = solve(rows);
-  let cl = 0, suction = -Infinity;
-  const surface = parts.map((q, i) => {
-    let u = 1 + vu[i] * strength[n], v = vv[i] * strength[n];
-    for (let j = 0; j < n; j++) { u += su[i][j] * strength[j]; v += sv[i][j] * strength[j]; }
-    const cp = 1 - u * u - v * v;
-    cl += cp * q.ny * q.length; suction = Math.max(suction, -cp);
-    return { x: q.x, y: q.y, nx: q.nx, ny: q.ny, cp };
+  const inverse = invert(rows), still = parts[0].tx + parts[n - 1].tx;
+  const answer = parts.map((q, i) => {
+    const row = new Float64Array(n + 1);
+    for (let k = 0; k <= n; k++) {
+      const pull = k < n ? su[i][k] * q.tx + sv[i][k] * q.ty : vu[i] * q.tx + vv[i] * q.ty;
+      for (let j = 0; j <= n; j++) row[j] += pull * inverse[k][j];
+    }
+    return row;
   });
-  return { cl, suction, surface, points };
+  const speeds = (pushed) => parts.map((q, i) => {
+    let sum = q.tx - answer[i][n] * still;
+    for (let j = 0; j < n; j++) sum += answer[i][j] * (pushed[j] - parts[j].nx);
+    return sum;
+  });
+  return { parts, points, speeds };
+}
+
+const REYNOLDS = 5e5, STALLED = 2.4, ROUNDS = 80, KEPT = 10, EARLY = 50, STEP = 0.07;
+const entrainedAt = (shape) => shape <= 1.6 ? 3.3 + 0.8234 * (shape - 1.1) ** -1.287 : 3.3 + 1.5501 * (shape - 0.6778) ** -3.064;
+const shapeAt = (e) => e >= 5.3 ? 1.1 + ((e - 3.3) / 0.8234) ** (-1 / 1.287) : Math.min(0.6778 + ((e - 3.3) / 1.5501) ** (-1 / 3.064), STALLED);
+const FLOOR = entrainedAt(STALLED);
+
+// How the layer of slow air grows along one side of the wing, from the front to the back.
+function slowLayer(s, edge) {
+  const speed = edge.map((v) => Math.max(v, 0.05));
+  let thick = Math.max(0.036 * s[0] * (speed[0] * s[0] * REYNOLDS) ** -0.2, 1e-5), form = 1.4, entrained = entrainedAt(form);
+  const out = [[thick, form]];
+  for (let i = 1; i < s.length; i++) {
+    const step = (s[i] - s[i - 1]) / 6, rise = (speed[i] - speed[i - 1]) / 6;
+    for (let j = 0; j < 6; j++) {
+      const u = speed[i - 1] + rise * j, next = u + rise, mid = (u + next) / 2;
+      const drag = 0.246 * 10 ** (-0.678 * form) * Math.max(mid * thick * REYNOLDS, 20) ** -0.268;
+      const grown = Math.max(thick + step * drag / 2 - (form + 2) * thick / mid * rise, 1e-6);
+      entrained = Math.max((u * thick * entrained + step * mid * 0.0306 * (entrained - 3) ** -0.6169) / (next * grown), FLOOR);
+      thick = grown; form = shapeAt(entrained);
+    }
+    out.push([thick, form]);
+  }
+  return out;
+}
+
+// Slope of f along uneven steps, the way NumPy's gradient does it.
+function slopes(f, s) {
+  const last = f.length - 1;
+  return f.map((v, i) => {
+    if (i === 0) return (f[1] - v) / (s[1] - s[0]);
+    if (i === last) return (v - f[last - 1]) / (s[last] - s[last - 1]);
+    const a = s[i] - s[i - 1], b = s[i + 1] - s[i];
+    return (a * a * f[i + 1] - b * b * f[i - 1] + (b * b - a * a) * v) / (a * b * (a + b));
+  });
+}
+
+// What the theory says: downforce without friction, then downforce, drag and the slow layer with it.
+export function theory(height, angle, camber, thickness) {
+  const { parts, points, speeds } = flow(height, angle, camber, thickness), n = parts.length;
+  let pushed = new Float64Array(n), ideal = 0, surface, cl = 0, cd = 0, layer = 0;
+  const nose = Math.min(...parts.map((q) => q.x));
+  for (let turn = 0; turn < ROUNDS; turn++) {
+    const speed = speeds(pushed), push = new Float64Array(n);
+    if (!turn) parts.forEach((q, i) => { ideal += (1 - speed[i] ** 2) * q.ny * q.length; });
+    let front = -1, drag = 0, under = 0;  // where the air divides
+    for (let i = 0; i < n - 1; i++) if (Math.sign(speed[i]) !== Math.sign(speed[i + 1]) && (front < 0 || parts[i].x - nose < parts[front].x - nose)) front = i;
+    for (const side of [Array.from({ length: n - front - 1 }, (_, i) => front + 1 + i), Array.from({ length: front + 1 }, (_, i) => front - i)]) {
+      let far = 0;
+      const s = side.map((i) => { far += parts[i].length; return far - parts[i].length / 2; }), edge = side.map((i) => Math.abs(speed[i])), slow = slowLayer(s, edge);
+      slopes(slow.map(([thick, form], i) => edge[i] * thick * form), s).forEach((v, i) => { push[side[i]] = v; });
+      const [thick, form] = slow.at(-1);
+      drag += 2 * thick * edge.at(-1) ** ((form + 5) / 2); under = thick;
+    }
+    if (turn >= ROUNDS - KEPT) {
+      parts.forEach((q, i) => { cl += (1 - speed[i] ** 2 - pushed[i] ** 2) * q.ny * q.length / KEPT; });
+      cd += drag / KEPT; layer += under / KEPT;
+    }
+    surface = parts.map((q, i) => ({ x: q.x, y: q.y, nx: q.nx, ny: q.ny, cp: 1 - speed[i] ** 2 - pushed[i] ** 2 }));
+    const move = STEP * Math.min(1, (EARLY / Math.max(turn, 1)) ** 2);  // smaller moves late on, or the two never settle
+    pushed = pushed.map((v, i) => (1 - move) * v + move * Math.min(0.3, Math.max(-0.3, push[i])));
+  }
+  return { ideal, cl, cd, layer, surface, points };
 }
 
 // A Gaussian process prediction: how alike this case is to each one learned from, times what was learned there.
-export function guess(gp, z, inputs) {
-  const k = inputs.length, n = gp.weights.length, x = inputs.map((v, i) => (v - gp.mean[i]) / gp.sd[i]);
-  let total = 0;
+function compare(gp, z, inputs) {
+  const k = inputs.length, n = gp.weights.length, x = inputs.map((v, i) => (v - gp.mean[i]) / gp.sd[i]), alike = new Float64Array(n);
   for (let i = 0; i < n; i++) {
     let far = 0, trend = 1;
     for (let j = 0; j < k; j++) {
@@ -99,17 +163,38 @@ export function guess(gp, z, inputs) {
       far += ((x[j] - w) / gp.lengths[j]) ** 2; trend += x[j] * w;
     }
     const d = Math.sqrt(5 * far);
-    total += gp.weights[i] * (gp.size * (1 + d + d * d / 3) * Math.exp(-d) + 4 * trend);
+    alike[i] = gp.size * (1 + d + d * d / 3) * Math.exp(-d) + 4 * trend;
   }
-  return gp.ymean + gp.ysd * total;
+  return { x, alike };
+}
+const answer = (gp, alike) => gp.ymean + gp.ysd * alike.reduce((sum, v, i) => sum + gp.weights[i] * v, 0);
+
+export const guess = (gp, z, inputs) => answer(gp, compare(gp, z, inputs).alike);
+
+// One standard deviation. `half` is the inverse of the lower triangle the model was solved with, row by row.
+function unsure(gp, noise, half, { x, alike }) {
+  let left = gp.size + noise + 4 * (1 + x.reduce((sum, v) => sum + v * v, 0)), at = 0;
+  for (let i = 0; i < alike.length; i++) {
+    let sum = 0;
+    for (let j = 0; j <= i; j++) sum += half[at++] * alike[j];
+    left -= sum * sum;
+  }
+  return gp.ysd * Math.sqrt(Math.max(left, 1e-12));
 }
 
 export function wing(model, height, angle, camber, thickness) {
-  const flow = ideal(height, angle, camber, thickness);
-  const inputs = [Math.log(height), angle, camber, thickness, flow.cl, Math.log(flow.suction)];
-  return { ...flow, downforce: Math.exp(guess(model.lift, model.z, inputs)) * flow.cl, drag: Math.exp(guess(model.drag, model.z, inputs)), settles: flow.cl < model.cut };
+  const said = theory(height, angle, camber, thickness);
+  const inputs = [Math.log(height), angle, camber, thickness, Math.log(said.cl), Math.log(said.layer)], near = compare(model.lift, model.z, inputs);
+  const downforce = Math.exp(answer(model.lift, near.alike)) * said.cl;
+  return { ...said, downforce, sd: downforce * unsure(model.lift, model.noise, model.half, near), drag: Math.exp(guess(model.drag, model.drag_z, [...inputs, Math.log(said.cd)])), settles: said.ideal < model.cut };
 }
 
 export function car(model, inputs) {
   return Object.fromEntries(Object.entries(model.forces).map(([name, gp]) => [name, guess(gp, model.z, inputs)]));
+}
+
+// The car's forces at every ride height and nose angle, with everything else left as it is.
+export function aeroMap(model, inputs, rides, pitches) {
+  const [ride, pitch] = ["Vehicle_Ride_Height", "Vehicle_Pitch"].map((name) => model.names.indexOf(name));
+  return pitches.map((p) => rides.map((r) => { const x = [...inputs]; x[ride] = r; x[pitch] = p; return car(model, x); }));
 }

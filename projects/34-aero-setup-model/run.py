@@ -1,6 +1,6 @@
 """Fit the wing and car models, test them on shapes they have never seen, and save results, charts and the page's data.
 
-python projects/34-aero-setup-model/run.py            # everything, about three minutes on four cores
+python projects/34-aero-setup-model/run.py            # everything, about four minutes on four cores
 python projects/34-aero-setup-model/run.py --charts   # redraw from saved results
 """
 
@@ -40,6 +40,8 @@ BEYOND = {"Closer to the ground": ("h_c", 0.13, "below"), "More camber": ("cambe
           "Steeper angle": ("alpha_deg", 6.0, "above"), "Thicker": ("thickness", 0.135, "above")}
 SPLITS = ["super_scarce", "scarce", "medium", "full", "geometry", "high_drag", "low_drag", "rear_separation"]
 FORCES = ["cd", "clf", "clr"]
+THEORY = [f"theory_{name}" for name in aero.THEORY]
+STARTS = ["friction", "ideal", "nothing"]
 SETUP = ["Vehicle_Ride_Height", "Vehicle_Pitch", "Rear_Diffusor_Angle"]
 
 
@@ -55,8 +57,13 @@ def download(url: str, name: str) -> bytes:
 @cache
 def wings() -> pd.DataFrame:
     table = pd.read_csv(io.BytesIO(download(WINGS + "cases.csv", "wing-cases.csv")))
-    flow = aero.ideal(table[aero.INPUTS])
-    return table.assign(ideal=flow[:, 0], suction=flow[:, 1])
+    return table.join(pd.read_csv(DATA / "wing-theory.csv"))  # made by work_out_theory
+
+
+def work_out_theory(pool):
+    table = pd.read_csv(io.BytesIO(download(WINGS + "cases.csv", "wing-cases.csv")))
+    said = pool.map(aero.theory, table[aero.INPUTS].to_numpy(float), chunksize=8)
+    pd.DataFrame(said, columns=THEORY).to_csv(DATA / "wing-theory.csv", index=False)
 
 
 @cache
@@ -80,20 +87,70 @@ def percent(guess, truth) -> float:
     return float(np.mean(np.abs(guess - truth) / truth) * 100)
 
 
+def fit_wing(rows, start="friction", starts=3):
+    return aero.Wing(start).fit(rows[aero.INPUTS].to_numpy(), rows.cl_down.to_numpy(), rows.cd.to_numpy(), rows[THEORY].to_numpy(), starts)
+
+
+def ask_wing(model, rows):
+    return model.predict(rows[aero.INPUTS].to_numpy(), rows[THEORY].to_numpy())
+
+
 def fit_and_score(job):
-    """One wing test: which rows to fit on, which to test on, and whether the model gets the physics."""
-    name, fit, test, physics, starts = job
-    t = wings()
-    a, b = t.loc[fit], t.loc[test]
-    model = aero.Wing(physics).fit(a[aero.INPUTS].to_numpy(), a.cl_down.to_numpy(), a.cd.to_numpy(), a[["ideal", "suction"]].to_numpy(), starts)
-    p = model.predict(b[aero.INPUTS].to_numpy(), b[["ideal", "suction"]].to_numpy())
-    row = {"test": name, "physics": physics, "fitted_on": len(a), "tested_on": len(b),
+    """One wing test: which rows to fit on, which to test on, and what the model starts from."""
+    name, fit, test, start, starts = job
+    a, b = wings().loc[fit], wings().loc[test]
+    p = ask_wing(fit_wing(a, start, starts), b)
+    row = {"test": name, "start": start, "fitted_on": len(a), "tested_on": len(b),
            "downforce_error": percent(p["cl"], b.cl_down), "drag_error": percent(p["cd"], b.cd),
            "downforce_worst": float((np.abs(p["cl"] - b.cl_down) / b.cl_down).max() * 100),
            "downforce_in_2sd": float(np.mean(np.abs(p["cl"] - b.cl_down) < 2 * p["cl_sd"])),
            "drag_in_2sd": float(np.mean(np.abs(p["cd"] - b.cd) < 2 * p["cd_sd"]))}
-    each = b[["case_id", *aero.INPUTS, "cl_down", "cd", "ideal"]].assign(**{f"model_{k}": v for k, v in p.items()}) if name == "unseen" else None
+    each = b[["case_id", *aero.INPUTS, "cl_down", "cd", *THEORY]].assign(**{f"model_{k}": v for k, v in p.items()}) if name == "unseen" else None
     return row, each
+
+
+def choose_runs(job):
+    """Pretend no simulation has been run yet. Add four at a time, at random or where the model is least sure, and score each stage."""
+    start, chosen, seed = job
+    t = wings()
+    ok = t.status == "ok"
+    pool, test = t[ok & (t.split == "train")], t[ok & (t.split == "test")]
+    rng = np.random.default_rng([99, seed])
+    have, out = list(rng.choice(pool.index, 8, replace=False)), []
+    while True:
+        model = fit_wing(pool.loc[have], start, 1)
+        out.append({"start": start, "chosen": chosen, "seed": seed, "simulations": len(have), "downforce_error": percent(ask_wing(model, test)["cl"], test.cl_down)})
+        if len(have) >= 60:
+            return out
+        if not chosen:
+            have += list(rng.choice(pool.index.difference(have), 4, replace=False))
+            continue
+        # Assume each pick comes out as the model expects, so that the next pick goes somewhere else.
+        known = pool.loc[have]
+        for _ in range(4):
+            left = pool.drop(index=have)
+            p = ask_wing(model, left)
+            best = int(np.argmax(p["cl_sd"] / p["cl"]))
+            have.append(left.index[best])
+            known = pd.concat([known, left.iloc[[best]].assign(cl_down=p["cl"][best], cd=p["cd"][best])])
+            model = refit(model, known)
+
+
+def refit(model, rows):
+    """The same settings with more rows, which is quick because nothing is searched for."""
+    x, said = rows[aero.INPUTS].to_numpy(), rows[THEORY].to_numpy()
+    lift, drag = model._inputs(x, said)
+    model.lift = model.lift.with_rows(lift, np.log(rows.cl_down.to_numpy() / model._base(said)))
+    model.drag = model.drag.with_rows(drag, np.log(rows.cd.to_numpy()))
+    return model
+
+
+def in_order(guess, truth, least) -> float:
+    """How often the model ranks two unseen shapes the right way round, for pairs that differ by at least `least`."""
+    i, j = np.triu_indices(len(truth), 1)
+    gap = truth[i] - truth[j]
+    far = np.abs(gap) >= least
+    return float(np.mean(np.sign(guess[i] - guess[j])[far] == np.sign(gap)[far]))
 
 
 def score_car(job):
@@ -106,7 +163,8 @@ def score_car(job):
     miss = lambda p: float(np.mean(np.abs(p - b[force])))
     return {"split": split, "force": force, "fitted_on": len(a), "tested_on": len(b), "average_car": miss(a[force].mean()),
             "straight_line": miss(line), "model": miss(guess), "r2": float(1 - np.sum((guess - b[force]) ** 2) / np.sum((b[force] - b[force].mean()) ** 2)),
-            "in_2sd": float(np.mean(np.abs(guess - b[force]) < 2 * sd))}
+            "in_2sd": float(np.mean(np.abs(guess - b[force]) < 2 * sd)),
+            "in_order": in_order(guess, b[force].to_numpy(), 0), "in_order_far": in_order(guess, b[force].to_numpy(), 0.01)}
 
 
 def fit_car(force):
@@ -132,31 +190,35 @@ def setup_effects(models) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
-def ride_sweep(model, cut) -> pd.DataFrame:
+def aero_map(models, run) -> pd.DataFrame:
+    """One unseen car's forces at every ride height and nose angle: what teams call an aero map."""
+    names = shape_names()
+    ride, pitch = np.meshgrid(np.linspace(-45, 45, 19), np.linspace(-0.9, 0.9, 19))
+    rows = pd.DataFrame([cars().loc[run, names].astype(float)] * ride.size).assign(Vehicle_Ride_Height=ride.ravel(), Vehicle_Pitch=pitch.ravel())
+    return pd.DataFrame({"run": run, "ride": ride.ravel(), "pitch": pitch.ravel(), **{f: m.predict(rows[names])[0] for f, m in models.items()}})
+
+
+def made_up(pool, rows) -> pd.DataFrame:
+    """Wings nobody has simulated, with what the theory says of each."""
+    x = pd.DataFrame(rows, columns=aero.INPUTS)
+    return x.join(pd.DataFrame(pool.map(aero.theory, x.to_numpy(float), chunksize=8), columns=THEORY))
+
+
+def ride_sweep(pool, model, cut) -> pd.DataFrame:
     """Downforce against ride height for a middling wing at three angles."""
-    height = np.linspace(0.085, 0.55, 94)
-    curves = []
-    for angle in (2.0, 4.0, 6.0):
-        x = np.column_stack([height, np.full_like(height, angle), np.full_like(height, 0.04), np.full_like(height, 0.12)])
-        flow = aero.ideal(x)
-        p = model.predict(x, flow)
-        curves.append(pd.DataFrame({"angle": angle, "h_c": height, "ideal": flow[:, 0], "cl": p["cl"], "cd": p["cd"], "steady": flow[:, 0] < cut}))
-    return pd.concat(curves)
+    x = made_up(pool, [(h, angle, 0.04, 0.12) for angle in (2.0, 4.0, 6.0) for h in np.linspace(0.085, 0.55, 47)])
+    p = ask_wing(model, x)
+    return x.assign(cl=p["cl"], cl_sd=p["cl_sd"], cd=p["cd"], steady=x.theory_ideal < cut)
 
 
-def same_downforce(model, cut, target=1.3) -> pd.DataFrame:
+def same_downforce(pool, model, cut, target=1.3) -> pd.DataFrame:
     """Wings that make the same downforce at one ride height, by more angle or by more camber."""
-    out = []
-    for camber in (0.02, 0.03, 0.04, 0.05, 0.06):
-        angle = np.linspace(0, 8, 161)
-        x = np.column_stack([np.full_like(angle, 0.25), angle, np.full_like(angle, camber), np.full_like(angle, 0.12)])
-        flow = aero.ideal(x)
-        p = model.predict(x, flow)
-        if p["cl"].min() <= target <= p["cl"].max():
-            i = int(np.abs(p["cl"] - target).argmin())
-            near = [model.predict(np.array([[h, angle[i], camber, 0.12]]))["cl"][0] for h in (0.20, 0.30)]
-            out.append({"camber": camber, "angle": angle[i], "cl": p["cl"][i], "cd": p["cd"][i], "cl_at_0.20": near[0], "cl_at_0.30": near[1], "steady": bool(flow[i, 0] < cut)})
-    return pd.DataFrame(out)
+    x = made_up(pool, [(0.25, angle, camber, 0.12) for camber in (0.02, 0.03, 0.04, 0.05, 0.06) for angle in np.linspace(2, 7, 101)])
+    x["cl"], x["cd"] = (ask_wing(model, x)[k] for k in ("cl", "cd"))
+    best = x.loc[(x.cl - target).abs().groupby(x.camber).idxmin()].reset_index(drop=True)
+    for height in (0.20, 0.30):
+        best[f"cl_at_{height:.2f}"] = ask_wing(model, made_up(pool, best.assign(h_c=height)[aero.INPUTS].to_numpy()))["cl"]
+    return best.assign(steady=best.theory_ideal < cut)
 
 
 def export(model, cut, car_models, unseen):
@@ -166,13 +228,16 @@ def export(model, cut, car_models, unseen):
                     "lengths": num(g.lengths), "weights": num(g.weights, 12)}
     surface = np.load(io.BytesIO(download(WINGS + "surface.npz", "wing-surface.npz")))
     where = {c: i for i, c in enumerate(surface["case_id"])}
-    tests = [{"in": num(r[aero.INPUTS], 6), "cl": round(r.cl_down, 4), "cd": round(r.cd, 5),
+    tests = [{"in": num(r[aero.INPUTS], 12), "cl": round(r.cl_down, 4), "cd": round(r.cd, 5),
               "under": num(surface["cp_suction"][where[r.case_id]].round(3)), "over": num(surface["cp_pressure"][where[r.case_id]].round(3))}
              for _, r in unseen.iterrows()]
     t = cars()
     kept = [int(r[4:]) for r in splits()["full_test"]]
-    (PAGE / "wing.json").write_text(json.dumps({"cut": cut, "z": num(model.lift.z), "lift": gp(model.lift), "drag": gp(model.drag),
+    (PAGE / "wing.json").write_text(json.dumps({"cut": cut, "z": num(model.lift.z), "lift": gp(model.lift), "noise": float(np.exp(model.lift.theta[-1])), "drag": gp(model.drag), "drag_z": num(model.drag.z),
                                                 "x_c": num(surface["x_c"], 5), "tests": tests}, separators=(",", ":")))
+    # How sure the model is needs one big table, so it goes in its own file, which the page fetches after the rest.
+    half = np.linalg.inv(np.tril(model.lift.chol[0]))
+    (PAGE / "wing-sure.bin").write_bytes(half[np.tril_indices(len(half))].astype("<f8").tobytes())
     first = next(iter(car_models.values()))
     names = shape_names()
     (PAGE / "car.json").write_text(json.dumps({
@@ -182,52 +247,66 @@ def export(model, cut, car_models, unseen):
 
 
 def study(pool):
+    work_out_theory(pool)
     t = wings()
     ok = t.status == "ok"
     train, test = t.index[ok & (t.split == "train")], t.index[ok & (t.split == "test")]
-    jobs = [("unseen", train, test, physics, 3) for physics in (True, False)]
+    jobs = [("unseen", train, test, start, 3) for start in STARTS]
     for name, (column, line, side) in BEYOND.items():
         far = (t[column] < line) if side == "below" else (t[column] > line)
-        jobs += [(name, t.index[ok & ~far], t.index[ok & far], physics, 3) for physics in (True, False)]
+        jobs += [(name, t.index[ok & ~far], t.index[ok & far], start, 3) for start in STARTS]
     for size in SIZES:
         for repeat in range(REPEATS):
             some = np.random.default_rng([size, repeat]).choice(train, size, replace=False)
-            jobs += [(f"few {repeat}", some, test, physics, 1) for physics in (True, False)]
+            jobs += [(f"few {repeat}", some, test, start, 1) for start in STARTS]
     done = list(pool.map(fit_and_score, jobs, chunksize=4))
     scores = pd.DataFrame([row for row, _ in done])
     few = scores[scores.test.str.startswith("few")]
     scores[~scores.test.str.startswith("few")].to_csv(RESULTS / "wing-tests.csv", index=False, float_format="%.4g")
-    few.groupby(["fitted_on", "physics"]).agg(**{f"{prefix}{name}": (column, lambda v, q=q: v.quantile(q))
-                                                 for prefix, column in (("", "downforce_error"), ("drag_", "drag_error"))
-                                                 for name, q in (("low", 0.1), ("typical", 0.5), ("high", 0.9))}).to_csv(RESULTS / "how-many-simulations.csv", float_format="%.4g")
+    few.groupby(["fitted_on", "start"]).agg(**{f"{prefix}{name}": (column, lambda v, q=q: v.quantile(q))
+                                               for prefix, column in (("", "downforce_error"), ("drag_", "drag_error"))
+                                               for name, q in (("low", 0.1), ("typical", 0.5), ("high", 0.9))}).to_csv(RESULTS / "how-many-simulations.csv", float_format="%.4g")
     unseen = done[0][1]
     unseen.to_csv(RESULTS / "unseen-wings.csv", index=False, float_format="%.6g")
+    i, j = np.triu_indices(len(unseen), 1)
+    rows = []
+    for name, guess, truth in (("downforce", unseen.model_cl.to_numpy(), unseen.cl_down.to_numpy()), ("drag", unseen.model_cd.to_numpy(), unseen.cd.to_numpy())):
+        gap = np.abs(truth[i] / truth[j] - 1)
+        right = np.sign(guess[i] - guess[j]) == np.sign(truth[i] - truth[j])
+        rows += [{"of": name, "differ_by_at_least": least, "pairs": int((gap >= least).sum()), "wrong_way_round": int((~right & (gap >= least)).sum())} for least in (0, 0.01, 0.02)]
+    pd.DataFrame(rows).to_csv(RESULTS / "which-is-better.csv", index=False)
+    alone = t.loc[test]
+    pd.DataFrame([{"theory": name, "downforce_error": percent(alone[f"theory_{lift}"], alone.cl_down), "drag_error": percent(alone[drag], alone.cd) if drag else None}
+                  for name, lift, drag in (("without friction", "ideal", None), ("with friction", "cl", "theory_cd"))]).to_csv(RESULTS / "theory-alone.csv", index=False, float_format="%.4g")
+    picks = pd.DataFrame([row for rows in pool.map(choose_runs, [(start, chosen, seed) for start in ("friction", "nothing") for chosen in (True, False) for seed in range(12)]) for row in rows])
+    picks.groupby(["start", "chosen", "simulations"]).downforce_error.quantile([0.1, 0.5, 0.9]).unstack().set_axis(["low", "typical", "high"], axis=1).to_csv(RESULTS / "choosing-simulations.csv", float_format="%.4g")
 
     learn, check = t[t.split == "train"], t[t.split == "test"]
-    cut = aero.breaking_point(learn.ideal, learn.status == "ok")
+    cut = aero.breaking_point(learn.theory_ideal, learn.status == "ok")
     steady = []
     for name, part in (("fitted on", learn), ("unseen", check)):
         bad = part.status != "ok"
         steady.append({"wings": name, "settled": int((~bad).sum()), "never_settled": int(bad.sum()), "limit": cut,
-                       "caught": int((bad & (part.ideal >= cut)).sum()), "false_alarms": int((~bad & (part.ideal >= cut)).sum()),
-                       **{f"auc_{k}": roc_auc_score(bad, v) for k, v in (("ideal_downforce", part.ideal), ("suction", part.suction), ("ride_height", -part.h_c), ("angle", part.alpha_deg))}})
+                       "caught": int((bad & (part.theory_ideal >= cut)).sum()), "false_alarms": int((~bad & (part.theory_ideal >= cut)).sum()),
+                       **{f"auc_{k}": roc_auc_score(bad, v) for k, v in (("ideal_downforce", part.theory_ideal), ("ride_height", -part.h_c), ("angle", part.alpha_deg))}})
     pd.DataFrame(steady).to_csv(RESULTS / "steady-or-not.csv", index=False, float_format="%.4g")
 
-    a = t.loc[train]
-    model = aero.Wing().fit(a[aero.INPUTS].to_numpy(), a.cl_down.to_numpy(), a.cd.to_numpy(), a[["ideal", "suction"]].to_numpy())
-    ride_sweep(model, cut).to_csv(RESULTS / "ride-height.csv", index=False, float_format="%.5g")
-    same_downforce(model, cut).to_csv(RESULTS / "same-downforce.csv", index=False, float_format="%.5g")
+    model = fit_wing(t.loc[train])
+    ride_sweep(pool, model, cut).to_csv(RESULTS / "ride-height.csv", index=False, float_format="%.5g")
+    same_downforce(pool, model, cut).to_csv(RESULTS / "same-downforce.csv", index=False, float_format="%.5g")
 
     pd.DataFrame(pool.map(score_car, [(s, f) for s in SPLITS for f in FORCES])).to_csv(RESULTS / "car-tests.csv", index=False, float_format="%.4g")
     car_models = dict(pool.map(fit_car, FORCES))
     setup_effects(car_models).to_csv(RESULTS / "car-setup.csv", index=False, float_format="%.4g")
+    aero_map(car_models, 19).to_csv(RESULTS / "aero-map.csv", index=False, float_format="%.4g")
     export(model, cut, car_models, unseen)
 
 
 def plot_height(curves):
-    part = curves[(curves.angle == 4) & curves.steady]
+    part = curves[(curves.alpha_deg == 4) & curves.steady]
     fig, ax = plt.subplots(figsize=(9, 5), layout="constrained")
-    ax.plot(part.h_c, part.ideal, color=charts.INK, lw=2.5, ls=(0, (5, 2)), label="Theory without friction")
+    ax.plot(part.h_c, part.theory_ideal, color=charts.GREY, lw=2.5, ls=(0, (1.5, 1.5)), label="Theory without friction")
+    ax.plot(part.h_c, part.theory_cl, color=charts.INK, lw=2.5, ls=(0, (5, 2)), label="Theory with friction")
     ax.plot(part.h_c, part.cl, color=charts.BLUE, lw=3.5, label="With what the model learned")
     top = part.loc[part.cl.idxmax()]
     ax.plot(top.h_c, top.cl, "o", color=charts.BLUE, ms=9)
@@ -243,8 +322,8 @@ def plot_height(curves):
 
 def plot_few(table):
     fig, ax = plt.subplots(figsize=(9, 5), layout="constrained")
-    for physics, colour, name, style in ((False, charts.INK, "Learning from simulations alone", (0, (5, 2))), (True, charts.BLUE, "Starting from the theory", "-")):
-        part = table[table.physics == physics]
+    for start, colour, name, style in (("nothing", charts.INK, "Learning from simulations alone", (0, (5, 2))), ("friction", charts.BLUE, "Starting from the theory with friction", "-")):
+        part = table[table.start == start]
         ax.fill_between(part.fitted_on, part.low, part.high, color=colour, alpha=0.15, lw=0)
         ax.plot(part.fitted_on, part.typical, color=colour, lw=3, ls=style, marker="o", label=name)
     ax.set_xscale("log")
@@ -280,11 +359,42 @@ def plot_setup(table):
     plt.close(fig)
 
 
+def plot_choice(table):
+    fig, ax = plt.subplots(figsize=(9, 5), layout="constrained")
+    for start, chosen, colour, name, style in (("nothing", False, charts.GREY, "No theory, picked at random", (0, (1.5, 1.5))), ("nothing", True, charts.INK, "No theory, picked by the model", (0, (5, 2))),
+                                               ("friction", True, charts.BLUE, "Theory, picked by the model", "-")):
+        part = table[(table.start == start) & (table.chosen == chosen)]
+        ax.plot(part.simulations, part.typical, color=colour, lw=3, ls=style, label=name)
+    ax.axhline(1, color=charts.MUTED, lw=1.2)
+    ax.set(xlabel="Simulations run", ylabel="Average downforce error on 45 unseen wings (%)", ylim=(0, 8), xlim=(8, 60))
+    ax.grid(axis="y")
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(frameon=False)
+    fig.savefig(ASSETS / "aero-next-simulation.png", dpi=170)
+    plt.close(fig)
+
+
+def plot_map(table):
+    fig, axes = plt.subplots(1, 3, figsize=(12, 4.6), layout="constrained")
+    for ax, (force, name, step) in zip(np.ravel(axes), (("clf", "Lift at the front wheels", 0.02), ("clr", "Lift at the rear wheels", 0.01), ("cd", "Drag", 0.01))):
+        grid = table.pivot(index="pitch", columns="ride", values=force)
+        levels = np.arange(np.floor(table[force].min() / step), np.ceil(table[force].max() / step) + 1) * step
+        ax.contourf(grid.columns, grid.index, grid, levels=levels, cmap=charts.shades("#7f88ff", "#b4b9ee", charts.PALE))
+        lines = ax.contour(grid.columns, grid.index, grid, levels=levels, colors=charts.INK, linewidths=1, linestyles="solid")
+        ax.clabel(lines, fontsize=9, fmt=lambda v: f"{v:.2f}")
+        ax.set_title(name, loc="left", fontsize=12)
+        ax.set(xlabel="Ride height (mm from standard)", ylabel="Nose angle (degrees, up is positive)")
+    fig.savefig(ASSETS / "aero-map.png", dpi=170)
+    plt.close(fig)
+
+
 def draw():
     read = lambda name: pd.read_csv(RESULTS / f"{name}.csv")
     plot_height(read("ride-height"))
     plot_few(read("how-many-simulations"))
     plot_setup(read("car-setup"))
+    plot_choice(read("choosing-simulations"))
+    plot_map(read("aero-map"))
 
 
 def main():
