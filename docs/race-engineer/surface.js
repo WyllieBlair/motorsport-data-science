@@ -12,9 +12,26 @@ export function patches(n, cells) {
 }
 export const speckle = hash;
 
-export function picture(data, n, { colour = false, sharp = 4, wrap = true } = {}) {
-  const map = new DataTexture(data, n, data.length / n / 4); if (wrap) map.wrapS = map.wrapT = REPEAT;
-  map.magFilter = LinearFilter; map.minFilter = SIZES; map.generateMipmaps = true; map.anisotropy = sharp; if (colour) map.colorSpace = 'srgb'; map.needsUpdate = true;
+function picture(data, n) {
+  const map = new DataTexture(data, n, n); map.wrapS = map.wrapT = REPEAT;
+  map.magFilter = LinearFilter; map.minFilter = SIZES; map.generateMipmaps = true; map.anisotropy = 4; map.needsUpdate = true;
+  return map;
+}
+
+// A square picture and every smaller copy of it, each half the size of the last. Worked out here because some phones' graphics chips can't be trusted to shrink a colour picture.
+export function halves(data, n) {
+  const all = [{ data, width: n, height: n }];
+  for (let from = data, w = n; w > 1; w /= 2) {
+    const half = w / 2, to = new Uint8Array(half * half * 4);
+    for (let y = 0, k = 0; y < half; y++) for (let x = 0, a = 8 * y * w; x < half; x++, a += 8) for (let c = 0; c < 4; c++, k++) to[k] = (from[a + c] + from[a + c + 4] + from[a + c + 4 * w] + from[a + c + 4 * w + 4] + 2) >> 2;
+    all.push({ data: to, width: half, height: half }); from = to;
+  }
+  return all;
+}
+// The ground seen from above. Its colours stay as they are in the file, and the material that uses them turns them into light.
+export function fromAbove(data, n) {
+  const map = new DataTexture(data, n, n); map.mipmaps = halves(data, n); map.generateMipmaps = false;
+  map.magFilter = LinearFilter; map.minFilter = SIZES; map.anisotropy = 4; map.needsUpdate = true;
   return map;
 }
 
@@ -28,7 +45,7 @@ function stones() {
     const k = 4 * (y * n + x), at = (a, b) => high[((y + b + n) % n) * n + (x + a + n) % n];
     data[k] = 127.5 + 620 * (at(-1, 0) - at(1, 0)) / 2; data[k + 1] = 127.5 + 620 * (at(0, -1) - at(0, 1)) / 2; data[k + 2] = 255 * at(0, 0); data[k + 3] = 255;
   }
-  return picture(data, n, {});
+  return picture(data, n);
 }
 
 // A bright, lightly clouded sky, for the car and a wet road to reflect. `HORIZON` and `ABOVE` also colour the sky in the picture.
@@ -65,6 +82,6 @@ if (vRough > 0.35 && vRough < 0.43) { // carbon cloth: two threads over, two und
 }
 // Hands out the bytes of shade.bin to the meshes of a car, in the order they were worked out in. Returns how many were used.
 export function spread(meshes, bytes, from) {
-  for (const { geometry } of meshes) { const n = geometry.attributes.position.count; if (!geometry.attributes.shade) geometry.setAttribute('shade', new BufferAttribute(bytes.subarray(from, from + n), 1, true)); from += n; }
+  for (const { geometry } of meshes) { const n = geometry.attributes.position.count; if (!geometry.attributes.shade) geometry.setAttribute('shade', new BufferAttribute(Float32Array.from(bytes.subarray(from, from + n), v => v / 255), 1)); from += n; }
   return from;
 }
