@@ -23,7 +23,7 @@ function draw(){
     :`Best plan for ${full(d)}: ${stops} stop${stops>1?'s':''}, finishing ${rows[0].mean.toFixed(1)} on average`;
   $('actual').textContent=real?`In the real race, ${full(d)} was number ${real} of the cars that finished. That place is marked in orange.`
     :`${full(d)} did not finish the real race.`;
-  $('plans').replaceChildren(...rows.map(x=>{
+  const shown=rows.map(x=>{
     const row=make('div','plan'),left=make('div'),mid=make('div'),stats=make('div','stats');
     left.append(make('div','name',`${x.p.tyres.map(title).join(', ')}: stop on lap${x.p.stops.length>1?'s':''} ${x.p.stops.join(', ').replace(/, (\d+)$/,' and $1')}`));
     const strip=make('div','stints'),edges=[0,...x.p.stops,r.laps];
@@ -47,7 +47,15 @@ function draw(){
     mid.append(bars,ticks,make('div','axis','Finishing place'));
     stats.append(make('b','main',x.mean.toFixed(1)),make('span','','average'),make('b','',`${Math.round(x.podium*100)}%`),make('span','','podium'),make('b','',`${Math.round(x.points*100)}%`),make('span','','top ten'));
     row.append(left,mid,stats);return row;
-  }));
+  });
+  // The best three are the choice worth reading. The rest wait behind one line.
+  const rest=shown.slice(3),open=$('plans').querySelector('details')?.open;
+  $('plans').replaceChildren(...shown.slice(0,3));
+  if(rest.length){
+    const more=make('details','others');more.open=!!open;
+    more.append(make('summary','',rest.length>1?`Show the ${rest.length} slower plans`:'Show the slower plan'),...rest);
+    $('plans').append(more);
+  }
 }
 $('pick').addEventListener('submit',e=>e.preventDefault());
 fetch('data.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{

@@ -1,13 +1,12 @@
-import { drawIn } from '../assets/motion.js';
 import { get } from '../assets/openf1.js';
+import { scope } from '../assets/scope.js';
 import { compare } from './engine.js';
 import { lineUp, readLap } from './garage61.js';
 import { MARGIN, readFeed, rebuild, shapeOf, shared } from './openf1.js';
 
 const DOUBT = 0.15; // seconds a lap may disagree with official timing before it is called doubtful
 const BIGGEST = 20e6; // bytes: a lap file is about one million
-const PAD = { left: 44, right: 6, top: 8, bottom: 6 };
-const AXIS = 22; // pixels under the last chart for its distance scale
+const SPAN = 900; // metres of track the traces show
 const FIRST = [11276]; // the session shown first
 const MINUS = '−';
 
@@ -28,10 +27,10 @@ const option = (value, text) => { const o = make('option', '', text); o.value = 
 const lapTime = t => { const ms = Math.round(t * 1000); return `${Math.floor(ms / 60000)}:${(ms % 60000 / 1000).toFixed(3).padStart(6, '0')}`; };
 const signed = (v, digits = 3) => { const s = Math.abs(v).toFixed(digits); return +s === 0 ? s : `${v < 0 ? MINUS : '+'}${s}`; };
 const fullName = d => (d.full_name ?? d.name_acronym).replace(/\p{Lu}{2,}/gu, w => w[0] + w.slice(1).toLowerCase());
-const km = i => `${(view.grid[i] / 1000).toFixed(2)} km`;
+const km = i => `${(view.grid[Math.round(i)] / 1000).toFixed(2)} km`;
 
 const own = [], asked = {}, stored = {};
-let sessions, session, view, charts = [], lens, cursor = 0, wanted = 0, dot;
+let sessions, session, view, traces, playing = null, cursor = 0, wanted = 0, dot;
 
 // Loading
 
@@ -164,6 +163,7 @@ function compareOwn(problems = '') {
 // Showing
 
 function show(laps, grid, shape, details) {
+  stop();
   view = { ...compare(...laps, grid), ...details, shape };
   say('');
   $('result').hidden = false;
@@ -178,7 +178,8 @@ function show(laps, grid, shape, details) {
   drawTimes();
   drawMap();
   drawTable();
-  look(null);
+  drawTraces();
+  look(top);
 }
 
 const FACTS = [ // name, digits, unit
@@ -267,115 +268,83 @@ function drawTable() {
   $('tablenote').textContent = `Time lost by the slower lap from the braking zone of each corner to the next one, so it includes the straight that follows. These add up to the full gap. A minus means the slower lap gained time.${view.error ? ` Each could be out by about ${view.error.toFixed(2)} s.` : ''}`;
 }
 
+// Go to a corner and say what each lap did there.
 function look(corner) {
-  const n = view.grid.length - 1;
-  lens = corner ? [corner.start, corner.end] : [0, n];
-  if (corner) cursor = corner.slowest;
-  const button = (c, ...cells) => {
+  stop();
+  const button = c => {
     const b = make('button', 'part-of-lap');
     b.type = 'button';
-    b.append(...cells);
+    b.append(make('span', '', `Corner ${c.number}`), make('span', '', km(c.slowest)),
+      make('b', Math.abs(c.lost) <= view.error ? '' : c.lost > 0 ? 'time-lost' : 'time-gained', `${signed(c.lost, view.error ? 2 : 3)} s`));
     b.setAttribute('aria-pressed', c === corner);
     b.addEventListener('click', () => look(c));
     return b;
   };
   const listed = corner && !view.worst.includes(corner) ? [...view.worst, corner] : view.worst;
-  $('lens').replaceChildren(button(null, make('span', '', 'Whole lap')), ...listed.map(c => button(c, make('span', '', `Corner ${c.number}`), make('span', '', km(c.slowest)),
-    make('b', Math.abs(c.lost) <= view.error ? '' : c.lost > 0 ? 'time-lost' : 'time-gained', `${signed(c.lost, view.error ? 2 : 3)} s`))));
+  $('lens').replaceChildren(...listed.map(button));
   drawFacts(corner);
-  $('place').min = lens[0];
-  $('place').max = lens[1];
-  drawCharts();
-  for (const { svg } of charts) drawIn(svg);
+  go(corner ? corner.slowest : 0);
 }
 
-function drawCharts() {
-  const both = channel => [[view.fast[channel], 'fast'], [view.slow[channel], 'slow']];
-  const whole = lens[0] === 0 && lens[1] === view.grid.length - 1;
-  const moving = [view.fast, view.slow].flatMap(l => l.speed.slice(lens[0], lens[1] + 1)).map(v => 3.6 * v);
-  const bottom = whole ? 0 : Math.floor(Math.min(...moving) / 50) * 50, top = Math.ceil(Math.max(...moving) / 50) * 50;
-  const seen = view.delta.slice(lens[0], lens[1] + 1), base = lens[0] ? view.delta[lens[0]] : 0;
-  const reach = [Math.min(0, ...seen.map(v => v - base)), Math.max(0.01, ...seen.map(v => v - base))];
-  const every = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10].find(s => (reach[1] - reach[0]) / s <= 4) ?? 20;
-  const pedal = { low: 0, high: 1, ticks: [[0, '0'], [1, '100%']], height: 96, words: v => `${Math.round(100 * v)}%` };
-  const ticks = [];
-  for (let v = Math.floor(reach[0] / every + 1e-9); v * every < reach[1] + every - 1e-9; v++) ticks.push([v * every, signed(v * every, every < 0.1 ? 2 : 1)]);
-  const speeds = [];
-  for (let v = bottom; v <= top; v += top - bottom > 200 ? 100 : 50) speeds.push([v, v]);
-  const analogue = !!view.fast.steering;
-  const plans = [
-    { name: 'Speed, km/h', series: both('speed'), scale: 3.6, low: bottom, high: top, ticks: speeds, height: 230, words: v => `${Math.round(3.6 * v)}` },
-    { name: `Time lost by ${view.loser}${whole ? '' : ' in this corner'}, s`, series: [[view.delta.map(v => v - base), 'gap']], scale: 1,
-      low: ticks[0][0], high: ticks.at(-1)[0], ticks, height: 150, words: v => `${signed(v, view.error ? 2 : 3)}` },
-    { name: 'Throttle', series: both('throttle'), scale: 1, ...pedal },
-    { name: analogue ? 'Brake' : 'Brake, on or off', series: both('brake'), scale: 1, ...pedal,
-      ...(analogue ? {} : { ticks: [[0, 'Off'], [1, 'On']], words: v => v >= 0.5 ? 'On' : 'Off' }) },
-  ];
-  $('charts').replaceChildren();
-  charts = plans.map((plan, order) => {
-    const last = order === plans.length - 1;
-    if (last) plan.height += AXIS;
-    const box = make('div', 'chart'), head = make('header'), out = make('output');
-    head.append(make('span', '', plan.name), out);
-    const svg = draw('svg', { 'aria-hidden': 'true', height: plan.height });
-    svg.style.height = `${plan.height}px`;
-    box.append(head, svg);
-    $('charts').append(box);
-    const width = svg.clientWidth || 800;
-    svg.setAttribute('viewBox', `0 0 ${width} ${plan.height}`);
-    const x = i => PAD.left + (i - lens[0]) / (lens[1] - lens[0]) * (width - PAD.left - PAD.right);
-    const floor = plan.height - (last ? AXIS : 0), y = v => floor - PAD.bottom - (v - plan.low) / (plan.high - plan.low) * (floor - PAD.top - PAD.bottom);
-    for (const c of whole ? view.worst : []) {
-      const [a, b] = [c.start, c.end];
-      draw('rect', { class: 'band', x: x(a) + 1, y: 0, width: x(b) - x(a) - 2, height: floor }, svg);
-      if (plan === plans[0]) draw('text', { class: 'number', x: (x(a) + x(b)) / 2, y: plan.height - 14 }, svg).textContent = `C${c.number}`;
-    }
-    for (const [v, text] of plan.ticks) {
-      draw('line', { class: v === 0 && plan === plans[1] ? 'zero' : 'grid', x1: PAD.left, x2: width - PAD.right, y1: y(v), y2: y(v) }, svg);
-      draw('text', { x: PAD.left - 6, y: Math.min(Math.max(y(v) + 4, 12), plan.height - 2), 'text-anchor': 'end' }, svg).textContent = text;
-    }
-    if (last) {
-      const from = view.grid[lens[0]] / 1000, to = view.grid[lens[1]] / 1000, step = [0.05, 0.1, 0.2, 0.5, 1, 2].find(s => (to - from) / s <= width / 90) ?? 5;
-      for (let d = Math.ceil(from / step - 1e-9) * step; d <= to; d += step) {
-        const px = PAD.left + (d - from) / (to - from) * (width - PAD.left - PAD.right);
-        draw('text', { x: px, y: plan.height - 4, 'text-anchor': px > width - 30 ? 'end' : px < PAD.left + 20 ? 'start' : 'middle' }, svg).textContent = `${d.toFixed(step < 0.1 ? 2 : step < 1 ? 1 : 0)} km`;
-      }
-    }
-    for (const [values, cls] of plan.series) {
-      const points = [];
-      for (let i = lens[0]; i <= lens[1]; i++) points.push([x(i), y(plan.scale * values[i])]);
-      if (cls === 'gap') { // filled to the level line: red while time is being lost, green while ahead
-        const shade = (keep, name) => draw('path', { class: name, d: `${line(points.map(([px], k) => [px, y(keep(values[lens[0] + k], 0))]))}L${x(lens[1]).toFixed(1)} ${y(0).toFixed(1)}L${x(lens[0]).toFixed(1)} ${y(0).toFixed(1)}Z` }, svg);
-        shade(Math.max, 'lost');
-        shade(Math.min, 'won');
-      }
-      draw('path', { class: `line ${cls}`, d: line(points) }, svg);
-    }
-    const now = draw('line', { class: 'now', y1: 0, y2: floor }, svg);
-    const follow = e => {
-      const at = lens[0] + (e.clientX - svg.getBoundingClientRect().left - PAD.left) / (width - PAD.left - PAD.right) * (lens[1] - lens[0]);
-      cursor = Math.round(Math.min(Math.max(at, lens[0]), lens[1]));
-      point();
-    };
-    svg.addEventListener('pointermove', follow);
-    svg.addEventListener('pointerdown', follow);
-    return { plan, out, now, x, svg };
+function drawTraces() {
+  const both = (channel, scale = 1) => [[view.fast[channel], 'fast'], [view.slow[channel], 'slow']].map(([values, cls]) => ({ cls, values: values.map(v => v * scale) }));
+  const speed = both('speed', 3.6), all = speed.flatMap(s => s.values), high = Math.ceil(Math.max(...all) / 50) * 50;
+  const least = Math.min(0, ...view.delta), most = Math.max(0.01, ...view.delta);
+  const every = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10].find(s => (most - least) / s <= 4) ?? 20, ticks = [];
+  for (let v = Math.floor(least / every + 1e-9); v * every < most + every - 1e-9; v++) ticks.push([v * every, signed(v * every, every < 0.1 ? 2 : 1)]);
+  const pedal = { low: 0, high: 1, ticks: [[0, '0'], [1, '100%']], height: 88, words: v => `${Math.round(100 * v)}%` };
+  const time = { cls: 'gap', values: view.delta };
+  traces = scope($('charts'), {
+    step: view.step, span: SPAN, range: $('place'), strip: { series: [time], low: ticks[0][0], high: ticks.at(-1)[0] },
+    bands: view.worst.map(c => [c.start, c.end]), marks: view.corners.map(c => ({ at: c.slowest, text: c.number })),
+    seek: to => { stop(); go(to); },
+    channels: [
+      { name: 'Speed, km/h', series: speed, low: 0, high, ticks: [100, 200, 300].filter(v => v < high).map(v => [v, v]), height: 210, words: v => Math.round(v) },
+      { name: `Time lost by ${view.loser}, s`, series: [time], fill: true, low: ticks[0][0], high: ticks.at(-1)[0], ticks, height: 120, words: v => signed(v, view.error ? 2 : 3) },
+      { name: 'Throttle', series: both('throttle'), ...pedal },
+      view.fast.steering ? { name: 'Brake', series: both('brake'), ...pedal }
+        : { name: 'Brake, on or off', series: both('brake'), onoff: true, height: 44, words: v => v >= 0.5 ? 'On' : 'Off' },
+    ],
   });
-  point();
+  if ($('wide').checked) traces.wide(true);
 }
 
-function point() {
-  for (const { plan, out, now, x } of charts) {
-    now.setAttribute('x1', x(cursor));
-    now.setAttribute('x2', x(cursor));
-    out.replaceChildren(...plan.series.map(([values, cls]) => make('span', cls, plan.words(values[cursor]))));
-  }
+function go(to) {
+  const last = view.grid.length - 1;
+  cursor = Math.min(Math.max(to, 0), last);
+  traces.at(cursor);
   if (view.shape) {
-    dot.setAttribute('cx', view.shape[cursor][0]);
-    dot.setAttribute('cy', view.shape[cursor][1]);
+    const i = Math.floor(cursor), a = view.shape[i], b = view.shape[Math.min(i + 1, last)];
+    dot.setAttribute('cx', a[0] + (cursor - i) * (b[0] - a[0]));
+    dot.setAttribute('cy', a[1] + (cursor - i) * (b[1] - a[1]));
   }
+  $('where').textContent = km(cursor);
   $('place').value = cursor;
-  $('place').setAttribute('aria-valuetext', `${km(cursor)}: ${charts.map(c => `${c.plan.name} ${[...c.out.children].map(e => e.textContent).join(' and ')}`).join(', ')}`);
+  const at = Math.round(cursor);
+  $('place').setAttribute('aria-valuetext', `${km(cursor)}: ${view.fast.name} ${Math.round(3.6 * view.fast.speed[at])} km/h, ${view.slow.name} ${Math.round(3.6 * view.slow.speed[at])} km/h, time lost ${signed(view.delta[at], 2)} s`);
+}
+
+function stop() {
+  if (playing) cancelAnimationFrame(playing);
+  playing = null;
+  $('play').textContent = 'Play';
+}
+
+// Drives the quicker lap at its real speed.
+function play() {
+  const { time } = view.fast, last = time.length - 1;
+  if (cursor > last - 2) cursor = 0;
+  let i = Math.floor(cursor), now = time[i] + (cursor - i) * (time[i + 1] - time[i]), before = performance.now();
+  $('play').textContent = 'Pause';
+  const tick = at => {
+    now += Math.max(0, Math.min(at - before, 100)) / 1000;
+    before = at;
+    while (i < last && time[i + 1] <= now) i++;
+    if (i >= last) { stop(); return go(last); }
+    go(i + (now - time[i]) / (time[i + 1] - time[i]));
+    playing = requestAnimationFrame(tick);
+  };
+  playing = requestAnimationFrame(tick);
 }
 
 // Controls
@@ -410,9 +379,11 @@ for (const type of ['dragover', 'dragleave', 'drop']) {
     if (type === 'drop') addFiles([...e.dataTransfer.files]);
   });
 }
-$('place').addEventListener('input', e => { cursor = +e.target.value; point(); });
+$('place').addEventListener('input', e => { stop(); go(+e.target.value); });
+$('play').addEventListener('click', () => playing ? stop() : play());
+$('wide').addEventListener('change', e => { traces.wide(e.target.checked); go(cursor); });
 let width = innerWidth;
-addEventListener('resize', () => { if (view && !$('result').hidden && innerWidth !== width) { width = innerWidth; drawCharts(); } });
+addEventListener('resize', () => { if (view && !$('result').hidden && innerWidth !== width) { width = innerWidth; traces.lay(); go(cursor); } });
 
 try {
   sessions = await file('index');

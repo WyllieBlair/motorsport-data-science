@@ -41,7 +41,7 @@
 <!-- help -->
 <p class="why">Every simulation or wind tunnel run costs time and money. A quick, tested prediction says which ones are worth running.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Move the sliders to change the wing's height, angle and shape.</li><li>Watch the downforce fall short of the theory as the wing nears the ground.</li><li>Load a wing or car the model never saw, and compare its guess with the full simulation.</li><li>On the car's aero map, see how the balance moves as each end of the car rises and dips.</li></ol>
+<ol class="how" aria-label="How to use it"><li>Move the sliders to change the wing's height, angle and shape, and watch the air speed up under it.</li><li>Watch the downforce fall short of the theory as the wing nears the ground.</li><li>Load a wing or car the model never saw, and compare its guess with the full simulation.</li><li>On the car's aero map, see how the balance moves as each end of the car rises and dips.</li></ol>
 <dl class="words"><div><dt>Downforce</dt><dd>Air pushing the car onto the track, which gives more grip in corners.</dd></div><div><dt>Drag</dt><dd>Air holding the car back, which costs speed on the straights.</dd></div></dl></details>
 <!-- /help -->
 </div>
@@ -62,19 +62,26 @@
 </form>
 <div class="view">
 <h3 id="headline" aria-live="polite"></h3>
-<svg id="wing" role="img" aria-labelledby="wingname"><title id="wingname">Side view of the wing above the ground, with lines showing where the air pulls on it</title></svg>
-<p class="key"><span><i class="pull"></i>Pull of the air in theory</span> <span id="real-key"><i class="second"></i>Pull in the full simulation</span></p>
+<canvas id="wing" role="img" aria-label="Side view of the wing above the road. Colour shows the pressure, lines show the path of the air, which goes from left to right."></canvas>
+<div class="under-picture"><p class="key"><span><i class="suck"></i>Low pressure pulls the wing down</span> <span><i class="press"></i>High pressure</span></p><button type="button" id="hold" class="button plain">Pause the air</button></div>
+<p class="reading">The dots in a column set off together. Under the wing they pull ahead, and faster air has lower pressure.</p>
 </div></div>
 <dl class="numbers">
-<div><dt>Downforce</dt><dd id="downforce"></dd><small id="likely"></small><small id="downforce-note"></small></div>
+<div><dt>Downforce coefficient</dt><dd id="downforce"></dd><small id="likely"></small><small id="downforce-note"></small></div>
 <div><dt>Theory alone</dt><dd id="theory"></dd><small id="theory-note"></small></div>
-<div><dt>Drag</dt><dd id="drag"></dd><small id="drag-note"></small></div>
+<div><dt>Drag coefficient</dt><dd id="drag"></dd><small id="drag-note"></small></div>
 <div><dt>Downforce for each unit of drag</dt><dd id="ratio"></dd><small id="ratio-note"></small></div>
 </dl>
-<h3>The same wing at every height</h3>
+<div class="pair">
+<div><h3>Pressure along the wing</h3>
+<svg id="pressure" role="img" aria-labelledby="pressurename"><title id="pressurename">Pressure coefficient along the underside and the top of the wing, from front to back</title></svg>
+<p class="key"><span><i class="first"></i>Underside</span> <span><i class="third"></i>Top</span> <span id="real-key"><i class="second"></i>Underside in the full simulation</span></p>
+<p class="reading">This is the pressure coefficient, Cp. Suction points up, as aerodynamicists draw it. The gap between the lines is the downforce.</p></div>
+<div><h3>Downforce at every height</h3>
 <svg id="sweep" role="img" aria-labelledby="sweepname"><title id="sweepname">Downforce of this wing against its height above the ground</title></svg>
-<p class="key"><span><i class="first"></i>Model</span> <span><i class="theory"></i>Theory alone</span> <span><i class="likely"></i>Likely range</span> <span id="dot-key"><i class="second"></i>Full simulation of the loaded wing</span></p>
-<p class="reading">Higher is more downforce. The likely range is usually thinner than the line, and widens where the model has little to go on. <span id="no-answer">In the shaded area the air is likely to break away from the wing. Most simulations there never settled, so the model gives no answer.</span></p>
+<p class="key"><span><i class="first"></i>Model</span> <span><i class="theory"></i>Theory alone</span> <span id="dot-key"><i class="second"></i>Full simulation</span></p>
+<p class="reading">The model is corrected for friction and theory overshoots near the ground. <span id="no-answer">In the shaded area the air is likely to break away, so the model gives no answer.</span></p></div>
+</div>
 </section>
 <section class="panel" id="car-room" aria-labelledby="car-title">
 <h2 id="car-title">Set-up of a whole car</h2>
@@ -107,6 +114,7 @@
 </section></div>
 <section class="panel"><h2>How far to trust it</h2>
 <p>Everything here was learned from computer simulations, not from a wind tunnel or a real race car. The wing is a flat slice with no ends, so it misses the swirling air at the tips of a real one.</p>
+<p>The picture and the pressure chart come from theory with a correction for friction. They show no wake behind the wing and can't show the air breaking away. Only the downforce and drag figures use what the model learned.</p>
 <p>On 45 wings it had never seen, the wing model's downforce was within 1% of the full simulation every time. I then simulated 100 new wings after locking in its guesses. Where it had learned, it was never more than 1.5% out. Lower than that it could be 4% out. The likely range held the true answer for 87 of the 98 that settled, so treat it as a little too narrow near the ground. The simulations are themselves up to about 2% uncertain close to the ground.</p>
 <p>The numbers are coefficients: forces with speed and size taken out, so that shapes can be compared fairly.</p>
 <p><a href="../projects/aero-setup-model/">Read the method, tests and limits</a></p></section>

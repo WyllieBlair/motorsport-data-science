@@ -1,11 +1,11 @@
-import { drawIn } from '../assets/motion.js';
+import { scope } from '../assets/scope.js';
 import { CARS, LINES, between, biggestLosses, buildCircuit, lost, nearest, other, placeAt, timeAt } from './engine.js';
 
 const ZOOMS = [90, 140, 220, 340, 520]; // metres of track across the shorter side of the close-up
 const SCALES = [10, 20, 50, 100];
 const MOST = 'Fastest';
 const GROUPS = [['Australia', c => c.source !== 'tum'], ['Grand Prix circuits', c => c.source === 'tum']];
-const PAD = { left: 40, right: 8, top: 10, bottom: 46 };
+const SPAN = 900; // metres of track the traces show
 
 const $ = id => document.getElementById(id);
 const make = (tag, cls, text) => {
@@ -21,12 +21,13 @@ const draw = (tag, attributes, parent) => {
   return e;
 };
 const path = (points, close = true) => `M${points.map(p => p.map(v => v.toFixed(2)).join(' ')).join('L')}${close ? 'Z' : ''}`;
+const lapTime = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
 const km = place => `${((place % circuit.n) * circuit.step / 1000).toFixed(2)} km`;
 
 const shown = new Set(['Fastest', 'Borrowed', 'Smoothest']);
 const title = name => name === 'Borrowed' ? `Best for ${other(circuit.car) === 'F1' ? 'an F1 car' : 'a Supercar'}` : name;
-const cars = {}, cells = {}, paths = {};
-let data, circuit, place = 0, from = 0, zoom = 2, playing = null, view, dot, cursor, plot, asked;
+const cars = {}, paths = {};
+let data, circuit, place = 0, from = 0, zoom = 2, playing = null, view, dot, traces, asked;
 
 const SOURCES = {
   tum: 'Track shape and width from the TUM racetrack database.',
@@ -44,7 +45,7 @@ function drawMaps() {
   draw('path', { class: 'tarmac', 'fill-rule': 'evenodd', d: path(circuit.left) + path(circuit.right) }, view);
   const [a, b] = [circuit.left[0], circuit.right[0]];
   draw('line', { class: 'finish', x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, view);
-  for (const name of [...LINES].reverse()) paths[name] = [draw('path', { class: `line ${name}`, d: path(circuit.lines[name].points) }, view)];
+  for (const name of [...LINES].reverse()) paths[name] = draw('path', { class: `line ${name}`, d: path(circuit.lines[name].points) }, view);
   for (const name of [...LINES].reverse()) cars[name] = draw('circle', { class: `car ${name}` }, view);
 
   const xs = circuit.centre.map(p => p[0]), ys = circuit.centre.map(p => p[1]);
@@ -54,26 +55,22 @@ function drawMaps() {
   dot = draw('circle', { r: 0.028 * Math.max(w, h) }, whole);
 }
 
-function drawSpeed() {
-  const svg = $('speed'), width = svg.clientWidth || 800, height = svg.clientHeight || 260;
-  clear(svg);
-  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-  const all = LINES.flatMap(n => circuit.lines[n].speed);
+function drawTraces() {
+  const all = LINES.flatMap(n => circuit.lines[n].speed), names = LINES.filter(n => shown.has(n)), best = circuit.lines[MOST];
   const low = Math.floor(Math.min(...all) / 50) * 50, high = Math.ceil(Math.max(...all) / 50) * 50;
-  plot = { x: i => PAD.left + i / circuit.n * (width - PAD.left - PAD.right),
-    y: v => height - PAD.bottom - (v - low) / (high - low) * (height - PAD.top - PAD.bottom), width, height };
-  for (let v = low; v <= high; v += high - low > 200 ? 100 : 50) {
-    draw('line', { class: 'grid', x1: PAD.left, x2: width - PAD.right, y1: plot.y(v), y2: plot.y(v) }, svg);
-    draw('text', { x: PAD.left - 6, y: plot.y(v) + 5, 'text-anchor': 'end' }, svg).textContent = v;
-  }
-  for (let d = 0; d * 1000 < circuit.n * circuit.step; d++) {
-    draw('text', { x: plot.x(d * 1000 / circuit.step), y: height - PAD.bottom + 20, 'text-anchor': 'middle' }, svg).textContent = d;
-  }
-  draw('text', { x: (width + PAD.left) / 2, y: height - 4, 'text-anchor': 'middle' }, svg).textContent = width < 400 ? 'km/h, by km from the start' : 'Speed in km/h, by km from the start';
-  for (const name of [...LINES].reverse()) {
-    paths[name][1] = draw('path', { class: `line ${name}`, d: path(circuit.lines[name].speed.map((v, i) => [plot.x(i), plot.y(v)]), false) }, svg);
-  }
-  cursor = draw('line', { class: 'now', y1: PAD.top, y2: height - PAD.bottom }, svg);
+  const speed = names.map(n => ({ cls: n, values: circuit.lines[n].speed }));
+  const behind = names.map(n => ({ cls: n, silent: n === MOST, values: best.speed.map((_, i) => lost(circuit.lines[n], best, 0, i)) }));
+  const late = behind.flatMap(s => s.values), least = Math.min(0, ...late), most = Math.max(0.5, ...late), every = most > 4 ? 2 : most > 1.5 ? 1 : 0.5;
+  const ticks = [];
+  for (let v = 0; v <= most; v += every) ticks.push([v, v ? `+${v}` : '0']);
+  traces = scope($('traces'), {
+    step: circuit.step, closed: true, span: SPAN, range: $('place'), strip: { series: speed.slice(0, 1), low, high },
+    seek: to => { stop(); go(to); },
+    channels: [
+      { name: 'Speed, km/h', series: speed, low, high, ticks: [100, 150, 200, 250, 300].filter(v => v > low && v < high).map(v => [v, v]), height: 200, words: v => Math.round(v) },
+      { name: 'Time behind since the start, s', resets: true, series: behind, low: least, high: most, ticks, height: 120, words: v => v.toFixed(2) },
+    ],
+  });
 }
 
 function drawTable() {
@@ -81,19 +78,19 @@ function drawTable() {
     const row = make('tr'), first = make('td'), label = make('label'), box = make('input');
     box.type = 'checkbox';
     box.checked = shown.has(name);
-    box.addEventListener('change', () => { box.checked ? shown.add(name) : shown.delete(name); update(); });
+    box.addEventListener('change', () => { box.checked ? shown.add(name) : shown.delete(name); drawTraces(); update(); });
     const key = draw('svg', { viewBox: '0 0 30 8', 'aria-hidden': 'true' });
     draw('path', { class: `line ${name}`, d: 'M0 4H30' }, key);
     label.append(box, key, title(name));
     first.append(label);
-    cells[name] = [make('td'), make('td')];
-    row.append(first, ...cells[name]);
+    const taken = circuit.lines[name].time[circuit.n], gap = taken - circuit.lines[MOST].time[circuit.n];
+    row.append(first, make('td', 'num', lapTime(taken)), make('td', 'num', name === MOST ? '–' : `+${gap.toFixed(2)} s`));
     return row;
   }));
 }
 
 function drawJumps(id, rival) {
-  $(id).replaceChildren(...biggestLosses(circuit, rival, MOST).map(stretch => {
+  $(id).replaceChildren(...biggestLosses(circuit, rival, MOST, 3).map(stretch => {
     const button = make('button', '', `${km(stretch.middle)} into the lap`);
     button.type = 'button';
     button.prepend(make('b', '', `${stretch.seconds.toFixed(2)} s lost`));
@@ -114,21 +111,16 @@ function update() {
   view.setAttribute('transform', `translate(${box.width / 2} ${box.height / 2}) scale(${metre}) translate(${-x} ${-y})`);
   for (const name of LINES) {
     const line = circuit.lines[name], at = playing ? placeAt(line, timeAt(line, from) + after) : place;
-    const [cx, cy] = between(line.points, at), gap = lost(line, best, from, place), hidden = !shown.has(name);
+    const [cx, cy] = between(line.points, at), hidden = !shown.has(name);
     cars[name].setAttribute('cx', cx);
     cars[name].setAttribute('cy', cy);
     cars[name].setAttribute('r', 7 / metre);
-    for (const e of [cars[name], ...paths[name]]) e.toggleAttribute('hidden', hidden);
-    cells[name][0].textContent = `${Math.round(between(line.speed, at))} km/h`;
-    cells[name][1].textContent = name === MOST ? '–' : `${gap < -0.005 ? '−' : ''}${Math.abs(gap).toFixed(2)} s`;
+    for (const e of [cars[name], paths[name]]) e.toggleAttribute('hidden', hidden);
   }
-  $('behind').textContent = from ? `Behind since ${km(from)}` : 'Behind so far';
   const [dx, dy] = between(circuit.centre, place);
   dot.setAttribute('cx', dx);
   dot.setAttribute('cy', dy);
-  const here = plot.x(place % circuit.n);
-  cursor.setAttribute('x1', here);
-  cursor.setAttribute('x2', here);
+  traces.at(place % circuit.n);
   $('place').value = Math.floor(place % circuit.n);
   $('place').setAttribute('aria-valuetext', km(place));
   $('where').textContent = km(place);
@@ -177,8 +169,7 @@ function drive(car) {
   $('source').textContent = SOURCES[circuit.source];
   $('borrowed').textContent = `Where the line for ${other(car) === 'F1' ? 'an F1 car' : 'a Supercar'} costs this ${CARS[car]} most`;
   drawMaps();
-  drawSpeed();
-  drawIn($('speed'));
+  drawTraces();
   drawTable();
   drawJumps('swaps', 'Borrowed');
   drawJumps('jumps', 'Smoothest');
@@ -220,12 +211,12 @@ $('whole').addEventListener('click', e => {
   stop();
   go(nearest(circuit.centre, p.x, p.y));
 });
-$('speed').addEventListener('click', e => {
-  const x = e.clientX - $('speed').getBoundingClientRect().left;
-  stop();
-  go(Math.min(Math.max((x - PAD.left) / (plot.width - PAD.left - PAD.right), 0), 0.9999) * circuit.n);
+let width = innerWidth;
+addEventListener('resize', () => {
+  if (!traces || $('map').hidden) return;
+  if (innerWidth !== width) { width = innerWidth; traces.lay(); }
+  update();
 });
-addEventListener('resize', () => { if (circuit && !$('map').hidden) { drawSpeed(); update(); } });
 
 try {
   const response = await fetch('circuits/index.json');

@@ -40,7 +40,7 @@
 <!-- help -->
 <p class="why">A car with more downforce gains more by carrying speed, so copying another car's line can cost seconds a lap.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Pick a circuit and a car.</li><li>Press Play to race the lines, or drag the slider to any point of the lap.</li><li>Zoom in to see how far apart the lines are, and read who is ahead in the table.</li></ol>
+<ol class="how" aria-label="How to use it"><li>Pick a circuit and a car.</li><li>Press Play to race the lines, or drag the strip under the charts to any point of the lap.</li><li>Zoom in to see how far apart the lines are, and read how far behind each one is in the lower chart.</li></ol>
 <dl class="words"><div><dt>Racing line</dt><dd>The path a car takes through the corners.</dd></div><div><dt>Grip</dt><dd>How hard the tyres can push on the track before they slide.</dd></div><div><dt>Downforce</dt><dd>Air pushing the car onto the track, which gives more grip in corners.</dd></div></dl></details>
 <!-- /help -->
 <div class="picks">
@@ -56,7 +56,6 @@
 <section class="panel" aria-label="Map">
 <div class="lapbar">
 <button type="button" id="play" class="button">Play</button>
-<input type="range" id="place" min="0" value="0" aria-label="Place on the lap">
 <strong id="where"></strong>
 <label class="tick"><input type="checkbox" id="slow"> Slow motion</label>
 </div>
@@ -69,26 +68,25 @@
 <div class="side">
 <svg id="whole" role="img" aria-labelledby="wholename"><title id="wholename">The whole circuit. Select a place to go there.</title></svg>
 <table>
-<thead><tr><th>Line</th><th>Speed</th><th id="behind">Behind</th></tr></thead>
+<thead><tr><th>Line</th><th class="num">Lap time</th><th class="num">Slower by</th></tr></thead>
 <tbody id="lines"></tbody>
 </table>
 </div>
 </div>
-<p id="source" class="source"></p>
 </section>
-<section class="panel" aria-label="Speed round the lap">
-<h2>Speed round the lap</h2>
-<svg id="speed" role="img" aria-labelledby="speedname"><title id="speedname">Speed of each line against distance. Select a place to go there.</title></svg>
-<h2 id="borrowed"></h2>
-<p>Each stretch is 300 metres long. Pick one to go there.</p>
-<div id="swaps" class="jumps"></div>
-<h2>Where the smoothest line costs most</h2>
-<div id="jumps" class="jumps"></div>
+<section class="panel" aria-label="Traces">
+<div id="traces"><input type="range" id="place" min="0" value="0" aria-label="Place on the lap"></div>
+<p class="reading">The traces move with the car. Drag them, or the strip of the whole lap underneath.</p>
+</section>
+<section class="panel costly" aria-label="Where the other lines lose most">
+<div><h2 id="borrowed"></h2><div id="swaps" class="jumps"></div></div>
+<div><h2>Where the smoothest line costs most</h2><div id="jumps" class="jumps"></div></div>
 </section>
 </div>
 <section class="panel">
 <h2>How far to trust it</h2>
 <p>These lines are the best for a simple car model, not recordings of real cars. The model ignores kerbs, hills, bumps and tyre wear, and small moves have large effects in fast corners, so the gaps are probably larger than in real life.</p>
+<p id="source"></p>
 <p><a href="../projects/what-makes-a-lap-fast/#which-way-round">Read the method, tests and limits</a></p>
 </section>
 </main>

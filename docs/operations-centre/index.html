@@ -84,18 +84,20 @@
 <div id="alert-body"></div>
 </section>
 </div>
-<section class="oc-box" aria-labelledby="case-title">
-<h2 id="case-title" tabindex="-1">Your case</h2>
+<div class="oc-tabs" role="tablist" aria-label="Your tools">
+<button type="button" role="tab" id="tab-case" aria-controls="panel-case">Your case</button>
+<button type="button" role="tab" id="tab-logs" aria-controls="panel-logs">Search the logs</button>
+<button type="button" role="tab" id="tab-map" aria-controls="panel-map">The company</button>
+</div>
+<section class="oc-box" id="panel-case" role="tabpanel" aria-labelledby="tab-case">
 <div id="case"></div>
 </section>
-<section class="oc-box" aria-labelledby="logs-title">
-<h2 id="logs-title" tabindex="-1">Search the logs</h2>
+<section class="oc-box" id="panel-logs" role="tabpanel" aria-labelledby="tab-logs" hidden>
 <p>Everything the company's computers recorded so far today. Try a name, a machine or an address. Each new search takes 2 minutes.</p>
 <form id="search"><label>Search for <input id="query" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="person:rosa.abbott type:login"></label><button class="button" type="submit">Search</button></form>
 <div id="results"></div>
 </section>
-<section class="oc-box" aria-labelledby="map-title">
-<h2 id="map-title">The company</h2>
+<section class="oc-box" id="panel-map" role="tabpanel" aria-labelledby="tab-map" hidden>
 <p id="map-text"></p>
 <svg id="map" aria-hidden="true"></svg>
 <p class="oc-key"><span><i class="plain"></i>Working</span> <span><i class="waiting"></i>Alert to check</span> <span><i class="cased"></i>In your case</span> <span><i class="off"></i>Switched off</span></p>
@@ -133,7 +135,7 @@
 </main>
 <footer><div class="in">
 <p class="reach"><strong>Wyllie Blair</strong> <a href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a> <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a></p>
-<p>This is an independent student project. Any likeness to a real company or person is an accident.</p>
+<p>This is a simulation, and an independent student project. Any likeness to a real company or person is an accident.</p>
 </div></footer>
 <script src="../assets/site.js"></script>
 <script type="module" src="operations-centre.js"></script>

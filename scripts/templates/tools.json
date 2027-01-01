@@ -61,7 +61,7 @@
     "steps": [
       "Pick a race and a driver.",
       "Each chart is one pit plan. The bars show how often it led to each finishing place, with first place on the left.",
-      "Compare the average finishes. A lower number is better."
+      "Compare the average finishes. A lower number is better, and the best three plans show first."
     ],
     "words": ["Grid", "Stint", "Tyre compound", "Safety car"]
   },
@@ -87,7 +87,7 @@
     "steps": [
       "Pick a qualifying session and two drivers, or load your own iRacing laps.",
       "Look at the map. It marks the three corners where the slower lap lost the most.",
-      "Drag along the charts to compare the two laps at any point."
+      "Press Play, or drag the strip under the charts, to compare the two laps at any point."
     ],
     "words": ["Qualifying", "Telemetry", "Racing line"]
   },
@@ -99,8 +99,8 @@
     "name": "Racing line map",
     "steps": [
       "Pick a circuit and a car.",
-      "Press Play to race the lines, or drag the slider to any point of the lap.",
-      "Zoom in to see how far apart the lines are, and read who is ahead in the table."
+      "Press Play to race the lines, or drag the strip under the charts to any point of the lap.",
+      "Zoom in to see how far apart the lines are, and read how far behind each one is in the lower chart."
     ],
     "words": ["Racing line", "Grip", "Downforce"]
   },
@@ -112,7 +112,7 @@
     "section": "what-holds-the-car-back",
     "steps": [
       "Pick a circuit.",
-      "Press Play, or drag the slider to any point of the lap.",
+      "Press Play, or drag the strip under the charts to any point of the lap.",
       "Watch the colour and the arrow. They show whether power, grip or the brakes are the limit there."
     ],
     "words": ["Pole", "Grip", "Downforce", "Drag", "g"]
@@ -130,7 +130,7 @@
     "words": ["Pace", "80% range"]
   },
   "bearing-alarm": {
-    "waiting": [[[1, 44], [1, 44], [1, 44]], [[1, 62]], [[3, 30], [2, 0]], [[1, 520]], [[1, 330]]],
+    "waiting": [[[10, 1010], [11, 970]]],
     "project": "failing-parts",
     "name": "Vibration alarm",
     "why": "An alarm set too low throws away good parts. Set too high, it sounds after the part has broken. Every team that watches vibration has to choose.",
@@ -138,7 +138,7 @@
     "steps": [
       "Choose what the alarm watches: overall vibration, all the measurements together, or the LSTM.",
       "Move the limit and watch where the alarm sounds in each bearing's life.",
-      "Press a bearing to see its vibration, and to hear it if there is a recording."
+      "Press a bearing to see its vibration. If there is a recording, hear it and see which part is hit."
     ],
     "words": ["Bearing", "False alarm", "Neural network"]
   },
@@ -148,7 +148,7 @@
     "why": "Every simulation or wind tunnel run costs time and money. A quick, tested prediction says which ones are worth running.",
     "name": "Wing and set-up tester",
     "steps": [
-      "Move the sliders to change the wing's height, angle and shape.",
+      "Move the sliders to change the wing's height, angle and shape, and watch the air speed up under it.",
       "Watch the downforce fall short of the theory as the wing nears the ground.",
       "Load a wing or car the model never saw, and compare its guess with the full simulation.",
       "On the car's aero map, see how the balance moves as each end of the car rises and dips."
@@ -156,7 +156,7 @@
     "words": ["Downforce", "Drag"]
   },
   "sensor-check": {
-    "waiting": [[[1, 44], [1, 44], [1, 44], [1, 44], [1, 44]], [[1, 62], [1, 62]], [[1, 44], [4, 0]], [[3, 26], [2, 0]], [[1, 330]]],
+    "waiting": [[[1, 44], [1, 44], [1, 44], [1, 44], [1, 44]], [[1, 62], [1, 62]], [[1, 44], [4, 0]], [[3, 26], [2, 0]], [[1, 450]]],
     "project": "sensor-anomaly-detection",
     "why": "A wrong reading can mislead a team without anyone noticing, and too many false alarms teach people to ignore the real ones.",
     "name": "Sensor fault test",
@@ -174,21 +174,21 @@
     "name": "Tyre degradation fit",
     "section": "how-fast-do-tyres-degrade",
     "steps": [
-      "Each dot is one lap. Move the two dials until the line runs through the dots.",
+      "Each dot is one lap. Move the two sliders until the line runs through the dots.",
       "Watch the headline. It tells you how close your line is.",
       "Press \"Compare with the model\" to see whether you found the real tyre degradation."
     ],
     "words": ["Clean lap", "Stint", "Tyre compound", "Tyre degradation"]
   },
   "fool-the-car": {
-    "waiting": [[[1, 77]], [[1, 77]], [[1, 44], [5, 0]], [[3, 26], [2, 0]], [[1, 240]]],
+    "waiting": [[[2, 66], [2, 66], [1, 44], [3, 0]], [[3, 26], [2, 0]], [[11, 330], [10, 420]]],
     "project": "car-network-attacks",
     "why": "These messages carry no proof of who sent them, so a car has to spot lies from how the messages behave.",
     "name": "CAN attack test",
     "steps": [
       "Choose the lie you want the car to believe.",
       "Choose how to send it: beside the real messages, or in their place.",
-      "Press \"Launch the attack\" and see which checks catch you."
+      "Press \"Launch the attack\". See which checks catch you, and how your fakes look among the real messages."
     ],
     "words": ["CAN bus", "Sender", "Decision tree"]
   },

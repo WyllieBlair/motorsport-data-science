@@ -41,13 +41,13 @@
 <!-- help -->
 <p class="why">An alarm set too low throws away good parts. Set too high, it sounds after the part has broken. Every team that watches vibration has to choose.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Choose what the alarm watches: overall vibration, all the measurements together, or the LSTM.</li><li>Move the limit and watch where the alarm sounds in each bearing's life.</li><li>Press a bearing to see its vibration, and to hear it if there is a recording.</li></ol>
+<ol class="how" aria-label="How to use it"><li>Choose what the alarm watches: overall vibration, all the measurements together, or the LSTM.</li><li>Move the limit and watch where the alarm sounds in each bearing's life.</li><li>Press a bearing to see its vibration. If there is a recording, hear it and see which part is hit.</li></ol>
 <dl class="words"><div><dt>Bearing</dt><dd>A ring of small balls or rollers that holds a turning shaft in place with very little friction.</dd></div><div><dt>False alarm</dt><dd>A warning when nothing is wrong.</dd></div><div><dt>Neural network</dt><dd>A model built from layers of simple sums, loosely inspired by the brain, that can learn curved patterns.</dd></div></dl></details>
 <!-- /help -->
 </div>
 <p id="message" class="panel busy" role="status">Loading the bearings…</p>
 <!-- waiting -->
-<div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:1;--h:44px"></i><i style="--w:1;--h:44px"></i><i style="--w:1;--h:44px"></i></div><div style="--n:1"><i style="--w:1;--h:62px"></i></div><div style="--n:2"><i style="--w:3;--h:30px"></i><i style="--w:2;--h:0px"></i></div><div style="--n:3"><i style="--w:1;--h:520px" class="tall"></i></div><div style="--n:4"><i style="--w:1;--h:330px" class="tall"></i></div></div>
+<div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:10;--h:1010px" class="tall"></i><i style="--w:11;--h:970px" class="tall"></i></div></div>
 <!-- /waiting -->
 <div id="room" hidden>
 <section class="panel">
@@ -64,13 +64,16 @@
 <h2 id="chosen"></h2>
 <p id="story"></p>
 <svg id="trace" role="img" aria-labelledby="tracename"><title id="tracename"></title></svg>
-<div id="listen"><h3>Hear it</h3>
-<div class="controls" id="clips"></div>
-<p class="reading">These are the real vibrations, played as sound. The volume is the same for all four, so turn yours down before the last one. Speed and load changed during the test, which alters the sound too.</p></div>
+<div id="listen"><h3>Which part is hit?</h3>
+<p id="beat" aria-live="polite"></p>
+<svg id="beats" role="img" aria-labelledby="beatsname"><title id="beatsname">Envelope spectrum: how strongly the vibration beats at each multiple of the shaft's speed</title></svg>
+<div class="controls" id="clips" role="group" aria-label="Choose a moment and hear it"></div>
+<p class="reading">Press a moment to hear the real vibration and see its envelope spectrum. A damaged spot knocks each time it is hit, and the bearing's shape fixes how often that is. Turn the sound down before the last one.</p></div>
 </section></div>
 <section class="panel"><h2>How far to trust it</h2>
 <p>The bearings come from test rigs that overload them on purpose, so they fail in hours or days. None came from a race car.</p>
 <p>The limits I tested were chosen on 45 other bearings. If you pick a better one here, you have chosen it with the answers in front of you, and it may do worse on the next bearing.</p>
+<p>I call a beat clear when it stands five times above its surroundings. That line is my own choice. In the last minutes it names the right part on four of the seven bearings with recordings and names nothing on the other three.</p>
 <p><a href="../projects/failing-parts/">Read the method, tests and limits</a></p></section>
 </main>
 <footer><div class="in">

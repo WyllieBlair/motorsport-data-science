@@ -48,7 +48,8 @@ function draw() {
   $('wear-text').textContent = `Tyres degrading: ${each(wear)}`;
   $('headline').textContent = near ? `Your line is ${error.toFixed(2)} s off a typical dot. No line gets much closer.`
     : `Your line is ${error.toFixed(2)} s off a typical dot. The best possible is ${best.error.toFixed(2)}.`;
-  const { width, add } = canvas($('laps'), 342), left = 62, bottom = 282, times = rows.map(r => r.time);
+  const { width, add } = canvas($('laps'), 342), left = 62, bottom = 282, shift = r => ($('corrected').checked ? -fuel * r.lap : 0), times = rows.map(r => r.time + shift(r));
+  for (const key of document.querySelectorAll('[data-tyre]')) key.hidden = !rows.some(r => r.tyre === key.dataset.tyre);
   const low = Math.min(...times) - 0.3, high = Math.max(...times) + 0.3, x = n => left + (width - left - 12) * n / race.total, y = t => bottom - (bottom - 32) * (t - low) / (high - low);
   const step = high - low > 5 ? 2 : high - low > 2.4 ? 1 : 0.5;
   for (let t = Math.ceil(low / step) * step; t < high; t += step) {
@@ -56,12 +57,12 @@ function draw() {
     add('text', { x: left - 8, y: y(t) + 5, 'text-anchor': 'end', class: 'tick' }, `${Math.floor(t / 60)}:${(t % 60).toFixed(step < 1 ? 1 : 0).padStart(step < 1 ? 4 : 2, '0')}`);
   }
   for (let n = 0; n <= race.total; n += width < 500 ? 20 : 10) add('text', { x: x(n), y: bottom + 22, 'text-anchor': 'middle', class: 'tick' }, n);
-  add('text', { x: 0, y: 14, class: 'tick' }, 'Lap time. Lower is quicker.');
+  add('text', { x: 0, y: 14, class: 'tick' }, $('corrected').checked ? 'Lap time with a full tank. Lower is quicker.' : 'Lap time. Lower is quicker.');
   add('text', { x: (left + width) / 2, y: bottom + 46, 'text-anchor': 'middle', class: 'tick' }, 'Lap of the race');
-  for (const r of rows) add('circle', { cx: x(r.lap), cy: y(r.time), r: 4, fill: COLOUR[r.tyre] });
+  for (const r of rows) add('circle', { cx: x(r.lap), cy: y(r.time + shift(r)), r: 4, fill: COLOUR[r.tyre] });
   let pen = '', last;
   for (const r of rows) {
-    pen += `${last && r.tyre === last.tyre && r.age - last.age === r.lap - last.lap ? 'L' : 'M'}${x(r.lap)},${y(base[r.tyre] + fuel * r.lap + wear * r.age)}`;
+    pen += `${last && r.tyre === last.tyre && r.age - last.age === r.lap - last.lap ? 'L' : 'M'}${x(r.lap)},${y(base[r.tyre] + fuel * r.lap + wear * r.age + shift(r))}`;
     last = r;
   }
   add('path', { d: pen, fill: 'none', stroke: 'var(--third)', 'stroke-width': 2 });
@@ -103,7 +104,7 @@ for (const id of ['pick', 'dials']) $(id).addEventListener('submit', e => e.prev
 $('year').addEventListener('change', setYear);
 $('race').addEventListener('change', openRace);
 $('driver').addEventListener('change', openDriver);
-for (const id of ['fuel', 'wear']) $(id).addEventListener('input', draw);
+for (const id of ['fuel', 'wear', 'corrected']) $(id).addEventListener('input', draw);
 $('show').addEventListener('click', () => { $('answer').hidden = false; answer(); drawIn($('map')); $('a-title').focus(); });
 addEventListener('resize', () => { if (rows && !$('room').hidden) draw(); });
 setYear();

@@ -24,7 +24,7 @@ const QUIET = {
 let real, learned, last, frame;
 const tried = new Map();
 
-const chosen = name => document.querySelector(`[name=${name}]:checked`).value;
+const chosen = name => $(name).value;
 const time = s => s < 1 ? `${s.toFixed(2)} seconds` : `${s.toFixed(1)} seconds`;
 
 function reason(check, { id, why }) {
@@ -42,6 +42,7 @@ function launch() {
   const first = Object.fromEntries(Object.entries(found).map(([check, list]) => [check, list.find(a => a.time >= START)]));
   const caught = Object.entries(first).filter(([, a]) => a).sort((a, b) => a[1].time - b[1].time);
   last = { lie, messages, first, sent: true };
+  drawLog();
   const verdict = caught.length ? `Caught after ${time(caught[0][1].time - START)}.` : 'You got past all three checks.';
   const done = () => {
     draw(Infinity);
@@ -63,10 +64,27 @@ function launch() {
   frame = requestAnimationFrame(step);
 }
 
+// The messages themselves, as a CAN logger prints them: time, sender, then eight bytes. Fakes carry the same sender as
+// the real thing, which is the whole problem.
+function drawLog() {
+  const { lie, messages, sent } = last, first = sent ? messages.findIndex(m => m.fake) : messages.findIndex(m => m.time >= START), own = [];
+  for (let i = Math.max(0, first - 40); i < messages.length && own.length < 40; i++) if (lie.random || messages[i].id === lie.id) own.push(messages[i]);
+  const from = lie.random ? own.findIndex(m => m.fake || !sent && m.time >= START) : Math.max(own.findIndex(m => m.fake || !sent && m.time >= START), 0);
+  const rows = own.slice(Math.max(0, from - 3), Math.max(0, from - 3) + 9);
+  $('log').replaceChildren(...rows.map((m, n) => {
+    const row = make('tr', m.fake ? 'fake' : ''), before = rows.slice(0, n).findLast(o => o.id === m.id && !o.fake);
+    row.append(make('td', '', m.time.toFixed(3)), make('td', '', hex(m.id)));
+    m.data.forEach((v, i) => row.append(make('td', m.fake && (lie.random || before && before.data[i] !== v) ? 'lied' : '', v.toString(16).toUpperCase().padStart(2, '0'))));
+    row.append(make('td', '', m.fake ? 'You' : 'Car'));
+    return row;
+  }));
+}
+
 // Before anything is sent, the chart shows what this sender normally says.
 function preview() {
   cancelAnimationFrame(frame);
   last = { lie: LIES[chosen('lie')], messages: real, first: {} };
+  drawLog();
   $('verdict').textContent = 'Nothing sent yet';
   draw(Infinity);
   drawIn($('wire'));
@@ -99,22 +117,14 @@ function draw(upTo) {
   if (!sent) $('caption').textContent = `This is normal traffic, before you send anything. ${$('caption').textContent}`;
 }
 
-function choices(box, name, options, first) {
-  for (const [value, { name: text }] of Object.entries(options)) {
-    const label = make('label'), input = make('input');
-    Object.assign(input, { type: 'radio', name, value, checked: value === first });
-    label.append(input, text);
-    $(box).append(label);
-  }
-}
-choices('lies', 'lie', LIES, 'reverse');
-choices('ways', 'way', WAYS, 'beside');
-$('lies').addEventListener('change', () => {
-  const takeover = document.querySelector('[value=replace]');
+for (const [id, options] of [['lie', LIES], ['way', WAYS]]) $(id).replaceChildren(...Object.entries(options).map(([value, { name }]) => new Option(name, value)));
+$('lie').addEventListener('change', () => {
+  const takeover = $('way').querySelector('[value=replace]');
   takeover.disabled = !!LIES[chosen('lie')].random; // noise has no real sender to silence
-  if (takeover.disabled && takeover.checked) document.querySelector('[value=beside]').checked = true;
+  if (takeover.disabled && takeover.selected) $('way').value = 'beside';
   preview();
 });
+$('way').addEventListener('change', preview);
 $('plan').addEventListener('submit', e => e.preventDefault());
 $('launch').addEventListener('click', launch);
 addEventListener('resize', () => { if (last) { cancelAnimationFrame(frame); draw(Infinity); } });

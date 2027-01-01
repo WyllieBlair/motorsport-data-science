@@ -7,11 +7,21 @@
 .view{padding:20px;background:var(--surface)}
 .view h3{margin:0;min-height:2.6em}
 .view svg text{font:500 var(--t2) var(--font)}
-#wing{overflow:hidden;margin-top:12px}
-#wing .body{fill:var(--ink)}
-#wing .pull{stroke:var(--rule);stroke-width:1.5}
-#wing .real{fill:none;stroke:var(--cmp);stroke-width:2.5}
-#wing .ground{fill:var(--raised)}
+#wing{display:block;width:100%;margin-top:12px;background:var(--bg)}
+.under-picture{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;margin-top:12px}
+.under-picture .key,.under-picture .button{margin:0}
+.key .suck{background:var(--mark)}
+.key .press{background:var(--cmp)}
+.key .third{background:var(--third)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;margin-top:28px}
+.pair h3{margin-top:0}
+#pressure{overflow:visible}
+#pressure .grid{stroke:var(--line)}
+#pressure .zero{stroke:var(--rule)}
+#pressure path{fill:none;stroke-width:3;stroke-linejoin:round}
+#pressure .under{stroke:var(--ink)}
+#pressure .top{stroke:var(--third)}
+#pressure .real{stroke:var(--cmp);stroke-dasharray:3 5;stroke-linecap:round}
 #sweep{overflow:visible}
 #sweep .grid{stroke:var(--line)}
 #sweep .theory{fill:none;stroke:var(--rule);stroke-width:2.5;stroke-dasharray:8 5}
@@ -34,9 +44,8 @@
 #bars .was{fill:var(--ink)}
 #bars .zero{stroke:var(--rule);stroke-width:2}
 .key .action{background:var(--action)}
-.key .pull{height:2px;background:var(--rule)}
 #car-room .numbers div{padding-left:0}
-@media(max-width:900px){.bench{grid-template-columns:minmax(0,1fr)}.view{order:-1}.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}.bench{grid-template-columns:minmax(0,1fr)}.view{order:-1}.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.dials,.view{padding:14px}.dials b{text-align:right;white-space:normal}.numbers div{padding:10px 12px}.numbers dd{font-size:var(--t4)}#car-room .numbers{grid-template-columns:minmax(0,1fr)}.view svg text{font-size:var(--t1)}}
 #sweep .likely{fill:var(--action);fill-opacity:.3}
 .key .likely{height:12px;background:var(--action);opacity:.3}

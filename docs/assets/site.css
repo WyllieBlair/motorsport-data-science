@@ -470,3 +470,27 @@ a.redrawn::after{content:none}
 }
 @media(forced-colors:active){.gauge i,.steps .on,.tyre,.trace-swatch{forced-color-adjust:none}}
 @media print{.bar,.contents,.pager,.actions{display:none}:root{color-scheme:light;--bg:#fff;--surface:#fff;--ink:#111;--muted:#555;--line:#ccc}}
+
+/* Traces that travel with the car: docs/assets/scope.js. Each page gives its lines their colour in --c. */
+.scope-box{display:grid;gap:10px}
+.scope-track header{display:flex;justify-content:space-between;align-items:baseline;gap:0 20px;font-size:var(--t1);color:var(--muted)}
+.scope-track output{display:flex;gap:16px;font:600 var(--t4)/1.3 var(--font);white-space:nowrap}
+.scope-track output span{color:var(--c,var(--ink))}
+.scope-track>svg{touch-action:pan-y;cursor:grab;font:12px var(--font);user-select:none;-webkit-user-select:none}
+.scope-track>svg:active{cursor:grabbing}
+.scope-track text{fill:var(--muted)}
+.scope-track .mark{fill:var(--ink);font-weight:600;text-anchor:middle}
+.scope-box .level{stroke:var(--line)}
+.scope-box .zero{stroke:var(--rule)}
+.scope-box .band{fill:var(--surface);fill-opacity:.75}
+.scope-box .trace{fill:none;stroke:var(--c,var(--ink));stroke-width:2.25;stroke-linejoin:round}
+.scope-box .held{fill:var(--c,var(--ink))}
+.scope-box .lost{fill:var(--loss);fill-opacity:.3}
+.scope-box .won{fill:var(--gain);fill-opacity:.3}
+.scope-box .now{stroke:var(--action);stroke-width:2}
+.scope-strip{position:relative;height:46px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.scope-strip .trace{stroke-width:1.25}
+.scope-strip .seen{fill:var(--raised)}
+.scope-strip input[type=range]{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;background:none}
+.scope-strip input[type=range]::-webkit-slider-thumb{width:14px;height:46px}
+.scope-strip input[type=range]::-moz-range-thumb{width:14px;height:46px}

@@ -1,10 +1,12 @@
 import { drawIn } from '../assets/motion.js';
+import { airView } from './air-view.js';
 import { aeroMap, car, ends, wing } from './engine.js';
 
 const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
 const wingDials = ['height', 'angle', 'camber', 'thickness'], carDials = { ride: 'Vehicle_Ride_Height', pitch: 'Vehicle_Pitch', diffuser: 'Rear_Diffusor_Angle' };
 const signed = (v, digits = 3) => `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(digits)}`;
 let wings, cars, loaded = null, sweepFor = '', curve = [], waiting, mapping, turn = 0;
+const picture = airView($('wing'));
 
 function make(tag, attributes, text) {
   const e = document.createElementNS(NS, tag);
@@ -18,26 +20,20 @@ const redraw = (svg, ...parts) => { svg.querySelectorAll(':scope>:not(title)').f
 // The exact numbers of a loaded wing, because the sliders move in steps.
 const settings = () => loaded ? loaded.in : wingDials.map(id => +$(id).value / (['camber', 'thickness'].includes(id) ? 100 : 1));
 
-function drawWing(now) {
-  const width = $('wing').clientWidth || 600, height = Math.min(360, width * 0.6), scale = width / 1.75, left = width * 0.2, floor = height - 26;
-  $('wing').setAttribute('viewBox', `0 0 ${width} ${height}`);
-  const at = ([x, y]) => [left + x * scale, floor - y * scale], LONG = 0.055;
-  const lines = now.surface.filter((q, i) => q.cp < 0 && i % 2 === 0).map(q => {
-    const [a, b] = [at([q.x, q.y]), at([q.x + q.nx * -q.cp * LONG, q.y + q.ny * -q.cp * LONG])];
-    return make('line', { class: 'pull', x1: a[0], y1: a[1], x2: b[0], y2: b[1] });
-  });
-  const parts = [make('rect', { class: 'ground', x: 0, y: floor, width, height: height - floor }), ...lines];
-  if (loaded) {
-    // The underside runs from the front of the wing to the back. Each stored point falls between two pieces of it.
-    const under = now.surface.filter(q => q.ny < 0).sort((a, b) => a.x - b.x), first = under[0].x, long = under.at(-1).x - first;
-    parts.push(make('path', { class: 'real', d: path(wings.x_c.map((x, i) => {
-      const next = Math.max(1, under.findIndex(r => r.x >= first + x * long)), [a, b] = [under[next - 1], under[next]], part = (first + x * long - a.x) / (b.x - a.x);
-      const mix = k => a[k] + part * (b[k] - a[k]), q = { x: mix('x'), y: mix('y'), nx: mix('nx'), ny: mix('ny') }, pull = Math.max(0, -loaded.under[i]) * LONG;
-      return at([q.x + q.nx * pull, q.y + q.ny * pull]);
-    })) }));
-  }
-  parts.push(make('path', { class: 'body', d: `${path(now.points.map(at))}Z` }), make('text', { x: 10, y: floor + 19 }, 'Ground'), make('text', { x: width - 10, y: 18, 'text-anchor': 'end' }, 'Air flows this way, left to right'));
-  redraw($('wing'), ...parts);
+// The pressure along the wing, drawn the way aerodynamicists draw it: suction upwards, front of the wing on the left.
+function drawPressure(now) {
+  const width = $('pressure').clientWidth || 600, tall = 280, left = 34, bottom = 240;
+  const nose = Math.min(...now.points.map(p => p[0])), long = Math.max(...now.points.map(p => p[0])) - nose;
+  const sides = [q => q.ny < 0, q => q.ny >= 0].map(of => now.surface.filter(of).map(q => [(q.x - nose) / long, -q.cp]).sort((a, b) => a[0] - b[0]));
+  const most = Math.ceil(Math.max(1.5, ...sides.flat().map(p => p[1]), ...(loaded ? loaded.under.map(v => -v) : [])) * 2) / 2, step = most > 3 ? 2 : 1;
+  const x = v => left + v * (width - left - 16), y = v => bottom - (v + 1) / (most + 1) * 225;
+  $('pressure').setAttribute('viewBox', `0 0 ${width} ${tall}`);
+  const parts = [];
+  for (let v = -1; v <= most; v += v < 0 ? 1 : step) parts.push(make('line', { class: v ? 'grid' : 'zero', x1: left, x2: width - 16, y1: y(v), y2: y(v) }), make('text', { class: 'tick', x: 0, y: y(v) + 5 }, v ? signed(-v, 0) : '0'));
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) parts.push(make('text', { class: 'tick', x: x(v), y: 260, 'text-anchor': v === 1 ? 'end' : 'middle' }, v === 0 ? 'Front' : v === 1 ? 'Back' : `${v * 100}%`));
+  parts.push(make('path', { class: 'top', d: path(sides[1].map(([a, b]) => [x(a), y(b)])) }), make('path', { class: 'under', d: path(sides[0].map(([a, b]) => [x(a), y(b)])) }));
+  if (loaded) parts.push(make('path', { class: 'real', d: path(wings.x_c.map((v, i) => [x(v), y(-loaded.under[i])])) }));
+  redraw($('pressure'), ...parts);
 }
 
 // Working out every height is the slow part, so it waits until a slider pauses, and lets the page breathe between heights.
@@ -78,7 +74,8 @@ function showWing(quick = false) {
   $('angle-text').textContent = `${angle.toFixed(1)}°`;
   $('camber-text').textContent = `${(camber * 100).toFixed(1)}%`;
   $('thickness-text').textContent = `${(thickness * 100).toFixed(1)}%`;
-  drawWing(now);
+  picture.show(now, quick);
+  drawPressure(now);
   $('real-key').hidden = $('dot-key').hidden = !loaded;
   $('theory').textContent = now.cl.toFixed(2);
   for (const [id, value] of [['downforce', now.downforce.toFixed(3)], ['drag', now.drag.toFixed(4)], ['ratio', (now.downforce / now.drag).toFixed(0)]]) $(id).textContent = now.settles ? value : 'No answer';
@@ -88,7 +85,7 @@ function showWing(quick = false) {
   $('drag-note').textContent = loaded ? `Full simulation: ${loaded.cd.toFixed(4)}` : '';
   $('ratio-note').textContent = loaded ? `Full simulation: ${(loaded.cl / loaded.cd).toFixed(0)}` : '';
   clearTimeout(waiting);
-  if (quick && inputs.slice(1).join() !== sweepFor) waiting = setTimeout(() => showWing(), 90);
+  if (quick) waiting = setTimeout(() => showWing(), 90);
   else describe(inputs, now);
 }
 
@@ -188,14 +185,16 @@ async function start() {
   $('car').value = cars.tests.reduce((best, t, i) => odd(t) < odd(cars.tests[best]) ? i : best, 0);
   $('height').value = 0.3; $('angle').value = 4; $('camber').value = 4; $('thickness').value = 12;
   $('message').hidden = true; $('room').hidden = false;
-  showWing(); showCar(true); drawIn($('sweep'));
+  showWing(); showCar(true); drawIn($('sweep')); drawIn($('pressure'));
 }
 
+$('hold').hidden = picture.paused;
+$('hold').addEventListener('click', () => { picture.pause(!picture.paused); $('hold').textContent = picture.paused ? 'Move the air' : 'Pause the air'; });
 for (const id of wingDials) $(id).addEventListener('input', () => { loaded = null; $('unseen').value = ''; showWing(true); });
 $('unseen').addEventListener('change', () => {
   loaded = $('unseen').value === '' ? null : wings.tests[$('unseen').value];
   if (loaded) wingDials.forEach((id, i) => { $(id).value = loaded.in[i] * (i > 1 ? 100 : 1); });
-  showWing(); drawIn($('sweep'));
+  showWing(); drawIn($('sweep')); drawIn($('pressure'));
 });
 $('car').addEventListener('change', () => showCar(true));
 $('map-of').addEventListener('change', () => showCar(false));

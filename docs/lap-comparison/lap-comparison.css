@@ -30,6 +30,13 @@ main{--fast:var(--ink);--slow:var(--cmp)}
 #map .badge{fill:var(--bg)}
 #map text{fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 #map .here{fill:var(--action)}
+.ride{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:12px}
+.ride .button{margin:0;min-width:104px;font:500 var(--t2) var(--font);cursor:pointer}
+#where{min-width:72px}
+.tick{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:500;cursor:pointer}
+.tick input{width:20px;height:20px;accent-color:var(--action)}
+.fast,.gap{--c:var(--fast)}
+.slow{--c:var(--slow)}
 .lens{display:grid;gap:2px}
 .part-of-lap{display:grid;grid-template-columns:1fr auto 84px;gap:12px;align-items:center;min-height:40px;padding:0 12px;border:0;border-radius:0;background:var(--surface);color:var(--ink);font:500 var(--t2) var(--font);text-align:left;cursor:pointer}
 .part-of-lap span+span,.part-of-lap b{text-align:right}
@@ -39,24 +46,6 @@ main{--fast:var(--ink);--slow:var(--cmp)}
 #facts p{margin:8px 0 0;font-size:var(--t2);color:var(--muted)}
 #facts th:first-child{color:var(--ink)}
 #facts td,#facts th{padding-right:0}
-.chart{padding-top:8px}
-.chart header{display:flex;justify-content:space-between;gap:0 20px;font-size:var(--t1);color:var(--muted)}
-.chart header output{white-space:nowrap;font:500 var(--t2) var(--font);color:var(--ink)}
-.chart output span+span{margin-left:16px}
-.chart output .slow{color:var(--slow)}
-.chart svg{touch-action:pan-y;cursor:crosshair;overflow:hidden;font:12px var(--font)}
-.chart text{fill:var(--muted)}
-.chart .grid{stroke:var(--line)}
-.chart .zero{stroke:var(--rule)}
-.chart .band{fill:var(--surface)}
-.chart .number{fill:var(--ink);text-anchor:middle}
-.chart .line{fill:none;stroke-width:1.5;stroke-linejoin:round}
-.chart .line.fast,.chart .line.gap{stroke:var(--fast)}
-.chart .line.slow{stroke:var(--slow)}
-.chart .lost{fill:var(--loss);fill-opacity:.3}
-.chart .won{fill:var(--gain);fill-opacity:.3}
-.chart .now{stroke:var(--action)}
-#place{display:block;width:calc(100% - 40px);margin:0 0 0 39px}
 .panel{margin:0 0 40px}
 .panel h2{margin:0 0 8px}
 #corners tr.top{box-shadow:inset 2px 0 0 var(--loss)}
@@ -69,7 +58,6 @@ main{--fast:var(--ink);--slow:var(--cmp)}
 .side{display:contents}
 .scope{order:1}
 #facts{order:2}
-#map{order:3}
 .lens{grid-template-columns:repeat(2,minmax(0,1fr))}
 .part-of-lap{grid-template-columns:1fr auto;min-height:44px}
 .part-of-lap span+span{display:none}

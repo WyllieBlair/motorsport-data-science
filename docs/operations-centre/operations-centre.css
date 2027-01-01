@@ -29,6 +29,12 @@ main select,main input{font:500 var(--t2) var(--font);height:40px;padding:0 12px
 .oc-head h2{margin:0}
 .oc-head label{font-size:var(--t2);font-weight:500}
 .oc-head select{font-size:var(--t2);height:40px}
+main:has(#desk:not([hidden])) :is(.oc-about,.oc-real,.why){display:none}
+.oc-tabs{display:flex;gap:4px 28px;margin:8px 0 20px;scroll-margin-top:110px}
+.oc-tabs button{min-height:44px;padding:6px 0;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font-weight:500;font-size:var(--t3);cursor:pointer}
+.oc-tabs button:hover{color:var(--ink)}
+.oc-tabs [aria-selected=true]{color:var(--ink);border-color:var(--action)}
+.oc-tags{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0 0 8px;font-size:var(--t2);color:var(--muted);max-width:none}
 #queue,#closed{list-style:none;margin:0;padding:0}
 #queue{max-height:620px;overflow:auto}
 #queue button,#closed button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;padding:10px 12px;border:0;background:none;color:inherit;font-size:var(--t2);text-align:left;cursor:pointer}
@@ -93,6 +99,8 @@ main select,main input{font:500 var(--t2) var(--font);height:40px;padding:0 12px
 @media(max-width:1000px){.oc-desk,.oc-two{grid-template-columns:minmax(0,1fr)}.oc-desk{gap:0}#queue{max-height:460px}}
 @media(max-width:820px){.oc-shifts{grid-template-columns:minmax(0,1fr);gap:32px}.oc-numbers{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){
+.oc-tabs{justify-content:space-between;gap:4px 12px}
+.oc-tabs button{font-size:var(--t2)}
 .oc-status{position:static;gap:10px;justify-content:space-between}
 .oc-status b{font-size:var(--t4)}
 .oc-status span{font-size:var(--t1)}
