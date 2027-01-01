@@ -211,7 +211,7 @@ The notes for each part list the rest.
 - It only covers dry races. Weather, red flags and team orders are left out.
 - Tyre degradation is a straight line, and every new set is treated as fresh. The data doesn't show which sets a team had left.
 - It knows only the usual tyre rule, at least two types in a dry race. Two 2025 races were stricter: [Monte Carlo required three sets](https://www.formula1.com/en/latest/article.explained-what-is-the-new-two-stop-rule-for-the-monaco-grand-prix-and-how.1qropbdmR05S3BqgYsHtpE.html), and [Lusail allowed no set more than 25 laps](https://www.williamsf1.com/articles/307a7087-7f0c-48ef-be67-a3cb8112c68d/the-qatar-gp-25-lap-tyre-limit-explained). The control room lets you break both.
-- Safety cars are an average chance, the same at every circuit.
+- Safety cars are an average chance, the same at every circuit. The simulator assumes that each lasts four laps and halves the cost of a stop. Real ones since 2023 lasted a median of 4 laps, and a stop under one cost 55% of the usual time.
 - Teams choose when to stop, so the undercut results are not a fair sample. One exchange is typically 1.6 seconds away from the prediction.
 - It replays past races. OpenF1 closes free access while a session is running.
 - Nobody has tested the screens with users, so nothing here shows that they help anyone decide.

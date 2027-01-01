@@ -138,7 +138,7 @@ Fixing the last one changed the real count for Monaco, Zandvoort, Monza and Mexi
 - **Early races:** form starts from nothing each season, so the first race relies on qualifying alone.
 - **New cars in 2026:** the rules changed, so tyre degradation learned from 2023 to 2025 may not carry over.
 - **Races left out:** wet races, circuits with no earlier race to learn from, and Monte Carlo and Lusail in 2025, where special tyre rules set the stops. OpenF1 has no 2026 timing for Sakhir or Jeddah.
-- **Assumed, not measured:** a safety car lasts four laps and halves the cost of a stop.
+- **Fixed values:** a safety car lasts four laps and halves the cost of a stop. I assumed both, then checked them. The 53 safety cars from 2023 to 2026 that came in normally were out for a median of 4 laps, counting the first and last ([`safety-car-length.csv`](results/safety-car-length.csv)). The [pit wall](../pit-wall) learned from 2023 and 2024 that a stop then costs 55% of the usual time, so stopping under a safety car is slightly too cheap here.
 - **Left out:** weather, red flags, virtual safety cars, team orders and penalties.
 - **Year to year:** the tyre compounds brought to a circuit can change between seasons.
 - **What counts as a stop:** tyre changes under a red flag do not. Nor do trips through the pit lane on the same tyres, which OpenF1 also lists as stints.

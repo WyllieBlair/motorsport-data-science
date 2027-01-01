@@ -46,7 +46,7 @@ def kind(command: str) -> str:
 
 
 def check(days: dict[str, list[dict]]) -> list[dict]:
-    """Compare the rules with labels written by hand before their answers were seen."""
+    """Compare the rules with labels an AI assistant wrote before their answers were seen."""
     first_seen: dict[str, tuple[str, str]] = {}
     for name, group in days.items():
         for event in group:

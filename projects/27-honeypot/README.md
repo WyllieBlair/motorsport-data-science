@@ -70,7 +70,7 @@ My first version forgot every file a visitor wrote. In 3,478 visits the program 
 
 ### Reading their goals
 
-I wrote the rules on the first three days. Then I took the kinds of command that first appeared on later days and labelled each by hand before looking at the rules' answers.
+I wrote the rules on the first three days. Then I took the kinds of command that first appeared on later days and had an AI assistant, Claude, label each one before the rules' answers were seen.
 
 | Test | New kinds of command | Goals exactly right |
 |---|---|---|
@@ -125,7 +125,7 @@ Correcting the rules after the first test got them to 87 of the same 88 kinds. O
 - No real attacker has reached it yet. I wrote both the attacks and the defences, so there may be holes I didn't think of.
 - The attacks came from one computer. A crowd from many addresses could fill all 200 places and keep others out.
 - The real attacks are eight days from 2019 and 2020, on honeypots with different settings from mine. Today's attackers may behave differently.
-- One person labelled the commands, so there was no second opinion.
+- An AI assistant labelled the commands and helped write the rules, and no person checked the labels. So the scores show agreement with its reading, not proven accuracy.
 - Replaying commands shows what my decoy would answer, not what the attacker would do next.
 - A careful person would still spot the decoy. Its clock never moves, for example.
 - It stores where a program would have come from, but never the program, so it can't say what it does.
