@@ -1,11 +1,19 @@
 {
  "cell_m": 0.5,
- "barriers": 77,
- "barrier_length_m": 8746.0,
+ "ground_share": {
+  "grass": 0.481,
+  "tarmac": 0.437,
+  "concrete": 0.022,
+  "green": 0.031,
+  "dark green": 0.024,
+  "blue": 0.006
+ },
+ "barriers": 78,
+ "barrier_length_m": 8842.0,
  "barrier_height_m_10_50_90": [
-  0.55,
-  0.89,
-  1.37
+  0.542,
+  0.88,
+  1.389
  ],
  "kerb_colours": {
   "yellow": [
