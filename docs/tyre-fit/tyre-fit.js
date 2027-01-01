@@ -45,7 +45,7 @@ function draw() {
   const fuel = +$('fuel').value, wear = +$('wear').value, { base, error } = explain(rows, fuel, wear), best = alone(rows);
   const near = error < best.error * 1.03;
   $('fuel-text').textContent = `Fuel burning off: ${each(fuel)}`;
-  $('wear-text').textContent = `Tyres wearing out: ${each(wear)}`;
+  $('wear-text').textContent = `Tyres degrading: ${each(wear)}`;
   $('headline').textContent = near ? `Your line is ${error.toFixed(2)} s off a typical dot. No line gets much closer.`
     : `Your line is ${error.toFixed(2)} s off a typical dot. The best possible is ${best.error.toFixed(2)}.`;
   const { width, add } = canvas($('laps'), 342), left = 62, bottom = 282, times = rows.map(r => r.time);
@@ -71,10 +71,10 @@ function draw() {
 
 function answer() {
   const fuel = +$('fuel').value, wear = +$('wear').value, all = everyone(race, circuit, model, rows), best = alone(rows), inside = wear >= all.low && wear <= all.high;
-  $('a-title').textContent = `Tyre wear was about ${all.wear.toFixed(3)} s a lap. You said ${wear.toFixed(3)}.`;
+  $('a-title').textContent = `Tyre degradation was about ${all.wear.toFixed(3)} s a lap. You said ${wear.toFixed(3)}.`;
   $('a-text').textContent = `${inside ? 'That is inside' : 'That is outside'} the 80% range of ${all.low.toFixed(3)} to ${all.high.toFixed(3)}, from ${all.laps} clean laps by every car. ${
     best.spread < 0.012 ? 'This driver used the same type of tyre more than once, which separates fuel from tyres fairly well, so the bright area is small.'
-      : 'Look at the bright band: many pairs of dials fit this one car almost equally well, because more wear can be hidden by more fuel burning off. Comparing cars that stopped on different laps is what separates the two.'}`;
+      : 'Look at the bright band: many pairs of dials fit this one car almost equally well, because more degradation can be hidden by more fuel burning off. Comparing cars that stopped on different laps is what separates the two.'}`;
   const { width, add } = canvas($('map'), 340), left = 62, bottom = 290, grid = errorMap(rows), cells = grid.flat(), least = Math.min(...cells.map(c => c.error));
   const x = f => left + (width - left - 12) * (f - FUEL[0]) / (FUEL[1] - FUEL[0]), y = w => bottom - (bottom - 12) * (w - WEAR[0]) / (WEAR[1] - WEAR[0]);
   const w = (width - left - 12) / grid[0].length, h = (bottom - 12) / grid.length;
@@ -82,7 +82,7 @@ function answer() {
   for (const f of [-0.12, -0.08, -0.04, 0]) add('text', { x: x(f), y: bottom + 20, 'text-anchor': f === -0.12 ? 'start' : 'middle', class: 'tick' }, f.toFixed(2).replace('-', '−'));
   for (const v of [0, 0.05, 0.1, 0.15, 0.2]) add('text', { x: left - 8, y: y(v) + 5, 'text-anchor': 'end', class: 'tick' }, v.toFixed(2));
   add('text', { x: (left + width) / 2, y: bottom + 42, 'text-anchor': 'middle', class: 'tick' }, 'Fuel, seconds a lap');
-  add('text', { x: left + 8, y: 30, 'font-weight': 600 }, 'Tyre wear, seconds a lap');
+  add('text', { x: left + 8, y: 30, 'font-weight': 600 }, 'Tyre degradation, seconds a lap');
   add('line', { x1: x(all.fuel), x2: x(all.fuel), y1: y(all.low), y2: y(all.high), stroke: 'var(--cmp)', 'stroke-width': 3 });
   add('circle', { cx: x(all.fuel), cy: y(all.wear), r: 8, fill: 'var(--cmp)', stroke: 'var(--bg)', 'stroke-width': 3 });
   add('circle', { cx: x(fuel), cy: y(wear), r: 8, fill: 'var(--third)', stroke: 'var(--bg)', 'stroke-width': 3 });

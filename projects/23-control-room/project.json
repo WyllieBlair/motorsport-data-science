@@ -16,7 +16,7 @@
   "image": "assets/control-room.png",
   "alt": "The control room during the 2025 Japanese Grand Prix, with Norris second and the model saying to stop next lap for hard tyres.",
   "demo": "control-room/",
-  "terms": ["Pit wall", "Stint", "Undercut", "Grid", "Green flag", "Safety car", "Virtual safety car", "Caution", "80% range", "95% interval", "Brier score", "Backtest", "Policy", "Dynamic programming"],
+  "terms": ["Pit wall", "Stint", "Undercut", "Grid", "Green flag", "Safety car", "Virtual safety car", "Caution", "80% range", "95% interval", "Brier score", "Rank probability score", "Backtest", "Policy", "Dynamic programming"],
   "opening": "Lap 18 of the 2025 Japanese Grand Prix. You are running Lando Norris's race: stop now, or wait?",
   "first": "picture",
   "open": ["Results"]

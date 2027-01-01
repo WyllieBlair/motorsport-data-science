@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildRace, snapshot } from '../../../docs/pit-wall/engine.js';
 import { advise, bestPlan, fitTyres, hindsight, isDry, legal, outlook, simulate, standIn } from '../../../docs/control-room/engine.js';
+import { rps } from './races.mjs';
 
 const START = Date.UTC(2025, 0, 1), at = s => new Date(START + s * 1000).toISOString();
 const model = {
@@ -122,4 +123,11 @@ test('a rival that always answers stops on the next lap, and only if it is close
   assert.equal(at({ ahead: 0, behind: 0 }), at(null));
   const apart = outlook(race(), 12, 'BBB', 'Here', model), far = answer => simulate(apart, plans, model, { runs: 400, answer })[0].mean;
   assert.ok(Math.abs(far({ ahead: 1, behind: 1 }) - far(null)) < 0.2);
+});
+
+test('the rank probability score is the places out for a certain guess, and less for an honest spread', () => {
+  assert.equal(rps([3, 3], 3, 20), 0);
+  assert.equal(rps([5, 5], 3, 20), 2);
+  assert.equal(rps([20], 1, 20), 19);
+  assert.equal(rps([3, 5], 3, 20), 0.5); // half the chance is two places out, so two places each miss by a half
 });

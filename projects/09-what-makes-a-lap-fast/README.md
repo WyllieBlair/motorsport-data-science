@@ -22,7 +22,7 @@ I asked three questions, each building on the one before.
 | What is worth improving? | Grip first, then weight. The best wing depends on the circuit |
 | Which way round? | The fastest line is 2.6 seconds a lap quicker than the smoothest, and different cars need different lines |
 
-The three share one car. It is fitted to the speed of real pole laps, because teams do not publish what theirs can do. The parts also check each other: circuits where drivers are flat out longest tend to be the ones where the model gains most from extra power, and circuits that work the tyres harder tend to [wear them faster](../04-tyres-and-race-pace/README.md#why-do-some-circuits-wear-tyres-faster).
+The three share one car. It is fitted to the speed of real pole laps, because teams do not publish what theirs can do. The parts also check each other: circuits where drivers are flat out longest tend to be the ones where the model gains most from extra power, and circuits that work the tyres harder tend to have [faster degradation](../04-tyres-and-race-pace/README.md#why-do-tyres-degrade-faster-at-some-circuits).
 
 ## What holds the car back?
 
@@ -44,7 +44,7 @@ Monza is the power circuit, flat out for 75% of the lap. The Hungaroring and Mex
 |---|---|---|---|
 | Extra power helps most where drivers are flat out longest | The lap time simulation below | 0.71 | 12 |
 | Cars gain time as fuel burns off, more at some circuits | [Fuel effect measured in races](../04-tyres-and-race-pace) | 0.89 | 12 |
-| Tyres wear faster where a lap works them harder | [Tyre wear measured in races](../04-tyres-and-race-pace) | 0.65 | 11 |
+| Tyres degrade faster where a lap works them harder | [Tyre degradation measured in races](../04-tyres-and-race-pace) | 0.65 | 11 |
 
 Power is the weakest test, because the simulation was fitted to the speed of these same laps, though never to the throttle.
 
@@ -125,7 +125,7 @@ The corners came first. The highest speed for each one comes straight from grip,
 
 The shortest and smoothest lines have an exact answer. There is no formula for the fastest, so a search nudges each point and keeps what helps.
 
-What limits the car comes almost entirely from the throttle and brake, so that result does not depend on the fitted car. I chose the formula for tyre work before comparing it with measured wear.
+What limits the car comes almost entirely from the throttle and brake, so that result does not depend on the fitted car. I chose the formula for tyre work before comparing it with measured degradation.
 
 ## Problems I ran into
 
@@ -166,7 +166,7 @@ For six circuits I worked out the centre and edges from my own iRacing laps. I t
 ## Next steps
 
 - Give the car a grip for each tyre compound, and look for a reason behind Interlagos.
-- Add a roughness score for each circuit's asphalt, which could explain why Sakhir wears tyres so fast.
+- Add a roughness score for each circuit's asphalt, which could explain why tyres degrade so fast at Sakhir.
 - Let the car use the kerbs. No open data source used here says how wide each one is.
 
 ## Sources

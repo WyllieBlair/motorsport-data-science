@@ -5,9 +5,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>One stop or two? | Wyllie Blair</title>
-<meta name="description" content="Set the tyre wear and the gaps around you to compare Formula 1 finish times on one stop and on two.">
+<meta name="description" content="Set the tyre degradation and the gaps around you to compare Formula 1 finish times on one stop and on two.">
 <meta property="og:title" content="One stop or two? | Wyllie Blair">
-<meta property="og:description" content="Set the tyre wear and the gaps around you to compare Formula 1 finish times on one stop and on two.">
+<meta property="og:description" content="Set the tyre degradation and the gaps around you to compare Formula 1 finish times on one stop and on two.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/stops/">
 <meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/strategy-simulator.png">
@@ -40,7 +40,7 @@
 <!-- help -->
 <p class="why"><strong>Why it matters:</strong> A stop usually costs 20 to 30 seconds, so a second one pays only if fresh tyres win that time back.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Choose a circuit and how fast the tyres wear.</li><li>Set where you are in the race and how close the cars around you are.</li><li>See which plan is quicker, and what would change the answer.</li></ol>
+<ol class="how" aria-label="How to use it"><li>Choose a circuit and how fast the tyres degrade.</li><li>Set where you are in the race and how close the cars around you are.</li><li>See which plan is quicker, and what would change the answer.</li></ol>
 <p class="behind"><a href="../projects/control-room/#which-plan-should-we-start-with">Method and test results</a></p>
 <dl class="words"><div><dt>Stint</dt><dd>The laps between two pit stops, on one set of tyres.</dd></div><div><dt>Tyre compound</dt><dd>The type of rubber. Soft tyres grip more and hard tyres are built to last longer.</dd></div><div><dt>Tyre degradation</dt><dd>How much slower a car gets as its tyres age.</dd></div><div><dt>Safety car</dt><dd>A car sent out to slow the field after an incident. Pit stops cost less time while it is out.</dd></div></dl></details>
 <!-- /help -->
@@ -50,9 +50,9 @@
 <fieldset>
 <legend>Track</legend>
 <label for="circuit">Circuit<select id="circuit"></select></label>
-<label for="wear">Tyre wear today<output id="wearname" for="wear"></output>
+<label for="wear">Tyre degradation today<output id="wearname" for="wear"></output>
 <input type="range" id="wear" min="0" max="0.2" step="0.005" aria-describedby="wearhelp"></label>
-<div class="chips" id="wearsets" role="group" aria-label="Set tyre wear"></div>
+<div class="chips" id="wearsets" role="group" aria-label="Set tyre degradation"></div>
 <p class="help" id="wearhelp">How much slower the car gets with each lap on the same tyres.</p>
 <label for="safety">Safety car<select id="safety">
 <option value="usual">Could come out at any time</option>
@@ -89,20 +89,20 @@
 <p class="marks"><span><i class="two"></i>The two-stop car has pitted</span> <span><i class="one"></i>The one-stop car has pitted</span></p>
 </section>
 <section class="panel" id="wearpanel">
-<h2>How much depends on tyre wear</h2>
+<h2>How much depends on tyre degradation</h2>
 <p id="tipping"></p>
 <div class="chart"><svg id="curve" role="img" tabindex="0"></svg></div>
-<details><summary>Show these numbers as a table</summary><div class="scroll" tabindex="0"><table><thead><tr><th>Wear, seconds a lap</th><th>Quicker plan</th><th>By, seconds</th></tr></thead><tbody id="curvetable"></tbody></table></div></details>
+<details><summary>Show these numbers as a table</summary><div class="scroll" tabindex="0"><table><thead><tr><th>Degradation, seconds a lap</th><th>Quicker plan</th><th>By, seconds</th></tr></thead><tbody id="curvetable"></tbody></table></div></details>
 </section>
 </div>
 </div>
 <section class="panel notes">
 <h2>What decides it</h2>
 <div class="reasons">
-<div><h3>Tyre wear</h3><p>A tyre gives less grip the longer it runs, so the time lost builds up. Twice the stint length costs about four times as much. That is why extra wear pushes teams towards more, shorter stints.</p></div>
+<div><h3>Tyre degradation</h3><p>A tyre gives less grip the longer it runs, so the time lost builds up. Twice the stint length costs about four times as much. That is why extra degradation pushes teams towards more, shorter stints.</p></div>
 <div><h3>Traffic</h3><p>A car loses downforce in the disturbed air behind another car and slides more in corners. A quicker car can get stuck there, so an extra stop only pays if it can pass. The page uses how hard passing has been at each circuit.</p></div>
 <div><h3>Safety cars</h3><p>The field slows down, so a stop costs less time. The page assumes a safety car lasts four laps and halves the cost of a stop. Those two numbers are assumptions, not measurements.</p></div>
-<div><h3>Why there is no temperature setting</h3><p>Across the dry races I measured since 2023, a hotter track did not clearly change tyre wear. The circuit mattered far more. A temperature slider would suggest an effect the data does not show, so you set the wear itself.</p></div>
+<div><h3>Why there is no temperature setting</h3><p>Across the dry races I measured since 2023, a hotter track did not clearly change tyre degradation. The circuit mattered far more. A temperature slider would suggest an effect the data does not show, so you set the degradation itself.</p></div>
 </div>
 </section>
 <section class="panel notes">

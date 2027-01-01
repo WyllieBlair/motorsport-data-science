@@ -4,9 +4,9 @@ _The full notes for one part of [Attack labs](../README.md)._
 
 **Question:** how many classic web weaknesses can a modern-looking shop still hide?
 
-**Answer:** I ran OWASP Juice Shop, a deliberately insecure practice shop, in an isolated container and worked through its flaws. I exploited and confirmed 8 of them, spanning seven of the OWASP categories: two kinds of SQL injection, cross-site scripting, a broken access-control leak, an unsigned-token forgery, unsalted password hashes, a confidential-file download, and a filter bypassed with a poison null byte. Each one came from a small, nameable mistake in the code, and each has a short fix. The app's own tracker marked 8 challenges as solved. The forged token was not one of them, so I proved it separately.
+**Answer:** I ran OWASP Juice Shop, a deliberately insecure practice shop, in an isolated container and worked through its flaws. I exploited and confirmed 8 of them: two kinds of SQL injection, cross-site scripting, a broken access-control leak, an unsigned-token forgery, unsalted password hashes, a confidential-file download, and a filter bypassed with a poison null byte. Each one came from a small, nameable mistake in the code, and each has a short fix. With the error messages in finding 8, they fall into four of the ten categories in the [OWASP Top 10:2025](https://top10.owasp.org/2025/0x00_2025-Introduction/). The app's own tracker marked 8 challenges as solved. The forged token was not one of them, so I proved it separately.
 
-![The Juice Shop score board after the lab: 9 of 172 challenges solved, with the exploited flaws grouped by OWASP category — Injection, XSS, Broken Access Control, Sensitive Data Exposure, Improper Input Validation and Security Misconfiguration.](../../../docs/assets/juice-shop.png)
+![The Juice Shop score board after the lab: 9 of 172 challenges solved, with the exploited flaws grouped by Juice Shop's own labels: Injection, XSS, Broken Access Control, Sensitive Data Exposure, Improper Input Validation and Security Misconfiguration.](../../../docs/assets/juice-shop.png)
 
 ## Why it matters
 
@@ -25,6 +25,15 @@ I drove the attacks with `curl` for the HTTP ones and a headless browser for the
 The code is MIT licensed, and OWASP encourages people to write up what they find, as long as they attack their own instance. I did not copy the project's official solution guide; the explanations and fixes here are mine.
 
 ## The flaws
+
+The headings use Juice Shop's own names for most of these. In the OWASP Top 10:2025 they are:
+
+| Finding | Category |
+|---|---|
+| 1, 2 and 7, and the cross-site scripting | A05 Injection |
+| 3 and 5 | A04 Cryptographic Failures |
+| 4 and 6 | A01 Broken Access Control |
+| 8 | A10 Mishandling of Exceptional Conditions |
 
 ### 1. SQL injection: logging in as admin without a password
 
@@ -139,7 +148,7 @@ That one line tells an attacker the database is SQLite and hints at the query's 
 
 ## What I did not get working
 
-I report only what I actually confirmed. The forged-token challenge in finding 5 was verified by the server's own 401-versus-200 behaviour, but Juice Shop's gamified tracker did not light up its named badge for it, so I treat the finding as proven by the HTTP behaviour rather than by the badge. I also did not touch the harder multi-step challenges (such as the deluxe-membership or deserialization chains); the eight above were enough to cover the main OWASP categories end to end.
+I report only what I actually confirmed. The forged-token challenge in finding 5 was verified by the server's own 401-versus-200 behaviour, but Juice Shop's gamified tracker did not light up its named badge for it, so I treat the finding as proven by the HTTP behaviour rather than by the badge. I also did not touch the harder multi-step challenges (such as the deluxe-membership or deserialization chains); the eight above cover four of the ten categories in the OWASP Top 10:2025.
 
 ## How I built it
 

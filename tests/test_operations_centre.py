@@ -25,8 +25,8 @@ def test_write_up_matches_the_saved_shifts():
     assert shifts["shift"].nunique() == 500
     names = {"arrival": "Oldest first", "severity": "Most serious rule first", "model": "Ranking model"}
     for (load, order), rows in shifts[shifts["order"].isin(names)].groupby(["load", "order"]):
-        lost, minutes = (rows["reached"] >= 4).sum(), rows["minutes from entry to finding it"].median()
-        row = f"| {names[order]} | {minutes:.0f} min | {lost} of 500 |"
+        lost, minutes = (rows["reached"] >= 4).sum(), rows["minutes from entry to finding it"]
+        row = f"| {names[order]} | {minutes.median():.0f} min | {minutes.mean():.0f} min | {lost} of 500 |"
         usual, _, busy = text.partition("| Usual day ")[2].partition("| Busy day ")
         assert row in (usual if load == "usual" else busy), row
 

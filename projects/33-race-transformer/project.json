@@ -13,6 +13,7 @@
     "Safety car",
     "Pit wall",
     "Brier score",
+    "Rank probability score",
     "80% range"
   ],
   "finding": "An AI trained on 29 seasons of F1 lap times plays a race out lap by lap. On 47 races it had never seen, it was 1.5 places out on average for cars that finished, against 2.0 for assuming the running order stays the same.",

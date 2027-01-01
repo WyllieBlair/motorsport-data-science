@@ -16,7 +16,7 @@ Race cars use the same kind of network. The recordings here are all from road ca
 
 ## Results
 
-Three checks listen to the traffic: timing (does a sender speak too often?), range (is a value impossible?) and agreement (does it fit what the rest of the car says?).
+Three checks listen to the traffic: timing (does a sender speak too often?), range (is a value impossible?) and agreement (does it fit what the rest of the car says?). Researchers call it a fabrication attack when fakes are added beside the real messages, and a masquerade attack when they take their place.
 
 | First car, recorded attacks | Recordings | Timing | Range | Agreement | Any check |
 |---|---|---|---|---|---|
@@ -101,7 +101,7 @@ Learn from many more hours of normal driving and measure how quickly the false a
 
 ## Sources
 
-- Verma and others, [ROAD dataset](https://zenodo.org/records/10462796) and [paper](https://arxiv.org/abs/2012.14600).
+- Verma and others, [ROAD dataset](https://zenodo.org/records/10462796) and [paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC10802965/), which also names the two kinds of attack.
 - Rajapaksha and others, [CAN-MIRGU dataset](https://archive.ics.uci.edu/dataset/1035/can-mirgu).
 - [Security Issues in Controller Area Networks in Automobiles](https://arxiv.org/pdf/1711.05824): why messages carry no proof of their sender.
 - Miller and Valasek, [Remote Exploitation of an Unaltered Passenger Vehicle](https://ioactive.com/remote-exploitation-of-an-unaltered-passenger-vehicle) (2015): a real car attacked from far away through this network.

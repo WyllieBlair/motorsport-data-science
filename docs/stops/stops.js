@@ -262,7 +262,7 @@ function drawCurve(at, stops) {
   const node = $('curve'), points = [];
   for (let w = 0; w <= 0.2001; w += 0.01) points.push([w, saving(circuit, at.you, stops, w)]);
   const values = points.map(p => p[1]), f = frame(node, [0, 0.2], [Math.min(0, ...values), Math.max(0, ...values)],
-    [0, 0.05, 0.1, 0.15, 0.2].map(v => [v, v.toFixed(2)]), 'Tyre wear, seconds a lap');
+    [0, 0.05, 0.1, 0.15, 0.2].map(v => [v, v.toFixed(2)]), 'Tyre degradation, seconds a lap');
   node.append(svg('path', { class: 'line', d: path(points, f) }));
   const on = w => saving(circuit, at.you, stops, w);
   const races = circuit.races.filter(r => r.wear >= 0 && r.wear <= 0.2).sort((a, b) => a.wear - b.wear);
@@ -278,9 +278,9 @@ function drawCurve(at, stops) {
   node.append(svg('text', { class: 'strong', x: clamp(f.x(at.wear), f.m.l + 24, f.W - f.m.r - 24), y: f.y(now) + 26, 'text-anchor': 'middle' }, 'Your setting'));
   const tip = tippingPoint(circuit, at.you, stops);
   const past = circuit.races.map(r => `${r.wear.toFixed(3).replace('-', '−')} in ${r.year}`);
-  $('tipping').textContent = `${tip === null ? 'In clear air, the same plan stays quicker at any wear I tried.'
-    : `In clear air, two stops becomes quicker once tyres lose more than ${tip.toFixed(3)} seconds a lap.`} ${past.length ? `Real races here measured ${past.join(', ')}.` : 'I have no usable wear measurement from a race here, so the usual value leans on other circuits.'}`;
-  node.setAttribute('aria-label', `Line chart of the time two stops saves against tyre wear. At your setting, ${leader(now)}. Use the left and right arrow keys to read it.`);
+  $('tipping').textContent = `${tip === null ? 'In clear air, the same plan stays quicker at any degradation I tried.'
+    : `In clear air, two stops becomes quicker once tyres lose more than ${tip.toFixed(3)} seconds a lap.`} ${past.length ? `Real races here measured ${past.join(', ')}.` : 'I have no usable degradation measurement from a race here, so the usual value leans on other circuits.'}`;
+  node.setAttribute('aria-label', `Line chart of the time two stops saves against tyre degradation. At your setting, ${leader(now)}. Use the left and right arrow keys to read it.`);
   explore(node, f, points, ([w, v]) => `${w.toFixed(2)} s a lap: ${leader(v)}`);
   $('curvetable').replaceChildren(...points.map(([w, v]) => {
     const row = make('tr');
