@@ -10,6 +10,11 @@ const TINT = { carbon: 0x1d2022, edge: 0x2b2f31, tyre: 0x2c2e2f, side: 0x343738,
 // The colours that mark the tyres in real races: red, yellow and white for dry tyres, green and blue for rain.
 export const TYRES = { SOFT: 0xd8362f, MEDIUM: 0xe3b72b, HARD: 0xe6e8e3, INTERMEDIATE: 0x3d9a4f, WET: 0x2b6fc4 };
 const { PI, sin, cos, sqrt, abs, sign, hypot, round } = Math;
+// How rough each tint is, from 0 for a mirror to 1 for chalk. Rubber scatters light and lacquered carbon throws it back.
+const ROUGH = { carbon: 0.36, edge: 0.42, tyre: 0.95, side: 0.8, cover: 0.4, trim: 0.4, duct: 0.9, glass: 0.2, helmet: 0.22, visor: 0.12, lamp: 0.3, pad: 0.9, band: 0.75, inside: 0.9, disc: 0.6, metal: 0.35 };
+export const FLOOR = { cells: 64, long: 6.8, wide: 3.2 }; // metres of ground under the car whose shade is worked out in advance, and dots each way
+// Every mesh of a car in a fixed order, so that the shade worked out by shade.mjs finds its way back to the right points.
+export const shaded = (group) => { const list = []; group.traverse((o) => { if (o.isMesh && o.geometry.userData.kind) list.push(o); }); return list; };
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
 const ease = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const steps = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n, i));
@@ -378,7 +383,7 @@ function hood(q, apart) {
 
 // One geometry from many parts: equal points share a normal unless the faces meet at a sharper angle than the part's crease.
 function weld(parts, colours) {
-  const position = [], normal = [], colour = [], index = [], kind = [], band = [];
+  const position = [], normal = [], colour = [], index = [], rough = [], kind = [], band = [];
   for (const { p, tints, crease, kind: k } of parts) {
     const faces = p.length / 9, ids = new Int32Array(faces * 3), seen = new Map(), flat = new Float64Array(faces * 3), size = new Float64Array(faces), limit = cos(crease * PI / 180);
     for (let i = 0; i < faces * 3; i++) {
@@ -404,20 +409,28 @@ function weld(parts, colours) {
         const at = 3 * (3 * f + m);
         made[id].push(found = { x, y, z, tint: tints[f], i: position.length / 3 });
         position.push(p[at], p[at + 1], p[at + 2]); normal.push(x, y, z); kind.push(k); if (tints[f] === 'band') band.push(found.i);
-        if (colours) { const c = colours[tints[f]]; colour.push(c.r, c.g, c.b); }
+        if (colours) { const c = colours[tints[f]]; colour.push(c.r, c.g, c.b); rough.push(ROUGH[tints[f]] ?? 0.7); }
       }
       index.push(found.i);
     }
   }
   const made = new BufferGeometry();
   made.setAttribute('position', new Float32BufferAttribute(position, 3)); made.setAttribute('normal', new Float32BufferAttribute(normal, 3));
-  if (colours) made.setAttribute('color', new Float32BufferAttribute(colour, 3));
+  if (colours) { made.setAttribute('color', new Float32BufferAttribute(colour, 3)); made.setAttribute('rough', new Float32BufferAttribute(rough, 1)); }
   made.setIndex(index);
   made.userData = { kind, band, position: Float32Array.from(position), normal: Float32Array.from(normal) };
   return made;
 }
-function paintTyres(geometries, name) {
-  const c = new Color(TYRES[name] ?? TYRES.SOFT);
+// The face of a wheel as flat rings of colour.
+function haze({ wide }) {
+  const n = 40, h = wide / 2, rows = [[0.03, -0.02, 'cover'], [0.12, -0.014, 'edge'], [0.215, -0.006, 'cover'], [0.23, -0.004, 'duct'], [0.262, 0.001, 'side'], [0.274, 0.001, 'band'], [0.3, 0.001, 'band'], [0.312, -0.002, 'side']], p = [], c = [], normal = [], index = [], band = [];
+  rows.forEach(([r, z, tint], i) => { const tone = new Color(TINT[tint]); for (let k = 0; k <= n; k++) { const a = 2 * PI * k / n; if (tint === 'band') band.push(p.length / 3); p.push(r * cos(a), r * sin(a), h + z); normal.push(0, 0, 1); c.push(tone.r, tone.g, tone.b); if (i && k) { const v = i * (n + 1) + k; index.push(v - n - 2, v - 1, v, v - n - 2, v, v - n - 1); } } });
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(p, 3)); g.setAttribute('normal', new Float32BufferAttribute(normal, 3)); g.setAttribute('color', new Float32BufferAttribute(c, 3)); g.setIndex(index); g.userData = { band };
+  return g;
+}
+function paintTyres(geometries, name, share = 1) {
+  const c = new Color(TINT.side).lerp(new Color(TYRES[name] ?? TYRES.SOFT), share);
   for (const g of geometries) { for (const i of g.userData.band) g.attributes.color.setXYZ(i, c.r, c.g, c.b); g.attributes.color.needsUpdate = true; }
 }
 // Sorts faces into `n` piles by their tint, after each part was shaped as one.
@@ -461,7 +474,7 @@ function bend(geometry, { front, rear, height }) {
 
 const moved = (parts, x, y, z) => parts.map((part) => ({ ...part, p: part.p.map((v, i) => v + [x, y, z][i % 3]) }));
 
-export function buildCar({ body: paintColour = 0x3d4dff, ghost = false } = {}) {
+export function buildCar({ body: paintColour = 0x3d4dff, ghost = false, materials } = {}) {
   const q = ghost ? 0.6 : 1, group = new Group(), [shellParts, rim] = chassis(q);
   shellParts.kind = 6;
   const still = [shellParts, ...hood(q), ...both(sidepod(q)), floor(q), ...floorParts(q), ...suspension(q), ...cockpit(q, rim), ...details(q)];
@@ -473,7 +486,7 @@ export function buildCar({ body: paintColour = 0x3d4dff, ghost = false } = {}) {
   if (ghost) return ghostCar();
 
   const colours = Object.fromEntries(Object.entries(TINT).map(([k, v]) => [k, new Color(v)]));
-  const paint = new MeshStandardMaterial({ color: paintColour, roughness: 0.4, metalness: 0 }), dark = new MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0 });
+  const [paint, dark] = materials ?? [new MeshStandardMaterial({ color: paintColour, roughness: 0.4 }), new MeshStandardMaterial({ vertexColors: true, roughness: 0.72 })];
   const add = (parts, to = group) => split(parts).map((list, i) => {
     if (!list.length) return null;
     const mesh = new Mesh(weld(list, i ? colours : null), i ? dark : paint);
@@ -484,18 +497,21 @@ export function buildCar({ body: paintColour = 0x3d4dff, ghost = false } = {}) {
   const [shellMesh] = add(still), fronts = add(wings, nose), rears = add(tail), bent = [shellMesh, ...fronts, ...rears].filter(Boolean);
   add(moved(flap, -PIVOT[0], -PIVOT[1], 0), flapPivot); group.add(flapPivot);
 
-  const spinners = [], turners = [], tyres = [];
+  // At speed the ribs and markings on a wheel run together, so a plain disc in their average colours fades in over them.
+  const spinners = [], turners = [], tyres = [], smears = [], blurred = [], smear = new MeshStandardMaterial({ vertexColors: true, roughness: 0.7, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   for (const [side, x] of [[FRONT, AXLE], [REAR, -AXLE]]) {
     const tyre = weld(wheel(side, q), colours); tyres.push(tyre);
     for (const s of [1, -1]) {
       const upright = new Group(), mesh = new Mesh(tyre, dark);
       upright.position.set(x, RADIUS, s * side.z); mesh.castShadow = mesh.receiveShadow = true;
       if (s < 0) mesh.rotation.y = PI;
+      const disc = new Mesh(smears[spinners.length >> 1] ??= haze(side), smear); disc.visible = false; disc.rotation.y = s < 0 ? PI : 0; upright.add(disc); blurred.push(disc);
       mesh.userData.way = -s; upright.add(mesh); group.add(upright); spinners.push(mesh);
       if (side === FRONT) { const fixed = hub(q, side); add(s > 0 ? fixed : fixed.map(flip), upright); turners.push(upright); }
     }
   }
   let turned = 0;
+  const blur = (share) => { smear.opacity = 0.9 * clamp(share); for (const disc of blurred) disc.visible = share > 0.02; };
   function setWings(next) {
     Object.assign(set, next);
     const use = { front: set.front * DEG, rear: set.rear * DEG, height: set.height };
@@ -521,7 +537,7 @@ export function buildCar({ body: paintColour = 0x3d4dff, ghost = false } = {}) {
   const roll = (metres) => { turned = (turned + metres / RADIUS) % (2 * PI); for (const mesh of spinners) mesh.rotation.z = turned * mesh.userData.way; };
   const steer = (radians) => { for (const upright of turners) upright.rotation.y = radians; };
   setWings({});
-  return { group, setWings, setFlap, roll, steer, setTyre: (name) => paintTyres(tyres, name) };
+  return { group, setWings, setFlap, roll, steer, blur, setTyre: (name) => { paintTyres(tyres, name); paintTyres(smears, name, 0.65); } };
 
   // The same shape in one pale see-through material. A first pass writes depth only, so nothing inside or behind its own skin shows.
   function ghostCar() {
@@ -537,7 +553,7 @@ export function buildCar({ body: paintColour = 0x3d4dff, ghost = false } = {}) {
     const steer = (radians) => { for (const wheels of fronts) { [1, -1].forEach((s, i) => { place.makeRotationY(radians + (s < 0 ? PI : 0)); place.setPosition(AXLE, RADIUS, s * FRONT.z); wheels.setMatrixAt(i, place); }); wheels.instanceMatrix.needsUpdate = true; } };
     const setWings = (next) => { Object.assign(set, next); bend(all, { front: set.front * DEG, rear: set.rear * DEG, height: set.height }); };
     steer(0); setWings({});
-    return { group, setWings, setFlap() {}, roll() {}, steer, setTyre() {} };
+    return { group, setWings, setFlap() {}, roll() {}, blur() {}, steer, setTyre() {} };
   }
 }
 

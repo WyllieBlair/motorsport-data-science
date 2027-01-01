@@ -48,6 +48,7 @@ function update(fresh = false) {
   $('pole-note').hidden = !!raceLap;
   const next = lapWith(setup), place = mine ? placeOf(mine, seconds) : track.start;
   airDue = performance.now() + 90;
+  scene?.setWet(!!raceLap?.wet);
   scene?.setWings(raceLap ? { ...setup, tyre: raceLap.tyre } : setup);
   lost = !next;
   $('room').classList.toggle('lost', lost); // the last good lap stays on screen, faded and stopped
@@ -220,11 +221,20 @@ function show() {
   trace.now(place);
   if (room === 'circuit') { const now = $('gap').querySelector('.now'), x = across($('gap')).x(done); now?.setAttribute('x1', x); now?.setAttribute('x2', x); }
   if (!scene) return;
-  scene.setCars(place, placeOf(first, seconds), !raceLap && !!track.flap[i]);
+  scene.setCars(place, placeOf(first, seconds), !raceLap && !!track.flap[i], playing && !still.matches ? mine.speed[i] : 0);
   scene.render();
 }
 
 function seek(share) { if (lost) return; seconds = Math.min(Math.max(timeAt(mine, track.start + share * track.n) - begin(mine), 0), mine.lap - 1e-3); show(); }
+
+// If the pictures come slower than about 30 a second for a second and a half, the scene draws less.
+let slow = 0, counted = 0, settled = false;
+function pace(passed) {
+  slow += passed; counted++;
+  if (slow < 1.5) return;
+  if (settled && slow / counted > 1 / 32) scene?.slower();
+  settled = true; slow = counted = 0; // the first moments are always slow
+}
 
 function frame(now) {
   requestAnimationFrame(frame);
@@ -236,6 +246,7 @@ function frame(now) {
   if (!playing || !seen || document.hidden || MODEL_ONLY.has(view)) return;
   if (view === 'wing') { scene?.stepAir(passed); return scene?.render(); }
   if (lost) return;
+  pace(passed);
   seconds += passed;
   if (seconds >= mine.lap) seconds = 0;
   show();

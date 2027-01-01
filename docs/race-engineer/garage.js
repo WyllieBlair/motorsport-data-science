@@ -1,9 +1,10 @@
 // The garage: the car on a concrete floor, to turn round, pull apart and point at. The page draws `group` in a scene of its own and moves the camera to view().
 import {
   BufferGeometry, Color, DataTexture, DataUtils, DirectionalLight, EquirectangularReflectionMapping, Float32BufferAttribute, Group, HalfFloatType,
-  HemisphereLight, LinearFilter, Mesh, MeshStandardMaterial, Raycaster, Vector2, Vector3,
+  HemisphereLight, LinearFilter, Matrix4, Mesh, MeshStandardMaterial, PerspectiveCamera, Raycaster, Vector2, Vector3, WebGLRenderTarget,
 } from '../assets/three/three.min.js';
-import { buildPieces } from './car.js';
+import { buildPieces, shaded } from './car.js';
+import { grit, spread as hand } from './surface.js';
 
 const BLUE = 0x3d4dff, DARK = [0x17, 0x19, 0x1a].map((v) => ((v / 255 + 0.055) / 1.055) ** 2.4); // the page's own background, which the room fades into
 const { PI, abs, sin, cos, tan, max, min, hypot } = Math;
@@ -52,7 +53,7 @@ function grain() {
 
 const WALL = -7.2, TONES = [1, 0.96, 1.03, 0.98, 1.01, 0.95, 1.02]; // neighbouring pours never match exactly
 // One mesh for the whole room: slabs with open joints, the wall's with the six holes that casting leaves, all darkening away from the car.
-function room() {
+function room(mirror) {
   const p = [], n = [], c = [], uv = [], index = [];
   const light = (x, y, z, tone) => {
     const far = z === WALL ? ease(15, 3, abs(x)) * mix(0.62, 1.15, ease(0, 6.5, y)) * ease(0, 0.5, y + 0.28) : ease(15, 3.5, hypot(x * 0.9, z - 0.5)) * mix(0.72, 1, ease(WALL, WALL + 2.5, z));
@@ -77,21 +78,49 @@ function room() {
   const g = new BufferGeometry();
   for (const [name, list, size] of [['position', p, 3], ['normal', n, 3], ['color', c, 3], ['uv', uv, 2]]) g.setAttribute(name, new Float32BufferAttribute(list, size));
   g.setIndex(index);
-  const mesh = new Mesh(g, new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, map: grain() })); mesh.receiveShadow = true;
+  const look = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, map: grain() });
+  // The floor is ground and sealed, so it mirrors the car a little, more so at a low angle. The pits break the picture up.
+  look.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, mirror, { grit: { value: grit() } });
+    shader.vertexShader = `uniform mat4 mirrored;\nvarying vec4 vMirror;\nvarying vec3 vPlace;\n${shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPlace = position; vMirror = mirrored * vec4(position, 1.0);')}`;
+    shader.fragmentShader = `uniform sampler2D reflection; uniform sampler2D grit; uniform float mirrors;\nvarying vec4 vMirror;\nvarying vec3 vPlace;\n${shader.fragmentShader
+      .replace('#include <normal_fragment_maps>', 'bool flat1 = vPlace.y > -0.005 && vPlace.y < 0.005;\nvec2 face = flat1 ? vPlace.xz : vPlace.xy;\nvec3 stone = 0.6 * texture2D(grit, face / 1.1).rgb + 0.4 * texture2D(grit, face.yx / 4.3).rgb - 0.5;\nnormal = normalize(normal + mat3(viewMatrix) * (flat1 ? vec3(stone.x, 0.0, stone.y) : vec3(stone.x, stone.y, 0.0)) * 0.5);')
+      .replace('#include <opaque_fragment>', `if (flat1 && mirrors > 0.0) {
+  vec2 at = vMirror.xy / vMirror.w * 0.5 + 0.5 + stone.xy * 0.02;
+  vec3 back = vec3(0.0);
+  for (int i = 0; i < 4; i++) back += 0.25 * texture2D(reflection, at + vec2(i < 2 ? -1.0 : 1.0, i % 2 == 0 ? -1.0 : 1.0) * 0.0028, 1.3).rgb;
+  float flatness = 1.0 - clamp(dot(normalize(vViewPosition), normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz)), 0.0, 1.0);
+  outgoingLight = mix(outgoingLight, back, mirrors * (0.07 + 0.55 * pow(flatness, 3.0)) * smoothstep(-0.35, 0.1, stone.z));
+}
+#include <opaque_fragment>`)}`;
+  };
+  const mesh = new Mesh(g, look); mesh.receiveShadow = true;
   return mesh;
 }
 
-export function buildGarage() {
+export function buildGarage({ whole = { value: 0 }, shade = (m) => m, bytes } = {}) {
   const group = new Group(), turning = new Group(), envMap = reflections();
   const surface = (roughness, metalness, envMapIntensity, more) => new MeshStandardMaterial({ roughness, metalness, envMap, envMapIntensity, ...more });
-  const usual = [surface(0.2, 0, 1, { color: BLUE }), surface(0.42, 0, 0.9, { vertexColors: true }), surface(0.88, 0, 0.7, { vertexColors: true }), surface(0.34, 0.85, 1.3, { vertexColors: true })];
-  const clay = surface(0.9, 0, 0.6, { color: 0x8b8f8f }), lit = new Map(usual.map((m, i) => { const copy = m.clone(); if (i) { copy.emissive = new Color(BLUE); copy.emissiveIntensity = 0.42; } return [m, copy]; }));
+  const usual = [shade(surface(0.2, 0, 1, { color: BLUE }), whole), ...[[0, 1], [0, 0.7], [0.85, 1.3]].map(([metal, bright]) => shade(surface(1, metal, bright, { vertexColors: true }), whole, true))];
+  const clay = shade(surface(0.9, 0, 0.6, { color: 0x8b8f8f }), whole), lit = new Map(usual.map((m, i) => { const copy = shade(m.clone(), whole, i > 0); if (i) { copy.emissive = new Color(BLUE); copy.emissiveIntensity = 0.42; } return [m, copy]; }));
+  // What the floor mirrors is the same room seen from under the floor, drawn first at half size.
+  const mirror = { reflection: { value: null }, mirrored: { value: new Matrix4() }, mirrors: { value: 0 } }, under = new PerspectiveCamera(), flip = new Matrix4().makeScale(1, -1, 1), target = new WebGLRenderTarget(4, 4, { type: HalfFloatType, generateMipmaps: true, minFilter: 1008 });
+  under.matrixAutoUpdate = false;
+  function reflect(renderer, scene, camera, [w, h]) {
+    camera.updateMatrixWorld(); target.setSize(max(2, w >> 1), max(2, h >> 1));
+    under.matrix.multiplyMatrices(flip, camera.matrixWorld).multiply(flip); under.matrixWorld.copy(under.matrix); under.matrixWorldInverse.copy(under.matrix).invert();
+    under.projectionMatrix.copy(camera.projectionMatrix); under.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+    mirror.mirrored.value.multiplyMatrices(under.projectionMatrix, under.matrixWorldInverse);
+    mirror.reflection.value = null; mirror.mirrors.value = 0; renderer.setRenderTarget(target); renderer.render(scene, under); renderer.setRenderTarget(null);
+    mirror.reflection.value = target.texture; mirror.mirrors.value = 1;
+  }
   const car = buildPieces(usual), pieces = car.pieces, ids = Object.keys(pieces);
-  car.group.position.x = -MIDDLE; turning.add(car.group); group.add(turning, room());
+  car.group.position.x = -MIDDLE; turning.add(car.group); group.add(turning, room(mirror));
+  if (bytes) { hand(shaded(car.group), bytes.car, 0); turning.add(bytes.under); bytes.under.position.x = -MIDDLE; }
 
   const sun = new DirectionalLight('#fff8ef', 1.95), fill = new DirectionalLight('#dbe6f0', 0.3);
   sun.position.set(-3.2, 8.5, 4.2); fill.position.set(6, 3.5, 7); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.012; sun.shadow.radius = 2.5;
+  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.012; sun.shadow.radius = 4;
   Object.assign(sun.shadow.camera, { left: -5.2, right: 5.2, top: 5.2, bottom: -5.2, near: 2, far: 17 }); sun.shadow.camera.updateProjectionMatrix();
   group.add(new HemisphereLight('#e3e9ec', '#4a4e50', 0.75), sun, sun.target, fill);
 
@@ -104,6 +133,7 @@ export function buildGarage() {
       const [x, y, z] = AWAY[id], s = chosen === 'brakes' && id === 'wheels' ? max(share, 0.5) : share; // the wheel has to come off before its brake can be seen
       for (const half of pieces[id].halves) half.position.set(x * s, y * s, z * s);
     }
+    if (bytes) { whole.value = 1 - ease(0, 0.35, chosen === 'brakes' ? 1 : share); bytes.under.material.opacity = 1 - ease(0, 0.5, share); }
     turning.rotation.y = yaw; group.updateMatrixWorld(true);
   }
   function choose(id) {
@@ -151,7 +181,7 @@ export function buildGarage() {
   const triangles = (list) => list.reduce((sum, m) => sum + m.geometry.index.count / 3, 0);
   choose(null);
   return {
-    group, parts: ids, view,
+    group, parts: ids, view, reflect, plain() { mirror.mirrors.value = 0; },
     choose(id, smooth) { choose(id); drift({ far: chosen ? 0.85 : 1 }, smooth); }, // a chosen part comes a little closer
     set(setup) { car.setWings(setup); if (setup.tyre) car.setTyre(setup.tyre); },
     flap(open) { car.setFlap(open); }, // true or false, or a share of the way for a smooth movement

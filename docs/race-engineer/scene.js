@@ -1,8 +1,9 @@
 // Draws the circuit, the two cars and the wind tunnel. The page tells it which laps to show and when; it knows nothing about set-ups.
-import { BoxGeometry, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute, Fog, Group, HemisphereLight, Matrix4, Mesh, MeshBasicMaterial, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from '../assets/three/three.min.js';
-import { buildCar } from './car.js';
+import { BoxGeometry, BufferGeometry, Color, DataTexture, DirectionalLight, Float32BufferAttribute, Fog, Group, HemisphereLight, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, Scene, SphereGeometry, Vector3, WebGLRenderer } from '../assets/three/three.min.js';
+import { FLOOR, buildCar, shaded } from './car.js';
 import { buildGarage } from './garage.js';
 import { buildTunnel } from './tunnel.js';
+import { ABOVE, HORIZON, SUN, shade, skyMap, spread } from './surface.js';
 import { breathe, buildWorld } from './world.js';
 
 const SKY = '#17191a', BLUE = 0x3d4dff, INK = 0xeef0ec, UP = new Vector3(0, 1, 0), CLOSE = 3, GLIDE = 800; // metres at which the two cars count as side by side
@@ -12,9 +13,34 @@ const lights = (scene, strong, soft) => {
   const sun = new DirectionalLight('#fff6e8', strong);
   scene.add(new HemisphereLight('#dfe6ea', '#4a4f50', soft), sun, sun.target);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.015;
+  sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 3; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.015;
   return sun;
 };
+
+// The sky as a dome round the camera. From far above it darkens to the page's own background, so the circuit lies there like a model on a table.
+function buildSky() {
+  const dark = { value: 0 }, grey = { value: 0 }, look = new MeshBasicMaterial({ side: 1, fog: false, depthWrite: false, toneMapped: false }), list = v => v.map(x => x.toFixed(3)).join();
+  look.onBeforeCompile = shader => {
+    shader.uniforms.dark = dark; shader.uniforms.grey = grey;
+    shader.vertexShader = `varying vec3 vWay;\n${shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWay = position;')}`;
+    shader.fragmentShader = `varying vec3 vWay; uniform float dark; uniform float grey;\n${shader.fragmentShader.replace('#include <color_fragment>', `diffuseColor.rgb = mix(mix(vec3(${list(HORIZON)}), vec3(${list(ABOVE)}), smoothstep(0.0, 0.75, normalize(vWay).y) * (1.0 - 0.7 * grey)) * (1.0 - 0.3 * grey), vec3(0.0086, 0.0097, 0.0103), dark);`)}`;
+  };
+  const dome = new Mesh(new SphereGeometry(5000, 16, 24), look); dome.frustumCulled = false; dome.renderOrder = -1;
+  return { dome, dark, grey };
+}
+
+// The shade under the car, worked out in advance, as a dark sheet just off the ground.
+function underCar(bytes) {
+  const { cells, long, wide } = FLOOR, dots = new Uint8Array(cells * cells * 4);
+  const rim = k => { const t = Math.min(1, 4.5 * Math.min(k + 0.5, cells - k - 0.5) / cells); return t * t * (3 - 2 * t); }; // gone before the sheet ends, so its edge never shows
+  bytes.forEach((v, i) => { dots[4 * i + 3] = 0.8 * (255 - v) * rim(i % cells) * rim(Math.floor(i / cells)); });
+  const map = new DataTexture(dots, cells, cells); map.magFilter = map.minFilter = 1006; map.needsUpdate = true; // 1006: blended between dots
+  const g = new BufferGeometry(), x = long / 2, z = wide / 2;
+  g.setAttribute('position', new Float32BufferAttribute([-x, 0, -z, x, 0, -z, x, 0, z, -x, 0, z], 3)); g.setAttribute('uv', new Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 2, 1, 0, 3, 2]);
+  const sheet = new Mesh(g, new MeshBasicMaterial({ map, color: 0xffffff, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  sheet.position.y = 0.012; sheet.renderOrder = 1;
+  return sheet;
+}
 
 // An arrow cut from a flat bar. It starts at the group's origin and points along +x.
 function arrow() {
@@ -28,16 +54,20 @@ function arrow() {
 export async function buildScene(canvas, circuit, track, { picked, turned } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
-  const world = await buildWorld(circuit), scene = new Scene(), air = new Scene(), camera = new PerspectiveCamera(50, 1, 0.3, 6000);
-  const sky = new Color(SKY), fog = new Fog(SKY, 300, 1600), n = track.n;
+  const sky = skyMap(), bytes = await fetch(new URL('shade.bin', document.baseURI)).then(a => a.ok ? a.arrayBuffer() : null).then(b => b && new Uint8Array(b)).catch(() => null);
+  const world = await buildWorld(circuit, { sky }), scene = new Scene(), air = new Scene(), camera = new PerspectiveCamera(50, 1, 0.3, 6000);
+  const dull = new Color(SKY), horizon = new Color().setRGB(...HORIZON), fog = new Fog(SKY, 300, 1600), n = track.n, { dome, dark, grey } = buildSky();
   await breathe();
-  const yours = buildCar();
+  const whole = { value: bytes ? 1 : 0 }, one = { value: whole.value };
+  const yours = buildCar({ materials: [shade(new MeshStandardMaterial({ color: BLUE, roughness: 0.24, metalness: 0, envMap: sky, envMapIntensity: 0.9 }), one), shade(new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, envMap: sky, envMapIntensity: 0.9 }), one, true)] });
+  let used = bytes ? spread(shaded(yours.group), bytes, 0) : 0;
+  if (bytes) yours.group.add(underCar(bytes.subarray(-FLOOR.cells * FLOOR.cells)));
   await breathe();
   const other = buildCar({ body: INK, ghost: true });
   await breathe();
   const tunnel = buildTunnel();
-  scene.background = air.background = sky; scene.fog = fog;
-  const sun = lights(scene, 2.5, 1.7), lamp = lights(air, 2.4, 1.7), reach = sun.shadow.camera;
+  air.background = dull; scene.fog = fog; scene.add(dome);
+  const sun = lights(scene, 2.9, 1.25), lamp = lights(air, 2.4, 1.7), reach = sun.shadow.camera;
   Object.assign(reach, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 60 }); reach.updateProjectionMatrix();
   lamp.position.set(-2, 5, 3);
   Object.assign(lamp.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.5, far: 14 }); lamp.shadow.camera.updateProjectionMatrix();
@@ -52,11 +82,11 @@ export async function buildScene(canvas, circuit, track, { picked, turned } = {}
   let view = 'chase', size = [0, 0], turn = 0.75, lift = 0.62, far = 1, at = 0, gone = null, theirs = 0;
 
   // The garage is built the first time someone walks in.
-  let hall = null, garage = null, ready = null;
+  let hall = null, garage = null, ready = null, rain = 0;
   const arrows = { front: arrow(), rear: arrow(), drag: arrow() }, pressed = { front: 0, rear: 0, drag: 0 }, kept = { setup: null, spread: 0, flap: false, part: null };
   function enter() {
     if (garage) return;
-    garage = buildGarage(); hall = new Scene(); hall.background = sky; hall.add(garage.group);
+    garage = buildGarage({ whole, shade, bytes: bytes && { car: bytes.subarray(used), under: underCar(bytes.subarray(-FLOOR.cells * FLOOR.cells)) } }); hall = new Scene(); hall.background = dull; hall.add(garage.group);
     const car = garage.group.children[0].children[0]; // turns with the car, whose origin is midway between the axles
     arrows.front.group.rotation.z = arrows.rear.group.rotation.z = -Math.PI / 2; arrows.drag.group.rotation.z = Math.PI;
     arrows.drag.group.position.set(-2.95, 1.0, 0);
@@ -76,7 +106,8 @@ export async function buildScene(canvas, circuit, track, { picked, turned } = {}
   }
 
   // Places are counted from the track's first point and may run past the end of the lap.
-  function setCars(mine, pale, flapOpen) {
+  function setCars(mine, pale, flapOpen, speed = 0) { // `speed` in metres a second, and 0 while nothing moves
+    yours.blur((speed - 12) / 30);
     at = mine; theirs = pale;
     world.line(mine, a); world.line(pale, b); put(yours, a); put(other, b);
     other.group.visible = a.position.distanceTo(b.position) > CLOSE;
@@ -84,9 +115,10 @@ export async function buildScene(canvas, circuit, track, { picked, turned } = {}
     yours.steer(Math.atan(3.6 * (track.bend[i] + part * (track.bend[(i + 1) % n] - track.bend[i]))) * 1.6);
     if (gone !== null) { const moved = mine - gone; if (Math.abs(moved) < 30) yours.roll(moved * circuit.step); }
     gone = mine;
+    const far = blurs && (view === 'chase' || view === 'onboard') && !glide ? Math.min(speed / 120, 0.9) : 0; world.rush(a.forward.x * far, a.forward.z * far); // the road that passes in half a picture at 60 a second
     yours.setFlap(flapOpen, true);
     posts[0].position.copy(a.position); posts[1].position.copy(b.position);
-    sun.target.position.copy(a.position); sun.position.copy(a.position); sun.position.x -= 14; sun.position.y += 26; sun.position.z += 12;
+    sun.target.position.copy(a.position); sun.position.copy(a.position); sun.position.x += SUN[0]; sun.position.y += SUN[1]; sun.position.z += SUN[2];
   }
 
   const apart = most => Math.min(most, a.position.distanceTo(b.position)); // metres to the pale car, so a camera can keep both in the picture
@@ -123,6 +155,7 @@ export async function buildScene(canvas, circuit, track, { picked, turned } = {}
     if (glide) ease();
     const out = HALL.has(view) || view === 'wing' ? 0 : eye.distanceTo(a.position); // from high up the land has to stay clear of the haze, and the posts stand in for the cars
     fog.near = 300 + 4 * out; fog.far = 1600 + 8 * out;
+    grey.value = rain; dark.value = Math.min(1, Math.max(0, (out - 250) / 700)); fog.color.copy(horizon).multiplyScalar(1 - 0.3 * rain).lerp(dull, dark.value); dome.position.copy(eye);
     for (const p of posts) p.visible = out > 600;
     camera.near = glide ? Math.min(20, Math.max(0.08, eye.distanceTo(look) * 0.02)) : wide ? 20 : view === 'onboard' ? 0.08 : 0.3;
     if (view !== 'wing') kept.pose = pose();
@@ -151,9 +184,24 @@ export async function buildScene(canvas, circuit, track, { picked, turned } = {}
   function render() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    if (w !== size[0] || h !== size[1]) { size = [w, h]; renderer.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 1.75 : 2)); renderer.setSize(w, h, false); camera.aspect = w / h; }
+    if (w !== size[0] || h !== size[1]) { size = [w, h]; renderer.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 1.75 : 2, sharp)); renderer.setSize(w, h, false); camera.aspect = w / h; }
     aim();
+    if (HALL.has(view)) { if (mirrors) { garage.reflect(renderer, hall, camera, [canvas.width, canvas.height]); renderer.shadowMap.autoUpdate = false; } else garage.plain(); }
     renderer.render(view === 'wing' ? air : HALL.has(view) ? hall : scene, camera);
+    renderer.shadowMap.autoUpdate = true;
+  }
+
+  // Called when pictures come too slowly. Each step gives up what is missed least. Returns whether there was anything left to give up.
+  let sharp = 2, mirrors = true, blurs = true, step = 0;
+  const soften = (light, dots) => { light.shadow.mapSize.set(dots, dots); light.shadow.map?.dispose(); light.shadow.map = null; };
+  function slower() {
+    step++;
+    if (step === 1) { sharp = 1.25; mirrors = false; }
+    else if (step === 2) { sharp = 1; blurs = false; soften(sun, 1024); }
+    else if (step === 3) { sharp = 0.75; world.group.traverse(o => { o.castShadow = false; }); }
+    else return false;
+    size = [0, 0];
+    return true;
   }
 
   const turnBy = (dx, dy) => { // pixels
@@ -183,7 +231,8 @@ export async function buildScene(canvas, circuit, track, { picked, turned } = {}
   canvas.addEventListener('wheel', e => { if (e.ctrlKey && TURNS.has(view)) { e.preventDefault(); closer(Math.exp(e.deltaY * 0.01)); } }, { passive: false }); // two fingers on a trackpad
 
   return {
-    world, render, setCars,
+    world, render, setCars, slower,
+    setWet(on) { world.setWet(on); rain = on ? 1 : 0; sun.intensity = on ? 1.3 : 2.9; },
     // With `smooth` the camera swings to its new place. If that is in another room, the last picture is copied onto `before` for the page to fade.
     setView(name, smooth = false, before = null) {
       const was = place(), old = kept.pose;

@@ -1,8 +1,11 @@
 // Interlagos as a concrete contour model: land, road, pit lane, lake and buildings, all from measured data (see land.py and survey.py in projects/38-race-engineer).
 // Sums are done in the circuit file's own axes (x, y on the map, h up). In three.js that is (x, h, -y).
-import { BoxGeometry, BufferAttribute, BufferGeometry, DataTexture, Group, InstancedMesh, Matrix4, Mesh, MeshLambertMaterial, SphereGeometry } from '../assets/three/three.min.js';
+import { BoxGeometry, BufferAttribute, BufferGeometry, DataTexture, Group, InstancedMesh, Matrix4, Mesh, MeshLambertMaterial, MeshStandardMaterial, SphereGeometry } from '../assets/three/three.min.js';
+import { grit, picture as textured } from './surface.js';
 
-export const TONES = { land: '#8b9192', road: '#41474a', building: '#b9bebc', line: '#eef0ec', tree: '#75817a' };
+export const TONES = { land: '#8b9192', road: '#41474a', building: '#b9bebc', line: '#eef0ec', tree: '#5e6c55', trunk: '#5b5348', wall: '#a9aeac' };
+// The kerbs' two colours and the length of a pair of stripes, as the survey saw them in 2017 (results/ground.json).
+const YELLOW = [0.887, 0.844, 0.498], GREEN = [0.504, 0.75, 0.656], PAIR = 2.5;
 
 const STEP = 5;
 const RIBS = 5; // slices of road for each place
@@ -137,12 +140,12 @@ float grain(vec2 p) {
 // Fades out before the grain gets smaller than a dot on the screen.
 float rough(vec2 p, float scale) { vec2 q = p * scale, w = fwidth(q); float f = 1.0 - smoothstep(0.25, 0.9, max(w.x, w.y)); return f > 0.0 ? f * grain(q) : 0.0; }
 `;
-function concrete(tone, { attributes = '', varyings = '', vertex = '', uniforms = {}, head = '', colour }) {
-  const material = new MeshLambertMaterial({ color: tone });
+function concrete(tone, { solid = false, bump = '', wear = '', more = {}, attributes = '', varyings = '', vertex = '', uniforms = {}, head = '', colour }) {
+  const material = solid ? new MeshStandardMaterial({ color: tone, ...more }) : new MeshLambertMaterial({ color: tone });
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = `${attributes}\n${varyings}\nvarying vec3 vAt;\n${shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\nvAt = position;\n${vertex}`)}`;
-    shader.fragmentShader = `${varyings}\nvarying vec3 vAt;\n${head}\n${GRAIN}\n${shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${colour}`)}`;
+    shader.fragmentShader = `${varyings}\nvarying vec3 vAt;\n${head}\n${GRAIN}\n${shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n${colour}`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${bump}`).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${wear}`)}`;
   };
   material.customProgramCacheKey = () => colour;
   return material;
@@ -154,13 +157,25 @@ const geometry = (parts, index) => {
   return g;
 };
 
-export async function buildWorld(circuit, base = './') {
-  const [land, survey] = await Promise.all(['land.json', 'survey.json'].map(async name => {
-    const answer = await fetch(new URL(name, new URL(base, document.baseURI)));
-    if (!answer.ok) throw new Error(`${name}: ${answer.status}`);
-    return answer.json();
-  }));
-  return await assemble(surveyed(circuit, survey), measured(land, survey), survey);
+export async function buildWorld(circuit, { base = './', sky = null } = {}) {
+  const get = async name => { const answer = await fetch(new URL(name, new URL(base, document.baseURI))); if (!answer.ok) throw new Error(`${name}: ${answer.status}`); return answer; };
+  const [land, survey, walls, photo] = await Promise.all([...['land.json', 'survey.json', 'barriers.json'].map(async name => (await get(name)).json()), get('ground.webp').then(a => a.blob()).then(dots).catch(() => null)]);
+  return await assemble(surveyed(circuit, survey), measured(land, survey), planted(circuit, survey), { walls, photo, sky });
+}
+// The ground's colours, as dots. Without them the land stays grey.
+async function dots(blob) {
+  const image = await createImageBitmap(blob), sheet = document.createElement('canvas'), pen = sheet.getContext('2d', { willReadFrequently: true });
+  sheet.width = image.width; sheet.height = image.height; pen.drawImage(image, 0, 0);
+  return { wide: image.width, data: new Uint8Array(pen.getImageData(0, 0, image.width, image.height).data.buffer) };
+}
+// survey.json gives each tree's distance from the old outline of the road. Here the road is where the survey saw it, so the trees go back to where it saw them too.
+function planted(circuit, survey) {
+  const trees = survey.trees.map(([x, y, ...rest]) => {
+    let best = Infinity, k = 0;
+    circuit.middle.forEach(([a, b], i) => { const far = (a - x / 10) ** 2 + (b - y / 10) ** 2; if (far < best) { best = far; k = i; } });
+    return [x + survey.shift[2 * k] / 10, y + survey.shift[2 * k + 1] / 10, ...rest];
+  });
+  return { ...survey, trees };
 }
 
 // An average round the lap with a bell-shaped weight, `wide` places across.
@@ -203,7 +218,7 @@ function measured(land, { roofs, gone }) {
 
 export const breathe = () => new Promise(done => setTimeout(done)); // lets the page answer between the big jobs
 
-async function assemble(circuit, land, survey) {
+async function assemble(circuit, land, survey, { walls, photo, sky }) {
   const n = circuit.middle.length, pit = evenly(land.pit);
   const track = curve([circuit.middle.map(p => p[0]), circuit.middle.map(p => p[1]), circuit.height, circuit.low, circuit.high, circuit.line, circuit.bank, circuit.path.map(p => p[0]), circuit.path.map(p => p[1])]);
   const { value: V, slope: S } = track;
@@ -305,27 +320,54 @@ async function assemble(circuit, land, survey) {
     return geometry({ position: [position, 3], normal: [normal, 3, true], across: [across, 2], edges: [edges, 3] }, index);
   }
 
-  // Kerbs where the survey's colours show them, as low slabs in two greys. Their real colours are not copied.
+  // Kerbs where the survey's colours show them, striped yellow and green as it saw them. They lie level with the road, which is also what it measured.
   function buildKerbs() {
-    const position = [], normal = [], shade = [], index = [];
+    const position = [], normal = [], tint = [], index = [], linear = c => c.map(v => ((v + 0.055) / 1.055) ** 2.4), tones = [YELLOW, GREEN].map(linear), SPLIT = [0, 0.5, 1];
     for (const [side, from, to, wide] of survey.kerbs) {
-      const slices = Math.ceil((to - from) * 2), edge = side === 'left' ? 4 : 3, s = edge === 4 ? 1 : -1;
-      for (let i = 0; i < slices; i++) {
-        const v = position.length / 3, tone = i % 2 ? 1 : 0.5;
-        for (const p of [from + (to - from) * i / slices, from + (to - from) * (i + 1) / slices]) for (const out of [0, wide / 10]) {
+      const stripes = 2 * Math.round((to - from) * STEP / PAIR), edge = side === 'left' ? 4 : 3, s = edge === 4 ? 1 : -1;
+      for (let i = 0; i < stripes; i++) {
+        const v = position.length / 3;
+        for (const p of [from + (to - from) * i / stripes, from + (to - from) * (i + 1) / stripes]) for (const share of SPLIT) {
           track.at(wrap(p, n));
-          const tilt = V[6], up = upright(S[0], S[1], S[2], tilt), h = V[2] + V[6] * V[edge], [x, y] = beside(wrap(p, n), V[edge] + s * out);
-          position.push(x, out ? Math.max(ground(x, y), h + tilt * s * out) + 0.06 : h + 0.01, -y); normal.push(...up); shade.push(tone);
+          const out = share * wide / 10, tilt = V[6], up = upright(S[0], S[1], S[2], tilt), h = V[2] + V[6] * V[edge], [x, y] = beside(wrap(p, n), V[edge] + s * out);
+          position.push(x, out ? Math.max(ground(x, y), h + tilt * s * out) + 0.03 : h + 0.01, -y); normal.push(...up); tint.push(...tones[i % 2]);
         }
-        index.push(...(s > 0 ? [v, v + 2, v + 1, v + 1, v + 2, v + 3] : [v, v + 1, v + 2, v + 1, v + 3, v + 2]));
+        for (const k of [v, v + 1]) index.push(...(s > 0 ? [k, k + 3, k + 1, k + 1, k + 3, k + 4] : [k, k + 1, k + 3, k + 1, k + 4, k + 3]));
       }
+    }
+    return geometry({ position: [position, 3], normal: [normal, 3, true], tint: [tint, 3] }, index);
+  }
+
+  // Walls and guard rails where the survey found them, with their measured height. It cannot tell a rail from a wall, so all are drawn as plain concrete.
+  function buildWalls() {
+    const position = [], normal = [], shade = [], index = [], HALF = 0.14;
+    const face = (a, b, c, d, n, low, top) => { const v = position.length / 3; position.push(...a, ...b, ...c, ...d); for (let k = 0; k < 4; k++) { normal.push(...n); shade.push(k < 2 ? low : top); } index.push(v, v + 1, v + 2, v, v + 2, v + 3); };
+    for (const list of walls.barriers) {
+      const path = [];
+      for (let i = 0; i < list.length; i += 3) path.push([list[i] / 10, list[i + 1] / 10, list[i + 2] / 10]);
+      const side = path.map((_, i) => { const a = path[Math.max(i - 1, 0)], b = path[Math.min(i + 1, path.length - 1)], long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / long, (b[0] - a[0]) / long]; });
+      const ends = path.map(([x, y, tall], i) => { const level = ground(x, y); return [-1, 1].map(s => { const p = x + s * side[i][0] * HALF, q = y + s * side[i][1] * HALF; return [[p, level - 0.5, -q], [p, level + tall, -q]]; }); });
+      for (let i = 0; i + 1 < path.length; i++) {
+        const [r0, l0] = ends[i], [r1, l1] = ends[i + 1], [nx, ny] = side[i];
+        face(r0[0], r1[0], r1[1], r0[1], [-nx, 0, ny], 0.5, 0.95); face(l1[0], l0[0], l0[1], l1[1], [nx, 0, -ny], 0.5, 0.95); face(r0[1], r1[1], l1[1], l0[1], [0, 1, 0], 1, 1);
+      }
+      for (const [[r, l], s] of [[ends[0], 1], [ends.at(-1), -1]]) s > 0 ? face(l[0], r[0], r[1], l[1], [0, 0, 1], 0.5, 0.95) : face(r[0], l[0], l[1], r[1], [0, 0, 1], 0.5, 0.95);
     }
     return geometry({ position: [position, 3], normal: [normal, 3, true], shade: [shade, 1, true] }, index);
   }
 
   // Trees near the road, each at its measured place, height and width. Their shape is only a plain model maker's ball.
+  function crownShape() { // lumpy like a crown of leaves, and darker underneath where less of the sky is seen
+    const shape = new SphereGeometry(0.5, 12, 9), at = shape.attributes.position, tone = new Float32Array(3 * at.count);
+    for (let i = 0; i < at.count; i++) {
+      const [x, y, z] = [at.getX(i), at.getY(i), at.getZ(i)], lump = 1 + 0.13 * Math.sin(11 * x + 2) * Math.sin(9 * y + 1) * Math.cos(12 * z) + 0.07 * Math.sin(19 * z + 23 * y) * Math.cos(21 * x);
+      at.setXYZ(i, x * lump, y * lump, z * lump); tone.fill(0.85 + 0.55 * ease((y + 0.5) * 1.2) + 1.6 * (lump - 1), 3 * i, 3 * i + 3);
+    }
+    shape.setAttribute('color', new BufferAttribute(tone, 3)); shape.computeVertexNormals();
+    return shape;
+  }
   function buildTrees() {
-    const trees = new InstancedMesh(new SphereGeometry(0.5, 7, 5), new MeshLambertMaterial({ color: TONES.tree }), survey.trees.length), place = new Matrix4();
+    const trees = new InstancedMesh(crownShape(), new MeshLambertMaterial({ color: TONES.tree, vertexColors: true }), survey.trees.length), place = new Matrix4();
     survey.trees.forEach(([x, y, tall, wide], i) => {
       const crown = Math.min(tall * 0.8, wide * 1.15) / 10;
       place.makeScale(wide / 10, crown, wide / 10).setPosition(x / 10, ground(x / 10, y / 10) + tall / 10 - crown / 2, -y / 10); trees.setMatrixAt(i, place);
@@ -333,7 +375,7 @@ async function assemble(circuit, land, survey) {
     return trees;
   }
   function buildTrunks() {
-    const trunks = new InstancedMesh(new BoxGeometry(0.3, 1, 0.3).translate(0, 0.5, 0), new MeshLambertMaterial({ color: TONES.tree }), survey.trees.length), place = new Matrix4();
+    const trunks = new InstancedMesh(new BoxGeometry(0.3, 1, 0.3).translate(0, 0.5, 0), new MeshLambertMaterial({ color: TONES.trunk }), survey.trees.length), place = new Matrix4();
     survey.trees.forEach(([x, y, tall, wide], i) => { place.makeScale(1, Math.max(0.3, tall / 10 - Math.min(tall * 0.8, wide * 1.15) / 20), 1).setPosition(x / 10, ground(x / 10, y / 10), -y / 10); trunks.setMatrixAt(i, place); });
     return trunks;
   }
@@ -421,7 +463,7 @@ async function assemble(circuit, land, survey) {
       for (const p of [a, b]) for (const level of [h[p], bottom]) { position.push(x[p], level, -y[p]); list.push(dy / far, 0, dx / far); wet.push(0); }
       index.push(v, v + 1, v + 2, v + 2, v + 1, v + 3);
     });
-    return [geometry({ position: [position, 3], normal: [list, 3, true], wet: [wet, 1] }, index), bottom, Math.max(...h)];
+    return [geometry({ position: [position, 3], normal: [list, 3, true], lake: [wet, 1] }, index), bottom, Math.max(...h)];
   }
 
   function buildHouses(list) {
@@ -443,16 +485,27 @@ async function assemble(circuit, land, survey) {
     return geometry({ position: [position, 3], normal: [normal, 3, true], shade: [shade, 1, true] }, index);
   }
 
-  const paints = new Float32Array(4 * n), picture = new DataTexture(paints, n, 1, RGBA, FLOAT), uniforms = { paints: { value: picture }, painted: { value: 0 } };
+  const paints = new Float32Array(4 * n), picture = new DataTexture(paints, n, 1, RGBA, FLOAT), uniforms = { paints: { value: picture }, painted: { value: 0 }, grit: { value: grit() }, wet: { value: 0 }, rush: { value: [0, 0] }, photo: { value: null }, frame: { value: walls.picture } };
+  if (photo) uniforms.photo.value = textured(photo.data, photo.wide, { colour: true, wrap: false });
   picture.needsUpdate = true;
-  const roadLook = concrete(TONES.road, {
+  // The same stones at two sizes, so the repeat never shows. `rush` is how far the road moves past in one picture, which smears them along the way the car goes.
+  const STONES = `uniform sampler2D grit; uniform float wet; uniform vec2 rush;
+vec3 stones(vec2 p) {
+  vec3 fine = texture2D(grit, p / 0.9).rgb;
+  if (dot(rush, rush) > 0.0001 && fwidth(p.x) + fwidth(p.y) < 0.06) { fine *= 0.25; for (int i = 1; i < 4; i++) fine += 0.25 * texture2D(grit, (p + rush * (float(i) / 3.0 - 0.5)) / 0.9).rgb; }
+  return (0.6 * fine + 0.4 * texture2D(grit, p.yx / 5.3).rgb) * 2.0 - 1.0;
+}`;
+  const roadLook = concrete(TONES.road, { solid: true, more: { envMap: sky, envMapIntensity: 0.55, roughness: 0.9, metalness: 0 },
+    bump: 'normal = normalize(normal + mat3(viewMatrix) * vec3(stone.x, 0.0, stone.y) * mix(0.55, 0.05, wet));', // water fills the gaps between the stones
+    wear: 'roughnessFactor = mix(0.9 - 0.12 * stone.z, clamp(0.36 + 0.24 * rough(vAt.xz, 0.21) + 0.2 * rough(vAt.xz, 0.9) + 0.08 * stone.z, 0.12, 0.6), wet) + 0.05 * white;',
     uniforms, attributes: 'attribute vec2 across; attribute vec3 edges;', varyings: 'varying vec2 vAcross; varying vec3 vEdges;', vertex: 'vAcross = across; vEdges = edges;',
-    head: 'uniform highp sampler2D paints; uniform float painted;\nvec3 paintAt(int i) { return texelFetch(paints, ivec2(i, 0), 0).rgb; }',
+    head: STONES + 'uniform highp sampler2D paints; uniform float painted;\nvec3 paintAt(int i) { return texelFetch(paints, ivec2(i, 0), 0).rgb; }',
     colour: `
 float dot1 = fwidth(vAcross.y), dot2 = fwidth(vAcross.x) * ${STEP}.0, edge = min(vEdges.y - vAcross.y, vAcross.y - vEdges.x);
-diffuseColor.rgb *= 1.0 + 0.2 * rough(vAt.xz, 19.0) + 0.1 * rough(vAt.xz, 5.0) + 0.1 * rough(vAt.xz, 0.3);
+vec3 stone = stones(vAt.xz);
+diffuseColor.rgb *= (1.0 + mix(0.6, 0.25, wet) * stone.z + 0.16 * rough(vAt.xz, 0.3) + 0.08 * rough(vAt.xz, 1.3)) * mix(1.0, 0.42, wet);
 if (painted > 0.0 && vAcross.x >= 0.0) {
-  float half1 = max(1.5, dot1 * 1.3), on = clamp((half1 - abs(vAcross.y - vEdges.z)) / max(dot1, 0.02) + 0.5, 0.0, 1.0);
+  float half1 = max(0.6, dot1 * 1.3), on = clamp((half1 - abs(vAcross.y - vEdges.z)) / max(dot1, 0.02) + 0.5, 0.0, 1.0);
   int i = int(vAcross.x);
   diffuseColor.rgb = mix(diffuseColor.rgb, mix(paintAt(i % ${n}), paintAt((i + 1) % ${n}), fract(vAcross.x)), on * painted);
 }
@@ -462,18 +515,26 @@ white = max(white, edge < 0.0 ? 0.0 : clamp((max(0.3, dot2 * 0.8) - line) / max(
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.82, 0.85, 0.8), white);`,
   });
   const landLook = concrete(TONES.land, {
-    attributes: 'attribute float wet;', varyings: 'varying float vWet;', vertex: 'vWet = wet;',
+    uniforms, attributes: 'attribute float lake;', varyings: 'varying float vWet;', vertex: 'vWet = lake;',
     // Lines one or two dots wide at any distance, gone where they would run together.
-    head: 'float contour(float h, float every, float wide) { float w = max(fwidth(h) / every, 1e-5), f = abs(fract(h / every - 0.5) - 0.5) / w; return clamp(wide - f, 0.0, 1.0) * (1.0 - smoothstep(0.1, 0.32, w)); }',
+    head: 'uniform sampler2D photo; uniform sampler2D grit; uniform vec4 frame; uniform float wet;\nfloat contour(float h, float every, float wide) { float w = max(fwidth(h) / every, 1e-5), f = abs(fract(h / every - 0.5) - 0.5) / w; return clamp(wide - f, 0.0, 1.0) * (1.0 - smoothstep(0.1, 0.32, w)); }',
     colour: `
-float lines = max(0.34 * contour(vAt.y, 2.0, 1.0), 0.55 * contour(vAt.y, 10.0, 1.35)) * (1.0 - vWet);
-diffuseColor.rgb *= (1.0 + 0.16 * rough(vAt.xz, 11.0) + 0.1 * rough(vAt.xz, 1.7) + 0.1 * rough(vAt.xz, 0.17)) * (1.0 - lines);
+vec2 spot = vec2((vAt.x - frame.x) / frame.z, 1.0 - (-vAt.z - frame.y) / frame.w);
+float real = ${photo ? '1.0' : '0.0'} * step(0.0, spot.x) * step(spot.x, 1.0) * step(0.0, spot.y) * step(spot.y, 1.0);
+vec3 seen = real > 0.0 ? texture2D(photo, spot).rgb : diffuseColor.rgb;
+float own = clamp(distance(seen, diffuseColor.rgb) * 14.0, 0.0, 1.0);
+diffuseColor.rgb = mix(diffuseColor.rgb, seen, real);
+float lines = (1.0 - own) * max(0.34 * contour(vAt.y, 2.0, 1.0), 0.55 * contour(vAt.y, 10.0, 1.35)) * (1.0 - vWet);
+float blades = texture2D(grit, vAt.xz / 2.3).b + 0.7 * texture2D(grit, vAt.zx / 11.0).b - 0.72;
+diffuseColor.rgb *= (1.0 + 1.1 * blades + 0.35 * rough(vAt.xz, 9.0) + 0.16 * rough(vAt.xz, 0.9)) * (1.0 - lines) * mix(1.0, 0.72, wet);
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.07, 0.078), smoothstep(0.3, 0.7, vWet));`,
   });
   landLook.polygonOffset = true;
   landLook.polygonOffsetFactor = landLook.polygonOffsetUnits = 1;
   const houseLook = concrete(TONES.building, { attributes: 'attribute float shade;', varyings: 'varying float vShade;', vertex: 'vShade = shade;', colour: 'diffuseColor.rgb *= vShade;' });
 
+  const kerbLook = concrete('#ffffff', { solid: true, uniforms, more: { envMap: sky, envMapIntensity: 0.5, roughness: 0.6, metalness: 0 }, attributes: 'attribute vec3 tint;', varyings: 'varying vec3 vTint;', vertex: 'vTint = tint;', head: STONES,
+    colour: 'vec3 stone = stones(vAt.xz);\ndiffuseColor.rgb = vTint * (1.0 + 0.3 * stone.z + 0.3 * rough(vAt.xz, 1.1)) * mix(1.0, 0.7, wet);', bump: 'normal = normalize(normal + mat3(viewMatrix) * vec3(stone.x, 0.0, stone.y) * 0.3);', wear: 'roughnessFactor = mix(0.62, 0.2, wet);' });
   const group = new Group(), road = buildRoad();
   await breathe();
   const [landShape, bottom, top] = await buildLand();
@@ -482,9 +543,10 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.07, 0.078), smoothstep(0.
   await breathe();
   const parts = { land: new Mesh(landShape, landLook), road: new Mesh(road, roadLook), close: new Mesh(close, houseLook), far: new Mesh(buildHouses(land.far), houseLook) };
   for (const [name, mesh] of Object.entries(parts)) { mesh.name = name; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; group.add(mesh); }
-  const kerbs = new Mesh(buildKerbs(), houseLook), trees = buildTrees(), trunks = buildTrunks();
+  const kerbs = new Mesh(buildKerbs(), kerbLook), rails = new Mesh(buildWalls(), houseLook), trees = buildTrees(), trunks = buildTrunks();
   kerbs.name = 'kerbs'; kerbs.receiveShadow = true; trees.name = 'trees'; trunks.name = 'trunks'; trees.castShadow = true;
-  for (const mesh of [kerbs, trees, trunks]) { mesh.matrixAutoUpdate = false; group.add(mesh); }
+  rails.name = 'walls'; rails.castShadow = rails.receiveShadow = true;
+  for (const mesh of [kerbs, rails, trees, trunks]) { mesh.matrixAutoUpdate = false; group.add(mesh); }
   parts.close.castShadow = true;
 
   // Where a car sits: on the road, `left` of its middle, facing along (ax, ay).
@@ -508,6 +570,8 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.07, 0.078), smoothstep(0.
       picture.needsUpdate = true;
       uniforms.painted.value = 1;
     },
+    setWet(on) { uniforms.wet.value = on ? 1 : 0; },
+    rush(x, z) { uniforms.rush.value = [x, z]; },
     clearPaint() { uniforms.painted.value = 0; },
   };
   let spots;
