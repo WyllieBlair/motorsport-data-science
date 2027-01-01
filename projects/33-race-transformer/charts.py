@@ -68,7 +68,7 @@ def plot_scores(stages):
         bars = ax.bar(x + (k - 0.5) * 0.4, stages[name], 0.38, color=colour, label=name)
         for bar, value in zip(bars, stages[name]):
             ax.text(bar.get_x() + bar.get_width() / 2, value - 0.08, f"{value:.1f}", ha="center", va="top", color=WHITE, fontweight="bold")
-    ax.set_xticks(x, stages.index)
+    ax.set_xticks(x, [name.replace(" ", "\n", 1) if fig.get_figwidth() < 6 else name for name in stages.index])
     ax.set_ylabel("Places out, on average")
     fig.legend(loc="outside upper left", ncols=2, frameon=False)
     save(fig, "race-transformer-scores.png")
