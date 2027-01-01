@@ -191,6 +191,9 @@ def from_results(narrow: bool = True) -> None:
     run, read = project("34-aero-setup-model")
     run.draw()
 
+    run, _ = project("36-sideslip-estimator")
+    run.charts()
+
 
 def from_downloads(narrow: bool = True) -> None:
     run, _ = project("21-comparing-laps/qualifying")

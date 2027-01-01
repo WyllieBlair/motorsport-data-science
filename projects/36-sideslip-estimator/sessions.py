@@ -1,4 +1,7 @@
-"""Which of the author's own iRacing laps are used, and for what. Decided before any test lap was downloaded."""
+"""Which of the author's own iRacing laps are used, and for what. Decided before any test lap was scored.
+
+The first choice for Suzuka, 27 May, was swapped because Garage 61 no longer had its telemetry.
+"""
 
 import json
 from concurrent.futures import ThreadPoolExecutor
