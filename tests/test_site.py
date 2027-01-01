@@ -410,3 +410,8 @@ def test_every_page_with_a_slider_loads_the_script_that_draws_it():
     assert pages
     for page in pages:
         assert "assets/site.js" in page.read_text(encoding="utf-8"), f"{page}: its sliders would be plain"
+
+
+def test_a_slider_moved_onto_a_chart_gives_up_its_blocks():
+    move = (DOCS / "assets" / "scope.js").read_text(encoding="utf-8")
+    assert "range.classList.remove('lights')" in move, "the blocks of site.js would cover the trace under the slider"

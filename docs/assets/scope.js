@@ -133,6 +133,7 @@ export function scope(box, options) {
         const points = s.values.map((v, i) => [x(i), y(v)]);
         for (const [cls, a, b] of s.parts ?? [[s.cls, 0, points.length - 1]]) draw('path', { class: `trace ${cls}`, d: line(points.slice(a, b + 1)) }, svg);
       }
+      range.classList.remove('lights'); // the blocks of site.js would cover the trace
       holder.append(svg, range);
       stripX = x;
       box.append(holder);
