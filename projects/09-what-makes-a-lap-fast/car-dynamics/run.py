@@ -165,7 +165,7 @@ def plot_wear(table: pd.DataFrame) -> None:
     ax.set_ylim(0)
     ax.set_xlim(work.min() - 6, work.max() + 18)
     ax.set_xlabel("Work done by the tyres on one lap (average circuit = 100)", color=INK)
-    ax.set_ylabel("Measured tyre wear, seconds lost per lap of age", color=INK)
+    ax.set_ylabel("Measured degradation, seconds lost per lap of age", color=INK)
     save(fig, "tyre-work.png")
 
 

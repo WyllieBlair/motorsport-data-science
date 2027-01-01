@@ -54,7 +54,7 @@ The driver with the best average pace was Verstappen in 2023, Norris in 2024 and
 
 ## Method
 
-1. **Choose races.** Of the 93 races held from 2023 to 2026, 19 are left out. Eight were wet. In ten, tyre wear cannot be told apart from fuel burn, usually because everyone stopped at about the same time. In one, Miami 2025, almost half the laps are missing from the data.
+1. **Choose races.** Of the 93 races held from 2023 to 2026, 19 are left out. Eight were wet. In ten, tyre degradation cannot be told apart from fuel burn, usually because everyone stopped at about the same time. In one, Miami 2025, almost half the laps are missing from the data.
 2. **Clean:** use the rules from the [tyre degradation model](../tyre-wear), which drop first laps, pit laps, laps not run under green and laps over 3% slower than the driver's median. This keeps 68,244 of 84,049 laps. A driver needs 15 clean laps to be ranked.
 3. **Adjust:** the tyre model gives each driver a pace level, comparing them on the same tyre, tyre age and race lap, and in clear air.
 4. **Measure the doubt:** refit the model 1,000 times on resampled ten-lap blocks. A gap is called clear when its 95% interval does not include zero.
@@ -107,7 +107,7 @@ Going from one season to four brought in cancelled races, which the source still
 - **Traffic is roughly measured:** only a gap under 1.5 seconds at the finish line counts, so being held up elsewhere is missed. This matters most in Monte Carlo.
 - **Intervals are approximate:** each driver has only a few stints, and the rival is picked for being quickest, which slightly favours the rival.
 - **With 74 races, a few clear gaps will be chance.** A 95% interval can miss the truth, so read the clear cases as strong hints.
-- **Some races only just made the cut** for telling fuel from tyre wear. Monza and Monte Carlo in 2026 are the closest calls among those kept, and Kuala Lumpur 2026 and Jeddah 2023 among those left out.
+- **Some races only just made the cut** for telling fuel from tyre degradation. Monza and Monte Carlo in 2026 are the closest calls among those kept, and Kuala Lumpur 2026 and Jeddah 2023 among those left out.
 - **Gaps in the data:** laps with a missing time, or halted by a red flag, are left out of the all-laps average for everyone. Drivers who retired before 90% of the distance have no all-laps average.
 
 ## Next steps

@@ -39,12 +39,14 @@ You take over any car that finished on the lead lap of a dry 2025 or 2026 Grand 
 
 Average number of places out, for forecasts made at three points of each race:
 
-| Point in the race | Control room | Running order | Running order, with stops still owed | Without learning during the race | In the 80% range |
-|---|---|---|---|---|---|
-| A quarter through | 1.71 | 2.36 | 2.32 | 1.91 | 85% |
-| Half way | 1.38 | 1.88 | 1.83 | 1.56 | 85% |
-| Three quarters through | 0.99 | 1.13 | 1.03 | 1.14 | 85% |
-| All | 1.36 | 1.78 | 1.72 | 1.54 | 85% |
+| Point in the race | Control room | Running order | Running order, with stops still owed | Without learning during the race | In the 80% range | Rank probability score |
+|---|---|---|---|---|---|---|
+| A quarter through | 1.71 | 2.36 | 2.32 | 1.91 | 85% | 1.24 |
+| Half way | 1.38 | 1.88 | 1.83 | 1.56 | 85% | 1.01 |
+| Three quarters through | 0.99 | 1.13 | 1.03 | 1.14 | 85% | 0.73 |
+| All | 1.36 | 1.78 | 1.72 | 1.54 | 85% | 0.99 |
+
+The rank probability score marks the whole spread of a forecast and not only its average. It compares the chance given to each place or better with what happened. Lower is better. A single certain guess scores its places out, so the running order scores 1.78 against the control room's 0.99. Some of that gap comes from admitting doubt, which the running order can't do.
 
 It beat the running order in 36 of 40 races, by 0.41 places a car (95% interval 0.31 to 0.53). Its chances roughly mean what they say: cars given a 70% to 90% chance of a podium got one 83% of the time. It expects slightly too many stops, 0.80 more a car against 0.71 in reality.
 
@@ -139,7 +141,7 @@ It beats the grid only slightly. The gain was 0.16 places on the new races, but 
 
 Long runs in practice did not help, and got no weight in the best mix in any of three seasons. Teams don't say how much fuel they carry. A late drop in tyre grip did not help either. Measured overtaking made things worse until recent form was added, and still adds nothing clear.
 
-**One stop or two?** A [second page](../../docs/stops/index.html) lets you set the tyre wear, the lap and the gaps around you. As a yes or no answer it barely beats always saying one stop: 25 right against 24, over 39 races. What it adds is how sure to be. When it gave two stops under a 20% chance, 10 of 12 races were one-stops.
+**One stop or two?** A [second page](../../docs/stops/index.html) lets you set the tyre degradation, the lap and the gaps around you. As a yes or no answer it barely beats always saying one stop: 25 right against 24, over 39 races. What it adds is how sure to be. When it gave two stops under a 20% chance, 10 of 12 races were one-stops.
 
 [Full notes and code](simulator).
 
@@ -207,7 +209,7 @@ The notes for each part list the rest.
 
 - Rivals don't react to you. They drive the race they really drove. A real rival would answer your stop.
 - Dry races only. Weather, red flags and team orders are left out.
-- Tyre wear is a straight line, and every new set is treated as fresh. The data doesn't show which sets a team had left.
+- Tyre degradation is a straight line, and every new set is treated as fresh. The data doesn't show which sets a team had left.
 - It knows only the usual tyre rule, at least two types in a dry race. Two 2025 races were stricter: [Monte Carlo required three sets](https://www.formula1.com/en/latest/article.explained-what-is-the-new-two-stop-rule-for-the-monaco-grand-prix-and-how.1qropbdmR05S3BqgYsHtpE.html), and [Lusail allowed no set more than 25 laps](https://www.williamsf1.com/articles/307a7087-7f0c-48ef-be67-a3cb8112c68d/the-qatar-gp-25-lap-tyre-limit-explained). The control room lets you break both.
 - Safety cars are an average chance, the same at every circuit.
 - Teams choose when to stop, so the undercut results are not a fair sample. One exchange is typically 1.6 seconds away from the prediction.
