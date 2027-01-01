@@ -8,7 +8,7 @@ _The full notes for one part of [Race strategy control room](../README.md)._
 
 ![Three pit plans compared for one driver](../../../docs/assets/strategy-simulator.png)
 
-[Try the interactive version](../../../docs/simulator/index.html), or [set the tyre wear and gaps yourself](../../../docs/stops/index.html) to compare one stop with two.
+[Try the interactive version](../../../docs/simulator/index.html), or [set the tyre degradation and gaps yourself](../../../docs/stops/index.html) to compare one stop with two.
 
 ## Why it matters
 
@@ -16,7 +16,7 @@ A team must choose when to stop and which tyres to use without knowing how the r
 
 ## Method
 
-1. **Learn from past races.** Tyre wear comes from the [tyre degradation model](../../04-tyres-and-race-pace/tyre-wear), fitted to earlier races at the same circuit since 2023. Pit loss and lap-to-lap variation come from those races too. Safety car and retirement rates are pooled over the circuits tested together.
+1. **Learn from past races.** Tyre degradation comes from the [tyre degradation model](../../04-tyres-and-race-pace/tyre-wear), fitted to earlier races at the same circuit since 2023. Pit loss and lap-to-lap variation come from those races too. Safety car and retirement rates are pooled over the circuits tested together.
 2. **Estimate race pace.** The grid is the starting order. Each driver's race pace combines this weekend's qualifying gap with their average race pace in earlier races of the same season. Race pace is measured as in the [race pace report](../../04-tyres-and-race-pace/race-pace), after removing the effects of tyres, fuel and traffic. The weights come from earlier seasons only.
 3. **Simulate.** The whole field runs lap by lap, 1,000 times per plan. A car that catches another must pass it or follow, and the chance depends on how much quicker it is. Under a safety car the field closes up, stops cost less and cars due to stop soon come in.
 4. **Compare plans.** Candidates are the quickest one, two and three-stop plans in clean air. Each is run with the same random seed, so luck affects them alike.
@@ -44,7 +44,7 @@ I then fixed the method and ran the simulator on dry 2025 and 2026 races at circ
 
 - **Against qualifying only:** recent form was better in 17 of the 22 new races and worse in 4. The average gain was 0.21 places (95% interval 0.09 to 0.34).
 - **Against the starting grid:** better in 12 of the 22 and worse in 5. The gain was 0.16 places, but the interval (-0.03 to 0.34) includes no gain. Over all 40 races it was 0.17 (0.04 to 0.31).
-- **Stops:** the choice of plan did not change, because form changes who is quick, not how tyres wear.
+- **Stops:** the choice of plan did not change, because form changes who is quick, not how tyres degrade.
 - **Ranges:** the 80% ranges held the real result 92% of the time, so the simulator is less certain than it should be.
 
 **How fair is this test?** The 22 new races are the fair part. One of them, Monte Carlo 2026, was added after the first run, because I had wrongly thought its two-stop rule still applied. It made recent form look slightly worse. The 18 at the usual circuits had been used to test earlier versions, so treat them as a check. No unseen races are left now, so any further change needs races from 2027 for a fair test.
@@ -65,9 +65,9 @@ The likely reason is fuel. Teams do not say how much they carry in practice, and
 
 ## One stop or two?
 
-The [one-stop or two-stop page](../../../docs/stops/index.html) lets you choose the circuit, the tyre wear on the day, the lap, the tyres and the gaps to the cars either side. It simulates the rest of the race 1,000 times on each plan. It uses the same lap-by-lap rules as the simulator, but with three cars and the measured overtaking for each circuit.
+The [one-stop or two-stop page](../../../docs/stops/index.html) lets you choose the circuit, the tyre degradation on the day, the lap, the tyres and the gaps to the cars either side. It simulates the rest of the race 1,000 times on each plan. It uses the same lap-by-lap rules as the simulator, but with three cars and the measured overtaking for each circuit.
 
-**Why you set tyre wear and not track temperature.** The [tyre project](../../04-tyres-and-race-pace/tyre-wear) found no clear effect of track temperature on wear. Wear itself does change a lot between races at one circuit, by a typical 0.028 seconds a lap. The page draws each race's wear from that spread.
+**Why you set tyre degradation and not track temperature.** The [tyre project](../../04-tyres-and-race-pace/tyre-wear) found no clear effect of track temperature on degradation. Degradation itself does change a lot between races at one circuit, by a typical 0.028 seconds a lap. The page draws each race's degradation from that spread.
 
 I ran the page's own code on 39 of the 40 races, using only what was known before each one:
 
@@ -79,7 +79,7 @@ I ran the page's own code on 39 of the 40 races, using only what was known befor
 So as a yes or no answer, it barely beats always saying one stop. What it adds is how sure to be, and what would change the answer.
 
 - **When it favoured one stop strongly** (under a 20% chance for two), 10 of 12 races were one-stops. From 40% to 80%, 9 of 12 took two or more.
-- **Knowing the wear helps a little.** Of the 34 races with a wear measurement, it called 26 correctly with the wear measured on the day and 22 without. Always saying one stop gets 20. No team knows that number beforehand.
+- **Knowing the degradation helps a little.** Of the 34 races with a degradation measurement, it called 26 correctly with the degradation measured on the day and 22 without. Always saying one stop gets 20. No team knows that number beforehand.
 - **Finish times are rough.** In the 18 races without a safety car or red flag, the projected time was typically 2% out, or nearly two minutes. Both plans share most of that error, so the difference between them is steadier.
 - **This is not a fresh test.** These races had already been used to build the simulator.
 
@@ -95,7 +95,7 @@ These were tested on the ten usual circuits, with pace from qualifying only. The
 | + measured overtaking | 2.26 | 2.27 | 1.86 |
 | Starting grid | 2.39 | 1.95 | 1.95 |
 
-- **All past seasons:** kept, because it fixes races such as Jeddah 2024, where nearly everyone stopped on the same lap and wear could not be separated from fuel burn.
+- **All past seasons:** kept, because it fixes races such as Jeddah 2024, where nearly everyone stopped on the same lap and degradation could not be separated from fuel burn.
 - **Late drop:** tyres lose about 0.03 seconds a lap more than their trend in the last five laps before a stop. Adding this made no clear difference. The [tyre project](../../04-tyres-and-race-pace/tyre-wear) later found much the same slowing in stints that ran to the flag, so it may not be what makes teams stop.
 - **Measured overtaking:** how much quicker a car must be for an even chance of passing, at each circuit. The Hungaroring was hardest at 1.8 seconds, and Catalunya easiest at 1.2. It made the order worse by 0.16 places over the 18 unseen races (95% interval 0.06 to 0.27).
 
@@ -120,7 +120,7 @@ Easier overtaking had hurt because the cars were in the wrong order of speed. On
 
 ### Everyone stopped on the same lap
 
-At Jeddah in 2024 nearly the whole field stopped together, so tyre wear could not be separated from fuel. The simulator, which learned from the previous race at each circuit, had nothing usable for the next year. It now fits every earlier race at a circuit together. A race like that one then adds nothing false.
+At Jeddah in 2024 nearly the whole field stopped together, so tyre degradation could not be separated from fuel. The simulator, which learned from the previous race at each circuit, had nothing usable for the next year. It now fits every earlier race at a circuit together. A race like that one then adds nothing false.
 
 ### Stops that were not stops
 
@@ -136,7 +136,7 @@ Fixing the last one changed the real count for Monaco, Zandvoort, Monza and Mexi
 
 - **Small gain on the grid:** the starting order is still nearly as good a guide.
 - **Early races:** form starts from nothing each season, so the first race relies on qualifying alone.
-- **New cars in 2026:** the rules changed, so tyre wear learned from 2023 to 2025 may not carry over.
+- **New cars in 2026:** the rules changed, so tyre degradation learned from 2023 to 2025 may not carry over.
 - **Races left out:** wet races, circuits with no earlier race to learn from, and Monte Carlo and Lusail in 2025, where special tyre rules set the stops. OpenF1 has no 2026 timing for Sakhir or Jeddah.
 - **Assumed, not measured:** a safety car lasts four laps and halves the cost of a stop.
 - **Left out:** weather, red flags, virtual safety cars, team orders and penalties.

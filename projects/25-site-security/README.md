@@ -6,14 +6,20 @@
 
 ## What I found and fixed
 
-| Weakness | Risk | Fix |
-|---|---|---|
-| Publishing installed 26 outside packages, at whatever version was newest that day | Medium | Only the one package it needs is installed, and its file must match a stored fingerprint |
-| The strategy simulator allowed code written into the page | Low | Its code moved to a separate file, and the page now has the same strict rules as the others |
-| A project's write-up could contain running code | Low | The site refuses to build if one does |
-| New package versions were suggested as soon as they came out | Low | They wait seven days, because bad releases are usually noticed quickly |
-| A lap's id from Garage 61 became a file name without a check | Low | Ids that could point to another folder are refused |
-| A broken link ending stopped a script on project pages | Low | The page ignores the ending and carries on |
+| ID | Weakness | Likelihood | Impact | Risk | Fix |
+|---|---|---|---|---|---|
+| W1 | Publishing installed 26 outside packages, at whatever version was newest that day | Low | High | Medium | Only the one package it needs is installed, and its file must match a stored fingerprint |
+| W2 | The strategy simulator allowed code written into the page | Low | Medium | Low | Its code moved to a separate file, and the page now has the same strict rules as the others |
+| W3 | A project's write-up could contain running code | Low | Medium | Low | The site refuses to build if one does |
+| W4 | New package versions were suggested as soon as they came out | Low | High | Medium | They wait seven days, because bad releases are usually noticed quickly |
+| W5 | A lap's id from Garage 61 became a file name without a check | Low | Low | Low | Ids that could point to another folder are refused |
+| W6 | A broken link ending stopped a script on project pages | Medium | Low | Low | The page ignores the ending and carries on |
+
+How I rated them:
+
+- Likelihood is low if someone else's defences or my own review would have to fail first, and medium if a visitor only has to open a bad link.
+- Impact is low if part of one page breaks or one file is misplaced, medium if code could run on one page, and high if every page could change.
+- Risk combines the two, following [OWASP's risk table](https://community.owasp.org/OWASP_Risk_Rating_Methodology). Low likelihood with high impact is medium. I call everything below that low.
 
 The first one matters most because the site's other defences could not have stopped it. To prove it, I made a harmless package that adds a hidden note to pages. Installed next to the real ones, it changed all 32 pages when the site was built. A real attacker could have changed the security rules on the page in the same way.
 
@@ -82,6 +88,7 @@ One line of the new publishing setup was not valid, so the site would have stopp
 
 ## Sources
 
+- OWASP, [how to report a security test](https://wstg.owasp.org/latest/18-Reporting/01-Reporting_Structure) and [how to rate a risk](https://community.owasp.org/OWASP_Risk_Rating_Methodology).
 - MDN, [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP).
 - [zizmor](https://docs.zizmor.sh/), [Bandit](https://bandit.readthedocs.io/) and [pip-audit](https://pypi.org/project/pip-audit/): the ready-made checkers.
 

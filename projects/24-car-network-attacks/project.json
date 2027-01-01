@@ -11,7 +11,7 @@
   "image": "assets/car-network-attacks.png",
   "alt": "Which of three checks caught each recorded attack. Timing caught all 16 recordings with added fakes but only 1 of 13 where fakes replaced real messages. Range missed every reverse light attack. The agreement check caught all 13 replacements.",
   "demo": "fool-the-car/",
-  "terms": ["CAN bus", "Sender", "Decision tree", "False alarm"],
+  "terms": ["CAN bus", "Sender", "Fabrication attack", "Masquerade attack", "Decision tree", "False alarm"],
   "opening": "Any computer on a car's network can claim to be the brakes, and the others will believe it.",
   "open": ["Results", "False alarms"]
 }

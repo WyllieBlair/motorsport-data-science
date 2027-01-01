@@ -33,12 +33,14 @@ Advice only uses laps finished by that point. A test changes the rest of the rac
 
 Everything was learned from 36 dry races in 2023 and 2024. Each car was forecast a quarter, half and three quarters of the way through 40 dry races in 2025 and 2026. The table shows the average number of places out.
 
-| Point in the race | Control room | Running order | Running order, with stops still owed | Without learning during the race | In the 80% range |
-|---|---|---|---|---|---|
-| A quarter through | 1.71 | 2.36 | 2.32 | 1.91 | 85% |
-| Half way | 1.38 | 1.88 | 1.83 | 1.56 | 85% |
-| Three quarters through | 0.99 | 1.13 | 1.03 | 1.14 | 85% |
-| All | 1.36 | 1.78 | 1.72 | 1.54 | 85% |
+| Point in the race | Control room | Running order | Running order, with stops still owed | Without learning during the race | In the 80% range | Rank probability score |
+|---|---|---|---|---|---|---|
+| A quarter through | 1.71 | 2.36 | 2.32 | 1.91 | 85% | 1.24 |
+| Half way | 1.38 | 1.88 | 1.83 | 1.56 | 85% | 1.01 |
+| Three quarters through | 0.99 | 1.13 | 1.03 | 1.14 | 85% | 0.73 |
+| All | 1.36 | 1.78 | 1.72 | 1.54 | 85% | 0.99 |
+
+The rank probability score marks the whole spread of a forecast and not only its average. It compares the chance given to each place or better with what happened. Lower is better. A single certain guess scores its places out, so the running order scores 1.78 against the control room's 0.99. Some of that gap comes from admitting doubt, which the running order can't do.
 
 - **It helps most early on.** Over a whole race it beat the running order in 36 of 40 races, by 0.41 places a car (95% interval 0.31 to 0.53).
 - **Late in the race it adds almost nothing.** With a quarter of the race left, counting who still has to stop does about as well.
@@ -77,7 +79,7 @@ Before 508 real green flag stops, the team's choice was within a quarter of a pl
 2. **Build on what was tested.** The order, gaps and cost of a stop come from the pit wall dashboard. Overtaking and pit costs come from earlier projects too. New here are the tyre model that learns, the stand-in car and the debrief.
 3. **Choose a model that can learn in the browser.** A Bayesian regression can be refitted after every lap in a moment, and it says how unsure it is. That doubt then feeds the simulated races.
 4. **One engine, two uses.** The page and the test over 40 races run the same file.
-5. **Test the parts.** The tests check that the model finds a known wear rate, that heavier wear asks for more stops, and that copying the team's calls gives back the real race.
+5. **Test the parts.** The tests check that the model finds a known degradation rate, that faster degradation asks for more stops, and that copying the team's calls gives back the real race.
 
 ## Problems I ran into
 
@@ -100,7 +102,7 @@ A complicated model should beat a simple count everywhere. This one does not. Wi
 ## Limits
 
 - **Rivals don't react to you.** They drive the race they really drove. A real rival would answer your stop.
-- **Tyre wear is a straight line.** The [tyre project](../../04-tyres-and-race-pace/tyre-wear) looked for a sudden late drop and found no clear gain from adding one.
+- **Tyre degradation is a straight line.** The [tyre project](../../04-tyres-and-race-pace/tyre-wear) looked for a sudden late drop and found no clear gain from adding one.
 - **Every new set is treated as fresh,** and all three types as available. The data doesn't show which sets a team had left.
 - **Dry races only,** and only for cars that finished on the lead lap.
 - **Safety cars are an average chance,** the same at every circuit.

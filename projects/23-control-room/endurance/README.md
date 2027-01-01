@@ -33,7 +33,7 @@ Each saving is accurate to about 7 seconds. Ignoring cautions still means a few 
 | Time lost by a caution stop | 5 or 30 seconds | 20% or 50% | 383 or 130 |
 | Time lost in the pit lane | 20 or 45 seconds | 40% or 30% | 203 or 351 |
 | Caution rate | half or 1.5 times | 30% or 40% | 150 or 325 |
-| Tyre wear | 0.02 or 0.08 seconds | 30% | 257 or 273 |
+| Tyre degradation | 0.02 or 0.08 seconds | 30% | 257 or 273 |
 | Tyre change | 12 or 30 seconds | 30% | 262 |
 | Tyre sets | 16 or 25 | 30% | 266 or 236 |
 
@@ -106,7 +106,7 @@ The first version made a caution equally likely on every lap. In Formula 1, a sa
 | Time lost by a caution stop | 15 seconds | Assumed |
 | Time lost in the pit lane | 30 seconds | Assumed |
 | Tyre change, while refuelling | 20 seconds | Assumed |
-| Tyre wear | 0.04 seconds per lap | Assumed |
+| Tyre degradation | 0.04 seconds per lap | Assumed |
 | Stopping while the pits are closed | 30 seconds extra | Assumed |
 
 ## Limits

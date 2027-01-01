@@ -129,6 +129,7 @@ Requesting pages quickly got them refused. The reader now fetches them slowly, w
 
 - Small gaps are invisible. A single season's range is about 3.5 places either way, because each make has only a handful of teams.
 - Results are not speed. Lap times would show a gap far more clearly, but no openly licensed source was found.
+- The sport's own check uses lap times. In 2026 it compares the makes over the latest six races, and a gap of more than [0.1 seconds on a 60-second lap](https://speedcafe.com/supercars-news-2026-townsville-500-parity-review-system-trigger-ford-chevrolet-toyota/) starts a review.
 - Only finishers count. Retirements are left out, so a make's reliability is not measured.
 - Shared-car races are left out, including the Bathurst 1000, because one place then belongs to two drivers.
 - A make's best team blends with the make. If one team builds a better car than others of the same make, part of that can be credited to the make.

@@ -321,7 +321,7 @@ export function simulate(o, plans, model, { runs = 300, seed = 1, answer = null 
       else places[k][run] = placeOf(mine);
     });
   }
-  if (field) return cars.map((c, i) => ({ name: c.name, stops: made[i], soon: soon[i], ...summary(places[i].filter(Boolean)) }));
+  if (field) return cars.map((c, i) => ({ name: c.name, stops: made[i], soon: soon[i], places: places[i].filter(Boolean), ...summary(places[i].filter(Boolean)) }));
   return plans.map((plan, k) => ({ ...plan, ...summary(places[k]) }));
 }
 
