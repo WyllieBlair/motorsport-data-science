@@ -41,15 +41,15 @@ Three checks against other projects on this site:
 |---|---|---|---|
 | Extra power helps most where drivers are flat out longest | [Lap time simulation](../lap-time-simulation) | 0.71 | 12 |
 | Cars gain time as fuel burns off, more at some circuits | [Fuel effect measured in races](../../04-tyres-and-race-pace/tyre-wear) | 0.89 | 12 |
-| Tyres wear faster where a lap works them harder | [Tyre wear measured in races](../../04-tyres-and-race-pace/tyre-wear) | 0.65 | 11 |
+| Tyres degrade faster where a lap works them harder | [Tyre degradation measured in races](../../04-tyres-and-race-pace/tyre-wear) | 0.65 | 11 |
 
 - **Power** is the weakest test. The simulation was fitted to the speed of these same laps, though never to the throttle.
 - **Fuel** is the strongest. The model says 100 kg of fuel burned over a race should be worth 0.039 seconds a lap. Races showed 0.055. The model has the order right but is too low, probably because tracks also gain grip as rubber goes down. Longer laps burn more fuel each time round, which accounts for some of the match.
 - **Tyre work** is force, times the share of grip in use, times distance. It was chosen before seeing the result.
 
-![Measured tyre wear against the work done by the tyres on one lap, at 11 circuits](../../../docs/assets/tyre-work.png)
+![Measured tyre degradation against the work done by the tyres on one lap, at 11 circuits](../../../docs/assets/tyre-work.png)
 
-Predicting each circuit's wear from the other ten, tyre work missed by 0.018 seconds a lap on average, against 0.027 for their plain average. It was closer at only 7 of the 11. Length alone does not explain it: lap length had a rank correlation of 0.35 with wear, and so did tyre work per kilometre, so the total for the lap is what counts. Sakhir wears tyres twice as fast as predicted, most likely because of its rough asphalt.
+Predicting each circuit's degradation from the other ten, tyre work missed by 0.018 seconds a lap on average, against 0.027 for their plain average. It was closer at only 7 of the 11. Length alone does not explain it: lap length had a rank correlation of 0.35 with degradation, and so did tyre work per kilometre, so the total for the lap is what counts. Sakhir degrades tyres twice as fast as predicted, most likely because of its rough asphalt.
 
 ## Method
 
@@ -64,7 +64,7 @@ Predicting each circuit's wear from the other ten, tyre work missed by 0.018 sec
 1. **Start from pieces that already worked.** The rebuilt pole laps come from the qualifying project and the car from the lap time simulation. This project joins them.
 2. **Name the limit first.** At every point the driver is flat out, braking, or neither. That comes almost entirely from the pedals, so the headline result does not depend on the fitted car.
 3. **Work out the forces.** Speed and the bend of the track give the sideways force, and changes in speed give the rest. A test drives a steady circle and compares the result with the textbook formula.
-4. **Write the prediction down first.** I chose the formula for tyre work before comparing it with measured wear, because trying several and keeping the best would have proved nothing.
+4. **Write the prediction down first.** I chose the formula for tyre work before comparing it with measured degradation, because trying several and keeping the best would have proved nothing.
 5. **Make it something to ride.** The interactive page shows the same forces moving round the lap.
 
 ## Problems I ran into
@@ -83,7 +83,7 @@ Positions in the feed are a few metres out, which is too rough to tell how tight
 
 ### Sakhir did not fit
 
-Tyre work ranked the circuits fairly well, but predicted only half of the wear measured at Sakhir. I could have left it out for a better score. It stays in, with its rough asphalt as a likely reason that this data cannot test.
+Tyre work ranked the circuits fairly well, but predicted only half of the degradation measured at Sakhir. I could have left it out for a better score. It stays in, with its rough asphalt as a likely reason that this data cannot test.
 
 ## Limits
 

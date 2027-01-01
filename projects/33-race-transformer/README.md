@@ -12,7 +12,7 @@
 
 A strategist choosing when to stop is choosing between two spreads of results, not two numbers. One call can be better on average and still have the worse bad day. To see that, you need a way to play the race out many times, with everything that could go wrong in it.
 
-The usual way is a simulator with rules written by hand: so much tyre wear, so much time lost in the pits, such a chance of a safety car. I have built [one of those](../23-control-room/README.md). This project asks whether a model can learn the rules by itself.
+The usual way is a simulator with rules written by hand: so much tyre degradation, so much time lost in the pits, such a chance of a safety car. I have built [one of those](../23-control-room/README.md). This project asks whether a model can learn the rules by itself.
 
 ## How it plays a race
 
@@ -34,7 +34,9 @@ I fixed every setting on 2023 and 2024, trained the final model, and then ran th
 
 ![Average places out for the model and the running order, from four points in the race](../../docs/assets/race-transformer-scores.png "Shorter bars are better. Each pair is one point in the race, and only cars that finished are counted.")
 
-It beat the running order in 45 of the 47 races, by 0.46 places a car (95% interval 0.38 to 0.54). Its chances also mean roughly what they say:
+It beat the running order in 45 of the 47 races, by 0.46 places a car (95% interval 0.38 to 0.54). The usual score for a forecast of places is the rank probability score. It marks the whole spread, by comparing the chance given to each place or better with what happened. Lower is better, and a single certain guess scores its places out. Over all 3,641 forecasts, including cars that retired, the model scored 1.47 and the running order 2.34. Some of that gap comes from admitting doubt, which the running order can't do.
+
+Its chances also mean roughly what they say:
 
 ![How often podium and points finishes happened, against the chance the model gave](../../docs/assets/race-transformer-trust.png "A point on the dashed line means the model's chance was exactly right. Above it, the result happened more often than the model said.")
 
@@ -114,6 +116,7 @@ The page runs its own copy of the model, written in JavaScript. On an invented r
 - [Jolpica F1](https://github.com/jolpica/jolpica-f1): lap times since 1996, pit stops since 2011, results and qualifying (CC BY-NC-SA 4.0). I worked out the stops before 2011 from slow laps, with a model that was right 91% of the time and found 82% of known stops.
 - [OpenF1](https://openf1.org): the races on the interactive page.
 - [RaceData](https://huggingface.co/datasets/tracinginsights/RaceData): when safety cars were out, used only to look inside the model (CC BY-NC-SA 4.0).
+- Ekstrøm and others, [Evaluating one-shot tournament predictions](https://arxiv.org/abs/1912.07364): the rank probability score. I add it up over the places and don't divide by their number, so it reads in places.
 - Philion and others, [Trajeglish: traffic modeling as next-token prediction](https://arxiv.org/abs/2312.04535): the same idea for cars on a road.
 - Holtzman and others, [The curious case of neural text degeneration](https://arxiv.org/abs/1904.09751): leaving out the least likely choices.
 - Li and others, [Emergent world representations](https://arxiv.org/abs/2210.13382): reading what a model has worked out from the numbers inside it.

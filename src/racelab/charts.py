@@ -18,7 +18,7 @@ WHITE = "#ffffff"
 for font in (Path(__file__).parent / "fonts").glob("*.ttf"):
     font_manager.fontManager.addfont(font)
 matplotlib.rcParams.update({
-    "font.family": ["Geist", "DejaVu Sans"], "text.color": INK, "axes.labelcolor": INK, "axes.edgecolor": MUTED,
+    "font.family": ["Plus Jakarta Sans", "DejaVu Sans"], "text.color": INK, "axes.labelcolor": INK, "axes.edgecolor": MUTED,
     "xtick.color": INK, "ytick.color": INK, "axes.facecolor": PAPER, "figure.facecolor": PAPER, "savefig.facecolor": PAPER,
     "legend.facecolor": PAPER, "grid.color": GRID, "axes.titleweight": "bold",
 })

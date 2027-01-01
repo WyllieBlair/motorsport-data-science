@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.openf1.org; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fit the tyre wear | Wyllie Blair</title>
-<meta name="description" content="Separate fuel from tyre wear in a real race by hand, then see why one car's laps are not enough.">
-<meta property="og:title" content="Fit the tyre wear | Wyllie Blair">
-<meta property="og:description" content="Separate fuel from tyre wear in a real race by hand, then see why one car's laps are not enough.">
+<title>Fit the tyre degradation | Wyllie Blair</title>
+<meta name="description" content="Separate fuel from tyre degradation in a real race by hand, then see why one car's laps are not enough.">
+<meta property="og:title" content="Fit the tyre degradation | Wyllie Blair">
+<meta property="og:description" content="Separate fuel from tyre degradation in a real race by hand, then see why one car's laps are not enough.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/tyre-fit/">
 <meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/tyre-degradation.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<link rel="preload" href="../assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../control-room/control-room.css">
 <link rel="stylesheet" href="tyre-fit.css">
@@ -36,13 +36,13 @@
 <!-- crumb -->
 <p class="crumb"><a href="../#projects">All projects</a></p>
 <!-- /crumb -->
-<h1>Fit the tyre wear</h1>
+<h1>Fit the tyre degradation</h1>
 <p class="lead">A car gets quicker as it burns fuel and slower as its tyres age, both at once. Can you tell the two apart in a real driver's laps?</p>
 <!-- help -->
 <p class="why"><strong>Why it matters:</strong> A team has to separate the two before it can say how long a set of tyres will last.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Each dot is one lap. Move the two dials until the line runs through the dots.</li><li>Watch the headline. It tells you how close your line is.</li><li>Press "Compare with the model" to see whether you found the real tyre wear.</li></ol>
-<p class="behind"><a href="../projects/tyres-and-race-pace/#how-fast-do-tyres-wear">Method and test results</a></p>
+<ol class="how" aria-label="How to use it"><li>Each dot is one lap. Move the two dials until the line runs through the dots.</li><li>Watch the headline. It tells you how close your line is.</li><li>Press "Compare with the model" to see whether you found the real tyre degradation.</li></ol>
+<p class="behind"><a href="../projects/tyres-and-race-pace/#how-fast-do-tyres-degrade">Method and test results</a></p>
 <dl class="words"><div><dt>Clean lap</dt><dd>A normal racing lap, with no pit stop, safety car or big mistake.</dd></div><div><dt>Stint</dt><dd>The laps between two pit stops, on one set of tyres.</dd></div><div><dt>Tyre compound</dt><dd>The type of rubber. Soft tyres grip more and hard tyres are built to last longer.</dd></div><div><dt>Tyre degradation</dt><dd>How much slower a car gets as its tyres age.</dd></div></dl></details>
 <!-- /help -->
 <form id="pick"><label for="year">Season<select id="year"></select></label><label for="race">Race<select id="race"></select></label><label for="driver">Driver<select id="driver"></select></label></form>
@@ -65,8 +65,8 @@
 <p class="key"><span><i class="dot-you"></i>Your fit</span> <span><i class="dot-model"></i>Every car's laps together</span> <span>Brighter squares fit this car's laps better.</span></p>
 </section></div>
 <section class="panel"><h2>How far to trust it</h2>
-<p>The answer uses every car's clean laps, starting from what 2023 and 2024 showed at each circuit. It treats wear as a straight line. A driver who saves tyres or pushes hard changes the lap times too, and the model cannot see that.</p>
-<p><a href="../projects/tyres-and-race-pace/#how-fast-do-tyres-wear">Read the method, tests and limits</a></p></section>
+<p>The answer uses every car's clean laps, starting from what 2023 and 2024 showed at each circuit. It treats degradation as a straight line. A driver who saves tyres or pushes hard changes the lap times too, and the model cannot see that.</p>
+<p><a href="../projects/tyres-and-race-pace/#how-fast-do-tyres-degrade">Read the method, tests and limits</a></p></section>
 </main>
 <footer><div class="in">
 <p class="reach"><strong>Wyllie Blair</strong> <a href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a> <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a></p>

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import markdown
 
-from home_screen import capture, circuit, entries, standings
+from home_screen import capture, circuit, entries, rack, standings
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -103,6 +103,8 @@ def image_link(match: re.Match) -> str:
 
     The picture's title, in quotes after its address in the README, tells a newcomer how to read it and goes underneath."""
     name = DOCS / "assets" / Path(match[1]).name
+    if name.suffix == ".svg":
+        return drawing(name, match[0])
     size = ""
     if name.suffix == ".png" and name.exists():
         width, height = struct.unpack(">II", name.read_bytes()[16:24])
@@ -116,6 +118,15 @@ def image_link(match: re.Match) -> str:
         return (f'<a class="zoom redrawn{kind}" href="{match[1]}"><picture><source media="(max-width:640px)" srcset="{phone}">'
                 f'{image}</picture></a>{reading}')
     return f'<a class="zoom{kind}" href="{match[1]}">{image}</a>{reading}'
+
+
+def drawing(name: Path, tag: str) -> str:
+    """A line drawing, put in the page itself so that site.js can draw it stroke by stroke. Phones get the narrow copy."""
+    title, alt = re.search(r' title="([^"]*)"', tag), re.search(r' alt="([^"]*)"', tag)
+    wide, narrow = (file.read_text(encoding="utf-8").strip().replace("<svg ", f'<svg class="{kind}" aria-hidden="true" ', 1)
+                    for file, kind in ((name, "wide"), (name.parent / "phone" / name.name, "narrow")))
+    reading = f'<small class="reading">{title[1]}</small>' if title else ""
+    return f'<span class="sheet" role="img" aria-label="{alt[1]}">{wide}{narrow}</span>{reading}'
 
 
 class SafetyCheck(HTMLParser):
@@ -329,12 +340,12 @@ def home_page(side: str, projects: list[dict]) -> str:
         description = f"{len(projects)} motorsport data science projects by Wyllie Blair, on race strategy, tyres, telemetry and drivers. {tools} tools run in your browser."
         opens = "".join(f'<li><a class="try" href="{escape(url)}">{escape(words)}</a></li>' for some in links for url, words in some)
         corners = entries(projects, json.loads((TEMPLATES / "working-on.json").read_text(encoding="utf-8"))[side], root)
-        listed = (f'<section id="projects" aria-label="Projects"><div class="circuit"><header><h1>{heading}</h1>{intro(side)}</header>\n{circuit(corners)}\n{standings(corners)}</div>'
+        listed = (f'<section id="projects" aria-label="Projects"><div class="circuit" style="--rows:{(len(corners) + 1) // 2 * (len(corners) // 2)}"><header><h1>{heading}</h1>{intro(side)}</header>\n{circuit(corners)}\n{standings(corners)}</div>'
                   f'<section class="tools"><h2>Browser tools</h2><ul>{opens}</ul></section></section>')
     else:
         heading, title = "Cyber security", "Wyllie Blair | Cyber security"
         description = f"{len(projects)} cyber security projects by Wyllie Blair, on detecting attacks, testing systems and fixing them. {tools} tools run in your browser."
-        listed = f'<header><h1>{heading}</h1>{intro(side)}</header>\n<section id="projects" aria-label="Projects">{capture(projects, root, links)}</section>'
+        listed = f'<header><h1>{heading}</h1>{intro(side)}{rack(len(projects))}</header>\n<section id="projects" aria-label="Projects">{capture(projects, root, links)}</section>'
     content = fill("home.html", projects=listed, working_on=working_on(side, root), about=about())
     return page(side, root, HOMES[side], title, description, content)
 

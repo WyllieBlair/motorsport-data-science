@@ -10,6 +10,15 @@ EDGE, AWAY = 72, 47  # metres of space round the drawing, and from the track to 
 NEAR = 24  # how much of the centre line lights up on each side of a corner, in points
 INNER = {2, 7, 8}  # corners numbered inside the bend, where the pit lane or another part of the track is outside
 
+# An F1 car from above, in tenths of a metre and pointing right: 5.6 m long and 2 m wide, with the axles 3.6 m apart.
+WHEELS = "M13.6 -9.8h7.2v3.4h-7.2zM13.6 6.4h7.2v3.4h-7.2zM-22.5 -10h7.4v4.3h-7.4zM-22.5 5.7h7.4v4.3h-7.4z"
+ARMS = "M15 -2L16.6 -7M19 -1.6L17.8 -7M15 2L16.6 7M19 1.6L17.8 7M-15 -2L-18 -6.5M-21 -1.5L-20 -6.5M-15 2L-18 6.5M-21 1.5L-20 6.5"
+BODY = ("M26.5 -1.2L10 -2.9Q7 -3.2 6 -5.2T2 -7.4H-4Q-10 -6.8 -16 -2.6L-24 -1.5V1.5L-16 2.6Q-10 6.8 -4 7.4H2Q5 7.2 6 5.2T10 2.9L26.5 1.2Z"
+        "M28.4 0L26 -9.6H21.8L23.4 -1V1L21.8 9.6H26ZM-27.6 -6H-23.4V6H-27.6Z")
+SEAT = "M7.4 0L4.6 -1.9H.6L-1.6 0L.6 1.9H4.6Z"
+CAR = (f'<g class="shape"><path class="edge" d="{WHEELS}{BODY}"/><path class="arms" d="{ARMS}"/><path class="tyres" d="{WHEELS}"/>'
+       f'<path class="body" d="{BODY}"/><path class="tyres" d="{SEAT}"/></g>')
+
 
 def path(points: list[list[float]]) -> str:
     return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in points)
@@ -69,28 +78,33 @@ def circuit(listed: list[dict]) -> str:
     return f"""<div class="at-corner">{"".join(readings)}</div>
 <figure class="lap"><svg viewBox="0 0 {wide:.0f} {tall:.0f}" aria-hidden="true">
 <path class="track" pathLength="1" fill-rule="evenodd" d="{band}"/>{"".join(legs)}
-{"".join(marks)}<path id="car" d="M-19 -9H19V9H-19Z" transform="translate({data["lap"][0][0]} {data["lap"][0][1]})"/></svg>
-<figcaption>{escape(track["driver"])}, {escape(track["session"])} <button type="button" id="drive" hidden>Pause</button></figcaption>
+{"".join(marks)}<g id="car" transform="translate({data["lap"][0][0]} {data["lap"][0][1]})">{CAR}</g></svg>
+<figcaption>{escape(track["driver"])}, {escape(track["session"])}</figcaption>
 <script type="application/json" id="lap-data">{json.dumps(data, separators=(",", ":"), ensure_ascii=False)}</script></figure>"""
 
 
 def standings(listed: list[dict]) -> str:
-    """The same projects as a plain list, each with what it is."""
+    """The same projects as a plain list, each with what it is. They stand in two stacks of the same height."""
+    left = (len(listed) + 1) // 2
+    right = len(listed) - left
     seen: set[str] = set()
     rows = []
     for e in listed:
         stage, tag = e.get("stage", ""), "p" if "new" in e else "h3"
-        rows.append(f'<li value="{len(rows) + 1}"{f' id="{stage}"' if stage and stage not in seen else ""}><{tag}><a href="{e["href"]}">{escape(e["title"])}</a></{tag}>'
+        n = len(rows)
+        # Both stacks share one fine grid, so a stack with fewer slabs has taller ones.
+        place = f"--row:{n * right + 2}/span {right}" if n < left else f"--row:{(n - left) * left + 2}/span {left};--side:3;--way:-1"
+        rows.append(f'<li value="{n + 1}" style="{place}"{f' id="{stage}"' if stage and stage not in seen else ""}><{tag}><a href="{e["href"]}">{escape(e["title"])}</a></{tag}>'
                     f'<p class="card">{escape(e["card"])}</p></li>')
         seen.add(stage)
     return f'<h2 class="unseen">Projects</h2><ol class="standings" role="list">{"".join(rows)}</ol>'
 
 
 def capture(projects: list[dict], root: str, links: list[list[tuple[str, str]]]) -> str:
-    """A network capture: a filter, one row for each project, the chosen one's details and its bytes."""
+    """A network capture: a filter, one row for each project, and the chosen one's details."""
     rows, details = [], []
     for n, (p, tools) in enumerate(zip(projects, links), 1):
-        rows.append(f'<li data-about="{escape(" ".join([p["plain"], *p["terms"]]))}"{" class='on'" if n == 1 else ""}><span>{n}</span>'
+        rows.append(f'<li data-about="{escape(" ".join([p["plain"], *p["terms"]]))}"{" class='on'" if n == 1 else ""}>'
                     f'<h3><a href="{root}projects/{p["slug"]}/">{escape(p["title"])}</a></h3>'
                     f'<span>{escape(p["kind"])}</span><p>{escape(p["card"])}</p></li>')
         opens = "".join(f'<a class="try" href="{escape(url)}">Open {escape(words[0].lower() + words[1:] if words[1:2].islower() else words)}</a>' for url, words in tools)
@@ -102,9 +116,30 @@ def capture(projects: list[dict], root: str, links: list[list[tuple[str, str]]])
 <div class="capture">
 <div class="filter" role="search" hidden><label for="find" class="unseen">Filter projects</label>
 <input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Filter, such as phishing or logs"></div>
-<div class="packets"><p class="heads" aria-hidden="true"><span>No.</span><span>Project</span><span>Type</span><span>Summary</span></p>
+<div class="packets"><p class="heads" aria-hidden="true"><span>Project</span><span>Type</span><span>Summary</span></p>
 <ol>{"".join(rows)}</ol><p class="none" role="status" hidden>No project matches.</p></div>
 <div class="details">{"".join(details)}</div>
-<pre class="bytes" aria-hidden="true"></pre>
-<p class="tally"><output id="shown" for="find">Projects: {len(projects)}</output></p>
+<p class="tally"><output id="shown" for="find">Projects: {len(projects)}</output> <button type="button" id="tour" hidden>Pause</button></p>
 </div>"""
+
+
+def rack(count: int) -> str:
+    """A rack seen from a corner, with a slab for each project. The chosen one slides out as the list below goes through them."""
+    wide, deep, thick, gap = 190, 120, 15, 4
+    across, back = (.866, .5), (.866, -.5)  # where one unit along each edge goes on the screen
+
+    def at(a: float, b: float, up: float) -> str:
+        return f"{a * across[0] + b * back[0]:.1f} {a * across[1] + b * back[1] - up:.1f}"
+
+    slabs = []
+    for n in reversed(range(count)):  # drawn from the bottom up, so that each covers the one under it
+        low = (count - 1 - n) * (thick + gap)
+        high = low + thick
+        faces = (("top", [(0, 0, high), (wide, 0, high), (wide, deep, high), (0, deep, high)]),
+                 ("front", [(0, 0, low), (wide, 0, low), (wide, 0, high), (0, 0, high)]),
+                 ("end", [(wide, 0, low), (wide, deep, low), (wide, deep, high), (wide, 0, high)]))
+        slabs.append(f'<g class="slab" data-row="{n}">'
+                     + "".join(f'<path class="{face}" d="M{"L".join(at(*corner) for corner in corners)}Z"/>' for face, corners in faces) + "</g>")
+    top, left = -(deep / 2 + count * (thick + gap)), -60
+    width, height = (wide + deep) * .866 + 60 + 8, wide / 2 + 40 - top
+    return f'<svg class="rack" viewBox="{left} {top - 4:.0f} {width:.0f} {height:.0f}" aria-hidden="true">{"".join(slabs)}</svg>'

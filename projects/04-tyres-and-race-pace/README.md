@@ -16,17 +16,19 @@ A lap time mixes several things together: how quick the car is, how old its tyre
 
 One model answers both questions. It measures how lap time changes with tyre age, fuel and traffic, and what is left over is each driver's pace.
 
-Average wear ran from 0.02 seconds a lap in Montreal to 0.12 at Sakhir. Mediums wore faster than hards, and for softs the data cannot say.
+Average degradation ran from 0.02 seconds a lap in Montreal to 0.12 at Sakhir. Mediums degraded faster than hards, and for softs the data cannot say.
 
 On pace, the winner was clearly quickest in 11 races and clearly beaten in five. Most were too close to call.
 
 The gap between two drivers should be similar in both halves of a race. After the adjustment it was, more often than before, in every season.
 
-## How fast do tyres wear?
+## How fast do tyres degrade?
 
-![Seconds lost per lap of tyre age at each circuit](../../docs/assets/tyre-degradation.png "Further right means tyres that wear faster. The rings are single races and the large dot is all of them together.")
+![Seconds lost per lap of tyre age at each circuit](../../docs/assets/tyre-degradation.png "Further right means tyres that degrade faster. The rings are single races and the large dot is all of them together.")
 
-Cars get faster as fuel burns off and slower as tyres wear, and both happen every lap. Within one stint the two cannot be told apart. Drivers stop on different laps, though, so tyres of different ages run on the same lap. The model uses that overlap.
+Degradation is the lap time lost as a tyre ages. Wear is the rubber it loses, which lap times can't show.
+
+Cars get faster as fuel burns off and slower as tyres degrade, and both happen every lap. Within one stint the two cannot be told apart. Drivers stop on different laps, though, so tyres of different ages run on the same lap. The model uses that overlap.
 
 | Compound | Seconds lost per lap | 95% interval | Spread between races | Races |
 |---|---|---|---|---|
@@ -36,13 +38,13 @@ Cars get faster as fuel burns off and slower as tyres wear, and both happen ever
 
 Comparing compounds within the same race removes the effect of the circuit:
 
-| Comparison | Extra wear per lap | 95% interval | Races |
+| Comparison | Extra degradation per lap | 95% interval | Races |
 |---|---|---|---|
 | Medium minus hard | 0.013 | 0.007 to 0.020 | 60 |
 | Soft minus medium | 0.002 | -0.007 to 0.011 | 30 |
 | Soft minus hard | 0.007 | -0.006 to 0.019 | 20 |
 
-The model predicts drivers it has not seen, but only a little better than one trend shared by every tyre: 0.521 seconds of error a lap against 0.544. Last year barely helps. Earlier races at the same circuit missed by 0.026 seconds a lap, and the average of all circuits by 0.028. A hot track did not clearly wear tyres faster, and neither did the new 2026 cars.
+The model predicts drivers it has not seen, but only a little better than one trend shared by every tyre: 0.521 seconds of error a lap against 0.544. Last year's race barely helps to predict this year's. Earlier races at the same circuit missed by 0.026 seconds a lap, and the average of all circuits by 0.028. Tyres did not clearly degrade faster on a hot track, and neither did the new 2026 cars.
 
 **The last laps of a stint.** Lap times do fall away from the trend, by 0.24 seconds on the last lap before the in lap. But stints that ran on, usually to the flag, show nearly the same: 0.20 seconds. So this is probably not a cliff that forces teams to stop.
 
@@ -50,15 +52,15 @@ The model predicts drivers it has not seen, but only a little better than one tr
 
 [Full notes and code](tyre-wear).
 
-## Why do some circuits wear tyres faster?
+## Why do tyres degrade faster at some circuits?
 
 A tyre wears where it slides, and it slides more the closer it is to its limit. So a lap with long, fast corners should cost more rubber. My work on [what makes a lap fast](../09-what-makes-a-lap-fast/README.md#what-holds-the-car-back) gives the forces on a real pole lap, and from them a score for how hard each circuit works the tyres.
 
-![Measured tyre wear against the work done by the tyres on one lap, at 11 circuits](../../docs/assets/tyre-work.png "Each dot is a circuit. Further right, the tyres work harder. Higher up, they wear faster.")
+![Measured tyre degradation against the work done by the tyres on one lap, at 11 circuits](../../docs/assets/tyre-work.png "Each dot is a circuit. Further right, the tyres work harder. Higher up, they degrade faster.")
 
-Circuits that work the tyres harder do tend to wear them faster, with a rank correlation of 0.65. Predicting each circuit from the other ten, tyre work missed by 0.018 seconds a lap on average, against 0.027 for using their average.
+Circuits that work the tyres harder do tend to have faster degradation, with a rank correlation of 0.65. Predicting each circuit from the other ten, tyre work missed by 0.018 seconds a lap on average, against 0.027 for using their average.
 
-Sakhir is the exception: it wears tyres twice as fast as its corners suggest. Its [rough, granite-based asphalt](https://press.pirelli.com/pirelli-bahrain-grand-prix-preview/) is a likely reason. Eleven circuits is a small sample, so treat this as a good lead and not a law.
+Sakhir is the exception: its tyres degrade twice as fast as its corners suggest. Its [rough, granite-based asphalt](https://press.pirelli.com/pirelli-bahrain-grand-prix-preview/) is a likely reason. Eleven circuits is a small sample, so treat this as a good lead and not a law.
 
 ## Who was really quickest?
 
@@ -107,11 +109,11 @@ The driver with the best average pace was Verstappen in 2023, Norris in 2024 and
 
 1. Choose races. Of the 93 with timing from 2023 to 2026, 74 are used. Eight were wet, and in most of the others nearly everyone stopped together, so tyres and fuel could not be separated.
 2. Clean: drop first laps, pit laps, laps not run under green, wet tyres and laps over 3% slower than the driver's median.
-3. Fit: one regression per race, with a pace level for each driver and compound, a shared effect for each race lap (fuel and track evolution), a traffic effect and a wear rate for each compound.
-4. Average the wear with a model that lets races differ for real, not only by luck.
+3. Fit: one regression per race, with a pace level for each driver and compound, a shared effect for each race lap (fuel and track evolution), a traffic effect and a degradation rate for each compound.
+4. Average the degradation with a model that lets races differ for real, not only by luck.
 5. Read off the pace, comparing drivers on the same tyre, tyre age and race lap, in clear air. Refitting 1,000 times on resampled ten-lap blocks shows which gaps are clear.
 
-The tests simulate races where the wear and each driver's pace are known, and check that the model finds them.
+The tests simulate races where the degradation and each driver's pace are known, and check that the model finds them.
 
 ## How I built it
 
@@ -140,12 +142,12 @@ A slow lap that was never recorded flattered that driver in the plain average. A
 ## Limits
 
 - Pace shown, not pace available. A leader with a safe gap slows down to save tyres, so winners can look slower than they could have gone.
-- Driver and car together. This does not separate the two. The [driver versus car project](../05-driver-vs-car) does.
+- This does not separate the driver from the car. The [driver versus car project](../05-driver-vs-car) does.
 - Soft, medium and hard are relative. Pirelli brings a different set to each circuit, and OpenF1 does not record which.
 - Fuel loads are not public. Lap number stands in for fuel, so it also absorbs changes in the track.
-- Wear is treated as a straight line, and teams stop when tyres fade, so the worst laps are often never seen.
+- Degradation is treated as a straight line, and teams stop when tyres fade, so the worst laps are often never seen.
 - Traffic is judged only at the finish line, which matters most in Monte Carlo.
-- Most circuits have two to four races, so their order is uncertain. Two races gave negative wear, probably from a changing track.
+- Most circuits have two to four races, so their order is uncertain. Two races gave negative degradation, probably from a changing track.
 - Some races only just made the cut: Monza and Monte Carlo in 2026 were kept, and Kuala Lumpur 2026 and Jeddah 2023 were not.
 
 ## Next steps

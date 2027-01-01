@@ -97,7 +97,7 @@ Fuel, safety cars and rain change lap times by more than drivers do. Modelling e
 
 ### I had claimed too much
 
-An early version said that the driver has mattered more since 2022. It gave no ranges. When I added them for every era, they overlapped, so the claim was not proven. The page now says "probably", and explains why five seasons cannot settle it.
+An early version said that the driver has mattered more since 2022. It gave no ranges, and when I added them for every era, they overlapped, so the claim was not proven. The page now says "probably", and explains why five seasons cannot settle it.
 
 ### A better model that predicted no better
 
@@ -109,7 +109,7 @@ Letting drivers improve and fade over a career described the past clearly better
 - Race pace includes traffic and strategy. A car stuck behind a slower one looks slower than it is, and a teammate on a worse strategy looks slower too.
 - Finishing places are a rough measure. One place at the front and one at the back count the same.
 - Good drivers tend to get good cars. The model treats the two as unrelated, so some of a driver's pace may be credited to the car.
-- Equal cars are assumed. Upgrades that reach one teammate first count as driver pace.
+- The model assumes that teammates have equal cars. Upgrades that reach one teammate first count as driver pace.
 - The tables treat a driver's level as fixed within each period, apart from form that varies from season to season. Only the chart uses changing careers, and age itself is not modelled.
 - A teammate who suits the car better looks quicker than they would elsewhere.
 

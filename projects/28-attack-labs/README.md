@@ -49,18 +49,18 @@ Both start in the same place. A login form that pastes what you type into a data
 
 I drove the attacks with `curl`, and a headless browser for the one that needs a page. No scanner and no exploit framework: I built every request by hand, so I could say exactly why it worked.
 
-| Flaw | What I did | Why it worked | The fix |
-|---|---|---|---|
-| SQL injection in the login | Logged in as admin with the email `admin@juice-sh.op'--` and no real password | The query is built as text, so my quote becomes part of it | Parameterised queries |
-| SQL injection in the search | Returned all 22 accounts with a `UNION SELECT` | The same mistake in another place | Parameterised queries |
-| Weak password hashes | Matched the admin's hash to `admin123` | MD5 is fast and has no salt | bcrypt, scrypt or Argon2 |
-| Broken access control | Read the admin's basket from an ordinary account | The server checks that you are logged in, not that the basket is yours | Check who owns each object |
-| Forged token | Used an admin token with no signature | The server trusts the token to say how it should be checked | Fix the algorithm when verifying |
-| Exposed file | Downloaded a confidential document without logging in | An internal folder is served to everyone | Keep internal files out of the web root |
-| Poison null byte | Got a blocked backup file with `package.json.bak%2500.md` | The filter and the file system read the name differently | Check the final path, and reject null bytes |
-| Errors that say too much | Learned which database it uses | The raw error goes to the browser | Log the detail, and send a plain message |
+| Flaw | OWASP Top 10:2025 | What I did | Why it worked | The fix |
+|---|---|---|---|---|
+| SQL injection in the login | A05 Injection | Logged in as admin with the email `admin@juice-sh.op'--` and no real password | The query is built as text, so my quote becomes part of it | Parameterised queries |
+| SQL injection in the search | A05 Injection | Returned all 22 accounts with a `UNION SELECT` | The same mistake in another place | Parameterised queries |
+| Weak password hashes | A04 Cryptographic Failures | Matched the admin's hash to `admin123` | MD5 is fast and has no salt | bcrypt, scrypt or Argon2 |
+| Broken access control | A01 Broken Access Control | Read the admin's basket from an ordinary account | The server checks that you are logged in, not that the basket is yours | Check who owns each object |
+| Forged token | A04 Cryptographic Failures | Used an admin token with no signature | The server trusts the token to say how it should be checked | Fix the algorithm when verifying |
+| Exposed file | A01 Broken Access Control | Downloaded a confidential document without logging in | An internal folder is served to everyone | Keep internal files out of the web root |
+| Poison null byte | A05 Injection | Got a blocked backup file with `package.json.bak%2500.md` | The filter and the file system read the name differently | Check the final path, and reject null bytes |
+| Errors that say too much | A10 Mishandling of Exceptional Conditions | Learned which database it uses | The raw error goes to the browser | Log the detail, and send a plain message |
 
-I also ran a cross-site scripting attack in the page. Juice Shop's own tracker marked 8 challenges as solved, not counting the score board. The forged token was not one of them, so I proved it with controls instead: no token, a junk token and a wrong signature all returned 401, and only the unsigned token returned 200.
+I matched each flaw to the category that lists its kind of weakness. I also ran a cross-site scripting attack in the page, which is A05 as well. Juice Shop's own tracker marked 8 challenges as solved, not counting the score board. The forged token was not one of them, so I proved it with controls instead: no token, a junk token and a wrong signature all returned 401, and only the unsigned token returned 200.
 
 [Every request and the code for each fix](juice-shop).
 
@@ -123,7 +123,7 @@ I first checked it on a page that returned an empty user, so I assumed it had fa
 
 One step shows that the attacker cannot reach the internal server directly. Its network cannot even find the name, which raised an error the script did not expect. I had to catch that case, or "working as intended" looked like a bug.
 
-### Watching the attack quietly stopped it
+### Watching the attack stopped it from working
 
 Adding the detection logging broke the company attack in a way that looked like the fix was working. The watcher that records which programs a user runs follows them with `ptrace`; my first version let the program ask to be watched, and that made the kernel strip the root powers from the SUID tool, so the attacker's escalation silently failed. Attaching the watcher from its own side, with full rights, let the escape behave exactly as it does unwatched. Observing a system can change it.
 
@@ -134,7 +134,7 @@ Adding the detection logging broke the company attack in a way that looked like 
 - I fixed the company but not the shop. The shop's fixes are the standard ones, written up and not applied as patches.
 - The network's SSH servers are small Python stand-ins, chosen so the lab builds anywhere.
 - Cracking used a tiny list against weak passwords. It shows that weak passwords and MD5 fall quickly, not how real cracking scales.
-- I stopped at the main categories in the shop and left its harder, multi-step challenges.
+- I covered four of the ten OWASP categories in the shop and left its harder, multi-step challenges.
 
 ## Next steps
 
@@ -143,7 +143,7 @@ Tune the noisiest rules down against a held-out set of quiet days, so the false-
 ## Sources
 
 - [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/): the practice shop.
-- [OWASP Top 10](https://owasp.org/Top10/2025/0x00_2025-Introduction/): where these mistakes rank among web flaws.
+- [OWASP Top 10:2025](https://top10.owasp.org/2025/0x00_2025-Introduction/): the categories, and the kinds of weakness in each.
 - OWASP, [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html): why MD5 is unsafe for passwords, and how many PBKDF2 rounds to use.
 - [Sigma](https://sigmahq.io/): the format the detection rules are written in.
 - [MITRE ATT&CK](https://attack.mitre.org/): the attack method each rule is matched to.

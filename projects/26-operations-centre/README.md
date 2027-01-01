@@ -1,6 +1,6 @@
 # Security operations centre
 
-Your queue is full of alerts. Most mean nothing. One of them may be the start of a break-in.
+Your queue is full of alerts, and most of them mean nothing. One of them may be the start of a break-in.
 
 **In short:** The page puts you at the desk of a made-up company with about 40 false alarms a day and, usually, one attacker. In 500 simulated break-ins on busy days, an analyst working through alerts in the ranking model's order never let the attacker take data. With the most serious rules first, data was taken in 60 of the 500. With the oldest first, it was 194.
 
@@ -29,16 +29,16 @@ A stand-in analyst worked 500 new shifts, 100 for each kind of break-in. It judg
 
 ![Share of shifts in which the attacker took data, for each order of working](../../docs/assets/operations-centre-orders.png "Shorter is better. It means the attacker took data in fewer shifts.")
 
-| Shift | Order | Time to find it | Data taken |
-|---|---|---|---|
-| Usual day | Oldest first | 12 min | 29 of 500 |
-| | Most serious rule first | 9 min | 3 of 500 |
-| | Ranking model | 8 min | 0 of 500 |
-| Busy day | Oldest first | 46 min | 194 of 500 |
-| | Most serious rule first | 22 min | 60 of 500 |
-| | Ranking model | 11 min | 0 of 500 |
+| Shift | Order | Time to detect, median | Time to detect, mean | Data taken |
+|---|---|---|---|---|
+| Usual day | Oldest first | 12 min | 22 min | 29 of 500 |
+| | Most serious rule first | 9 min | 19 min | 3 of 500 |
+| | Ranking model | 8 min | 17 min | 0 of 500 |
+| Busy day | Oldest first | 46 min | 55 min | 194 of 500 |
+| | Most serious rule first | 22 min | 31 min | 60 of 500 |
+| | Ranking model | 11 min | 20 min | 0 of 500 |
 
-Time to find it is the median, from the attacker's first step to the first real alert being read. A busy day has twice as many false alarms.
+Time to detect runs from the attacker's first step to the first real alert being read. Security teams usually report the mean, called MTTD. It is higher here because a few slow cases pull it up, so the median says more about a typical shift. A busy day has twice as many false alarms.
 
 On a usual day the ranking hardly matters. One analyst can read nearly everything, so simply putting serious rules first does about as well. On a busy day it matters a lot, because alerts pile up faster than anyone can read them.
 
@@ -119,7 +119,7 @@ I marked each alert by what it names instead: the attacker's address, the server
 
 ## Limits
 
-- It is my simulation. I wrote the attackers, the false alarms and the model that separates them. Real attacks and real companies are messier, so the figures compare ways of working here and nothing more.
+- The simulation is my own work. I wrote the attackers, the false alarms and the model that separates them. Real attacks and real companies are messier, so the figures compare ways of working here and nothing more.
 - The stand-in never misjudges an alert. A person does, so real shifts go worse than the table.
 - The poisoned update wasn't fully hidden from me. The model never learned from it, but I saw its score while choosing between versions.
 - Low scores are slightly too low. Of the alerts given less than a 10% chance, 2.6% were real, against the 1% predicted.
@@ -127,7 +127,7 @@ I marked each alert by what it names instead: the attacker's address, the server
 - Switching things off always works at once, and everyone but the leaver tells the truth on the phone.
 - The real alerts are missing some facts. They have no IT tickets, job roles or travel, so 6 of the model's 15 facts were always zero. A seventh, whether it is a server, was the same for every alert.
 - AMiner gives no severity, so I gave its alerts the level of an ordinary error. Putting them all at the top instead lifts severity order to 0.22, still far behind.
-- Eight networks, one attacker. The same script attacked all of them with small changes, so this is closer to one test repeated than to eight separate ones.
+- The same script attacked all eight networks with small changes, so this is closer to one test repeated than to eight separate ones.
 
 ## Next steps
 
@@ -139,6 +139,7 @@ I marked each alert by what it names instead: the attacker's address, the server
 ## Sources
 
 - [MITRE ATT&CK](https://attack.mitre.org): the attack methods each rule is matched to.
+- Splunk, [security operations metrics](https://www.splunk.com/en_us/blog/learn/security-operations-metrics.html): mean time to detect (MTTD).
 - Microsoft, [AI-Driven Guided Response for Security Operation Centers](https://arxiv.org/abs/2407.09017) (2024): the same ranking problem on real alerts.
 - Landauer, Skopik and Wurzenberger, [Introducing a New Alert Data Set for Multi-Step Attack Analysis](https://doi.org/10.1145/3675741.3675748) (2024): the [AIT Alert Data Set](https://zenodo.org/records/8263181), the alerts from real tools, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They are downloaded, not copied here.
 

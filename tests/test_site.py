@@ -397,3 +397,10 @@ def test_the_site_gives_no_private_contact_details(tmp_path):
     for page in build(tmp_path):
         words = re.sub(r"<script.*?</script>|<[^>]+>", " ", page.read_text(encoding="utf-8"), flags=re.S)
         assert not re.search(r"[\w.]+@(gmail|outlook|hotmail|icloud|yahoo)\.|(?<![\d.])(?:\+61|0)4\d{2}[ -]?\d{3}[ -]?\d{3}(?!\d)", words), page
+
+
+def test_the_drawing_of_the_car_matches_the_fitted_car():
+    import model_car
+
+    assert (DOCS / "assets" / "model-car.svg").read_text(encoding="utf-8") == model_car.wide()
+    assert (DOCS / "assets" / "phone" / "model-car.svg").read_text(encoding="utf-8") == model_car.narrow()

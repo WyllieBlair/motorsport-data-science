@@ -87,8 +87,8 @@ When cars stopped at the same circuit in another season sounds like a useful clu
 
 - Most warnings are still wrong. Teams hide their plans, and a stop two laps later than expected counts as a miss.
 - Too sure of itself at the top. When it said 40% to 60%, cars stopped 39% of the time. Above 60%, they stopped 56% of the time.
-- Surprises stay surprises. It cannot foresee a safety car. It did worse than the simple rule at Silverstone in 2026, where many cars stopped in the last few laps, and slightly worse at Melbourne in 2026 and at Monaco and Catalunya in 2025.
-- Dry races only. Eight races with more than 5% of laps on wet tyres are left out, three of them from the test seasons.
+- It cannot foresee a surprise such as a safety car. It did worse than the simple rule at Silverstone in 2026, where many cars stopped in the last few laps, and slightly worse at Melbourne in 2026 and at Monaco and Catalunya in 2025.
+- It only covers dry races. Eight races with more than 5% of laps on wet tyres are left out, three of them from the test seasons.
 - Some tyre records are missing: in a few races, above all Kuala Lumpur in 2026, a stop is known but the new tyres are not, so the tyre age the model sees afterwards is wrong.
 
 ## Using it to run a race

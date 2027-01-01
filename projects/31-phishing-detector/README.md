@@ -79,9 +79,9 @@ The alarm was set to flag 1% of honest mail. On newer mail it flagged 22%. The h
 ## Limits
 
 - It reads wording, not truth. A genuine password reset and a good copy of one look the same to it. One of the page's examples shows this.
-- It misses quiet scams. "Are you available? I need some gift cards" reads like a normal note, and it was not flagged.
+- It misses scams that read like everyday messages. "Are you available? I need some gift cards" reads like a normal note, and it was not flagged.
 - English only, and words spelled with lookalike letters from other alphabets are skipped.
-- No sender check. Real filters also use who sent a message and whether that can be proved. Pasted text doesn't include it.
+- It doesn't check the sender. Real filters also use who sent a message and whether that can be proved. Pasted text doesn't include it.
 - The newer emails come from one university and a few private inboxes, labelled by hand. At least one email marked honest looks like a scam.
 
 ## Next steps

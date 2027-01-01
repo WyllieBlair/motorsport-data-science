@@ -60,6 +60,14 @@ export function learn(races) {
   };
 }
 
+// The rank probability score, in places: the squared gap between the chance given to finishing in each place
+// or better and what happened, added up over the places. For one certain guess it is the places out.
+export const rps = (places, actual, cars) => {
+  let sum = 0;
+  for (let k = 1; k < cars; k++) sum += (mean(Array.from(places, p => +(p <= k))) - +(actual <= k)) ** 2;
+  return sum;
+};
+
 // Forecasts for every car a quarter, half and three quarters of the way through a race.
 export function forecasts(races, model, runs = 200, more = null) {
   return races.flatMap(({ year, circuit, key, race }) => {
@@ -70,7 +78,7 @@ export function forecasts(races, model, runs = 200, more = null) {
       return simulate(o, null, model, { runs, ...extra }).flatMap(f => {
         const car = o.cars.find(c => c.name === f.name), real = race.cars[car.d];
         return final[f.name] ? [{ Year: year, Circuit: circuit, Through: share, Lap: lap, Driver: f.name, Now: car.position, Owed: owed.indexOf(f.name) + 1, Forecast: round(f.mean, 2),
-          Low: f.low, High: f.high, Actual: final[f.name], Podium: round(f.podium), StopsForecast: round(f.stops, 2), StopsMade: real.pit.filter(n => n > lap).length,
+          Low: f.low, High: f.high, Actual: final[f.name], Podium: round(f.podium), RankScore: round(rps(f.places, final[f.name], race.cars.length)), StopsForecast: round(f.stops, 2), StopsMade: real.pit.filter(n => n > lap).length,
           ...(more ? { Soon: round(f.soon), StoppedSoon: +real.pit.some(n => n > lap && n <= lap + 3) } : {}) }] : [];
       });
     });
@@ -78,7 +86,7 @@ export function forecasts(races, model, runs = 200, more = null) {
 }
 export const score = rows => ({
   Forecasts: rows.length, PlacesOut: round(mean(rows.map(r => Math.abs(r.Forecast - r.Actual))), 2), RunningOrder: round(mean(rows.map(r => Math.abs(r.Now - r.Actual))), 2),
-  StopsOwed: round(mean(rows.map(r => Math.abs(r.Owed - r.Actual))), 2),
+  RankScore: round(mean(rows.map(r => r.RankScore)), 2), StopsOwed: round(mean(rows.map(r => Math.abs(r.Owed - r.Actual))), 2),
   InRange: round(mean(rows.map(r => +(r.Low <= r.Actual && r.Actual <= r.High)))), RangeWidth: round(mean(rows.map(r => r.High - r.Low)), 1),
   StopsForecast: round(mean(rows.map(r => r.StopsForecast)), 2), StopsMade: round(mean(rows.map(r => r.StopsMade)), 2),
 });

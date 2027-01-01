@@ -1,6 +1,6 @@
 {
 // Motorsport homepage: a car drives the real pole lap at its real speed, and a project lights up as the car reaches its corner.
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,EASE='cubic-bezier(.2,.8,.2,1)';
 const lap=document.querySelector('.lap');
 if(lap){
   const {every,time,turns,lap:drive}=JSON.parse(document.getElementById('lap-data').textContent),id=name=>document.getElementById(name);
@@ -14,7 +14,9 @@ if(lap){
     if(n===lit)return;
     lit=n;
     for(const set of[rows,marks,legs])set.forEach((e,i)=>e.classList.toggle('on',i===n));
-    if(n>=0&&!held)readings.forEach((e,i)=>{e.hidden=i!==n});
+    if(n<0||held||!readings[n].hidden)return;
+    readings.forEach((e,i)=>{e.hidden=i!==n});
+    if(!still)readings[n].animate({opacity:[0,1],translate:['48px 0','0 0']},{duration:450,easing:EASE});
   };
   // Pointing at a project, or reaching it with the keyboard, shows it straight away.
   for(const set of[rows,marks])set.forEach((e,n)=>{
@@ -27,11 +29,12 @@ if(lap){
   // The reading must not change under someone about to press its link.
   for(const[name,on]of[['pointerenter',true],['pointerleave',false],['focusin',true],['focusout',false]])now.addEventListener(name,()=>{held=on});
 
-  const car=id('car'),button=id('drive');
-  let told=-1,last=0,frame=0,seen=true,playing=!still;
+  const car=id('car');
+  let told=-1,last=0,frame=0,seen=true;
   const draw=()=>{
-    const f=Math.min(t/every,drive.length-1.001),i=Math.floor(f),a=drive[i],b=drive[i+1],x=b[0]-a[0],y=b[1]-a[1];
-    car.setAttribute('transform',`translate(${a[0]+(f-i)*x} ${a[1]+(f-i)*y}) rotate(${Math.atan2(y,x)*180/Math.PI})`);
+    const at=f=>{const g=Math.max(0,Math.min(f,drive.length-1.001)),i=Math.floor(g),a=drive[i],b=drive[i+1];return[a[0]+(g-i)*(b[0]-a[0]),a[1]+(g-i)*(b[1]-a[1])]};
+    const f=t/every,[x,y]=at(f),a=at(f-.5),b=at(f+.5); // it points along the line between its two axles, so it turns smoothly
+    car.setAttribute('transform',`translate(${x} ${y}) rotate(${Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI})`);
     if(Math.abs(t-told)>.08){
       told=t;
       near=turns.reduce((best,at,n)=>Math.abs(at-t)<Math.abs(turns[best]-t)?n:best,0);
@@ -40,69 +43,102 @@ if(lap){
     }
   };
   const tick=ms=>{t=(t+Math.min(Math.max(ms-last,0)/1000,.1))%time;last=ms;draw();frame=requestAnimationFrame(tick)};
-  const run=()=>{cancelAnimationFrame(frame);if(playing&&seen){last=performance.now();frame=requestAnimationFrame(tick)}};
-  const label=()=>{button.textContent=playing?'Pause':'Play lap'};
-  button.addEventListener('click',()=>{playing=!playing;label();run()});
+  const run=()=>{cancelAnimationFrame(frame);if(!still&&seen){last=performance.now();frame=requestAnimationFrame(tick)}};
   new IntersectionObserver(([e])=>{seen=e.isIntersecting;run()}).observe(lap); // rest while it is off the screen
-  button.hidden=false;
-  draw();label();
+  draw();
 }
 
 // A link to a piece of work under way opens it.
 const opened=()=>{const target=/^#work-\d+$/.test(location.hash)&&document.querySelector(location.hash);if(target)target.open=true};
 addEventListener('hashchange',opened);opened();
 
-// Cyber security homepage: filter the rows, and choose one to see its details and bytes.
+// Cyber security homepage: filter the rows, and choose one to see its details. Until a visitor chooses, it goes through them itself.
 const capture=document.querySelector('.capture');
 if(capture){
   const get=s=>capture.querySelector(s),rows=[...capture.querySelectorAll('.packets li')],details=[...capture.querySelectorAll('article')];
-  const find=get('#find'),bytes=get('.bytes');
-  const dump=part=>{ // the chosen text as a capture shows it: place, hex, characters
-    const data=new TextEncoder().encode(part),wide=16;
-    bytes.replaceChildren(...Array.from({length:Math.ceil(data.length/wide)},(_,r)=>{
-      const some=[...data.slice(r*wide,(r+1)*wide)],line=document.createElement('span');
-      const cell=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e},text=some.map(b=>b>31&&b<127?String.fromCharCode(b):'.').join('');
-      line.append(cell('i',(r*wide).toString(16).padStart(4,'0')),...Array.from({length:wide},(_,i)=>cell('i',some[i]?.toString(16).padStart(2,'0')??'')),cell('b',text));
-      return line;
-    }));
-  };
+  const find=get('#find'),list=get('.packets ol'),button=get('#tour');
+  const slabs=[...document.querySelectorAll('.slab')].reverse(); // drawn from the bottom of the rack up
+  let on=0,timer=0,touring=!still,seen=false;
+  const mark=()=>{list.style.setProperty('--at',rows[on].offsetTop+'px');list.style.setProperty('--tall',rows[on].offsetHeight+'px')};
   const choose=n=>{
-    rows.forEach((r,i)=>r.classList.toggle('on',i===n));details.forEach((d,i)=>{d.hidden=i!==n});
-    dump(rows[n].querySelector('p').textContent);
-    if(!still)[...bytes.children].forEach((line,i)=>line.animate({opacity:[0,1]},{duration:120,delay:i*45,fill:'backwards'}));
+    if(n!==on&&!still)details[n].animate({opacity:[0,1],translate:['48px 0','0 0']},{duration:450,easing:EASE});
+    on=n;
+    rows.forEach((r,i)=>r.classList.toggle('on',i===n));details.forEach((d,i)=>{d.hidden=i!==n});slabs.forEach((s,i)=>s.classList.toggle('on',i===n));
+    mark();
   };
-  rows.forEach((row,n)=>{row.addEventListener('click',()=>choose(n));row.addEventListener('focusin',()=>choose(n))});
+  const next=()=>{const left=rows.flatMap((r,i)=>r.hidden?[]:i);if(left.length)choose(left.find(i=>i>on)??left[0])};
+  const run=()=>{clearInterval(timer);if(touring&&seen)timer=setInterval(next,4000);button.textContent=touring?'Pause':'Play'};
+  const stop=()=>{if(touring){touring=false;run()}};
+  rows.forEach((row,n)=>{for(const act of['click','focusin'])row.addEventListener(act,()=>{stop();choose(n)})});
+  slabs.forEach((slab,n)=>slab.addEventListener('click',()=>{if(!rows[n].hidden){stop();choose(n)}}));
+  get('.details').addEventListener('pointerenter',stop);get('.details').addEventListener('focusin',stop); // never change what someone is reading
+  button.addEventListener('click',()=>{touring=!touring;run();if(touring)next()});
   const show=()=>{
+    const was=rows.map(r=>r.hidden?null:r.getBoundingClientRect().top);
     const words=find.value.toLowerCase().split(/\s+/).map(w=>w.replace(/s$/,'')).filter(Boolean); // emails finds email
     for(const row of rows)row.hidden=!words.every(w=>`${row.dataset.about} ${row.textContent}`.toLowerCase().includes(w));
+    slabs.forEach((s,i)=>s.classList.toggle('out',rows[i].hidden));
     const left=rows.filter(r=>!r.hidden);
     find.className=words.length?left.length?'found':'missed':'';
-    get('.none').hidden=left.length>0;
+    get('.none').hidden=left.length>0;list.hidden=!left.length;
     get('#shown').textContent=`Projects: ${rows.length}, shown: ${left.length}`;
-    if(left.length&&rows.find(r=>r.classList.contains('on')).hidden)choose(rows.indexOf(left[0]));
+    if(left.length)choose(rows[on].hidden?rows.indexOf(left[0]):on);
+    if(!still)rows.forEach((row,i)=>{ // the rows that are left slide together
+      if(row.hidden)return;
+      const moved=was[i]===null?null:was[i]-row.getBoundingClientRect().top;
+      if(moved===null)row.animate({opacity:[0,1]},{duration:300});
+      else if(moved)row.animate({translate:[`0 ${moved}px`,'0 0']},{duration:400,easing:EASE});
+    });
   };
-  get('.filter').hidden=false;find.addEventListener('input',show);
-  choose(0);show(); // the browser may bring back an earlier filter
-  if(!still)rows.forEach((row,i)=>row.animate({opacity:[0,1]},{duration:140,delay:80+i*70,fill:'backwards'})); // rows arrive like captured traffic
+  get('.filter').hidden=button.hidden=false;
+  find.addEventListener('input',()=>{stop();show()});
+  list.classList.add('marked');
+  show(); // the browser may bring back an earlier filter
+  new ResizeObserver(mark).observe(list);
+  new IntersectionObserver(([e])=>{seen=e.isIntersecting;run()}).observe(capture);
 }
 
-// Parts of a page below the first screen rise into place once, as the visitor reaches them. Nothing is hidden without this script.
+// What moves as it comes into view, once each. Nothing is hidden without this script.
 if(!still){
-  const arrive=new IntersectionObserver(all=>{
-    for(const {target,isIntersecting,boundingClientRect:box,rootBounds} of all){
-      if(isIntersecting&&box.top>rootBounds.height*.6)target.animate({opacity:[0,1],translate:['0 14px','0 0']},{duration:500,easing:'cubic-bezier(.2,.8,.2,1)'});
-      if(isIntersecting)arrive.unobserve(target);
+  // Runs `move` for each of `parts` as it is reached, with its place among those that are reached together.
+  const reach=(parts,move)=>{
+    const later=new IntersectionObserver(all=>all.filter(e=>e.isIntersecting).forEach(({target},i)=>{later.unobserve(target);move(target,i)}));
+    let first=0;
+    for(const part of parts){ // those on the first screen start before it is drawn, so they never flash
+      const box=part.getBoundingClientRect();
+      if(box.height&&box.top<innerHeight&&box.bottom>0)move(part,first++);else later.observe(part);
     }
+  };
+  const all=s=>document.querySelectorAll(s),from=(x,y,ms=600)=>(e,i)=>e.animate({opacity:[0,1],translate:[`${x}px ${y}px`,'0 0']},{duration:ms,delay:Math.min(i,10)*45,easing:EASE,fill:'backwards'});
+  // Titles rise a word at a time. A title that grew out of the link that was pressed has moved enough.
+  const grown='onpagereveal'in window&&self.navigation?.activation?.from?.url?.startsWith(location.origin);
+  const rise=title=>{
+    if(title.children.length||!title.textContent.trim())return;
+    const words=title.textContent.trim().split(/\s+/).map(w=>{const e=document.createElement('span');e.textContent=w;e.style.display='inline-block';return e});
+    const text=title.textContent;
+    title.replaceChildren(...words.flatMap((w,i)=>i?[' ',w]:[w]));
+    const moves=words.map((w,i)=>w.animate({clipPath:['inset(-10% -5% 100%)','inset(-10% -5% -25%)'],translate:['0 .7em','0 0']},{duration:700,delay:i*110,easing:EASE,fill:'backwards'}));
+    moves.at(-1).finished.then(()=>{if(title.contains(words[0]))title.textContent=text});
+  };
+  if(!grown)reach(all('h1'),rise);
+  reach(all('.home h2:not(.unseen)'),rise);
+  // Project slabs come in from their own side of the track. On a phone that is as each is scrolled to.
+  const wide=matchMedia('(min-width:1101px)').matches;
+  reach(all('.standings li'),(e,i)=>from(wide&&e.style.getPropertyValue('--side')?90:-90,0)(e,i%8));
+  reach(all('.packets li'),from(-60,0,500));
+  reach(all('.tools li'),from(-60,0));
+  reach(all('.steps .on'),(e,i)=>e.animate({transform:['scaleX(0)','none']},{duration:300,delay:300+i*160,easing:EASE,fill:'backwards'}).effect.target.style.transformOrigin='0 0');
+  reach(all('.about,.work>div,.reading,.pager a,article.panel>:is(h2,.part)'),from(0,40));
+  reach(all('article.panel .scroll tbody tr'),from(-30,0,450));
+  // The rack is stacked from the bottom up, and a line drawing is drawn a stroke at a time, then filled in and labelled.
+  document.querySelectorAll('.slab').forEach((e,i)=>e.animate({opacity:[0,1],translate:['0 -70px','0 0']},{duration:450,delay:200+i*90,easing:EASE,fill:'backwards'}));
+  reach(all('.sheet'),e=>{
+    const late=(part,delay)=>part.animate({opacity:[0,1]},{duration:400,delay,fill:'backwards'});
+    for(const svg of e.children)svg.querySelectorAll('.pen').forEach((p,i)=>p.animate({strokeDasharray:['1','1'],strokeDashoffset:[1,0],fillOpacity:[0,0,1]},{duration:900,delay:i*70,easing:'ease-in-out',fill:'backwards'}));
+    for(const svg of e.children)svg.querySelectorAll('text,circle').forEach((p,i)=>late(p,900+i*50));
   });
-  for(const part of document.querySelectorAll('.tools li,.ends>*,.packets~*,article.panel>:is(h2,.part,.scroll),.reading,.pager a'))arrive.observe(part);
-  // A chart is drawn from left to right the first time it comes into view.
-  const draw=new IntersectionObserver(all=>{
-    for(const{target,isIntersecting}of all)if(isIntersecting){
-      draw.unobserve(target);
-      target.animate({clipPath:['inset(0 100% 0 0)','inset(0)']},{duration:1100,easing:'cubic-bezier(.4,0,.2,1)'});
-    }
-  },{threshold:.15});
-  for(const chart of document.querySelectorAll('.chart-image img'))draw.observe(chart);
+  // Charts and pictures are drawn from left to right.
+  reach(all('.panel img'),e=>e.animate({clipPath:['inset(0 100% 0 0)','inset(0)']},{duration:1100,easing:'cubic-bezier(.4,0,.2,1)'}));
   // On an interactive page the panels rise as the data arrives, and a new answer settles into place.
   const watch=new MutationObserver(all=>{
     for(const{target}of all)if(!target.hidden&&target.id!=='message')[...target.children].slice(0,6).forEach((e,i)=>e.animate({opacity:[0,1],translate:['0 16px','0 0']},{duration:450,delay:i*80,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
@@ -173,4 +209,15 @@ if(links.length){
   addEventListener('scroll',mark,{passive:true});
   mark();
 }
+
+// The title of the project or tool that is pressed grows into the title of its page, where the browser can do that.
+let pressed=null;
+addEventListener('click',e=>{pressed=e.target.closest?.('.standings a,.packets h3 a,.at-corner b a,.tools a')});
+addEventListener('pageswap',e=>{
+  const title=document.querySelector('h1');
+  if(!e.viewTransition||!title)return;
+  for(const old of document.querySelectorAll('.grows'))old.classList.remove('grows');
+  const words=pressed?.closest('h3,b,p')??pressed;
+  title.classList.toggle('stays',!!words);words?.classList.add('grows'); // left in place, so that going back shrinks it again
+});
 }

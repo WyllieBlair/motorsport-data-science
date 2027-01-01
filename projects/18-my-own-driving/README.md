@@ -146,8 +146,8 @@ With 80 pairs of habit and corner, a few would look important by luck. I used wi
 - One quickest lap per session sets the standard, so its own quirks count too. A cause is more believable where all three sessions agree.
 - Fuel: the quickest lap often had less on board, by 6 to 21 litres on average, which explains a little of the time lost in every corner.
 - Slow arrival starts with the corner before, so a better exit from Tamburello may also help Villeneuve.
-- Links are not causes. A quick lap may brake later because it did something else well.
-- Extra steering is relative. Zero means balanced like a gentle drive, not perfect.
+- A link between a habit and a quick lap does not prove a cause. The lap may brake later because it did something else well.
+- Extra steering is measured against a gentle drive. Zero means balanced like a gentle drive, not perfect.
 
 ## Next steps
 

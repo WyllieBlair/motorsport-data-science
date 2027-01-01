@@ -22,7 +22,9 @@ I asked three questions, each building on the one before.
 | What is worth improving? | Grip first, then weight. The best wing depends on the circuit |
 | Which way round? | The fastest line is 2.6 seconds a lap quicker than the smoothest, and different cars need different lines |
 
-The three share one car. It is fitted to the speed of real pole laps, because teams do not publish what theirs can do. The parts also check each other: circuits where drivers are flat out longest tend to be the ones where the model gains most from extra power, and circuits that work the tyres harder tend to [wear them faster](../04-tyres-and-race-pace/README.md#why-do-some-circuits-wear-tyres-faster).
+![A Formula 1 car from above, with its grip, power, downforce, drag and mass in the model and what one percent of each is worth](../../docs/assets/model-car.svg "The simple car behind the answers. The ranges cover 12 circuits, and the outline is a generic 2024 car.")
+
+The three share one car. It is fitted to the speed of real pole laps, because teams do not publish what theirs can do. The parts also check each other: circuits where drivers are flat out longest tend to be the ones where the model gains most from extra power, and circuits that work the tyres harder tend to have [faster degradation](../04-tyres-and-race-pace/README.md#why-do-tyres-degrade-faster-at-some-circuits).
 
 ## What holds the car back?
 
@@ -32,7 +34,7 @@ Everything a car does goes through four patches of rubber. Tyres can slow the ca
 
 Forces are in g, where 1 g equals the car's own weight.
 
-Speed makes grip. Cornering rises from 2.4 g below 100 km/h to 4.7 g between 220 and 260, because the air presses harder on the wings and floor as speed climbs. It matches the car's weight at about 178 km/h.
+A faster car has more grip. Cornering rises from 2.4 g below 100 km/h to 4.7 g between 220 and 260, because the air presses harder on the wings and floor as speed climbs. It matches the car's weight at about 178 km/h.
 
 Braking gains twice, because drag helps the tyres slow the car. Drivers reach 4.5 g above 260 km/h but only 1.2 g below 100, which is why they brake hardest first and then ease off. Speeding up goes the other way. It peaks at 1.4 g between 140 and 180 km/h, and above 300 km/h drag pulls back with about 0.7 g.
 
@@ -44,7 +46,7 @@ Monza is the power circuit, flat out for 75% of the lap. The Hungaroring and Mex
 |---|---|---|---|
 | Extra power helps most where drivers are flat out longest | The lap time simulation below | 0.71 | 12 |
 | Cars gain time as fuel burns off, more at some circuits | [Fuel effect measured in races](../04-tyres-and-race-pace) | 0.89 | 12 |
-| Tyres wear faster where a lap works them harder | [Tyre wear measured in races](../04-tyres-and-race-pace) | 0.65 | 11 |
+| Tyres degrade faster where a lap works them harder | [Tyre degradation measured in races](../04-tyres-and-race-pace) | 0.65 | 11 |
 
 Power is the weakest test, because the simulation was fitted to the speed of these same laps, though never to the throttle.
 
@@ -81,7 +83,7 @@ Grip is worth 0.27 to 0.45 seconds, more than any other property at every circui
 | Mexico City | 75.95 s | 75.20 s | -1.0% |
 | Interlagos (2025) | 69.51 s | 67.63 s | -2.7% |
 
-Some circuits are predicted too quick, and the likely reason is grip. Changing only the car's grip until it matched each pole lap, for every dry session from 2023 to 2025, showed that Sakhir and Suzuka needed 3% to 7% less every year. Both always get the hardest tyres. Shanghai was 5% short in 2024 and 2% above in 2025, after the track was [completely resurfaced](https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2026-chinese-grand-prix.2KbEu5okNlIMtVgklEpGJT). The model was not told about that. Interlagos is still open.
+Some circuits are predicted too quick, and the likely reason is grip. Changing only the car's grip until it matched each pole lap, for every dry session from 2023 to 2025, showed that Sakhir and Suzuka needed 3% to 7% less every year. Both always get the hardest tyres. Shanghai was 5% short in 2024 and 2% above in 2025, after the track was [completely resurfaced](https://www.formula1.com/en/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2026-chinese-grand-prix.2KbEu5okNlIMtVgklEpGJT). The model was not told about that. I have not explained Interlagos yet.
 
 ![Grip shown by the pole lap at 12 circuits in three seasons, coloured by tyre compound](../../docs/assets/lap-time-grip.png "Right of the line, the lap showed more grip than the shared car in my model. Each mark is one season.")
 
@@ -125,7 +127,7 @@ The corners came first. The highest speed for each one comes straight from grip,
 
 The shortest and smoothest lines have an exact answer. There is no formula for the fastest, so a search nudges each point and keeps what helps.
 
-What limits the car comes almost entirely from the throttle and brake, so that result does not depend on the fitted car. I chose the formula for tyre work before comparing it with measured wear.
+What limits the car comes almost entirely from the throttle and brake, so that result does not depend on the fitted car. I chose the formula for tyre work before comparing it with measured degradation.
 
 ## Problems I ran into
 
@@ -155,8 +157,8 @@ For six circuits I worked out the centre and edges from my own iRacing laps. I t
 
 ## Limits
 
-- One simple car for every circuit. It is a single point, with no suspension, tyre temperature or weight transfer. Real teams change wings.
-- Fitted, not measured. Some properties can stand in for each other, such as power and drag. The fitted car has about 780 horsepower, while F1 engines are usually said to make [around 1,000](https://www.redbull.com/au-en/how-much-horsepower-do-f1-cars-have) at their peak. Use it to compare changes, not as a description of a real car.
+- One simple car for every circuit. It is a single point, with no suspension, tyre temperature or weight transfer. Real teams fit different wings at different circuits.
+- The car's properties are fitted to lap data, not measured on a real car. Some can stand in for each other, such as power and drag. The fitted car has about 780 horsepower, while F1 engines are usually said to make [around 1,000](https://www.redbull.com/au-en/how-much-horsepower-do-f1-cars-have) at their peak. Use it to compare changes, not as a description of a real car.
 - Speed arrives about four times a second, so short peaks are blurred and real forces are higher than shown.
 - The lines are good, not perfect. The searches finished up to 0.9 seconds apart at 11 circuits and 2.3 at Austin, so a slightly faster line may exist. Kerbs, camber and hills are left out.
 - Widths in Australia are estimates, and the Supercar comes from a simulator.
@@ -166,13 +168,14 @@ For six circuits I worked out the centre and edges from my own iRacing laps. I t
 ## Next steps
 
 - Give the car a grip for each tyre compound, and look for a reason behind Interlagos.
-- Add a roughness score for each circuit's asphalt, which could explain why Sakhir wears tyres so fast.
+- Add a roughness score for each circuit's asphalt, which could explain why tyres degrade so fast at Sakhir.
 - Let the car use the kerbs. No open data source used here says how wide each one is.
 
 ## Sources
 
 - [OpenF1](https://openf1.org/docs): timing, tyres and car data, sampled about 3.7 times a second, from 2023 on.
 - [TUM racetrack database](https://github.com/TUMFTM/racetrack-database): track centre lines and widths.
+- FIA, [2026 rules announcement](https://fia.com/node/51855): the largest wheelbase and width allowed before 2026, used in the drawing of the car.
 - Milliken and Milliken, [Race Car Vehicle Dynamics](https://saemobilus.sae.org/content/r-146/) (SAE): the standard text on grip, load and balance.
 - Heilmeier and others, [Minimum curvature trajectory planning and control for an autonomous race car](https://portal.fis.tum.de/en/publications/minimum-curvature-trajectory-planning-and-control-for-an-autonomo/) (2020): the method behind the smoothest line.
 - Pirelli's tyre choices for [Sakhir](https://www.formula1.com/en/latest/article/what-tyres-will-the-teams-and-drivers-have-for-the-2025-bahrain-grand-prix.7gnHbNpm0OJQIjPqsWoyof) and [Suzuka](https://www.formula1.com/en/latest/article/what-tyres-will-the-teams-and-drivers-have-for-the-2025-japanese-grand-prix.5dxDtDqIkRerswA1JSKpDC).
