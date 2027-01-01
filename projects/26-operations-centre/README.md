@@ -1,6 +1,6 @@
 # Security operations centre
 
-Your queue is full of alerts. Most mean nothing. One of them may be the start of a break-in.
+Your queue is full of alerts, and most of them mean nothing. One of them may be the start of a break-in.
 
 **In short:** The page puts you at the desk of a made-up company with about 40 false alarms a day and, usually, one attacker. In 500 simulated break-ins on busy days, an analyst working through alerts in the ranking model's order never let the attacker take data. With the most serious rules first, data was taken in 60 of the 500. With the oldest first, it was 194.
 
@@ -119,7 +119,7 @@ I marked each alert by what it names instead: the attacker's address, the server
 
 ## Limits
 
-- It is my simulation. I wrote the attackers, the false alarms and the model that separates them. Real attacks and real companies are messier, so the figures compare ways of working here and nothing more.
+- The simulation is my own work. I wrote the attackers, the false alarms and the model that separates them. Real attacks and real companies are messier, so the figures compare ways of working here and nothing more.
 - The stand-in never misjudges an alert. A person does, so real shifts go worse than the table.
 - The poisoned update wasn't fully hidden from me. The model never learned from it, but I saw its score while choosing between versions.
 - Low scores are slightly too low. Of the alerts given less than a 10% chance, 2.6% were real, against the 1% predicted.
@@ -127,7 +127,7 @@ I marked each alert by what it names instead: the attacker's address, the server
 - Switching things off always works at once, and everyone but the leaver tells the truth on the phone.
 - The real alerts are missing some facts. They have no IT tickets, job roles or travel, so 6 of the model's 15 facts were always zero. A seventh, whether it is a server, was the same for every alert.
 - AMiner gives no severity, so I gave its alerts the level of an ordinary error. Putting them all at the top instead lifts severity order to 0.22, still far behind.
-- Eight networks, one attacker. The same script attacked all of them with small changes, so this is closer to one test repeated than to eight separate ones.
+- The same script attacked all eight networks with small changes, so this is closer to one test repeated than to eight separate ones.
 
 ## Next steps
 

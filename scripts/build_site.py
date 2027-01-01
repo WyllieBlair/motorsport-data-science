@@ -329,7 +329,7 @@ def home_page(side: str, projects: list[dict]) -> str:
         description = f"{len(projects)} motorsport data science projects by Wyllie Blair, on race strategy, tyres, telemetry and drivers. {tools} tools run in your browser."
         opens = "".join(f'<li><a class="try" href="{escape(url)}">{escape(words)}</a></li>' for some in links for url, words in some)
         corners = entries(projects, json.loads((TEMPLATES / "working-on.json").read_text(encoding="utf-8"))[side], root)
-        listed = (f'<section id="projects" aria-label="Projects"><div class="circuit"><header><h1>{heading}</h1>{intro(side)}</header>\n{circuit(corners)}\n{standings(corners)}</div>'
+        listed = (f'<section id="projects" aria-label="Projects"><div class="circuit" style="--rows:{(len(corners) + 1) // 2 * (len(corners) // 2)}"><header><h1>{heading}</h1>{intro(side)}</header>\n{circuit(corners)}\n{standings(corners)}</div>'
                   f'<section class="tools"><h2>Browser tools</h2><ul>{opens}</ul></section></section>')
     else:
         heading, title = "Cyber security", "Wyllie Blair | Cyber security"

@@ -10,6 +10,15 @@ EDGE, AWAY = 72, 47  # metres of space round the drawing, and from the track to 
 NEAR = 24  # how much of the centre line lights up on each side of a corner, in points
 INNER = {2, 7, 8}  # corners numbered inside the bend, where the pit lane or another part of the track is outside
 
+# An F1 car from above, in tenths of a metre and pointing right: 5.6 m long and 2 m wide, with the wheels 3.7 m apart.
+WHEELS = "M13.6 -9.8h7.2v3.4h-7.2zM13.6 6.4h7.2v3.4h-7.2zM-22.8 -10h7.4v4.3h-7.4zM-22.8 5.7h7.4v4.3h-7.4z"
+ARMS = "M15 -2L16.6 -7M19 -1.6L17.8 -7M15 2L16.6 7M19 1.6L17.8 7M-15 -2L-18 -6.5M-21 -1.5L-20 -6.5M-15 2L-18 6.5M-21 1.5L-20 6.5"
+BODY = ("M26.5 -1.2L10 -2.9Q7 -3.2 6 -5.2T2 -7.4H-4Q-10 -6.8 -16 -2.6L-24 -1.5V1.5L-16 2.6Q-10 6.8 -4 7.4H2Q5 7.2 6 5.2T10 2.9L26.5 1.2Z"
+        "M28.4 0L26 -9.6H21.8L23.4 -1V1L21.8 9.6H26ZM-27.6 -6H-23.4V6H-27.6Z")
+SEAT = "M7.4 0L4.6 -1.9H.6L-1.6 0L.6 1.9H4.6Z"
+CAR = (f'<g class="shape"><path class="edge" d="{WHEELS}{BODY}"/><path class="arms" d="{ARMS}"/><path class="tyres" d="{WHEELS}"/>'
+       f'<path class="body" d="{BODY}"/><path class="tyres" d="{SEAT}"/></g>')
+
 
 def path(points: list[list[float]]) -> str:
     return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in points)
@@ -69,18 +78,23 @@ def circuit(listed: list[dict]) -> str:
     return f"""<div class="at-corner">{"".join(readings)}</div>
 <figure class="lap"><svg viewBox="0 0 {wide:.0f} {tall:.0f}" aria-hidden="true">
 <path class="track" pathLength="1" fill-rule="evenodd" d="{band}"/>{"".join(legs)}
-{"".join(marks)}<path id="car" d="M-19 -9H19V9H-19Z" transform="translate({data["lap"][0][0]} {data["lap"][0][1]})"/></svg>
-<figcaption>{escape(track["driver"])}, {escape(track["session"])} <button type="button" id="drive" hidden>Pause</button></figcaption>
+{"".join(marks)}<g id="car" transform="translate({data["lap"][0][0]} {data["lap"][0][1]})">{CAR}</g></svg>
+<figcaption>{escape(track["driver"])}, {escape(track["session"])}</figcaption>
 <script type="application/json" id="lap-data">{json.dumps(data, separators=(",", ":"), ensure_ascii=False)}</script></figure>"""
 
 
 def standings(listed: list[dict]) -> str:
-    """The same projects as a plain list, each with what it is."""
+    """The same projects as a plain list, each with what it is. They stand in two stacks of the same height."""
+    left = (len(listed) + 1) // 2
+    right = len(listed) - left
     seen: set[str] = set()
     rows = []
     for e in listed:
         stage, tag = e.get("stage", ""), "p" if "new" in e else "h3"
-        rows.append(f'<li value="{len(rows) + 1}"{f' id="{stage}"' if stage and stage not in seen else ""}><{tag}><a href="{e["href"]}">{escape(e["title"])}</a></{tag}>'
+        n = len(rows)
+        # Both stacks share one fine grid, so a stack with fewer slabs has taller ones.
+        place = f"--row:{n * right + 2}/span {right}" if n < left else f"--row:{(n - left) * left + 2}/span {left};--side:3;--way:-1"
+        rows.append(f'<li value="{n + 1}" style="{place}"{f' id="{stage}"' if stage and stage not in seen else ""}><{tag}><a href="{e["href"]}">{escape(e["title"])}</a></{tag}>'
                     f'<p class="card">{escape(e["card"])}</p></li>')
         seen.add(stage)
     return f'<h2 class="unseen">Projects</h2><ol class="standings" role="list">{"".join(rows)}</ol>'

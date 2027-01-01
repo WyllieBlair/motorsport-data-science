@@ -120,7 +120,7 @@ Singapore in 2026 would not load. The source had put the letters "RT" where a fi
 
 - F1 samples are up to 20 metres apart, and the brake is only on or off, so braking points are not compared.
 - It shows what differed, not why. My [own driving](../18-my-own-driving) project goes further, using many laps.
-- Conditions count. Fuel, tyres and track temperature change between laps, so simulator laps should come from one session.
+- Different conditions make a comparison less fair. Fuel, tyres and track temperature change between laps, so simulator laps should come from one session.
 - Teammates only differ from each other, not from everyone else. Pairs more than 2% apart are left out.
 - Some circuits are harder. The error at one corner was about 0.06 seconds at Monaco, and at Interlagos in 2025.
 - Missing sessions: seven were wet or partly wet, and OpenF1 has no lap times for Baku in 2025.

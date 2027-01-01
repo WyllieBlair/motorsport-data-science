@@ -208,7 +208,7 @@ The notes for each part list the rest.
 ## Limits
 
 - Rivals don't react to you. They drive the race they really drove. A real rival would answer your stop.
-- Dry races only. Weather, red flags and team orders are left out.
+- It only covers dry races. Weather, red flags and team orders are left out.
 - Tyre degradation is a straight line, and every new set is treated as fresh. The data doesn't show which sets a team had left.
 - It knows only the usual tyre rule, at least two types in a dry race. Two 2025 races were stricter: [Monte Carlo required three sets](https://www.formula1.com/en/latest/article.explained-what-is-the-new-two-stop-rule-for-the-monaco-grand-prix-and-how.1qropbdmR05S3BqgYsHtpE.html), and [Lusail allowed no set more than 25 laps](https://www.williamsf1.com/articles/307a7087-7f0c-48ef-be67-a3cb8112c68d/the-qatar-gp-25-lap-tyre-limit-explained). The control room lets you break both.
 - Safety cars are an average chance, the same at every circuit.

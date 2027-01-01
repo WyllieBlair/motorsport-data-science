@@ -44,7 +44,7 @@ Comparing compounds within the same race removes the effect of the circuit:
 | Soft minus medium | 0.002 | -0.007 to 0.011 | 30 |
 | Soft minus hard | 0.007 | -0.006 to 0.019 | 20 |
 
-The model predicts drivers it has not seen, but only a little better than one trend shared by every tyre: 0.521 seconds of error a lap against 0.544. Last year barely helps. Earlier races at the same circuit missed by 0.026 seconds a lap, and the average of all circuits by 0.028. Tyres did not clearly degrade faster on a hot track, and neither did the new 2026 cars.
+The model predicts drivers it has not seen, but only a little better than one trend shared by every tyre: 0.521 seconds of error a lap against 0.544. Last year's race barely helps to predict this year's. Earlier races at the same circuit missed by 0.026 seconds a lap, and the average of all circuits by 0.028. Tyres did not clearly degrade faster on a hot track, and neither did the new 2026 cars.
 
 **The last laps of a stint.** Lap times do fall away from the trend, by 0.24 seconds on the last lap before the in lap. But stints that ran on, usually to the flag, show nearly the same: 0.20 seconds. So this is probably not a cliff that forces teams to stop.
 
@@ -142,7 +142,7 @@ A slow lap that was never recorded flattered that driver in the plain average. A
 ## Limits
 
 - Pace shown, not pace available. A leader with a safe gap slows down to save tyres, so winners can look slower than they could have gone.
-- Driver and car together. This does not separate the two. The [driver versus car project](../05-driver-vs-car) does.
+- This does not separate the driver from the car. The [driver versus car project](../05-driver-vs-car) does.
 - Soft, medium and hard are relative. Pirelli brings a different set to each circuit, and OpenF1 does not record which.
 - Fuel loads are not public. Lap number stands in for fuel, so it also absorbs changes in the track.
 - Degradation is treated as a straight line, and teams stop when tyres fade, so the worst laps are often never seen.
