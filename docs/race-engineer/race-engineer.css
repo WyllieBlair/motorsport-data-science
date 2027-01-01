@@ -61,12 +61,14 @@
 #bar{display:flex;gap:3px;margin:16px 0 20px}
 #rule{margin:0;min-height:1.55em;color:var(--loss)}
 #rule:empty{min-height:0}
+.lost :is(#scene,.live,#facts,#speed,#gap,#race){opacity:.35}
 @media(min-width:1001px){.stage{min-height:min(820px,100vh - 40px)}}
 /* On a narrow screen the picture stays at the top while the sliders move underneath it. */
 @media(max-width:1000px){
 .garage,.bench{grid-template-columns:minmax(0,1fr)}
 .garage{position:relative}
 .stage{display:contents}
+.garage :is(button,input,select){scroll-margin-top:calc(min(44svh,460px) + 40px)}
 .screen3d{position:sticky;top:0;z-index:2;min-height:0;height:min(44svh,460px);margin-inline:-16px}
 #lap-now{display:block}
 #turners{top:auto;bottom:0}
@@ -74,6 +76,7 @@
 }
 @media(max-width:640px){
 .views{flex-wrap:wrap}
+.screen3d:has(#turners:not([hidden])) #where{display:none}
 .views button{flex-basis:30%;padding-inline:8px}
 .dials,.view{padding:14px}
 .numbers div{padding:10px 12px}

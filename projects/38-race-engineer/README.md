@@ -61,7 +61,7 @@ The model was fitted at the same circuit it was tested on, so this says it suits
 
 **Do the hills help?** A little. The same model on a flat Interlagos missed by 8.3 km/h on those 14 laps, against 7.8 with the hills.
 
-**Does fuel cost the right amount?** In the races I measured, cars gained 0.029 seconds a lap as fuel burned off. The model says 0.027, and it was never shown that number. I did have to assume 100 kg of fuel at the start.
+**Does fuel cost the right amount?** In the races I measured, cars gained 0.029 seconds a lap as fuel burned off. The model says 0.027. The car was not fitted to that number, though the grip it has in the race was matched to real race pace. I did have to assume 100 kg of fuel at the start.
 
 ## What the set-ups show
 
@@ -85,7 +85,7 @@ Every line of air in the front wing view is calculated. The theory treats the wi
 
 ### Crests made the car worse
 
-Going over a crest should make a car light, so I added it. The speed error on unseen laps grew from about 8 to 10 km/h. Heights from car positions are good to about a metre, which is fine for a slope and much too rough for how sharply the road bends over a crest. I took it out and kept the slopes.
+Going over a crest should make a car light, so I added it. When I tried it during the build, the speed error on unseen laps grew from about 8 to 10 km/h. Heights from car positions are good to about a metre, which is fine for a slope and much too rough for how sharply the road bends over a crest. I took it out and kept the slopes.
 
 ### The fit was quick in the wrong places
 

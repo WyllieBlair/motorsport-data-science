@@ -157,10 +157,12 @@ const geometry = (parts, index) => {
 export async function buildWorld(circuit, base = './') {
   const answer = await fetch(new URL('land.json', new URL(base, document.baseURI)));
   if (!answer.ok) throw new Error(`land.json: ${answer.status}`);
-  return assemble(circuit, await answer.json());
+  return await assemble(circuit, await answer.json());
 }
 
-export function assemble(circuit, land) {
+export const breathe = () => new Promise(done => setTimeout(done)); // lets the page answer between the big jobs
+
+export async function assemble(circuit, land) {
   const n = circuit.middle.length, pit = evenly(land.pit);
   const track = curve([circuit.middle.map(p => p[0]), circuit.middle.map(p => p[1]), circuit.height, circuit.low, circuit.high, circuit.line]);
   const { value: V, slope: S } = track;
@@ -257,7 +259,7 @@ export function assemble(circuit, land) {
 
   const lakes = land.lakes.map(l => ({ ...l, shore: l.shore.map(([x, y]) => [x, y]) }));
 
-  function buildLand() {
+  async function buildLand() {
     const x = [], y = [], h = [], wet = [], sunk = [], taken = new Map(), key = (a, b) => Math.floor(a / 7) * 1000 + Math.floor(b / 7);
     const crowded = (a, b, gap) => {
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of taken.get(key(a + 7 * i, b + 7 * j)) ?? []) if ((x[p] - a) ** 2 + (y[p] - b) ** 2 < gap * gap) return true;
@@ -300,6 +302,7 @@ export function assemble(circuit, land) {
         if (!crowded(u, v, 0.5)) add(u, v, level, { water: 1 });
       }
     });
+    await breathe();
     const wetAt = (a, b) => lakes.find(l => within(l.shore, a, b));
     for (let r = 1; r < count[1]; r++) for (let i = 1; i < count[0]; i++) {
       const c = r % 4 < 2 ? i : count[0] - i, a = land.x + c * gap[0], b = land.y + r * gap[1], { away } = findRoad(a, b);
@@ -308,6 +311,7 @@ export function assemble(circuit, land) {
       add(a, b, lake ? lake.level : raw(a, b), { water: +!!lake });
     }
 
+    await breathe();
     // Visit points square by square so that the next triangle is always close by.
     const m = x.length, order = Array.from(x, (_, i) => i), rank = i => { const c = Math.floor((x[i] - land.x) / 50), r = Math.floor((y[i] - land.y) / 50); return r * 100 + (r % 2 ? 99 - c : c); };
     const ranks = order.map(rank);
@@ -316,6 +320,7 @@ export function assemble(circuit, land) {
     const middle = [land.x + size[0] / 2, land.y + size[1] / 2], nudge = (v, i, c) => i < rim0 ? v + (v - middle[c]) * 1e-3 * (1 - (((c ? x : y)[i] - middle[1 - c]) / size[1 - c]) ** 2) : v + ((i * 7919 + c * 31) % 101 - 50) * 2e-4;
     const index = triangles(order.map(i => nudge(x[i], i, 0)), order.map(i => nudge(y[i], i, 1))).map(i => order[i]);
 
+    await breathe();
     const normal = new Float32Array(3 * m);
     for (let t = 0; t < index.length; t += 3) {
       const [a, b, c] = [index[t], index[t + 1], index[t + 2]];
@@ -388,8 +393,13 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.07, 0.078), smoothstep(0.
   landLook.polygonOffsetFactor = landLook.polygonOffsetUnits = 1;
   const houseLook = concrete(TONES.building, { attributes: 'attribute float shade;', varyings: 'varying float vShade;', vertex: 'vShade = shade;', colour: 'diffuseColor.rgb *= vShade;' });
 
-  const group = new Group(), [landShape, bottom, top] = buildLand();
-  const parts = { land: new Mesh(landShape, landLook), road: new Mesh(buildRoad(), roadLook), close: new Mesh(buildHouses(land.close), houseLook), far: new Mesh(buildHouses(land.far), houseLook) };
+  const group = new Group(), road = buildRoad();
+  await breathe();
+  const [landShape, bottom, top] = await buildLand();
+  await breathe();
+  const close = buildHouses(land.close);
+  await breathe();
+  const parts = { land: new Mesh(landShape, landLook), road: new Mesh(road, roadLook), close: new Mesh(close, houseLook), far: new Mesh(buildHouses(land.far), houseLook) };
   for (const [name, mesh] of Object.entries(parts)) { mesh.name = name; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; group.add(mesh); }
   parts.close.castShadow = true;
 

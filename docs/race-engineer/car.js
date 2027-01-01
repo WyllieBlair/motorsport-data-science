@@ -515,7 +515,7 @@ export function buildCar({ body: paintColour = 0x3d4dff, ghost = false } = {}) {
     const lift = (parts) => parts.map((part) => ({ ...part, kind: part.kind ? 5 : 4 }));
     const all = weld([...still, ...lift(wings), ...tail, ...flap.map((part) => ({ ...part, kind: 2 })), ...[1, -1].flatMap((s) => moved(s > 0 ? wheel(REAR, q) : wheel(REAR, q).map(flip), -AXLE, RADIUS, s * REAR.z))]);
     const front = weld([...wheel(FRONT, q), ...hub(q, FRONT)]), place = new Matrix4(), spin = new Matrix4();
-    const depth = new MeshBasicMaterial({ colorWrite: false, transparent: true }), pale = new MeshStandardMaterial({ color: 0xeef0ec, roughness: 1, transparent: true, opacity: 0.3, depthWrite: false });
+    const depth = new MeshBasicMaterial({ colorWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }), pale = new MeshStandardMaterial({ color: 0xeef0ec, roughness: 1, transparent: true, opacity: 0.8, depthWrite: false });
     const fronts = [];
     [depth, pale].forEach((material, i) => {
       const wheels = new InstancedMesh(front, material, 2), mesh = new Mesh(all, material);

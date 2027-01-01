@@ -2,7 +2,7 @@
 import { BoxGeometry, Color, DirectionalLight, Fog, HemisphereLight, Matrix4, Mesh, MeshBasicMaterial, PCFShadowMap, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from '../assets/three/three.min.js';
 import { buildCar } from './car.js';
 import { buildTunnel } from './tunnel.js';
-import { buildWorld } from './world.js';
+import { breathe, buildWorld } from './world.js';
 
 const SKY = '#17191a', BLUE = 0x3d4dff, INK = 0xeef0ec, UP = new Vector3(0, 1, 0), CLOSE = 3; // metres at which the two cars count as side by side
 const lights = (scene, strong, soft) => {
@@ -17,7 +17,13 @@ export async function buildScene(canvas, circuit, track) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
   const world = await buildWorld(circuit), scene = new Scene(), air = new Scene(), camera = new PerspectiveCamera(50, 1, 0.3, 6000);
-  const sky = new Color(SKY), fog = new Fog(SKY, 300, 1600), yours = buildCar(), other = buildCar({ body: INK, ghost: true }), tunnel = buildTunnel(), n = track.n;
+  const sky = new Color(SKY), fog = new Fog(SKY, 300, 1600), n = track.n;
+  await breathe();
+  const yours = buildCar();
+  await breathe();
+  const other = buildCar({ body: INK, ghost: true });
+  await breathe();
+  const tunnel = buildTunnel();
   scene.background = air.background = sky;
   const sun = lights(scene, 2.5, 1.7), lamp = lights(air, 2.4, 1.7), reach = sun.shadow.camera;
   Object.assign(reach, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 60 }); reach.updateProjectionMatrix();
@@ -31,7 +37,7 @@ export async function buildScene(canvas, circuit, track) {
 
   const spot = () => ({ position: new Vector3(), forward: new Vector3(), up: new Vector3() }), a = spot(), b = spot(), behind = spot(), ahead = spot();
   const right = new Vector3(), frame = new Matrix4(), eye = new Vector3(), look = new Vector3();
-  let view = 'chase', size = [0, 0], turn = 0.75, lift = 0.62, far = 1, at = 0, gone = null;
+  let view = 'chase', size = [0, 0], turn = 0.75, lift = 0.62, far = 1, at = 0, gone = null, theirs = 0;
 
   const wrap = place => ((place % n) + n) % n;
   function put(car, where) { // the car's own axes are forward, up and right
@@ -41,9 +47,9 @@ export async function buildScene(canvas, circuit, track) {
   }
 
   // Places are counted from the track's first point and may run past the end of the lap.
-  function setCars(mine, theirs, flapOpen) {
-    at = mine;
-    world.line(mine, a); world.line(theirs, b); put(yours, a); put(other, b);
+  function setCars(mine, pale, flapOpen) {
+    at = mine; theirs = pale;
+    world.line(mine, a); world.line(pale, b); put(yours, a); put(other, b);
     other.group.visible = a.position.distanceTo(b.position) > CLOSE;
     const i = Math.floor(wrap(mine));
     yours.steer(Math.atan(3.6 * track.bend[i]) * 1.6);
@@ -54,6 +60,8 @@ export async function buildScene(canvas, circuit, track) {
     sun.target.position.copy(a.position); sun.position.copy(a.position); sun.position.x -= 14; sun.position.y += 26; sun.position.z += 12;
   }
 
+  const apart = most => Math.min(most, a.position.distanceTo(b.position)); // metres to the pale car, so a camera can keep both in the picture
+  const both = most => look.copy(a.position).lerp(b.position, 0.5 * apart(most) / Math.max(a.position.distanceTo(b.position), 0.01)); // half way between the cars, or as near as that allows
   const tall = () => size[1] > size[0] * 1.05;
   function aim() {
     const wide = view === 'whole';
@@ -64,12 +72,17 @@ export async function buildScene(canvas, circuit, track) {
       world.line(at - 1.6, behind); world.line(at + 2.2, ahead);
       eye.copy(behind.position).addScaledVector(behind.up, 2.2); look.copy(ahead.position).addScaledVector(ahead.up, 0.1);
       camera.fov = tall() ? 62 : 46;
+      if (theirs < at - 1e-6 && apart(99) < 14) other.group.visible = false; // it would be inside the camera
+    } else if (view === 'front') { // from ahead, looking back, for when the pale car is behind
+      world.line(at + 2.2, ahead); world.line(at - 2, behind);
+      eye.copy(ahead.position).addScaledVector(ahead.up, 2.6).addScaledVector(right.crossVectors(ahead.forward, ahead.up), 1.6); look.copy(behind.position).addScaledVector(behind.up, 0.5);
+      camera.fov = tall() ? 62 : 46;
     } else if (view === 'trackside') {
       const i = wrap(at), s = world.spots.find(p => (i >= p.from && i < p.to) || (i + n >= p.from && i + n < p.to)) ?? world.spots[0];
-      eye.fromArray(s.position); look.copy(a.position); look.y += 0.5;
-      camera.fov = Math.min(55, Math.max(7, 2 * Math.atan((tall() ? 7 : 4.5) / eye.distanceTo(look)) * 180 / Math.PI));
+      eye.fromArray(s.position); both(60); look.y += 0.5;
+      camera.fov = Math.min(55, Math.max(7, 2 * Math.atan(Math.max(tall() ? 7 : 4.5, (apart(60) / 2 + 5) / camera.aspect) / eye.distanceTo(look)) * 180 / Math.PI));
     } else if (view === 'above') {
-      look.copy(a.position); eye.copy(a.position); eye.y += 62; camera.up.copy(a.forward); camera.up.y = 0; camera.fov = 40;
+      both(90); eye.copy(look); eye.y += Math.max(62, 30 + apart(90) * 2.2); camera.up.copy(a.forward); camera.up.y = 0; camera.fov = 40;
     } else if (wide) {
       const [x, y, z] = world.size.middle, away = (tall() ? 2900 : 1750) * far;
       look.set(x, y, z); eye.set(x + away * Math.cos(lift) * Math.sin(turn), y + away * Math.sin(lift), z + away * Math.cos(lift) * Math.cos(turn)); camera.fov = 38;
