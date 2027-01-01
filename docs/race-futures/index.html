@@ -36,11 +36,11 @@
 <p class="crumb"><a href="../#projects">All projects</a></p>
 <!-- /crumb -->
 <h1>Race futures</h1>
-<p class="lead">Pause a real Grand Prix, choose when a driver stops, and see how the rest of the race could go. The AI playing it has only ever seen lap times and pit stops.</p>
+<p class="lead">Would a different pit stop have changed the race? Pick when a driver stops, and an AI that learned from 29 seasons of F1 plays the rest of the race 100 times.</p>
 <!-- help -->
 <p class="why"><strong>Why it matters:</strong> One forecast hides the risk. Playing the race out many times shows how good or bad a call could turn out, with a safety car and without.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Pick a race and a driver, and drag the slider to the lap where you want to pause.</li><li>Choose two calls to compare. The AI plays 100 futures for each.</li><li>Compare the average finish with the bad day. The better call on average is sometimes the riskier one.</li></ol>
+<ol class="how" aria-label="How to use it"><li>Choose a lap for the pit stop. The AI plays the rest of the race 100 times, next to 100 races with the stop the team really made.</li><li>Look at where the squares pile up. Each one is a race, above the place it ended in.</li><li>Press a column to watch one of those races, with the running order and what happened.</li></ol>
 <p class="behind"><a href="../projects/race-transformer/#judging-a-pit-stop-by-its-risk">Method and test results</a></p>
 <dl class="words"><div><dt>Pit wall</dt><dd>Where a team&#x27;s strategists sit during a race, beside the track.</dd></div><div><dt>Safety car</dt><dd>A car sent out to slow the field after an incident. Pit stops cost less time while it is out.</dd></div><div><dt>Undercut</dt><dd>Stopping before a rival, to gain time on fresh tyres while they stay out on old ones.</dd></div></dl></details>
 <!-- /help -->
@@ -52,41 +52,44 @@
 </div>
 <p id="message" class="panel" role="status">Loading the race from OpenF1…</p>
 <div id="room" hidden>
-<section class="panel" aria-label="Your two calls">
-<label class="pause" for="lap"><span>Pause after lap <output id="lap-now" for="lap"></output></span><input type="range" id="lap" min="1"></label>
-<p id="now"></p>
-<div class="calls">
-<label for="call-a">First call<select id="call-a"></select></label>
-<label for="call-b">Second call<select id="call-b"></select></label>
+<section class="panel" aria-label="Your pit stop">
+<div class="now">
+<h2 id="where"></h2>
+<p id="gaps"></p>
+<label class="range" for="lap"><span>The race is paused after <output id="lap-now" for="lap"></output>. Drag to pause it somewhere else.</span><input type="range" id="lap" min="1"></label>
 </div>
-<h2 id="verdict" aria-live="polite"></h2>
+<h2 id="ask"></h2>
+<p class="hint">A stop costs about 20 seconds, but new tyres are faster.</p>
+<div id="choices" role="group" aria-labelledby="ask"></div>
+<label class="other" for="call">Or another lap<select id="call"></select></label>
+<div id="answer">
+<h2 id="verdict"></h2>
+<p id="because"></p>
 <p id="progress"></p>
-<div class="scroll" tabindex="0"><table id="sums">
-<thead><tr><th></th><th class="num" id="head-a"></th><th class="num" id="head-b"></th></tr></thead>
-<tbody></tbody>
-</table></div>
-</section>
-<section class="panel">
-<h2>Every place, lap by lap</h2>
-<div class="pair">
-<figure><figcaption id="name-a"></figcaption><svg id="map-a" role="img" aria-labelledby="map-a-t"><title id="map-a-t">Places with the first call</title></svg></figure>
-<figure><figcaption id="name-b"></figcaption><svg id="map-b" role="img" aria-labelledby="map-b-t"><title id="map-b-t">Places with the second call</title></svg></figure>
+<progress id="bar" max="100" value="0" aria-label="Races played"></progress>
+<div id="outcomes"></div>
+<p class="axis">Each square is one race the AI played, above the place it ended in. Press a column to watch one of its races.</p>
+<p id="real"></p>
+<details class="more"><summary>See all the numbers</summary>
+<div class="scroll" tabindex="0"><table id="sums"><thead></thead><tbody></tbody></table></div>
+</details>
 </div>
-<p class="reading">The solid line is the real race up to the pause. After it, the brighter a square, the more futures had the driver in that place on that lap. The numbers on the right are the chance of finishing there. A car that breaks down counts as last.</p>
-<button type="button" class="button quiet" id="truth" aria-pressed="false">Show what really happened</button>
 </section>
-<section class="panel">
-<h2>Watch one future</h2>
-<p id="one-note"></p>
-<div class="playback"><button type="button" class="button" id="play">Play</button><button type="button" class="button quiet" id="another">Another future</button></div>
-<label class="pause" for="at"><span>Lap <output id="at-now" for="at"></output></span><input type="range" id="at"></label>
-<ol id="tower"></ol>
+<section class="panel" id="viewer">
+<h2>Watch a race</h2>
+<p id="which"></p>
+<div class="controls"><button type="button" class="button" id="play">Play</button><button type="button" class="button quiet" id="truth">Watch the real race</button></div>
+<label class="range" for="at"><output id="at-now" for="at"></output><input type="range" id="at"></label>
+<div class="watching">
+<div><h3>Running order</h3><ol id="board" class="rows"></ol></div>
+<div><h3>What happened</h3><ol id="told" class="rows"></ol></div>
+</div>
 </section>
 </div>
 <section class="panel">
 <h2>How far to trust it</h2>
 <p>On 47 races it had never seen, its forecast was 1.5 places out on average for cars that finished, against 2.0 for assuming the order stays the same. Asked where a pit stop would put a car, it was 0.6 places out.</p>
-<p>Its safety cars are too rare, and they make a stop cheaper by less than real ones do. So read the safety car rows as a guide to which call is riskier, not as exact places.</p>
+<p>Its safety cars are too rare, and they make a stop cheaper by less than real ones do. So it undersells waiting for one.</p>
 <p>It does not know the tyre type, the weather, damage or team orders. It learned from calls that teams chose to make, so a stop at a strange time asks it about something it has rarely seen, and the answer means less.</p>
 <p><a href="../projects/race-transformer/">Read how it works, the tests and the limits</a></p>
 </section>
