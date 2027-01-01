@@ -6,7 +6,9 @@ import {
 
 const AXLE = 1.8, RADIUS = 0.36, FRONT = { z: 0.8475, wide: 0.305 }, REAR = { z: 0.7975, wide: 0.405 };
 const CHORD = 0.24, HEIGHT = 0.3; // chord of the front wing's main plane, and the height (share of it) that the wing is drawn at
-const TINT = { carbon: 0x1d2022, edge: 0x2b2f31, tyre: 0x2c2e2f, side: 0x343738, cover: 0x202325, trim: 0x53585a, duct: 0x0c0d0e, glass: 0x6c7376, helmet: 0xe4e6e1, visor: 0x141617, lamp: 0x8f2a26, pad: 0x25282a };
+const TINT = { carbon: 0x1d2022, edge: 0x2b2f31, tyre: 0x2c2e2f, side: 0x343738, cover: 0x202325, trim: 0x53585a, duct: 0x0c0d0e, glass: 0x6c7376, helmet: 0xe4e6e1, visor: 0x141617, lamp: 0x8f2a26, pad: 0x25282a, band: 0xd8362f, inside: 0x191b1c, disc: 0x3a3c3d, metal: 0x9a9fa1 };
+// The colours that mark the tyres in real races: red, yellow and white for dry tyres, green and blue for rain.
+export const TYRES = { SOFT: 0xd8362f, MEDIUM: 0xe3b72b, HARD: 0xe6e8e3, INTERMEDIATE: 0x3d9a4f, WET: 0x2b6fc4 };
 const { PI, sin, cos, sqrt, abs, sign, hypot, round } = Math;
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
 const ease = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -48,7 +50,7 @@ const box = (w, low, high, n, sharp = 2.6, mid = 0.5) => steps(n - 1, (_, i) => 
   return [w * sign(c) * abs(c) ** p, y + (s > 0 ? high - y : y - low) * sign(s) * abs(s) ** p];
 });
 
-// A closed shell through rings of [x, y, z] points, ends capped. `tint` is a name or a function of (ring, point along it).
+// A closed shell through rings of [x, y, z] points, ends capped. `tint` is a name or a function of (ring, point along it), and `caps` can name one for each end.
 function shell(rings, tint, more = {}) {
   const at = typeof tint === 'function' ? tint : () => tint, p = [], tints = [], n = rings[0].length;
   const face = (a, b, c, t) => { p.push(...a, ...b, ...c); tints.push(t); };
@@ -58,7 +60,7 @@ function shell(rings, tint, more = {}) {
   }
   for (const [ring, i] of [[rings[0], 0], [rings.at(-1), rings.length - 2]]) {
     const mid = [0, 1, 2].map((k) => ring.reduce((s, q) => s + q[k], 0) / n);
-    for (let j = 0; j < n; j++) i ? face(ring[j], ring[(j + 1) % n], mid, at(i, j)) : face(ring[(j + 1) % n], ring[j], mid, at(i, j));
+    for (let j = 0; j < n; j++) i ? face(ring[j], ring[(j + 1) % n], mid, more.caps?.[1] ?? at(i, j)) : face(ring[(j + 1) % n], ring[j], mid, more.caps?.[0] ?? at(i, j));
   }
   let volume = 0;
   for (let i = 0; i < p.length; i += 9) volume += p[i] * (p[i + 4] * p[i + 8] - p[i + 5] * p[i + 7]) - p[i + 1] * (p[i + 3] * p[i + 8] - p[i + 5] * p[i + 6]) + p[i + 2] * (p[i + 3] * p[i + 7] - p[i + 4] * p[i + 6]);
@@ -139,8 +141,11 @@ const tub = sections([
 const HOLE = { from: 0.62, to: -0.30 };
 const hole = (x) => { const u = (x - (HOLE.from + HOLE.to) / 2) / ((HOLE.from - HOLE.to) / 2); return abs(u) >= 1 ? 0 : 0.262 * (1 - abs(u) ** 2.3) ** 0.5 * mix(1, 0.9, (u + 1) / 2); };
 
-function chassis(q) {
-  const outer = round(23 * q), deep = 6, xs = [...steps(round(7 * q), (t) => 2.965 - 0.09 * t * t), ...span(2.84, HOLE.from, round(20 * q)), ...ends(HOLE.from, HOLE.to, round(22 * q)).slice(1), ...span(HOLE.to, -0.88, 7).slice(1)];
+// `part` cuts the shell at the back of the nose cone: 'nose' or 'tub'. Without it the two are one piece.
+const BULKHEAD = 2.08;
+function chassis(q, part) {
+  const outer = round(23 * q), deep = 6, every = [...steps(round(7 * q), (t) => 2.965 - 0.09 * t * t), ...span(2.84, HOLE.from, round(20 * q)), ...ends(HOLE.from, HOLE.to, round(22 * q)).slice(1), ...span(HOLE.to, -0.88, 7).slice(1)], nose = part === 'nose';
+  const xs = !part ? every : nose ? [...every.filter((x) => x > BULKHEAD + 0.01), BULKHEAD] : [BULKHEAD, ...every.filter((x) => x < BULKHEAD - 0.01)];
   const rim = [], rings = xs.map((x) => {
     const c = mirrored(tub(x)), a = hole(x), half = c.length / 2, d = 2.965 - x, s = d < 0.07 ? sqrt(1 - (1 - d / 0.07) ** 2) : 1;
     let t = 0;
@@ -152,7 +157,7 @@ function chassis(q) {
     return [...right, ...left].map(([z, v]) => [x, mid + (v - mid) * s, z * s]);
   });
   const n = rings[0].length;
-  return [shell(rings, (i, j) => xs[i] <= HOLE.from + 1e-6 && xs[i + 1] >= HOLE.to - 1e-6 && (j < deep - 1 || j >= n - deep + 1) ? 'duct' : 'body'), rim];
+  return [shell(rings, (i, j) => xs[i] <= HOLE.from + 1e-6 && xs[i + 1] >= HOLE.to - 1e-6 && (j < deep - 1 || j >= n - deep + 1) ? 'duct' : 'body', { caps: part && (nose ? [, 'inside'] : ['inside', 'inside']) }), rim];
 }
 
 const cover = sections([
@@ -178,13 +183,13 @@ const pod = sections([
   [-2.10, [0.020, 0.400], [0.035, 0.370], [0.050, 0.345], [0.060, 0.325], [0.064, 0.305], [0.063, 0.290], [0.058, 0.280], [0.050, 0.272], [0.040, 0.268], [0.015, 0.268], [0.010, 0.320]],
 ]);
 
-function sidepod(q) {
+function sidepod(q, apart) {
   const n = round(40 * q), xs = span(0.27, -2.08, round(38 * q)), c = [0.53, 0.528];
   const sweep = (x, z) => x - 0.30 * clamp(z - 0.34, 0, 0.5) * ease(-0.9, 0.3, x);
   const ring = (x, s, back = 0) => ringOf(pod(x), n).map(([z, y]) => { const w = c[0] + (z - c[0]) * s, v = c[1] + (y - c[1]) * (1 - (1 - s) * 1.7); return [sweep(x, w) + back, v, w]; });
   const lip = [[0.27, 0.62, -0.30], [0.27, 0.80, -0.14], [0.27, 0.875, -0.02], [0.27, 0.90, 0.012], [0.27, 0.93, 0.026], [0.27, 0.965, 0.022]];
   const rings = [...lip.map(([x, s, back]) => ring(x, s, back)), ...xs.map((x) => ring(x, 1))];
-  return shell(rings, (i, j) => i < 2 ? 'duct' : 'body');
+  return shell(rings, (i, j) => i < 2 ? 'duct' : apart && i > 6 && j > 8.1 / 11 * n && j < 10.4 / 11 * n ? 'inside' : 'body');
 }
 
 const BACK = -2.3;
@@ -277,15 +282,17 @@ function rearWing(q) {
 const drsFlap = (q) => { const [a, b] = span2(WINGS[1], 0, SPLIT, q); return [wing(whole(a), whole(b), 0.1, 0.06, round(8 * q), 'body')]; };
 
 /* Wheels */
-function wheel({ wide }, q) {
+function wheel({ wide }, q, apart) {
   const n = round(50 * q), h = wide / 2, bulge = 0.006, points = [], put = (r, z, tint) => points.push([r, z, tint]);
   put(0.0005, h - 0.022, 'trim'); put(0.022, h - 0.022, 'trim'); put(0.026, h - 0.03, 'cover'); put(0.05, h - 0.034, 'cover'); put(0.12, h - 0.022, 'cover'); put(0.19, h - 0.014, 'cover'); put(0.222, h - 0.014, 'trim'); put(0.229, h - 0.014, 'duct');
-  put(0.231, h - 0.022, 'side'); put(0.238, h - 0.01, 'side'); put(0.262, h - 0.002 + bulge * 0.3, 'side'); put(0.29, h - 0.002 + bulge * 0.3, 'side'); put(0.315, h - 0.008, 'tyre');
+  put(0.231, h - 0.022, 'side'); put(0.238, h - 0.01, 'side'); put(0.262, h - 0.002 + bulge * 0.3, 'side'); put(0.281, h - 0.002 + bulge * 0.3, 'band'); put(0.301, h - 0.0045 + bulge * 0.3, 'side'); put(0.315, h - 0.008, 'tyre');
   steps(6, (t) => { const a = t * PI / 2; put(RADIUS - 0.036 + 0.035 * sin(a) ** 0.9, h - 0.012 - 0.042 * (1 - cos(a)), 'tyre'); });
   put(RADIUS, 0.03, 'tyre');
   const inner = [...points].reverse().filter(([r]) => r > 0.23).map(([r, z, t]) => [r, -z, t]);
-  points.push(...inner); put(0.225, -h + 0.03, 'duct'); put(0.20, -h + 0.06, 'duct'); put(0.0005, -h + 0.06, 'duct');
-  const rings = points.map(([r, z]) => steps(n - 1, (_, k) => [r * cos(2 * PI * k / n), r * sin(2 * PI * k / n), z])), parts = [shell(rings, (i) => points[i][2], { crease: 38 })];
+  points.push(...inner); put(0.225, -h + 0.03, apart ? 'metal' : 'duct');
+  if (apart) { put(0.219, h - 0.08, 'inside'); put(0.0005, h - 0.08, 'inside'); } else { put(0.20, -h + 0.06, 'duct'); put(0.0005, -h + 0.06, 'duct'); }
+  const rings = points.map(([r, z]) => steps(n - 1, (_, k) => [r * cos(2 * PI * k / n), r * sin(2 * PI * k / n), z])), bands = (k) => (2 * k / n + 0.14) % 1 < 0.72; // two arcs, as on real tyres, so a turning wheel shows it
+  const parts = [shell(rings, (i, k) => points[i][2] === 'band' && (i > 20 || !bands(k)) ? 'side' : points[i][2], { crease: 38 })];
   // shallow ribs on the cover, so that a turning wheel can be seen to turn
   for (let k = 0; k < 7; k++) {
     const a = 2 * PI * k / 7, at = (r, s, z) => { const b = a + s; return [r * cos(b), r * sin(b), z]; };
@@ -357,11 +364,11 @@ function details(q) {
 }
 const curveBox = (rows, n, sharp) => { const f = curve(rows); return (x) => { const [w, a, b] = f(x); return box(w, a, b, n, sharp); }; };
 
-function hood(q) {
+function hood(q, apart) {
   const n = round(44 * q), m = round(32 * q), xs = span(-0.31, -2.14, round(36 * q));
   // the front face leans back, from behind the helmet up to the air intake
   const lean = (x, y) => x + (0.86 - Math.max(0.74, y)) * 0.30 * ease(-0.75, -0.31, x);
-  const main = shell(xs.map((x) => ringOf(mirrored(cover(x)), n).map(([z, y]) => [lean(x, y), y, z])), 'body');
+  const main = shell(xs.map((x) => ringOf(mirrored(cover(x)), n).map(([z, y]) => [lean(x, y), y, z])), (i, j) => apart && abs(j / n * 12 - 6) < 1.1 ? 'inside' : 'body');
   const at = curveBox([[-0.30, 0.088, 0.806, 0.950], [-0.34, 0.098, 0.790, 0.962], [-0.45, 0.104, 0.780, 0.966], [-0.66, 0.080, 0.780, 0.940]], m, 2.5), c = 0.878;
   const ring = (x, s, back) => at(x).map(([z, y]) => [x + 0.055 + back - (y - c) * 0.2, c + (y - c) * s, z * s]);
   return [main, shell([...[[0.5, -0.045], [0.80, -0.04], [0.83, -0.015], [0.87, 0.007], [0.91, 0.013], [0.96, 0.008]].map(([s, back]) => ring(-0.3, s, back)), ...span(-0.30, -0.66, round(12 * q)).map((x) => ring(x, 1, 0))], (i) => i < 2 ? 'duct' : 'body')];
@@ -371,7 +378,7 @@ function hood(q) {
 
 // One geometry from many parts: equal points share a normal unless the faces meet at a sharper angle than the part's crease.
 function weld(parts, colours) {
-  const position = [], normal = [], colour = [], index = [], kind = [];
+  const position = [], normal = [], colour = [], index = [], kind = [], band = [];
   for (const { p, tints, crease, kind: k } of parts) {
     const faces = p.length / 9, ids = new Int32Array(faces * 3), seen = new Map(), flat = new Float64Array(faces * 3), size = new Float64Array(faces), limit = cos(crease * PI / 180);
     for (let i = 0; i < faces * 3; i++) {
@@ -396,7 +403,7 @@ function weld(parts, colours) {
       if (!found) {
         const at = 3 * (3 * f + m);
         made[id].push(found = { x, y, z, tint: tints[f], i: position.length / 3 });
-        position.push(p[at], p[at + 1], p[at + 2]); normal.push(x, y, z); kind.push(k);
+        position.push(p[at], p[at + 1], p[at + 2]); normal.push(x, y, z); kind.push(k); if (tints[f] === 'band') band.push(found.i);
         if (colours) { const c = colours[tints[f]]; colour.push(c.r, c.g, c.b); }
       }
       index.push(found.i);
@@ -406,22 +413,28 @@ function weld(parts, colours) {
   made.setAttribute('position', new Float32BufferAttribute(position, 3)); made.setAttribute('normal', new Float32BufferAttribute(normal, 3));
   if (colours) made.setAttribute('color', new Float32BufferAttribute(colour, 3));
   made.setIndex(index);
-  made.userData = { kind, position: Float32Array.from(position), normal: Float32Array.from(normal) };
+  made.userData = { kind, band, position: Float32Array.from(position), normal: Float32Array.from(normal) };
   return made;
 }
-// Splits each part into the faces that are painted and the faces that are not, after the two were shaped as one.
-function split(parts) {
-  const paint = [], dark = [];
+function paintTyres(geometries, name) {
+  const c = new Color(TYRES[name] ?? TYRES.SOFT);
+  for (const g of geometries) { for (const i of g.userData.band) g.attributes.color.setXYZ(i, c.r, c.g, c.b); g.attributes.color.needsUpdate = true; }
+}
+// Sorts faces into `n` piles by their tint, after each part was shaped as one.
+function sort(parts, n, pile) {
+  const piles = steps(n - 1, () => []);
   for (const part of parts) {
-    const isBody = part.tints.map((t) => t === 'body');
-    if (isBody.every(Boolean)) paint.push(part); else if (!isBody.some(Boolean)) dark.push(part); else for (const [want, list] of [[true, paint], [false, dark]]) {
+    const where = part.tints.map(pile);
+    for (const k of new Set(where)) {
+      if (where.every((w) => w === k)) { piles[k].push(part); continue; }
       const p = [], tints = [];
-      part.tints.forEach((t, f) => { if (isBody[f] === want) { p.push(...part.p.slice(9 * f, 9 * f + 9)); tints.push(t); } });
-      list.push({ ...part, p, tints });
+      part.tints.forEach((t, f) => { if (where[f] === k) { p.push(...part.p.slice(9 * f, 9 * f + 9)); tints.push(t); } });
+      piles[k].push({ ...part, p, tints });
     }
   }
-  return [paint, dark];
+  return piles;
 }
+const split = (parts) => sort(parts, 2, (t) => t === 'body' ? 0 : 1);
 
 /* Moving parts: the wings and the nose tip are bent in place, only when a setting changes */
 const drop = (height) => (height - HEIGHT) * CHORD;
@@ -460,7 +473,7 @@ export function buildCar({ body: paintColour = 0x3d4dff, ghost = false } = {}) {
   if (ghost) return ghostCar();
 
   const colours = Object.fromEntries(Object.entries(TINT).map(([k, v]) => [k, new Color(v)]));
-  const paint = new MeshStandardMaterial({ color: paintColour, roughness: 0.52, metalness: 0 }), dark = new MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0 });
+  const paint = new MeshStandardMaterial({ color: paintColour, roughness: 0.4, metalness: 0 }), dark = new MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0 });
   const add = (parts, to = group) => split(parts).map((list, i) => {
     if (!list.length) return null;
     const mesh = new Mesh(weld(list, i ? colours : null), i ? dark : paint);
@@ -471,9 +484,9 @@ export function buildCar({ body: paintColour = 0x3d4dff, ghost = false } = {}) {
   const [shellMesh] = add(still), fronts = add(wings, nose), rears = add(tail), bent = [shellMesh, ...fronts, ...rears].filter(Boolean);
   add(moved(flap, -PIVOT[0], -PIVOT[1], 0), flapPivot); group.add(flapPivot);
 
-  const spinners = [], turners = [];
+  const spinners = [], turners = [], tyres = [];
   for (const [side, x] of [[FRONT, AXLE], [REAR, -AXLE]]) {
-    const tyre = weld(wheel(side, q), colours);
+    const tyre = weld(wheel(side, q), colours); tyres.push(tyre);
     for (const s of [1, -1]) {
       const upright = new Group(), mesh = new Mesh(tyre, dark);
       upright.position.set(x, RADIUS, s * side.z); mesh.castShadow = mesh.receiveShadow = true;
@@ -508,7 +521,7 @@ export function buildCar({ body: paintColour = 0x3d4dff, ghost = false } = {}) {
   const roll = (metres) => { turned = (turned + metres / RADIUS) % (2 * PI); for (const mesh of spinners) mesh.rotation.z = turned * mesh.userData.way; };
   const steer = (radians) => { for (const upright of turners) upright.rotation.y = radians; };
   setWings({});
-  return { group, setWings, setFlap, roll, steer };
+  return { group, setWings, setFlap, roll, steer, setTyre: (name) => paintTyres(tyres, name) };
 
   // The same shape in one pale see-through material. A first pass writes depth only, so nothing inside or behind its own skin shows.
   function ghostCar() {
@@ -524,6 +537,78 @@ export function buildCar({ body: paintColour = 0x3d4dff, ghost = false } = {}) {
     const steer = (radians) => { for (const wheels of fronts) { [1, -1].forEach((s, i) => { place.makeRotationY(radians + (s < 0 ? PI : 0)); place.setPosition(AXLE, RADIUS, s * FRONT.z); wheels.setMatrixAt(i, place); }); wheels.instanceMatrix.needsUpdate = true; } };
     const setWings = (next) => { Object.assign(set, next); bend(all, { front: set.front * DEG, rear: set.rear * DEG, height: set.height }); };
     steer(0); setWings({});
-    return { group, setWings, setFlap() {}, roll() {}, steer };
+    return { group, setWings, setFlap() {}, roll() {}, steer, setTyre() {} };
   }
+}
+
+/* The same car as separate pieces, for the garage */
+
+// Bare carbon on the side of the cockpit, where a sidepod covers it.
+function bare(q) {
+  const rows = round(12 * q);
+  return shell(span(-0.12, -0.875, round(14 * q)).map((x) => {
+    const c = mirrored(tub(x)), at = (y) => { let t = c.length / 2, low = 0.5; for (let k = 0; k < 24; k++) { const m = (t + low) / 2; if (loop(c, m)[1] > y) low = m; else t = m; } return loop(c, t); }, side = steps(rows, (t) => at(mix(0.6, 0.075, t)));
+    return [...side.map(([z, y]) => [x, y, z + 0.0035]), ...side.reverse().map(([z, y]) => [x, y, z - 0.01])];
+  }), 'inside');
+}
+
+// One carbon disc and one caliper for each wheel, and the drum round them. Right side, centred on the wheel.
+function brake(q, side) {
+  const inner = -side.wide / 2, n = round(44 * q), r = side === FRONT ? 0.164 : 0.139, a = inner + 0.072, b = a + 0.032;
+  const turn = (rows, tint) => shell(rows.map(([w, z]) => steps(n - 1, (_, k) => [w * cos(2 * PI * k / n), w * sin(2 * PI * k / n), z])), tint);
+  const arc = (w, z) => steps(12, (t) => { const u = PI + mix(-0.42, 0.42, t); return [w * cos(u), w * sin(u), z]; }), out = r + 0.02;
+  const caliper = [[a - 0.026, 0], [b + 0.026, 1]].map(([z]) => [arc(r - 0.05, z), arc(out, z)]);
+  const block = shell(steps(12, (_, i) => [caliper[0][0][i], caliper[0][1][i], caliper[1][1][i], caliper[1][0][i]]), 'metal', { crease: 30 });
+  return [...hub(q, side), turn([[0.075, a], [r - 0.002, a], [r, a + 0.002], [r, b - 0.002], [r - 0.002, b], [0.075, b]], 'disc'), turn([[0.085, a - 0.02], [0.085, b + 0.006], [0.06, b + 0.012], [0.05, b + 0.05], [0.02, b + 0.055]], 'metal'), block];
+}
+
+// Returns { group, pieces, setWings, setFlap, setTyre }. Each piece is { id, halves, meshes }: `halves` are the groups to move, two where the car has
+// a left and a right one (the left is the right one mirrored, so moving it outwards is the same number), and `meshes` are all that can be picked.
+// `materials` are [paint, carbon, rubber and plain insides, metal].
+export function buildPieces(materials, q = 1) {
+  const group = new Group(), pieces = {}, colours = Object.fromEntries(Object.entries(TINT).map(([k, v]) => [k, new Color(v)])), DEG = PI / 180, set = { front: 0, rear: 0, height: HEIGHT };
+  const PILE = { body: 0, carbon: 1, edge: 1, cover: 1, visor: 1, helmet: 1, glass: 3, trim: 3, metal: 3 };
+  const fill = (to, parts) => sort(parts, 4, (t) => PILE[t] ?? 2).flatMap((list, i) => {
+    if (!list.length) return [];
+    const mesh = new Mesh(weld(list, i ? colours : null), materials[i]);
+    mesh.castShadow = mesh.receiveShadow = true; mesh.userData.usual = materials[i]; to.add(mesh);
+    return [mesh];
+  });
+  const piece = (id, parts, hang) => {
+    const half = new Group(), to = hang ?? half, meshes = fill(to, parts);
+    if (hang) half.add(hang);
+    group.add(half); pieces[id] = { id, halves: [half], meshes };
+  };
+  const pair = (id, parts) => { // the right half is built and the left one shares its shape
+    piece(id, parts);
+    const { halves, meshes } = pieces[id], left = new Group(), flipped = new Group();
+    flipped.scale.z = -1; group.add(flipped); flipped.add(left); halves.push(left);
+    for (const m of [...meshes]) { const twin = new Mesh(m.geometry, m.material); twin.castShadow = twin.receiveShadow = true; twin.userData.usual = m.material; left.add(twin); meshes.push(twin); }
+  };
+  const [tip] = chassis(q, 'nose'), [cell, rim] = chassis(q, 'tub'), seat = cockpit(q, rim), bits = details(q), cowl = hood(q, true), wheelAt = (parts, side, x) => moved(parts, x, RADIUS, side.z);
+  tip.kind = cell.kind = 6;
+  const nose = new Group(), flapPivot = new Group(); flapPivot.position.set(PIVOT[0], PIVOT[1], 0);
+  piece('front-wing', frontWing(q), nose);
+  piece('nose', [tip]);
+  piece('chassis', [cell, ...both(bare(q)), ...seat.slice(2), ...bits.slice(0, 8)]);
+  piece('halo', seat.slice(0, 2));
+  pair('sidepods', [sidepod(q, true)]);
+  piece('engine-cover', [...cowl, bits[8]]);
+  piece('floor', [floor(q), ...floorParts(q)]);
+  piece('rear-wing', [...rearWing(q), ...bits.slice(9)]);
+  piece('flap', moved(drsFlap(q), -PIVOT[0], -PIVOT[1], 0), flapPivot);
+  pair('suspension', suspension(q).filter((_, i) => i % 2 === 0));
+  pair('brakes', [...wheelAt(brake(q, FRONT), FRONT, AXLE), ...wheelAt(brake(q, REAR), REAR, -AXLE)]);
+  pair('wheels', [...wheelAt(wheel(FRONT, q, true), FRONT, AXLE), ...wheelAt(wheel(REAR, q, true), REAR, -AXLE)]);
+  const bent = ['front-wing', 'nose', 'chassis', 'rear-wing'].flatMap((id) => pieces[id].meshes).filter((m) => m.geometry.userData.kind.some(Boolean));
+  const tyres = pieces.wheels.meshes.slice(0, pieces.wheels.meshes.length / 2).map((m) => m.geometry).filter((g) => g.userData.band.length);
+  let open = 0;
+  const turnFlap = () => { flapPivot.rotation.z = (open * (18 + set.rear) - set.rear) * DEG; };
+  const setWings = ({ front = set.front, rear = set.rear, height = set.height }) => {
+    Object.assign(set, { front, rear, height });
+    for (const m of bent) bend(m.geometry, { front: front * DEG, rear: rear * DEG, height });
+    nose.position.y = drop(height); turnFlap();
+  };
+  setWings({});
+  return { group, pieces, setWings, setFlap(to) { open = clamp(+to); turnFlap(); }, setTyre: (name) => paintTyres(tyres, name) };
 }

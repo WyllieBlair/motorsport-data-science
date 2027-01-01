@@ -130,9 +130,43 @@ export function sectionAt(model, { front, height }) {
   return { downforce: mix(0), drag: mix(1) };
 }
 
+// The pedals the lap needs: throttle as a share of the engine's force at that speed, brake as a share of the most the car could brake in a straight line.
+// These undo the two passes in drive(), at the same speeds, so flat out on the engine gives exactly 1. `options` takes what lapOf's `extra` takes.
+export function pedals(track, model, run, setup, options = {}) {
+  const { car } = model, { nose, tail, drag, open } = run.air, { speed } = run, { n, step, slope, density } = track;
+  const { mass = car.dry + setup.fuel, brakes = setup.brakes, grip = 1 + (model.tyres[setup.tyre] ?? 0), flap = true } = options;
+  const mu = car.grip * grip, q = density / 2, f = SIZE.front, lift = SIZE.height / SIZE.wheelbase, throttle = new Float64Array(n), brake = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const v2 = speed[i] ** 2, after = speed[(i + 1) % n] ** 2, gain = mass * (after - v2) / (2 * step[i]), air = q * (flap && track.flap[i] ? open : drag), hill = mass * G * slope[i];
+    const push = gain + air * v2 + hill, stop = -(gain + air * after + hill);
+    if (push > 0) throttle[i] = Math.min(push * speed[i] / car.power, 1);
+    else if (stop > 0) {
+      const front = f * mass * G + q * nose * after, rear = (1 - f) * mass * G + q * tail * after;
+      let most = 0;
+      for (let k = 0; k < 4; k++) most = car.braking * mu * Math.min((front + most * lift) / brakes, Math.max(rear - most * lift, 0) / (1 - brakes));
+      brake[i] = Math.min(stop / most, 1);
+    }
+  }
+  return { throttle, brake };
+}
+
+// What the air does at any speed (m/s), in newtons: downforce on each axle and in all, drag, the front's share and downforce for each newton of drag.
+export function forces(model, track, setup, section, speed, flap = false) {
+  const air = aero(model.car, setup, section, model.usual), press = track.density / 2 * speed ** 2, drag = press * (flap ? air.open : air.drag);
+  return { front: press * air.nose, rear: press * air.tail, drag, total: press * air.total, balance: air.share, efficiency: air.total / (flap ? air.open : air.drag) };
+}
+
 // What a race adds: half a tank on average, no open flap and a pace that looks after the tyres.
 export const raceTrim = model => ({ flap: false, grip: model.race.grip });
 export const RANGE = { front: [1, 7, 0.5], height: [0.12, 0.45, 0.01], rear: [4, 16, 1], brakes: [0.5, 0.7, 0.01] };
+
+// The lap time at every value of one slider with the others held: [{ value, lap }], where lap is null if the front wing has no steady answer.
+// The setting it has now is always one of them.
+export function sweep(model, track, setup, key, extra = {}) {
+  const [low, high, step] = RANGE[key] ?? [2, 110, 9], values = Array.from({ length: Math.round((high - low) / step) + 1 }, (_, i) => +(low + i * step).toFixed(3));
+  if (!values.includes(setup[key])) values.push(setup[key]);
+  return values.sort((a, b) => a - b).map(value => { const s = { ...setup, [key]: value }, section = sectionAt(model, s); return { value, lap: section ? lapOf(model, track, s, section, extra).lap : null }; });
+}
 
 // Tries small moves of each slider, and of both wings together, and keeps whatever is quicker until nothing is.
 export function quickestSetup(model, track, from, race) {

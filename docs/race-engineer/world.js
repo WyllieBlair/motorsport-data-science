@@ -1,8 +1,8 @@
-// Interlagos as a concrete contour model: land, road, pit lane, lake and buildings, all from measured data (see projects/38-race-engineer/land.py).
+// Interlagos as a concrete contour model: land, road, pit lane, lake and buildings, all from measured data (see land.py and survey.py in projects/38-race-engineer).
 // Sums are done in the circuit file's own axes (x, y on the map, h up). In three.js that is (x, h, -y).
-import { BufferAttribute, BufferGeometry, DataTexture, Group, Mesh, MeshLambertMaterial } from '../assets/three/three.min.js';
+import { BoxGeometry, BufferAttribute, BufferGeometry, DataTexture, Group, InstancedMesh, Matrix4, Mesh, MeshLambertMaterial, SphereGeometry } from '../assets/three/three.min.js';
 
-export const TONES = { land: '#8b9192', road: '#41474a', building: '#b9bebc', line: '#eef0ec' };
+export const TONES = { land: '#8b9192', road: '#41474a', building: '#b9bebc', line: '#eef0ec', tree: '#75817a' };
 
 const STEP = 5;
 const RIBS = 3; // slices of road for each place
@@ -155,16 +155,33 @@ const geometry = (parts, index) => {
 };
 
 export async function buildWorld(circuit, base = './') {
-  const answer = await fetch(new URL('land.json', new URL(base, document.baseURI)));
-  if (!answer.ok) throw new Error(`land.json: ${answer.status}`);
-  return await assemble(circuit, await answer.json());
+  const [land, survey] = await Promise.all(['land.json', 'survey.json'].map(async name => {
+    const answer = await fetch(new URL(name, new URL(base, document.baseURI)));
+    if (!answer.ok) throw new Error(`${name}: ${answer.status}`);
+    return answer.json();
+  }));
+  return await assemble(surveyed(circuit, survey), measured(land, survey), survey);
+}
+
+// The circuit as the laser survey has it: the road where the survey saw it, with its edges, height and banking. The racing line keeps its share of the width.
+// Only the picture uses this. The lap model stays on the outline it was fitted and tested with.
+function surveyed(circuit, { shift, left, right, bank, height }) {
+  const low = right.map(v => v / 10), high = left.map(v => v / 10), tilt = bank.map(v => v / 1000);
+  const line = circuit.line.map((v, i) => low[i] + (v - circuit.low[i]) / (circuit.high[i] - circuit.low[i]) * (high[i] - low[i]));
+  const middle = height.map((v, i) => v / 100 - tilt[i] * line[i]), mean = list => list.reduce((a, b) => a + b, 0) / list.length, level = mean(circuit.height) - mean(middle);
+  return { ...circuit, middle: circuit.middle.map(([x, y], i) => [x + shift[2 * i] / 100, y + shift[2 * i + 1] / 100]), low, high, line, bank: tilt, height: middle.map(v => v + level) };
+}
+// Roof heights from the survey where the map gave none. Two buildings by the road were not there when it flew over, and the ground was bare, so they stay out.
+function measured(land, { roofs, gone }) {
+  const fix = key => land[key].map((b, i) => roofs[key][i] ? [roofs[key][i], ...b.slice(1)] : b);
+  return { ...land, close: fix('close').filter((_, i) => !gone.close.includes(i)), far: fix('far') };
 }
 
 export const breathe = () => new Promise(done => setTimeout(done)); // lets the page answer between the big jobs
 
-export async function assemble(circuit, land) {
+async function assemble(circuit, land, survey) {
   const n = circuit.middle.length, pit = evenly(land.pit);
-  const track = curve([circuit.middle.map(p => p[0]), circuit.middle.map(p => p[1]), circuit.height, circuit.low, circuit.high, circuit.line]);
+  const track = curve([circuit.middle.map(p => p[0]), circuit.middle.map(p => p[1]), circuit.height, circuit.low, circuit.high, circuit.line, circuit.bank]);
   const { value: V, slope: S } = track;
 
   // Land height from the stored grid, smoothly between its points.
@@ -216,9 +233,10 @@ export async function assemble(circuit, land) {
     const { away, place } = findRoad(x, y);
     if (away > SEAM) return raw(x, y);
     track.at(place);
-    if (away <= 0) return V[2];
-    const dx = x - V[0], dy = y - V[1], f = away / Math.hypot(dx, dy);
-    return raw(x, y) + (V[2] - raw(x - dx * f, y - dy * f)) * (1 - ease(away / SEAM));
+    const dx = x - V[0], dy = y - V[1], far = Math.hypot(dx, dy), left = (S[0] * dy - S[1] * dx > 0 ? 1 : -1);
+    if (away <= 0) return V[2] + V[6] * left * far;
+    const f = away / far;
+    return raw(x, y) + (V[2] + V[6] * left * (far - away) - raw(x - dx * f, y - dy * f)) * (1 - ease(away / SEAM));
   };
   // The point `left` metres from the middle of the road, on the map.
   const beside = (place, left) => { track.at(place); const f = left / Math.hypot(S[0], S[1]); return [V[0] - S[1] * f, V[1] + S[0] * f]; };
@@ -230,14 +248,20 @@ export async function assemble(circuit, land) {
     return [pit[i][0] - dy * f, pit[i][1] + dx * f];
   };
 
+  // Square to the road, which leans by the slope along it and the banking across it.
+  const upright = (fx, fy, fh, tilt) => {
+    const long = Math.hypot(fx, fy), x = -fh * fx / long ** 2 + tilt * fy / long, y = -fh * fy / long ** 2 - tilt * fx / long, all = Math.hypot(x, y, 1);
+    return [x / all, 1 / all, -y / all];
+  };
+
   // Road and pit lane: one mesh. Edge lines, start line and painted strip are drawn by the material, so nothing lies on top of anything.
   function buildRoad() {
     const position = [], normal = [], across = [], edges = [], index = [];
-    const rib = (spot, h, low, high, place, line, dips, [fx, fy, fh], first) => {
-      const long = Math.hypot(fx, fy), all = Math.hypot(long, fh), up = [-fh * fx / long / all, long / all, fh * fy / long / all];
+    const rib = (spot, h, low, high, place, line, dips, [fx, fy, fh], first, tilt = 0) => {
+      const up = upright(fx, fy, fh, tilt);
       [[low, 0.5, 0], [low, 0, 0], [high, 0, 1], [high, 0.5, 1]].forEach(([left, drop, end], j) => {
         const [x, y] = spot[end];
-        position.push(x, h - drop - dips[end], -y); normal.push(...up);
+        position.push(x, (h[end] ?? h) - drop - dips[end], -y); normal.push(...up);
         across.push(place, left + (drop ? Math.sign(left) * 0.6 : 0)); edges.push(low, high, line);
         const v = position.length / 3 - 1;
         if (!first && j) index.push(v - 5, v - 1, v - 4, v - 1, v, v - 4);
@@ -246,15 +270,48 @@ export async function assemble(circuit, land) {
     for (let i = 0; i <= RIBS * n; i++) {
       const place = i / RIBS;
       track.at(place);
-      const [, , h, low, high, line] = V, along = [S[0], S[1], S[2]];
-      rib([beside(place, low), beside(place, high)], h, low, high, place, line, [0, 0], along, !i);
+      const [, , h, low, high, line, tilt] = V, along = [S[0], S[1], S[2]];
+      rib([beside(place, low), beside(place, high)], [h + tilt * low, h + tilt * high], low, high, place, line, [0, 0], along, !i, tilt);
     }
     pit.forEach((_, i) => {
       const spot = [pitBeside(i, -PIT), pitBeside(i, PIT)], a = Math.max(i - 1, 0), b = Math.min(i + 1, pit.length - 1);
-      const dips = spot.map(([x, y]) => { const { away, place } = findRoad(x, y); if (away > 0) return 0; track.at(place); return pitHeight[i] - V[2] + 0.06 + Math.min(-away * 0.12, 0.6); });
+      const dips = spot.map(([x, y]) => { const { away } = findRoad(x, y); if (away > 0) return 0; return pitHeight[i] - ground(x, y) + 0.06 + Math.min(-away * 0.12, 0.6); });
       rib(spot, pitHeight[i], -PIT, PIT, -99, 0, dips, [pit[b][0] - pit[a][0], pit[b][1] - pit[a][1], pitHeight[b] - pitHeight[a]], !i);
     });
     return geometry({ position: [position, 3], normal: [normal, 3, true], across: [across, 2], edges: [edges, 3] }, index);
+  }
+
+  // Kerbs where the survey's colours show them, as low slabs in two greys. Their real colours are not copied.
+  function buildKerbs() {
+    const position = [], normal = [], shade = [], index = [];
+    for (const [side, from, to, wide] of survey.kerbs) {
+      const slices = Math.ceil((to - from) * 2), edge = side === 'left' ? 4 : 3, s = edge === 4 ? 1 : -1;
+      for (let i = 0; i < slices; i++) {
+        const v = position.length / 3, tone = i % 2 ? 1 : 0.5;
+        for (const p of [from + (to - from) * i / slices, from + (to - from) * (i + 1) / slices]) for (const out of [0, wide / 10]) {
+          track.at(wrap(p, n));
+          const tilt = V[6], up = upright(S[0], S[1], S[2], tilt), h = V[2] + V[6] * V[edge], [x, y] = beside(wrap(p, n), V[edge] + s * out);
+          position.push(x, out ? Math.max(ground(x, y), h + tilt * s * out) + 0.06 : h + 0.01, -y); normal.push(...up); shade.push(tone);
+        }
+        index.push(...(s > 0 ? [v, v + 2, v + 1, v + 1, v + 2, v + 3] : [v, v + 1, v + 2, v + 1, v + 3, v + 2]));
+      }
+    }
+    return geometry({ position: [position, 3], normal: [normal, 3, true], shade: [shade, 1, true] }, index);
+  }
+
+  // Trees near the road, each at its measured place, height and width. Their shape is only a plain model maker's ball.
+  function buildTrees() {
+    const trees = new InstancedMesh(new SphereGeometry(0.5, 7, 5), new MeshLambertMaterial({ color: TONES.tree }), survey.trees.length), place = new Matrix4();
+    survey.trees.forEach(([x, y, tall, wide], i) => {
+      const crown = Math.min(tall * 0.8, wide * 1.15) / 10;
+      place.makeScale(wide / 10, crown, wide / 10).setPosition(x / 10, ground(x / 10, y / 10) + tall / 10 - crown / 2, -y / 10); trees.setMatrixAt(i, place);
+    });
+    return trees;
+  }
+  function buildTrunks() {
+    const trunks = new InstancedMesh(new BoxGeometry(0.3, 1, 0.3).translate(0, 0.5, 0), new MeshLambertMaterial({ color: TONES.tree }), survey.trees.length), place = new Matrix4();
+    survey.trees.forEach(([x, y, tall, wide], i) => { place.makeScale(1, Math.max(0.3, tall / 10 - Math.min(tall * 0.8, wide * 1.15) / 20), 1).setPosition(x / 10, ground(x / 10, y / 10), -y / 10); trunks.setMatrixAt(i, place); });
+    return trunks;
   }
 
   const lakes = land.lakes.map(l => ({ ...l, shore: l.shore.map(([x, y]) => [x, y]) }));
@@ -282,7 +339,7 @@ export async function assemble(circuit, land) {
     for (let i = 0; i < pit.length; i++) if (findRoad(...pit[i]).away > 1) add(...pit[i], pitHeight[i] - SUNK[1], { low: 1 });
     for (const [out, every] of ROWS) for (let i = 0; i < n; i += every) for (const s of [3, 4]) {
       track.at(i);
-      const [a, b] = beside(i, V[s] + Math.sign(V[s]) * out), level = V[2];
+      const [a, b] = beside(i, V[s] + Math.sign(V[s]) * out), level = V[2] + V[6] * V[s];
       if (out < 0) { add(a, b, level - SUNK[0], { low: 1 }); continue; }
       if (findRoad(a, b).away < (out < 1 ? -0.2 : out * 0.85) || findPit(a, b).away < Math.min(out, 2) || crowded(a, b, Math.min(out * 0.8 + 0.6, 6))) continue;
       add(a, b, out < 1 ? level - 0.025 : ground(a, b));
@@ -401,15 +458,18 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.07, 0.078), smoothstep(0.
   await breathe();
   const parts = { land: new Mesh(landShape, landLook), road: new Mesh(road, roadLook), close: new Mesh(close, houseLook), far: new Mesh(buildHouses(land.far), houseLook) };
   for (const [name, mesh] of Object.entries(parts)) { mesh.name = name; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; group.add(mesh); }
+  const kerbs = new Mesh(buildKerbs(), houseLook), trees = buildTrees(), trunks = buildTrunks();
+  kerbs.name = 'kerbs'; kerbs.receiveShadow = true; trees.name = 'trees'; trunks.name = 'trunks'; trees.castShadow = true;
+  for (const mesh of [kerbs, trees, trunks]) { mesh.matrixAutoUpdate = false; group.add(mesh); }
   parts.close.castShadow = true;
 
   const write = (left, out, drift) => {
     const long = Math.hypot(S[0], S[1]), fx = S[0] / long, fy = S[1] / long;
-    out.position.set(V[0] - fy * left, V[2], -(V[1] + fx * left));
+    out.position.set(V[0] - fy * left, V[2] + V[6] * left, -(V[1] + fx * left));
     const ax = S[0] - fy * drift, ay = S[1] + fx * drift;
     out.forward.set(ax, S[2], -ay).normalize();
-    // Level from side to side, tilted only by the slope.
-    out.up.set(-S[2] * fx, long, S[2] * fy).normalize();
+    out.up.set(...upright(S[0], S[1], S[2], V[6]));
+    out.forward.addScaledVector(out.up, -out.forward.dot(out.up)).normalize();
     return out;
   };
   const world = {
@@ -441,6 +501,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.07, 0.078), smoothstep(0.
         if (ring.length < 5 || within(ring, u, v)) tops[spot(u, v)] = Math.max(tops[spot(u, v)], b[0] / 10 + 0.5);
       }
     }
+    for (const [x, y, tall, across] of survey.trees) for (let a = -across / 2; a <= across / 2; a += 40) for (let b = -across / 2; b <= across / 2; b += 40) { const at = spot((x + a) / 10, (y + b) / 10); tops[at] = Math.max(tops[at], tall / 10); }
     const built = (x, y) => [-5, 0, 5].some(a => [-5, 0, 5].some(b => tops[spot(x + a, y + b)]));
     const clear = (a, b, h, c, d, g) => {
       const steps = Math.ceil(Math.hypot(c - a, d - b) / 6);

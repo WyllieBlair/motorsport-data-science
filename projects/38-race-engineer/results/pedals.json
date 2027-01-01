@@ -1,0 +1,1272 @@
+{
+ "check": {
+  "laps": 14,
+  "rules": {
+   "full": 0.95,
+   "modelBrakeOn": 0.05,
+   "sameBrakingPointWithin": 150
+  },
+  "fullAgree": 90.3,
+  "ifAlwaysFull": 68.7,
+  "brakeAgree": 92.8,
+  "ifNeverBraking": 85.8,
+  "full": {
+   "real": 68.7,
+   "model": 61.2,
+   "realTime": 57.7,
+   "modelTime": 49
+  },
+  "brake": {
+   "real": 14.2,
+   "model": 10.2
+  },
+  "brakeDisagree": {
+   "realOnModelOff": 5.6,
+   "realOffModelOn": 1.6
+  },
+  "coast": {
+   "real": 2.7,
+   "model": 7.1
+  },
+  "throttleAtGripLimit": {
+   "real": 12.8,
+   "model": 3.8,
+   "realSpeedNeeds": 4.6
+  },
+  "throttleOutOfCorners": {
+   "real": 71.4,
+   "model": 55,
+   "realSpeedNeeds": 54.2
+  },
+  "brakingPoints": {
+   "real": 104,
+   "matched": 97,
+   "metresApart": 10,
+   "meanApart": 18,
+   "modelLaterBy": -13,
+   "byTurn": {
+    "Senna S": {
+     "points": 15,
+     "matched": 15,
+     "modelLaterBy": -4
+    },
+    "Descida do Lago": {
+     "points": 15,
+     "matched": 15,
+     "modelLaterBy": -12
+    },
+    "Ferradura": {
+     "points": 15,
+     "matched": 8,
+     "modelLaterBy": -2
+    },
+    "Laranjinha": {
+     "points": 14,
+     "matched": 14,
+     "modelLaterBy": -14
+    },
+    "Pinheirinho": {
+     "points": 13,
+     "matched": 13,
+     "modelLaterBy": -19
+    },
+    "Bico de Pato": {
+     "points": 15,
+     "matched": 15,
+     "modelLaterBy": -17
+    },
+    "Junção": {
+     "points": 16,
+     "matched": 16,
+     "modelLaterBy": -14
+    },
+    "Curva do Sol": {
+     "points": 1,
+     "matched": 1,
+     "modelLaterBy": -105
+    }
+   }
+  },
+  "sampling": {
+   "secondsApart": 0.26,
+   "metresApartWhenBrakingStarts": 20
+  },
+  "notes": [
+   "Shares are of the length of the lap unless the name ends in Time. Norris's 2025 pole, which the car was fitted to, is in laps but not in these averages.",
+   "The real brake is only on or off, sampled about four times a second, so each real braking point is uncertain by about half the distance between samples.",
+   "realSpeedNeeds is the throttle the model's sums give for the real lap's own speed. It is as low as the model's, so the gap to the real pedal in corners comes from the sums and not from how the model drives. They leave out the drag of tyres sliding sideways, and treat the pedal as a share of engine force, which a real pedal need not be."
+  ]
+ },
+ "laps": [
+  {
+   "session": "2025 qualifying",
+   "driver": "NOR",
+   "fullAgree": 90.1,
+   "brakeAgree": 92,
+   "full": {
+    "real": 67.9,
+    "model": 61,
+    "realTime": 56.7,
+    "modelTime": 48.7
+   },
+   "brake": {
+    "real": 14.2,
+    "model": 10.3
+   },
+   "corner": {
+    "real": 6.8,
+    "model": 3.8,
+    "realSpeedNeeds": 2.6
+   },
+   "exit": {
+    "real": 69.4,
+    "model": 55,
+    "realSpeedNeeds": 52.4
+   },
+   "partBrake": {
+    "realOnModelOff": 5.9,
+    "realOffModelOn": 2.1
+   },
+   "coast": {
+    "real": 2.7,
+    "model": 7.2
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 209,
+     "apart": -5
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1299,
+     "apart": -10
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1969,
+     "apart": -10
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2239,
+     "apart": -20
+    },
+    {
+     "turn": "Pinheirinho",
+     "metres": 2409,
+     "apart": -15
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2664,
+     "apart": -15
+    },
+    {
+     "turn": "Junção",
+     "metres": 3164,
+     "apart": -10
+    }
+   ],
+   "samples": {
+    "seconds": 0.255,
+    "metres": 20,
+    "bad": 0
+   }
+  },
+  {
+   "session": "2025 qualifying",
+   "driver": "ANT",
+   "fullAgree": 91,
+   "brakeAgree": 92.2,
+   "full": {
+    "real": 68.2,
+    "model": 61,
+    "realTime": 56.8,
+    "modelTime": 48.7
+   },
+   "brake": {
+    "real": 14.4,
+    "model": 10.3
+   },
+   "corner": {
+    "real": 17.1,
+    "model": 3.8,
+    "realSpeedNeeds": 6.9
+   },
+   "exit": {
+    "real": 73,
+    "model": 55,
+    "realSpeedNeeds": 53.9
+   },
+   "partBrake": {
+    "realOnModelOff": 5.9,
+    "realOffModelOn": 1.9
+   },
+   "coast": {
+    "real": 1.4,
+    "model": 7.2
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 219,
+     "apart": -15
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1294,
+     "apart": -5
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1964,
+     "apart": -5
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2229,
+     "apart": -10
+    },
+    {
+     "turn": "Pinheirinho",
+     "metres": 2414,
+     "apart": -20
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2669,
+     "apart": -20
+    },
+    {
+     "turn": "Junção",
+     "metres": 3159,
+     "apart": -5
+    }
+   ],
+   "samples": {
+    "seconds": 0.27,
+    "metres": 29,
+    "bad": 0
+   }
+  },
+  {
+   "session": "2025 qualifying",
+   "driver": "BEA",
+   "fullAgree": 91.8,
+   "brakeAgree": 92,
+   "full": {
+    "real": 67.9,
+    "model": 61,
+    "realTime": 55.9,
+    "modelTime": 48.7
+   },
+   "brake": {
+    "real": 15.8,
+    "model": 10.3
+   },
+   "corner": {
+    "real": 12.8,
+    "model": 3.8,
+    "realSpeedNeeds": 4.4
+   },
+   "exit": {
+    "real": 69.6,
+    "model": 55,
+    "realSpeedNeeds": 54.7
+   },
+   "partBrake": {
+    "realOnModelOff": 6.7,
+    "realOffModelOn": 1.3
+   },
+   "coast": {
+    "real": 2.1,
+    "model": 7.2
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 219,
+     "apart": -15
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1284,
+     "apart": 5
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1404,
+     "apart": -115
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1954,
+     "apart": 5
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2229,
+     "apart": -10
+    },
+    {
+     "turn": "Pinheirinho",
+     "metres": 2404,
+     "apart": -10
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2654,
+     "apart": -5
+    },
+    {
+     "turn": "Junção",
+     "metres": 3164,
+     "apart": -10
+    }
+   ],
+   "samples": {
+    "seconds": 0.267,
+    "metres": 18,
+    "bad": 0
+   }
+  },
+  {
+   "session": "2025 sprint qualifying",
+   "driver": "NOR",
+   "fullAgree": 91.3,
+   "brakeAgree": 91.4,
+   "full": {
+    "real": 67.6,
+    "model": 61.7,
+    "realTime": 56.9,
+    "modelTime": 49.6
+   },
+   "brake": {
+    "real": 14,
+    "model": 10.1
+   },
+   "corner": {
+    "real": 13.7,
+    "model": 3.9,
+    "realSpeedNeeds": 8
+   },
+   "exit": {
+    "real": 68.3,
+    "model": 54.9,
+    "realSpeedNeeds": 51.6
+   },
+   "partBrake": {
+    "realOnModelOff": 6.3,
+    "realOffModelOn": 2.3
+   },
+   "coast": {
+    "real": 2.4,
+    "model": 7.1
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 239,
+     "apart": -30
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1299,
+     "apart": -10
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1954,
+     "apart": 260
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2239,
+     "apart": -25
+    },
+    {
+     "turn": "Pinheirinho",
+     "metres": 2414,
+     "apart": -20
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2659,
+     "apart": -10
+    },
+    {
+     "turn": "Junção",
+     "metres": 3159,
+     "apart": -5
+    }
+   ],
+   "samples": {
+    "seconds": 0.271,
+    "metres": 18,
+    "bad": 0
+   }
+  },
+  {
+   "session": "2025 sprint qualifying",
+   "driver": "ALO",
+   "fullAgree": 90.6,
+   "brakeAgree": 93.5,
+   "full": {
+    "real": 70.4,
+    "model": 61.7,
+    "realTime": 59.6,
+    "modelTime": 49.6
+   },
+   "brake": {
+    "real": 13.3,
+    "model": 10.1
+   },
+   "corner": {
+    "real": 10.7,
+    "model": 3.9,
+    "realSpeedNeeds": 4.2
+   },
+   "exit": {
+    "real": 68.4,
+    "model": 54.9,
+    "realSpeedNeeds": 53.4
+   },
+   "partBrake": {
+    "realOnModelOff": 4.9,
+    "realOffModelOn": 1.6
+   },
+   "coast": {
+    "real": 3.8,
+    "model": 7.1
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 214,
+     "apart": -5
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1304,
+     "apart": -15
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1984,
+     "apart": 230
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 2029,
+     "apart": 185
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2229,
+     "apart": -15
+    },
+    {
+     "turn": "Pinheirinho",
+     "metres": 2414,
+     "apart": -20
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2659,
+     "apart": -10
+    },
+    {
+     "turn": "Junção",
+     "metres": 3159,
+     "apart": -5
+    },
+    {
+     "turn": "Junção",
+     "metres": 3249,
+     "apart": -95
+    }
+   ],
+   "samples": {
+    "seconds": 0.258,
+    "metres": 17,
+    "bad": 0
+   }
+  },
+  {
+   "session": "2025 sprint qualifying",
+   "driver": "ANT",
+   "fullAgree": 90.1,
+   "brakeAgree": 93,
+   "full": {
+    "real": 68.8,
+    "model": 61.7,
+    "realTime": 57.6,
+    "modelTime": 49.6
+   },
+   "brake": {
+    "real": 13.8,
+    "model": 10.1
+   },
+   "corner": {
+    "real": 18.3,
+    "model": 3.9,
+    "realSpeedNeeds": 8.4
+   },
+   "exit": {
+    "real": 71.8,
+    "model": 54.9,
+    "realSpeedNeeds": 54.3
+   },
+   "partBrake": {
+    "realOnModelOff": 5.3,
+    "realOffModelOn": 1.6
+   },
+   "coast": {
+    "real": 2,
+    "model": 7.1
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 234,
+     "apart": -25
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1289,
+     "apart": 0
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1964,
+     "apart": 250
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2234,
+     "apart": -20
+    },
+    {
+     "turn": "Pinheirinho",
+     "metres": 2424,
+     "apart": -30
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2644,
+     "apart": 5
+    },
+    {
+     "turn": "Junção",
+     "metres": 3159,
+     "apart": -5
+    }
+   ],
+   "samples": {
+    "seconds": 0.269,
+    "metres": 18,
+    "bad": 0
+   }
+  },
+  {
+   "session": "2024 sprint qualifying",
+   "driver": "PIA",
+   "fullAgree": 89.4,
+   "brakeAgree": 94.2,
+   "full": {
+    "real": 69.1,
+    "model": 61.6,
+    "realTime": 58.7,
+    "modelTime": 49.5
+   },
+   "brake": {
+    "real": 14.7,
+    "model": 10.1
+   },
+   "corner": {
+    "real": 14.4,
+    "model": 3.9,
+    "realSpeedNeeds": 5.1
+   },
+   "exit": {
+    "real": 75.7,
+    "model": 55.1,
+    "realSpeedNeeds": 58.8
+   },
+   "partBrake": {
+    "realOnModelOff": 5.2,
+    "realOffModelOn": 0.6
+   },
+   "coast": {
+    "real": 2.4,
+    "model": 7.1
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 219,
+     "apart": -10
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1269,
+     "apart": 20
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1959,
+     "apart": 255
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2219,
+     "apart": -5
+    },
+    {
+     "turn": "Pinheirinho",
+     "metres": 2389,
+     "apart": 5
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2654,
+     "apart": -5
+    },
+    {
+     "turn": "Junção",
+     "metres": 3149,
+     "apart": 5
+    }
+   ],
+   "samples": {
+    "seconds": 0.258,
+    "metres": 25,
+    "bad": 0
+   }
+  },
+  {
+   "session": "2024 sprint qualifying",
+   "driver": "NOR",
+   "fullAgree": 88.7,
+   "brakeAgree": 92,
+   "full": {
+    "real": 71,
+    "model": 61.6,
+    "realTime": 60.8,
+    "modelTime": 49.5
+   },
+   "brake": {
+    "real": 11.6,
+    "model": 10.1
+   },
+   "corner": {
+    "real": 13.2,
+    "model": 3.9,
+    "realSpeedNeeds": 3.9
+   },
+   "exit": {
+    "real": 73.5,
+    "model": 55.1,
+    "realSpeedNeeds": 56
+   },
+   "partBrake": {
+    "realOnModelOff": 4.8,
+    "realOffModelOn": 3.2
+   },
+   "coast": {
+    "real": 3.7,
+    "model": 7.1
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 224,
+     "apart": -15
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1354,
+     "apart": -65
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1969,
+     "apart": 245
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2249,
+     "apart": -35
+    },
+    {
+     "turn": "Pinheirinho",
+     "metres": 2404,
+     "apart": -10
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2659,
+     "apart": -10
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2754,
+     "apart": -105
+    },
+    {
+     "turn": "Junção",
+     "metres": 3154,
+     "apart": 0
+    }
+   ],
+   "samples": {
+    "seconds": 0.258,
+    "metres": 18,
+    "bad": 0
+   }
+  },
+  {
+   "session": "2024 sprint qualifying",
+   "driver": "LEC",
+   "fullAgree": 89.7,
+   "brakeAgree": 93,
+   "full": {
+    "real": 70.5,
+    "model": 61.6,
+    "realTime": 59.5,
+    "modelTime": 49.5
+   },
+   "brake": {
+    "real": 12.9,
+    "model": 10.1
+   },
+   "corner": {
+    "real": 27.4,
+    "model": 3.9,
+    "realSpeedNeeds": 9.5
+   },
+   "exit": {
+    "real": 79.2,
+    "model": 55.1,
+    "realSpeedNeeds": 57.9
+   },
+   "partBrake": {
+    "realOnModelOff": 4.9,
+    "realOffModelOn": 2.1
+   },
+   "coast": {
+    "real": 1,
+    "model": 7.1
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 229,
+     "apart": -20
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1284,
+     "apart": 5
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1944,
+     "apart": 270
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2239,
+     "apart": -25
+    },
+    {
+     "turn": "Pinheirinho",
+     "metres": 2414,
+     "apart": -20
+    },
+    {
+     "turn": "Pinheirinho",
+     "metres": 2439,
+     "apart": -45
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2674,
+     "apart": -25
+    },
+    {
+     "turn": "Junção",
+     "metres": 3149,
+     "apart": 5
+    }
+   ],
+   "samples": {
+    "seconds": 0.263,
+    "metres": 19,
+    "bad": 0
+   }
+  },
+  {
+   "session": "2023 qualifying",
+   "driver": "NOR",
+   "fullAgree": 89.3,
+   "brakeAgree": 94,
+   "full": {
+    "real": 66.4,
+    "model": 60.6,
+    "realTime": 55.7,
+    "modelTime": 48
+   },
+   "brake": {
+    "real": 13.6,
+    "model": 10.3
+   },
+   "corner": {
+    "real": 5.3,
+    "model": 3.8,
+    "realSpeedNeeds": 2.1
+   },
+   "exit": {
+    "real": 68.5,
+    "model": 55.1,
+    "realSpeedNeeds": 55
+   },
+   "partBrake": {
+    "realOnModelOff": 4.6,
+    "realOffModelOn": 1.4
+   },
+   "coast": {
+    "real": 5.5,
+    "model": 7.2
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 204,
+     "apart": 0
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1304,
+     "apart": -15
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1959,
+     "apart": 0
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2224,
+     "apart": -5
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2664,
+     "apart": -15
+    },
+    {
+     "turn": "Junção",
+     "metres": 3159,
+     "apart": -5
+    }
+   ],
+   "samples": {
+    "seconds": 0.26,
+    "metres": 20,
+    "bad": 0
+   }
+  },
+  {
+   "session": "2023 qualifying",
+   "driver": "VER",
+   "fullAgree": 90.7,
+   "brakeAgree": 92.5,
+   "full": {
+    "real": 68.4,
+    "model": 60.6,
+    "realTime": 57.4,
+    "modelTime": 48
+   },
+   "brake": {
+    "real": 15.5,
+    "model": 10.3
+   },
+   "corner": {
+    "real": 11,
+    "model": 3.8,
+    "realSpeedNeeds": 2.8
+   },
+   "exit": {
+    "real": 70.7,
+    "model": 55.1,
+    "realSpeedNeeds": 53.7
+   },
+   "partBrake": {
+    "realOnModelOff": 6.4,
+    "realOffModelOn": 1.2
+   },
+   "coast": {
+    "real": 2.4,
+    "model": 7.2
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 184,
+     "apart": 20
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1279,
+     "apart": 10
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1954,
+     "apart": 5
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2229,
+     "apart": -10
+    },
+    {
+     "turn": "Pinheirinho",
+     "metres": 2409,
+     "apart": -15
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2664,
+     "apart": -15
+    },
+    {
+     "turn": "Junção",
+     "metres": 3159,
+     "apart": -5
+    }
+   ],
+   "samples": {
+    "seconds": 0.265,
+    "metres": 16,
+    "bad": 0
+   }
+  },
+  {
+   "session": "2023 qualifying",
+   "driver": "PER",
+   "fullAgree": 90.3,
+   "brakeAgree": 92,
+   "full": {
+    "real": 69.1,
+    "model": 60.6,
+    "realTime": 58.3,
+    "modelTime": 48
+   },
+   "brake": {
+    "real": 16.2,
+    "model": 10.3
+   },
+   "corner": {
+    "real": 8.3,
+    "model": 3.8,
+    "realSpeedNeeds": 0.3
+   },
+   "exit": {
+    "real": 70.2,
+    "model": 55.1,
+    "realSpeedNeeds": 52.6
+   },
+   "partBrake": {
+    "realOnModelOff": 7,
+    "realOffModelOn": 1
+   },
+   "coast": {
+    "real": 2.1,
+    "model": 7.2
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 189,
+     "apart": 15
+    },
+    {
+     "turn": "Senna S",
+     "metres": 359,
+     "apart": 55
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1299,
+     "apart": -10
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1964,
+     "apart": -5
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2214,
+     "apart": 5
+    },
+    {
+     "turn": "Pinheirinho",
+     "metres": 2414,
+     "apart": -20
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2659,
+     "apart": -10
+    },
+    {
+     "turn": "Junção",
+     "metres": 3139,
+     "apart": 15
+    },
+    {
+     "turn": "Junção",
+     "metres": 3249,
+     "apart": -95
+    }
+   ],
+   "samples": {
+    "seconds": 0.278,
+    "metres": 21,
+    "bad": 0
+   }
+  },
+  {
+   "session": "2023 sprint qualifying",
+   "driver": "NOR",
+   "fullAgree": 90.5,
+   "brakeAgree": 94.3,
+   "full": {
+    "real": 66.7,
+    "model": 61.1,
+    "realTime": 55.3,
+    "modelTime": 48.9
+   },
+   "brake": {
+    "real": 14.2,
+    "model": 10.3
+   },
+   "corner": {
+    "real": 8.4,
+    "model": 3.8,
+    "realSpeedNeeds": 4.5
+   },
+   "exit": {
+    "real": 69.7,
+    "model": 55,
+    "realSpeedNeeds": 52.9
+   },
+   "partBrake": {
+    "realOnModelOff": 4.8,
+    "realOffModelOn": 0.9
+   },
+   "coast": {
+    "real": 4.3,
+    "model": 7.1
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 189,
+     "apart": 15
+    },
+    {
+     "turn": "Curva do Sol",
+     "metres": 519,
+     "apart": -105
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1279,
+     "apart": 10
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1959,
+     "apart": 5
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2219,
+     "apart": -5
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2654,
+     "apart": -5
+    },
+    {
+     "turn": "Junção",
+     "metres": 3159,
+     "apart": -5
+    }
+   ],
+   "samples": {
+    "seconds": 0.26,
+    "metres": 22,
+    "bad": 0
+   }
+  },
+  {
+   "session": "2023 sprint qualifying",
+   "driver": "VER",
+   "fullAgree": 90.1,
+   "brakeAgree": 92.6,
+   "full": {
+    "real": 68,
+    "model": 61.1,
+    "realTime": 57.2,
+    "modelTime": 48.9
+   },
+   "brake": {
+    "real": 14.7,
+    "model": 10.3
+   },
+   "corner": {
+    "real": 10,
+    "model": 3.8,
+    "realSpeedNeeds": 0.1
+   },
+   "exit": {
+    "real": 72.6,
+    "model": 55,
+    "realSpeedNeeds": 53.1
+   },
+   "partBrake": {
+    "realOnModelOff": 5.9,
+    "realOffModelOn": 1.5
+   },
+   "coast": {
+    "real": 1.9,
+    "model": 7.1
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 219,
+     "apart": -15
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1289,
+     "apart": 0
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1969,
+     "apart": -5
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2229,
+     "apart": -15
+    },
+    {
+     "turn": "Pinheirinho",
+     "metres": 2409,
+     "apart": -15
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2649,
+     "apart": 0
+    },
+    {
+     "turn": "Junção",
+     "metres": 3164,
+     "apart": -10
+    }
+   ],
+   "samples": {
+    "seconds": 0.262,
+    "metres": 20,
+    "bad": 0
+   }
+  },
+  {
+   "session": "2023 sprint qualifying",
+   "driver": "PER",
+   "fullAgree": 91.2,
+   "brakeAgree": 92.7,
+   "full": {
+    "real": 69.7,
+    "model": 61.1,
+    "realTime": 58.2,
+    "modelTime": 48.9
+   },
+   "brake": {
+    "real": 13.7,
+    "model": 10.3
+   },
+   "corner": {
+    "real": 8.3,
+    "model": 3.8,
+    "realSpeedNeeds": 4.4
+   },
+   "exit": {
+    "real": 68.2,
+    "model": 55,
+    "realSpeedNeeds": 50.9
+   },
+   "partBrake": {
+    "realOnModelOff": 5.3,
+    "realOffModelOn": 2
+   },
+   "coast": {
+    "real": 2.6,
+    "model": 7.1
+   },
+   "points": [
+    {
+     "turn": "Senna S",
+     "metres": 219,
+     "apart": -15
+    },
+    {
+     "turn": "Descida do Lago",
+     "metres": 1289,
+     "apart": 0
+    },
+    {
+     "turn": "Ferradura",
+     "metres": 1979,
+     "apart": -15
+    },
+    {
+     "turn": "Laranjinha",
+     "metres": 2229,
+     "apart": -15
+    },
+    {
+     "turn": "Pinheirinho",
+     "metres": 2419,
+     "apart": -25
+    },
+    {
+     "turn": "Bico de Pato",
+     "metres": 2674,
+     "apart": -25
+    },
+    {
+     "turn": "Junção",
+     "metres": 3159,
+     "apart": -5
+    }
+   ],
+   "samples": {
+    "seconds": 0.27,
+    "metres": 21,
+    "bad": 0
+   }
+  }
+ ]
+}
