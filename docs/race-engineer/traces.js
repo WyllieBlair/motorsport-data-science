@@ -180,7 +180,7 @@ export function polar(svg, { model, track, setup, speed, flap = false, first, an
   for (const v of up.list) parts.push(rule(left, y(v), right, y(v)), words(left - 8, y(v) + 5, v.toFixed(places(up.step)), { anchor: 'end', token: 'muted' }));
   for (const v of across.list) parts.push(words(x(v), bottom + 19, v.toFixed(places(across.step)), { anchor: 'middle', token: 'muted' }));
   parts.push(words((left + right) / 2, tall - 4, 'Drag in kN', { anchor: 'middle', token: 'muted' }), path(list.map(([, a, b]) => [x(a), y(b)]), paint('action', 2)));
-  for (const [angle, a, b] of list) { parts.push(make('circle', { cx: x(a), cy: y(b), r: 3.5, style: 'fill:var(--surface);stroke:var(--action);stroke-width:2' })); if (Math.abs(x(a) - x(now[0])) > 24) parts.push(words(x(a) + 8, y(b) + 18, `${angle}°`, { token: 'muted' })); }
+  for (const [angle, a, b] of list) { parts.push(make('circle', { cx: x(a), cy: y(b), r: 3.5, style: 'fill:var(--surface);stroke:var(--action);stroke-width:2' })); if (Math.abs(x(a) - x(now[0])) > 24 && !(was && Math.hypot(x(a) - x(was[0]), y(b) - y(was[1])) < 60)) parts.push(words(x(a) + 8, y(b) + 18, `${angle}°`, { token: 'muted' })); }
   const moved = was && Math.hypot(x(was[0]) - x(now[0]), y(was[1]) - y(now[1])) > 3, late = x(now[0]) > 150;
   if (moved) { const end = x(was[0]) > width * 0.6; parts.push(ring(x(was[0]), y(was[1]), 6), words(x(was[0]) + (end ? -12 : 12), y(was[1]) + (was[1] < now[1] ? 22 : -14), 'Starting set-up', { anchor: end ? 'end' : 'start' })); }
   parts.push(dot(x(now[0]), y(now[1])), words(x(now[0]) + (late ? -8 : 0), y(now[1]) - 13, `Rear wing ${setup.rear}°`, { anchor: late ? 'end' : 'middle', strong: true }));

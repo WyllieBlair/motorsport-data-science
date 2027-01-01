@@ -42,14 +42,18 @@ function update(fresh = false) {
   $('brakes-text').textContent = `${Math.round(setup.brakes * 100)}%`;
   $('fuel-text').textContent = raceLap ? `${Math.round(raceLap.fuel)} kg` : `${setup.fuel} kg`;
   $('fuel').disabled = $('tyre').parentElement.hidden = !!raceLap; $('fuel').value = raceLap ? raceLap.fuel : setup.fuel;
-  $('session').textContent = raceLap ? `Race lap ${raceLap.lap}, ${raceLap.tyre.toLowerCase()} tyres ${raceLap.age} ${raceLap.age === 1 ? 'lap' : 'laps'} old` : 'Qualifying lap';
+  $('session').textContent = raceLap ? `${raceLap.wet ? raceLap.weather : 'Dry'} race, lap ${raceLap.lap}, ${raceLap.tyre.toLowerCase()} tyres ${raceLap.age} ${raceLap.age === 1 ? 'lap' : 'laps'} old` : 'Qualifying lap';
+  $('height').ariaValueText = $('height-text').textContent; $('brakes').ariaValueText = $('brakes-text').textContent;
+  $('pole-note').hidden = !!raceLap;
   const next = lapWith(setup), place = mine ? placeOf(mine, seconds) : track.start;
   airDue = performance.now() + 90;
   scene?.setWings(raceLap ? { ...setup, tyre: raceLap.tyre } : setup);
   lost = !next;
   $('room').classList.toggle('lost', lost); // the last good lap stays on screen, faded and stopped
-  for (const id of ['play', 'place', 'drive-lap']) $(id).disabled = lost;
+  stoppable();
+  if (lost) $('drive-lap').disabled = true;
   drawForces();
+  restDue = performance.now() + 120;
   if (!next) {
     $('lap').textContent = $('lap-now').textContent = 'No answer'; $('change').textContent = '';
     $('advice').textContent = 'The air is likely to break away from a front wing this low and this steep, so there is no steady downforce to drive with. Raise it or flatten it.';
@@ -62,13 +66,13 @@ function update(fresh = false) {
   seconds = fresh ? 0 : Math.min(Math.max(timeAt(mine, place) - begin(mine), 0), mine.lap - 1e-3); // keep the car where it was
   $('lap').textContent = clock(mine.lap);
   $('change').textContent = gained(first.lap - mine.lap) === 'The same' ? 'Level with the starting set-up' : `${gained(first.lap - mine.lap)} than the starting set-up`;
-  $('lap-now').textContent = `${clock(mine.lap)}${Math.abs(first.lap - mine.lap) < 0.005 ? '' : `, ${gained(first.lap - mine.lap)}`}`;
+  $('lap-now').textContent = `${raceLap ? `Lap ${raceLap.lap}, ` : ''}${clock(mine.lap)}${Math.abs(first.lap - mine.lap) < 0.005 ? '' : `, ${gained(first.lap - mine.lap)}`}`;
   $('change').className = Math.abs(first.lap - mine.lap) < 0.005 ? '' : mine.lap < first.lap ? 'time-gained' : 'time-lost';
   trace.set({ mine: withPedals(mine, setup), first: withPedals(first, SETUP), real: raceLap ? null : pole });
   if (room === 'circuit') { drawGap(); paint(); }
   show();
-  restDue = performance.now() + 120;
 }
+const stoppable = () => { $('place').disabled = lost; $('play').disabled = lost && view !== 'wing'; }; // the air keeps moving, so it can always be paused
 
 // The advice and the race take longer than a lap, so they wait for a pause in the dragging.
 function rest() {
@@ -78,6 +82,15 @@ function rest() {
   const now = raceLap && raceLap.weather === weather && !lost && planRace.laps?.find(l => l.lap === raceLap.lap);
   if (now && (now.tyre !== raceLap.tyre || now.age !== raceLap.age)) { raceLap = onLap(now); told = ''; update(); restDue = 0; } // the plan changed under the lap being driven
   if (!lost) $('advice').textContent = told || advice();
+  say();
+}
+
+// What a screen reader hears, once the dragging stops and only when it has changed.
+let said;
+function say() {
+  const words = lost ? `No answer. ${$('advice').textContent}` : `${$('session').textContent}, ${$('lap').textContent}. ${$('change').textContent}. ${told}${room === 'strategy' ? ` In the race, ${COUNT[plans[chosen].stops.length].toLowerCase()}: ${$('race-change').textContent}.` : ''}`;
+  if (said !== undefined && words !== said) $('status').textContent = words;
+  said = words;
 }
 
 // What gives way first in the corners, then the one small change that helps this lap most. Every change is driven before it is suggested.
@@ -125,9 +138,11 @@ function drawWings() {
 function placeLabels() { // keeps the words by the arrows inside the picture
   if (view !== 'forces' || lost) return;
   const box = $('scene').getBoundingClientRect();
-  for (const k of ['front', 'rear', 'drag']) {
-    const e = $(`force-${k}`), [x, y] = scene.label(k), wide = e.offsetWidth, hold = (v, most) => Math.min(Math.max(v, 4), most - 4);
-    e.style.transform = `translate(${hold(x - wide / 2, box.width - wide)}px,${hold(y - (k === 'drag' ? 46 : 32), box.height - 32)}px)`;
+  const least = $('lap-now').offsetHeight + 4, hold = (v, most, low = 4) => Math.min(Math.max(v, low), most - 4), put = {};
+  for (const k of ['rear', 'front', 'drag']) {
+    const e = $(`force-${k}`), [x, y] = scene.label(k), wide = e.offsetWidth, spot = put[k] = { x: hold(x - wide / 2, box.width - wide), y: hold(y - (k === 'drag' ? 46 : 32), box.height - 32, least), wide };
+    if (k === 'front' && Math.abs(spot.y - put.rear.y) < 30 && spot.x < put.rear.x + put.rear.wide + 4 && put.rear.x < spot.x + wide + 4) spot.y = put.rear.y + 32;
+    e.style.transform = `translate(${spot.x}px,${spot.y}px)`;
   }
 }
 
@@ -139,7 +154,7 @@ function choosePart(id) {
   scene?.setPart(id);
   for (const b of $('parts').children) b.setAttribute('aria-pressed', b.dataset.part === id);
   const found = PARTS.find(p => p.id === id);
-  if (!found) { const p = document.createElement('p'); p.textContent = 'Choose a part here, or tap it on the car.'; return $('part').replaceChildren(p); }
+  if (!found) { const p = document.createElement('p'); p.textContent = scene ? 'Choose a part here, or tap it on the car.' : 'Choose a part here.'; return $('part').replaceChildren(p); }
   const head = document.createElement('h3'), does = document.createElement('p'), title = document.createElement('h4'), here = document.createElement('p'), from = document.createElement('p'), link = document.createElement('a');
   head.textContent = found.name; does.textContent = found.does; title.textContent = 'In this simulator'; here.textContent = found.here;
   [link.textContent, link.href] = found.source; from.className = 'reading'; from.append('Source: ', link, '.');
@@ -202,6 +217,7 @@ function show() {
   write('away', apart ? `The pale car is ${Math.abs(apart)} m ${apart > 0 ? 'behind' : 'ahead'}` : 'Side by side');
   write('limit-now', LIMITS[mine.limit[i]]);
   $('place').value = 1000 * done / track.n;
+  const spoken = `${near ? circuit.turns[turn].name : `${Math.round(100 * done / track.n)}% of the lap`}`; if ($('place').ariaValueText !== spoken) $('place').ariaValueText = spoken;
   trace.now(place);
   if (room === 'circuit') { const now = $('gap').querySelector('.now'), x = across($('gap')).x(done); now?.setAttribute('x1', x); now?.setAttribute('x2', x); }
   if (!scene) return;
@@ -240,7 +256,7 @@ function look(name) {
   if (room === 'circuit' || room === 'strategy') camera = name;
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === name);
   $('turners').hidden = !TURNS.has(name) || !scene; $('where').hidden = !moving || name === 'wing'; $('air-note').hidden = name !== 'wing';
-  $('run').hidden = !moving; $('place').hidden = name === 'wing';
+  $('run').hidden = !moving; $('place').hidden = name === 'wing'; stoppable();
   if (name === 'wing' && airDue && scene) solveAir();
   drawForces();
   scene?.setView(name);
@@ -336,8 +352,8 @@ function setWeather(next) {
   dial.min = wet() ? 2 : 1; dial.max = finish(); if (+dial.value > finish()) dial.value = finish();
   $('first-name').textContent = plans.length < 2 ? 'The starting set-up' : 'Quickest plan with the starting set-up';
   $('compare').hidden = $('plans').hidden = plans.length < 2;
-  $('weather-note').textContent = weather === 'dry' ? `A race of ${model.race.laps} laps. The fuel, the tyre wear and the ${Math.round(model.race.pitLoss)} seconds lost in a pit stop were all measured from real dry races here.`
-    : weather === '2026' ? 'This replays the 2026 race from lap 2, with the grip the real cars had on each lap. It started wet, dried out, and rained again near the end. You can only change tyres on the laps when real cars were using both kinds. Tested against the stops teams really made, the model was typically 4 seconds out on what a stop gained, so it can’t separate plans closer than that.'
+  $('weather-note').textContent = weather === 'dry' ? `A race of ${model.race.laps} laps. The tyre wear and the ${Math.round(model.race.pitLoss)} seconds lost in a pit stop were measured from real dry races here. The car is assumed to start with ${model.race.fuel} kg of fuel.`
+    : weather === '2026' ? 'This replays the 2026 race from lap 2, with the grip the real cars had on each lap. It started wet, dried out, and rained again near the end. You can only switch between wet and dry tyres on the laps when real cars were using both. Tested against the stops teams really made, the model was typically 4 seconds out on what a stop gained, so it can’t separate plans closer than that.'
     : 'This replays the 2024 race from lap 2 to lap 69, with the grip the real cars had on each lap. Nobody raced on dry tyres, so there are no plans to compare and only your set-up changes. The red flag on lap 33 is left out.';
   $('plans').replaceChildren(...plans.map((_, i) => { const b = document.createElement('button'); b.type = 'button'; b.addEventListener('click', () => { chosen = i; drawStints(); planRace(); }); return b; }));
   drawStints();
@@ -349,7 +365,14 @@ function planRace() {
     : long ? `No ${long[0].toLowerCase()} tyre has lasted ${long[1]} laps here in a race I have data for. The longest was ${model.day.maxStint[long[0]]}.` : '';
   $('hard-note').hidden = !plan.tyres.includes('HARD');
   const change = $('race-change'), lap = +$('race-lap').value;
-  if (!section) { $('race-lap-text').textContent = lap; change.textContent = 'The front wing above is set too low and steep to race.'; change.className = ''; return; }
+  const cards = (total, note) => [...$('plans').children].forEach((b, i) => {
+    const { tyres, stops } = plans[i], edges = [...stops, finish()], bar = document.createElement('span'), put = (tag, text, cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
+    bar.className = 'stints';
+    bar.append(...tyres.map((t, k) => { const e = document.createElement('i'); e.className = t; e.style.flex = `${edges[k] - (edges[k - 1] ?? 0)} 1 0`; return e; }));
+    b.setAttribute('aria-pressed', i === chosen);
+    b.replaceChildren(put('b', COUNT[stops.length]), bar, put('span', `${tyres.map(name).join(', ')}. ${stops.length > 1 ? 'Stops on laps' : 'Stop on lap'} ${stops.join(', ')}.`), put('span', total(i), 'total'), put('span', note(i)));
+  });
+  if (!section) { $('race-lap-text').textContent = lap; $('drive-lap').disabled = true; change.textContent = 'The front wing is set too low and steep to race.'; change.className = ''; cards(() => 'No answer', () => ''); return; }
   const run = racer(setup, section), all = plans.map(run), ran = all[chosen], quickest = all.reduce((b, r) => r.total < b.total ? r : b), saved = usual[weather].total - ran.total, laps = ran.laps;
   planRace.laps = laps;
   const now = laps.find(l => l.lap === lap), blocked = !now || !!now.neutral;
@@ -358,13 +381,7 @@ function planRace() {
   const than = wet() && plans.length < 2 ? 'the starting set-up' : 'the quickest plan with the starting set-up';
   change.textContent = Math.abs(saved) < 0.05 ? plans.length < 2 ? 'This is the starting set-up' : 'This is the quickest plan, with the starting set-up' : `${gained(saved, 1)} than ${than}`;
   change.className = Math.abs(saved) < 0.05 ? '' : saved > 0 ? 'time-gained' : 'time-lost';
-  [...$('plans').children].forEach((b, i) => {
-    const { tyres, stops } = plans[i], edges = [...stops, finish()], behind = all[i].total - quickest.total, bar = document.createElement('span'), put = (tag, text, cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
-    bar.className = 'stints';
-    bar.append(...tyres.map((t, k) => { const e = document.createElement('i'); e.className = t; e.style.flex = `${edges[k] - (edges[k - 1] ?? 0)} 1 0`; return e; }));
-    b.setAttribute('aria-pressed', i === chosen);
-    b.replaceChildren(put('b', COUNT[stops.length]), bar, put('span', `${tyres.map(name).join(', ')}. ${stops.length > 1 ? 'Stops on laps' : 'Stop on lap'} ${stops.join(', ')}.`), put('span', clock(all[i].total), 'total'), put('span', behind < 0.05 ? 'Quickest' : `${behind.toFixed(1)} s slower`));
-  });
+  cards(i => clock(all[i].total), i => all[i].total - quickest.total < 0.05 ? 'Quickest' : `${(all[i].total - quickest.total).toFixed(1)} s slower`);
   drawLaps(laps, lap);
   if (plans.length > 1) drawPlans(all, quickest);
 }
@@ -419,7 +436,7 @@ function listen() {
   $('reset').addEventListener('click', () => { sliders(SETUP); change(); });
   $('find').addEventListener('click', () => {
     const stuck = lost, from = stuck ? { ...SETUP, fuel: setup.fuel, tyre: setup.tyre } : setup, { setup: found, saved } = quickestSetup(model, road(), loaded(from), !raceLap ? false : raceLap.wet ? extras() : true), edge = found.rear === 16;
-    const words = stuck ? 'There was no lap to improve on, so the search began from the starting wings and brakes.' : saved < 0.005 ? 'This is already the quickest set-up the search can find.' : `The search moved the wings and brakes and found ${saved.toFixed(2)} seconds.`;
+    const words = stuck ? 'There was no lap to improve on, so the search began from the starting wings and brakes.' : saved < 0.005 ? 'This is already the quickest set-up the search can find.' : `The search moved the wings and brakes and found ${saved.toFixed(2)} seconds${raceLap && !raceLap.wet ? ' on a lap with half a tank of fuel' : ''}.`;
     sliders({ ...found, fuel: setup.fuel, tyre: setup.tyre });
     change(`${words}${edge ? ' It wants as much rear wing as it can get, because this model never lets the wing stall. A real team would stop sooner.' : ''}`);
   });
@@ -437,9 +454,9 @@ function listen() {
   $('weather').addEventListener('change', () => { setWeather($('weather').value); rest(); });
   $('best-plan').addEventListener('click', () => { plans = freshPlans(); drawStints(); rest(); });
   $('race-lap').addEventListener('input', planRace);
-  $('drive-lap').addEventListener('click', () => { const lap = planRace.laps.find(l => l.lap === +$('race-lap').value); if (!lap || lap.neutral) return; raceLap = onLap(lap); $('back').hidden = false; told = ''; update(true); document.querySelector('.garage').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); if (!still.matches) play(true); });
-  $('back').addEventListener('click', () => { raceLap = null; $('drive-lap').focus({ preventScroll: true }); $('back').hidden = true; told = ''; update(true); });
-  narrow.addEventListener('change', arrange);
+  $('drive-lap').addEventListener('click', () => { const lap = planRace.laps.find(l => l.lap === +$('race-lap').value); if (!lap || lap.neutral) return; raceLap = onLap(lap); $('back').hidden = false; $('back').focus({ preventScroll: true }); told = ''; update(true); document.querySelector('.garage').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); if (!still.matches) play(true); });
+  $('back').addEventListener('click', () => { raceLap = null; (room === 'strategy' ? $('drive-lap') : document.querySelector(`[data-room=${room}]`)).focus({ preventScroll: true }); $('back').hidden = true; told = ''; update(true); });
+  narrow.addEventListener('change', () => { arrange(); show(); });
   addEventListener('resize', () => { if (room === 'circuit' && !lost) drawGap(); rest(); show(); });
   $('scene').addEventListener('webglcontextlost', () => { $('flat').hidden = false; });
   $('scene').addEventListener('webglcontextrestored', () => { $('flat').hidden = true; show(); });
@@ -463,10 +480,10 @@ async function start() {
     scene.setReference(SETUP); scene.labels(placeLabels);
   } catch (error) { // no 3D here, so the page goes on without the picture
     console.warn(error);
-    scene = null; $('flat').hidden = false; $('scene').hidden = true; document.querySelectorAll('.views').forEach(e => e.classList.add('gone'));
+    scene = null; $('flat').hidden = false; $('scene').hidden = true; $('room').classList.add('flat');
   }
   $('message').hidden = true; $('room').hidden = false;
-  sliders(SETUP); setWeather('dry'); listen(); update(true); enter('circuit');
+  sliders(SETUP); setWeather('dry'); listen(); choosePart(null); update(true); enter('circuit');
   play(!still.matches);
   requestAnimationFrame(t => { then = t; frame(t); });
 }

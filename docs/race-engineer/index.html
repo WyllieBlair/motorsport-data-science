@@ -52,11 +52,12 @@
 <!-- /waiting -->
 <div id="room" hidden>
 <nav class="rooms" aria-label="Rooms"><button type="button" data-room="garage" aria-pressed="false">Garage</button><button type="button" data-room="circuit" aria-pressed="true">Circuit</button><button type="button" data-room="tunnel" aria-pressed="false">Wind tunnel</button><button type="button" data-room="strategy" aria-pressed="false">Strategy</button></nav>
+<p id="status" role="status"></p>
 <div class="garage">
 <div class="stage">
 <div class="screen3d">
 <canvas id="scene" role="img" aria-label="A 3D model of Interlagos with your car on the track"></canvas>
-<p id="flat" hidden>Your browser can't draw 3D, so the picture is missing here. Everything else on this page still works.</p>
+<p id="flat" hidden>Your browser can't draw 3D, so the picture is missing here. The laps, the wind tunnel charts and the race still work.</p>
 <p id="lap-now" aria-hidden="true"></p>
 <p id="where"><b id="corner"></b><span id="speed-now"></span></p>
 <p id="air-note" hidden></p>
@@ -65,8 +66,9 @@
 </div>
 <div class="views" role="group" aria-label="Camera" data-for="circuit strategy"><button type="button" data-view="chase" aria-pressed="true">Behind</button><button type="button" data-view="front" aria-pressed="false">In front</button><button type="button" data-view="onboard" aria-pressed="false">Onboard</button><button type="button" data-view="trackside" aria-pressed="false">Trackside</button><button type="button" data-view="above" aria-pressed="false">Above</button><button type="button" data-view="free" aria-pressed="false">Free</button><button type="button" data-view="whole" aria-pressed="false">Whole circuit</button></div>
 <div class="views" role="group" aria-label="What to look at" data-for="tunnel" hidden><button type="button" data-view="forces" aria-pressed="true">Forces on the car</button><button type="button" data-view="wing" aria-pressed="false">Air under the front wing</button></div>
-<div class="tools" data-for="garage tunnel" hidden><label for="spread" data-for="garage"><span>Pull the car apart</span><input type="range" id="spread" min="0" max="1" step="0.01" value="0"></label><label for="wind" data-for="tunnel"><span>Wind speed <b id="wind-text"></b></span><input type="range" id="wind" min="50" max="350" step="5" value="250"></label><label class="tick" for="flap"><input type="checkbox" id="flap"> Open the rear wing flap</label></div>
+<div class="knobs" data-for="garage tunnel" hidden><label for="spread" data-for="garage"><span>Pull the car apart</span><input type="range" id="spread" min="0" max="1" step="0.01" value="0"></label><label for="wind" data-for="tunnel"><span>Wind speed <b id="wind-text"></b></span><input type="range" id="wind" min="50" max="350" step="5" value="250"></label><label class="tick" for="flap"><input type="checkbox" id="flap"> Open the rear wing flap</label></div>
 <div class="run" id="run"><button type="button" id="play" class="button">Pause</button><input type="range" id="place" min="0" max="1000" value="0" aria-label="Place on the lap"></div>
+<button type="button" id="back" class="button plain" hidden>Back to qualifying</button>
 <div id="strip" data-for="circuit strategy"></div>
 <dl class="numbers live" data-for="circuit strategy">
 <div><dt>Against the starting set-up</dt><dd id="gap-now"></dd><small id="away"></small></div>
@@ -74,7 +76,7 @@
 </dl>
 </div>
 <form class="dials" id="dials">
-<div class="result"><p id="session">Qualifying lap</p><p id="lap"></p><p id="change" aria-live="polite"></p></div>
+<div class="result"><p id="session">Qualifying lap</p><p id="lap"></p><p id="change"></p></div>
 <label for="front"><span>Front wing angle <b id="front-text"></b></span><input type="range" id="front" min="1" max="7" step="0.5"></label>
 <label for="height"><span>Front wing height <b id="height-text"></b></span><input type="range" id="height" min="0.12" max="0.45" step="0.01"></label>
 <label for="rear"><span>Rear wing angle <b id="rear-text"></b></span><input type="range" id="rear" min="4" max="16" step="1"></label>
@@ -82,7 +84,7 @@
 <label for="fuel"><span>Fuel <b id="fuel-text"></b></span><input type="range" id="fuel" min="2" max="110" step="1"></label>
 <label for="tyre">Tyres<select id="tyre"><option value="SOFT">Soft</option><option value="MEDIUM">Medium</option></select></label>
 <p id="advice"></p>
-<div class="actions"><button type="button" id="find" class="button">Find the quickest set-up</button><button type="button" id="reset" class="button plain">Start again</button><button type="button" id="back" class="button plain" hidden>Back to qualifying</button></div>
+<div class="actions"><button type="button" id="find" class="button">Find the quickest set-up</button><button type="button" id="reset" class="button plain">Start again</button></div>
 </form>
 </div>
 <section class="panel" data-for="garage" aria-labelledby="parts-title" hidden>
@@ -99,7 +101,7 @@
 <h3>Time ahead of the starting set-up</h3>
 <svg id="gap" role="img" aria-labelledby="gapname"><title id="gapname">Seconds your car is ahead of the starting set-up at each point of the lap</title></svg>
 <p class="reading">A climbing line means your car is gaining there. Press or drag on this chart, or on the one under the picture, to take the car to that point.</p>
-<p>The throttle and brake above are worked out from the lap the car is driving. Compare them with Lando Norris’s real pedals on his 2025 pole lap, the dashed line. His brake was only recorded as on or off, and he uses more throttle in the middle of corners than the model does.</p>
+<p id="pole-note">The throttle and brake above are worked out from the lap the car is driving. Compare them with Lando Norris’s real pedals on his 2025 pole lap, the dashed line. His brake was only recorded as on or off, and he uses more throttle in the middle of corners than the model does.</p>
 </section>
 <section class="panel" data-for="tunnel" aria-labelledby="air-title" hidden>
 <h2 id="air-title">What the air does to this car</h2>
@@ -131,7 +133,7 @@
 <div class="actions"><button type="button" id="drive-lap" class="button">Drive this lap in 3D</button><button type="button" id="best-plan" class="button plain">Undo my plan changes</button></div>
 </form>
 <div class="view">
-<p id="race-change" aria-live="polite"></p>
+<p id="race-change"></p>
 <div id="compare"><h3>Each plan against the quickest</h3>
 <svg id="race-gap" role="img" aria-labelledby="racegapname"><title id="racegapname">Seconds each plan is ahead of or behind the quickest one after every lap</title></svg>
 <p class="reading">Lines above zero are ahead of the quickest plan at that moment. A line drops when its own plan stops, and jumps when the quickest plan does.</p></div>

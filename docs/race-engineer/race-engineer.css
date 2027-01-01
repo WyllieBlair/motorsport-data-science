@@ -91,12 +91,12 @@
 
 [hidden]{display:none!important}
 #strip{height:auto;padding:10px 16px 6px;background:var(--surface)}
-.tools{display:flex;flex-wrap:wrap;gap:4px 24px;padding:8px 16px;background:var(--surface)}
-.tools label{display:grid;flex:1 1 220px;max-width:none;color:var(--ink);font-size:var(--t2)}
-.tools label span{display:flex;justify-content:space-between;gap:12px}
-.tools input[type=range]{width:100%}
-.tools .tick{display:flex;flex:0 1 auto;gap:10px;align-items:center;min-height:44px}
-.tools .tick input{width:22px;height:22px;min-height:0;accent-color:var(--mark)}
+.knobs{display:flex;flex-wrap:wrap;gap:4px 24px;padding:8px 16px;background:var(--surface)}
+.knobs label{display:grid;flex:1 1 220px;max-width:none;color:var(--ink);font-size:var(--t2)}
+.knobs label span{display:flex;justify-content:space-between;gap:12px}
+.knobs input[type=range]{width:100%}
+.knobs .tick{display:flex;flex:0 1 auto;gap:10px;align-items:center;min-height:44px}
+.knobs .tick input{width:22px;height:22px;min-height:0;accent-color:var(--mark)}
 .force{position:absolute;left:0;top:0;margin:0;padding:2px 8px;background:var(--bg);font:600 var(--t2)/1.4 var(--font);white-space:nowrap;pointer-events:none}
 #parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;align-content:start}
 #parts button{text-align:left}
@@ -122,7 +122,7 @@
 #race-gap .chosen{stroke-width:4}
 @media(max-width:1000px){
 #plans{grid-template-columns:minmax(0,1fr)}
-.stage>.views,.stage>.tools,.stage>.run,.stage>#strip,.stage>.numbers{min-width:0}
+.stage>.views,.stage>.knobs,.stage>.run,.stage>#strip,.stage>.numbers{min-width:0}
 }
 @media(max-width:640px){
 .charts{grid-template-columns:minmax(0,1fr)}
@@ -132,7 +132,9 @@
 .views button{flex-basis:22%}
 }
 .lost[data-at=garage] #scene{opacity:1}
-.views.gone{display:none}
+.flat :is(.views,[for=spread],[for=paint]),.flat[data-at=garage] .knobs{display:none}
+#status{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.stage>#back{font:600 var(--t2)/1.35 var(--font)}
 .panel svg .strong{fill:var(--ink);font-weight:700}
 #stints p{margin:0}
 .key .grey{background:var(--rule)}
