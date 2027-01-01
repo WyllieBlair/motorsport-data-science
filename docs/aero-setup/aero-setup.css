@@ -48,7 +48,6 @@
 @media(max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}.bench{grid-template-columns:minmax(0,1fr)}.view{order:-1}.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.dials,.view{padding:14px}.dials b{text-align:right;white-space:normal}.numbers div{padding:10px 12px}.numbers dd{font-size:var(--t4)}#car-room .numbers{grid-template-columns:minmax(0,1fr)}.view svg text{font-size:var(--t1)}}
 #sweep .likely{fill:var(--action);fill-opacity:.3}
-.key .likely{height:12px;background:var(--action);opacity:.3}
 .map-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-top:28px}
 .map-head h3{margin:0}
 #map{overflow:visible}
