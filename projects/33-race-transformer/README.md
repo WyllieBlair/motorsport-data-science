@@ -4,7 +4,7 @@
 
 **Answer:** Mostly, yes. Trained on every F1 lap from 1996 to 2024, it was 1.5 places out on average for cars that finished in 2025 and 2026, against 2.0 for assuming the running order stays the same. It also came to track safety cars, which nobody had told it about.
 
-![The race futures page, comparing two pit stop calls for Lando Norris in the 2025 Hungarian Grand Prix](../../docs/assets/race-futures.png)
+![The race futures page, showing where Lando Norris finishes in 200 simulated races with two different pit stops](../../docs/assets/race-futures.png)
 
 [Pause a race and play out its futures](../../docs/race-futures/index.html).
 
@@ -51,11 +51,13 @@ For the last column, the pit stop row assumes the usual drop in places.
 
 ## Judging a pit stop by its risk
 
-On the [race futures page](../../docs/race-futures/index.html) you pick two calls, such as stopping on lap 31 or lap 39. Each is played 100 times with the same random draws. You get the average finish, and also:
+On the [race futures page](../../docs/race-futures/index.html) you pick the lap for a driver's stop. The model plays the rest of the race 100 times with it, and 100 times with the stop the team made, using the same random draws. Every simulated race is a small square above the place it ended in, so the shape of the pile shows the risk. Pressing a column plays one of its races.
+
+Under the chart are the numbers behind it:
 
 - the likely range, which held the real result 87% of the time when it was meant to hold 80%
-- the bad day, which is the average of the worst one in ten
-- how each call does in futures where a safety car or something similar slows the field, and in the rest
+- the average of the worst one in ten
+- how each choice does in futures where a safety car or something similar slows the field, and in the rest
 
 The model decides everything else, including how rivals respond and when the car stops again.
 

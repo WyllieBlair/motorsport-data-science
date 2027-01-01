@@ -2,17 +2,14 @@
 import { Player, readModel } from './engine.js';
 import { follow } from './futures.js';
 
-let model, player, job;
+let model, job;
 addEventListener('message', async ({ data }) => {
   if (data.weights) { model = readModel(data.weights); return; }
   job = data.job;
-  const { race, start, column, plans, seeds } = data;
-  player = new Player(model, race, start);
-  for (const seed of seeds) {
-    for (const [plan, call] of plans.entries()) {
-      const played = player.play(seed, { calls: call ? { [column]: call } : {} });
-      postMessage({ job, plan, seed, ...follow(played, race, start, column), end: played.end, event: played.event, stopped: played.out });
-    }
+  const { scene, race, start, column, todo } = data, player = new Player(model, race, start);
+  for (const [seed, call] of todo) {
+    const played = player.play(seed, { calls: call ? { [column]: call } : {} });
+    postMessage({ scene, call, seed, ...follow(played, race, start, column), end: played.end, event: played.event });
     await new Promise(done => setTimeout(done)); // lets a newer request in
     if (job !== data.job) return;
   }

@@ -17,7 +17,7 @@
   ],
   "finding": "An AI trained on 29 seasons of F1 lap times plays a race out lap by lap. On 47 races it had never seen, it was 1.5 places out on average for cars that finished, against 2.0 for assuming the running order stays the same.",
   "image": "assets/race-futures.png",
-  "alt": "The race futures page. Two pit stop calls are compared, with a chart for each showing how often the driver was in every place on every lap.",
+  "alt": "The race futures page. Two pit stop laps are compared, each with 100 small squares piled above the places the simulated races ended in.",
   "first": "How it plays a race",
   "open": [
     "Judging a pit stop by its risk",

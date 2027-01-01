@@ -18,9 +18,9 @@
     "why": "One forecast hides the risk. Playing the race out many times shows how good or bad a call could turn out, with a safety car and without.",
     "section": "judging-a-pit-stop-by-its-risk",
     "steps": [
-      "Pick a race and a driver, and drag the slider to the lap where you want to pause.",
-      "Choose two calls to compare. The AI plays 100 futures for each.",
-      "Compare the average finish with the bad day. The better call on average is sometimes the riskier one."
+      "Choose a lap for the pit stop. The AI plays the rest of the race 100 times, next to 100 races with the stop the team really made.",
+      "Look at where the squares pile up. Each one is a race, above the place it ended in.",
+      "Press a column to watch one of those races, with the running order and what happened."
     ],
     "words": ["Pit wall", "Safety car", "Undercut"]
   },
