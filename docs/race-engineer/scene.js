@@ -79,7 +79,7 @@ export async function buildScene(canvas, circuit, track, { picked, turned } = {}
 
   const spot = () => ({ position: new Vector3(), forward: new Vector3(), up: new Vector3() }), a = spot(), b = spot(), behind = spot(), ahead = spot();
   const right = new Vector3(), frame = new Matrix4(), eye = new Vector3(), look = new Vector3();
-  let view = 'chase', size = [0, 0], turn = 0.75, lift = 0.62, far = 1, at = 0, gone = null, theirs = 0;
+  let view = 'chase', size = [0, 0], turn = 0.75, lift = 0.62, far = 1, at = 0, gone = null, theirs = 0, loose = null, alone = false;
 
   // The garage is built the first time someone walks in.
   let hall = null, garage = null, ready = null, rain = 0;
@@ -105,14 +105,17 @@ export async function buildScene(canvas, circuit, track, { picked, turned } = {}
     car.group.quaternion.setFromRotationMatrix(frame); car.group.position.copy(where.position);
   }
 
-  // Places are counted from the track's first point and may run past the end of the lap.
-  function setCars(mine, pale, flapOpen, speed = 0) { // `speed` in metres a second, and 0 while nothing moves
+  // Places are counted from the track's first point and may run past the end of the lap. `speed` is in metres a second, and 0 while nothing moves.
+  // A car that isn't on the racing line comes with `free`: metres left of the middle, and how far it is turned from the road and its front wheels from the car. Without a pale car, `pale` is null.
+  function setCars(mine, pale, flapOpen, speed = 0, free = null) {
     yours.blur((speed - 12) / 30);
-    at = mine; theirs = pale;
-    world.line(mine, a); world.line(pale, b); put(yours, a); put(other, b);
+    at = mine; theirs = pale ?? mine; loose = free; alone = pale === null;
+    if (free) { world.road(mine, free.left, a); a.forward.applyAxisAngle(a.up, free.turn); } else world.line(mine, a);
+    if (alone) b.position.copy(a.position); else { world.line(pale, b); put(other, b); }
+    put(yours, a);
     other.group.visible = a.position.distanceTo(b.position) > CLOSE;
     const i = Math.floor(wrap(mine)), part = wrap(mine) - i;
-    yours.steer(Math.atan(3.6 * (track.bend[i] + part * (track.bend[(i + 1) % n] - track.bend[i]))) * 1.6);
+    yours.steer(free ? free.steer : Math.atan(3.6 * (track.bend[i] + part * (track.bend[(i + 1) % n] - track.bend[i]))) * 1.6);
     if (gone !== null) { const moved = mine - gone; if (Math.abs(moved) < 30) yours.roll(moved * circuit.step); }
     gone = mine;
     yours.setFlap(flapOpen, true);
@@ -127,7 +130,7 @@ export async function buildScene(canvas, circuit, track, { picked, turned } = {}
     const wide = view === 'whole';
     camera.up.copy(UP);
     if (view === 'chase') {
-      world.line(at - 1.6, behind); world.line(at + 2.2, ahead);
+      if (loose) { world.road(at - 1.6, loose.left, behind); world.road(at + 2.2, loose.left, ahead); } else { world.line(at - 1.6, behind); world.line(at + 2.2, ahead); }
       eye.copy(behind.position).addScaledVector(behind.up, 2.2); look.copy(ahead.position).addScaledVector(ahead.up, 0.1);
       camera.fov = tall() ? 62 : 46;
       if (theirs < at - 1e-6 && apart(99) < 14) other.group.visible = false; // it would be inside the camera
@@ -155,7 +158,7 @@ export async function buildScene(canvas, circuit, track, { picked, turned } = {}
     const out = HALL.has(view) || view === 'wing' ? 0 : eye.distanceTo(a.position); // from high up the land has to stay clear of the haze, and the posts stand in for the cars
     fog.near = 300 + 4 * out; fog.far = 1600 + 8 * out;
     grey.value = rain; dark.value = Math.min(1, Math.max(0, (out - 250) / 700)); fog.color.copy(horizon).multiplyScalar(1 - 0.3 * rain).lerp(dull, dark.value); dome.position.copy(eye);
-    for (const p of posts) p.visible = out > 600;
+    posts[0].visible = out > 600; posts[1].visible = out > 600 && !alone;
     camera.near = glide ? Math.min(20, Math.max(0.08, eye.distanceTo(look) * 0.02)) : wide ? 20 : view === 'onboard' ? 0.08 : 0.3;
     if (view !== 'wing') kept.pose = pose();
     camera.position.copy(eye); camera.lookAt(look); camera.updateProjectionMatrix();

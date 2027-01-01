@@ -1,0 +1,22 @@
+{
+ "1": {
+  "hours_to_two_laps": 218.5,
+  "first_lap": 74.338,
+  "last_lap": 70.261,
+  "best_lap": 70.218,
+  "went_off_later": 3,
+  "still_going_of_100": 99
+ },
+ "2": {
+  "hours_to_two_laps": 122.9,
+  "first_lap": 81.875,
+  "last_lap": 70.642,
+  "best_lap": 70.642,
+  "went_off_later": 1,
+  "still_going_of_100": 95
+ },
+ "minutes": 20,
+ "hours": 955.7,
+ "decisions": 68810400,
+ "computed_lap": 69.517
+}

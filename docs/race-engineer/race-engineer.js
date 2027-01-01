@@ -1,4 +1,5 @@
 import { RANGE, SETUP, buildTrack, forces, frontWing, lapOf, pedals, placeAt, quickestPlan, quickestSetup, raceCar, replay, runRace, sectionAt, sweep, timeAt, wetCar, wetRoad } from './engine.js';
+import { attempt, runs } from './learning.js';
 import { PARTS } from './parts.js';
 import { forceChart, polar, strip, wingChart } from './traces.js';
 
@@ -12,7 +13,7 @@ const line = (cls, points) => make('path', { class: cls, d: points.map(([x, y], 
 const redraw = (svg, parts) => { svg.querySelectorAll(':scope>:not(title)').forEach(e => e.remove()); svg.append(...parts); };
 const colour = token => getComputedStyle(document.body).getPropertyValue(`--${token}`).trim();
 
-const ROOMS = { garage: 'garage', circuit: 'chase', tunnel: 'forces', strategy: 'chase' }, MODEL_ONLY = new Set(['garage', 'forces']), TURNS = new Set(['garage', 'forces', 'whole']);
+const ROOMS = { garage: 'garage', circuit: 'chase', tunnel: 'forces', strategy: 'chase', learn: 'chase' }, DRIVES = new Set(['circuit', 'strategy', 'learn']), MODEL_ONLY = new Set(['garage', 'forces']), TURNS = new Set(['garage', 'forces', 'whole']);
 
 let circuit, model, wings, track, scene, trace, pole, setup = { ...SETUP }, mine, first, raceLap = null, told = '', room = 'circuit', view = 'chase', camera = 'chase';
 let seconds = 0, playing = false, seen = true, then = 0, airDue = 0, restDue = 0, lost = false;
@@ -70,11 +71,12 @@ function update(fresh = false) {
   $('change').textContent = gained(first.lap - mine.lap) === 'The same' ? 'Level with the starting set-up' : `${gained(first.lap - mine.lap)} than the starting set-up`;
   $('lap-now').textContent = `${raceLap ? `Lap ${raceLap.lap}, ` : ''}${clock(mine.lap)}${Math.abs(first.lap - mine.lap) < 0.005 ? '' : `, ${gained(first.lap - mine.lap)}`}`;
   $('change').className = Math.abs(first.lap - mine.lap) < 0.005 ? '' : mine.lap < first.lap ? 'time-gained' : 'time-lost';
-  trace.set({ mine: withPedals(mine, setup), first: withPedals(first, SETUP), real: raceLap ? null : pole });
+  chartLap();
   if (room === 'circuit') { drawGap(); paint(); }
   show();
 }
-const stoppable = () => { $('place').disabled = lost; $('play').disabled = lost && view !== 'wing'; }; // the air keeps moving, so it can always be paused
+const chartLap = () => { trace.name('Starting set-up'); trace.set({ mine: withPedals(mine, setup), first: withPedals(first, SETUP), real: raceLap ? null : pole }); };
+const stoppable = () => { const stuck = lost && room !== 'learn'; $('place').disabled = stuck; $('play').disabled = stuck && view !== 'wing'; }; // the air keeps moving, so it can always be paused
 
 // The advice and the race take longer than a lap, so they wait for a pause in the dragging.
 function rest() {
@@ -200,6 +202,7 @@ function paint() {
 // --- The moving car --------------------------------------------------------------------------------------------
 
 function show() {
+  if (room === 'learn') return showLesson();
   if (lost || MODEL_ONLY.has(view)) { scene?.render(); if (scene) placeLabels(); return; }
   const place = placeOf(mine, seconds), i = Math.floor(place) % track.n, done = ((place - track.start) % track.n + track.n) % track.n;
   const gap = gapAt(place), turn = circuit.turns.findLastIndex(t => t.at - 12 <= i);
@@ -217,7 +220,7 @@ function show() {
   scene.render();
 }
 
-function seek(share) { if (lost) return; seconds = Math.min(Math.max(timeAt(mine, track.start + share * track.n) - begin(mine), 0), mine.lap - 1e-3); show(); }
+function seek(share) { if (room === 'learn') return seekLesson(share); if (lost) return; seconds = Math.min(Math.max(timeAt(mine, track.start + share * track.n) - begin(mine), 0), mine.lap - 1e-3); show(); }
 
 // If the pictures come slower than about 45 a second for a second and a half, the scene draws less.
 let slow = 0, counted = 0, settled = false;
@@ -237,6 +240,7 @@ function frame(now) {
   if (moving && (MODEL_ONLY.has(view) || !playing || lost)) { scene.render(); placeLabels(); }
   if (!playing || !seen || document.hidden || MODEL_ONLY.has(view)) return;
   if (view === 'wing') { scene?.stepAir(passed); return scene?.render(); }
+  if (room === 'learn') { pace(passed); return stepLesson(passed); }
   if (lost) return;
   pace(passed);
   seconds += passed;
@@ -267,7 +271,7 @@ function offer(kind) {
 function look(name, smooth = !still.matches) {
   view = name;
   const moving = !MODEL_ONLY.has(name), before = $('before');
-  if (room === 'circuit' || room === 'strategy') camera = $('camera').value = name;
+  if (DRIVES.has(room)) camera = $('camera').value = name;
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === name);
   if (TURNS.has(name)) offer(name === 'whole' ? 'land' : 'car');
   $('angle').parentElement.hidden = !TURNS.has(name) || !scene; $('where').hidden = !moving || name === 'wing'; $('air-note').hidden = name !== 'wing';
@@ -288,13 +292,16 @@ function arrange() {
 const unfold = () => { for (const f of folds) f.open = !narrow.matches; };
 
 function enter(next, smooth) {
+  const was = room;
   room = next;
   arrange();
   $('room').dataset.at = next;
   for (const b of document.querySelectorAll('[data-room]')) b.setAttribute('aria-pressed', b.dataset.room === next);
   for (const e of document.querySelectorAll('[data-for]')) e.hidden = !e.dataset.for.split(' ').includes(next);
   for (const k of ['front', 'rear', 'drag']) $(`force-${k}`).hidden = true;
-  look(next === 'circuit' || next === 'strategy' ? camera : ROOMS[next], smooth);
+  if (next === 'learn') openLesson(); else if (was === 'learn') { chartLap(); update(); }
+  $('back').hidden = next === 'learn' || !raceLap;
+  look(DRIVES.has(next) ? camera : ROOMS[next], smooth);
   scene?.setSpread(next === 'garage' ? +$('spread').value : 0); scene?.setPart(next === 'garage' ? part : null);
   if (next === 'circuit' && mine && !lost) { drawGap(); show(); }
   paint();
@@ -439,6 +446,81 @@ function drawPlans(all, quickest) {
   redraw(svg, parts);
 }
 
+// --- The driver that taught itself ------------------------------------------------------------------------------
+
+// Six attempts from its practice. It drives the starting set-up, whatever the sliders say, because that is the car it learned in.
+let lessons = null, lesson = 0, computed = null, since = 0;
+const SPOILED = { spun: 'Spun', off: 'Went off', stopped: 'Stopped' }, PAUSE = 1.5; // seconds to look at a mistake before it plays again
+const practised = h => h ? `${Math.round(h)} hours` : 'No practice';
+const cornerAt = place => circuit.turns.findLast(t => t.at - 12 <= place % track.n)?.name ?? 'the start';
+
+async function loadLessons() {
+  const answer = await fetch('learner.json');
+  if (!answer.ok) throw new Error(answer.status);
+  const data = await answer.json();
+  computed = lapOf(model, track, SETUP, model.usual);
+  lessons = { ...data, stages: data.stages.map(s => attempt(s, data.every, track.n, track.start)) };
+  for (const s of lessons.stages) s.words = s.whole ? clock(s.seconds) : `${SPOILED[s.end]} ${s.metres < 200 ? `after ${s.metres} m` : `at ${cornerAt(s.at(s.seconds).place)}`}`;
+  $('stages').replaceChildren(...lessons.stages.map((s, i) => {
+    const b = document.createElement('button'), head = document.createElement('b'), result = document.createElement('span');
+    b.type = 'button'; head.textContent = practised(s.hours); result.textContent = s.words; b.append(head, result);
+    b.addEventListener('click', () => { chooseLesson(i); if (!still.matches) play(true); });
+    return b;
+  }));
+  $('taught').textContent = lessons.minutes;
+  $('steady').textContent = `It isn’t fully reliable. I started 100 copies of the finished driver at random places and let each drive for five minutes, and ${lessons.steady[0]} were still on the track at the end. For the second driver it was ${lessons.steady[1]}.`;
+  lesson = lessons.stages.length - 1;
+}
+function openLesson() {
+  $('room').classList.remove('lost');
+  scene?.setWet(false); scene?.setWings(SETUP);
+  trace.name('Computed lap');
+  chooseLesson(lesson); drawPractice();
+}
+function chooseLesson(i) {
+  lesson = i; since = 0;
+  const s = lessons.stages[i], behind = s.seconds - computed.lap;
+  [...$('stages').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  $('lesson-title').textContent = s.hours ? `After ${practised(s.hours)} of practice` : 'Before any practice';
+  $('lesson-lap').textContent = s.whole ? clock(s.seconds) : s.words.split(' a')[0];
+  $('lesson-change').textContent = s.whole ? `${behind.toFixed(2)} s slower than the computed lap` : `${s.metres} metres from the start line`;
+  $('lap-now').textContent = `${practised(s.hours)}, ${s.words[0].toLowerCase()}${s.words.slice(1)}`;
+  $('lesson-note').textContent = s.whole ? 'This is a flying lap. The pale car drives the computed lap of the starting set-up, and both cross the line together.'
+    : s.hours ? 'It starts at rest on the start line. The attempt ends when the car spins or is wholly past a white line.' : 'It starts at rest on the start line, with its steering and pedals moving at random.';
+  trace.set({ mine: s.lap, first: { speed: computed.speed, ...pedals(track, model, computed, SETUP) } });
+  drawPractice(); show();
+}
+function seekLesson(share) { const s = lessons.stages[lesson]; since = Math.min(s.reach(track.start + share * track.n) ?? s.seconds, s.seconds - (s.whole ? 1e-3 : 0)); show(); }
+function stepLesson(passed) { const s = lessons.stages[lesson]; since += passed; if (since >= s.seconds + (s.whole ? 0 : PAUSE)) since = 0; show(); }
+
+function showLesson() {
+  const s = lessons.stages[lesson], now = s.at(since), i = Math.floor(now.place) % track.n, over = !s.whole && since >= s.seconds, done = Math.min(now.place - track.start, track.n - 1e-3), pale = s.whole ? placeOf(computed, since) : null;
+  const write = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; }, turn = circuit.turns.findLast(t => t.at - 12 <= i), near = turn && i - turn.at < 22;
+  write('corner', over ? SPOILED[s.end] : near ? turn.name : 'Interlagos'); write('speed-now', `${Math.round(3.6 * now.speed)} km/h`);
+  const gap = s.whole ? since - (timeAt(computed, track.start + done) - begin(computed)) : 0;
+  write('gap-now', s.whole ? `${Math.abs(gap).toFixed(2)} seconds ${gap < 0 ? 'ahead of' : 'behind'} the computed lap.` : `${since > s.seconds ? s.seconds.toFixed(1) : since.toFixed(1)} seconds from rest.`);
+  $('place').value = 1000 * done / track.n;
+  const spoken = near ? turn.name : `${Math.round(100 * done / track.n)}% of the lap`; if ($('place').ariaValueText !== spoken) $('place').ariaValueText = spoken;
+  trace.now(track.start + done);
+  if (!scene) return;
+  scene.setCars(now.place, pale, !!track.flap[i] && now.pedal >= 0, playing && !over && !still.matches ? now.speed : 0, now);
+  scene.render();
+}
+
+function drawPractice() {
+  const svg = $('practice'), width = svg.clientWidth || 800, tall = 260, bottom = tall - 46, { hours, laps, stages } = lessons, all = laps.map(l => runs(hours, l)), times = all.flat(2).map(p => p[1]), end = hours.at(-1);
+  const low = Math.floor(computed.lap) - 1, high = Math.ceil(Math.max(...times)), x = h => 48 + h / end * (width - 54), y = v => bottom - (v - low) / (high - low) * (bottom - 8), parts = [], step = high - low > 12 ? 4 : 2, apart = [50, 100, 200, 500].find(s => end / s * 90 < width - 54);
+  svg.setAttribute('viewBox', `0 0 ${width} ${tall}`);
+  parts.push(make('rect', { class: 'corner', x: x(0), y: 8, width: x(all[0][0][0][0]) - x(0), height: bottom - 8 }));
+  for (let v = Math.ceil(low / step) * step; v <= high; v += step) parts.push(make('line', { class: 'grid', x1: 48, x2: width - 6, y1: y(v), y2: y(v) }), make('text', { class: 'tick', x: 40, y: y(v) + 5, 'text-anchor': 'end' }, `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`));
+  for (let h = 0; h <= end; h += apart) parts.push(make('text', { class: 'tick', x: x(h), y: bottom + 20, 'text-anchor': h ? 'middle' : 'start' }, h));
+  parts.push(make('text', { class: 'tick', x: (48 + width) / 2, y: tall - 4, 'text-anchor': 'middle' }, 'Hours of practice'), make('line', { class: 'zero', x1: 48, x2: width - 6, y1: y(computed.lap), y2: y(computed.lap) }), make('text', { class: 'tick', x: 56, y: y(computed.lap) + 16 }, 'Computed lap'));
+  for (const [cls, list] of [['first', all[1]], ['mine', all[0]]]) for (const r of list) parts.push(line(cls, (r.length > 1 ? r : [r[0], r[0]]).map(([h, v]) => [x(h), y(v)])));
+  const at = x(stages[lesson].hours);
+  parts.push(make('line', { class: 'now', x1: at, x2: at, y1: 8, y2: bottom }));
+  redraw(svg, parts);
+}
+
 // --- Starting up ----------------------------------------------------------------------------------------------
 
 const sliders = s => { for (const id of DIALS) $(id).value = s[id]; $('tyre').value = s.tyre; };
@@ -455,12 +537,16 @@ function listen() {
     sliders({ ...found, fuel: setup.fuel, tyre: setup.tyre });
     change(`${words}${edge ? ' It wants as much rear wing as it can get, because this model never lets the wing stall. A real team would stop sooner.' : ''}`);
   });
-  for (const b of document.querySelectorAll('[data-room]')) b.addEventListener('click', () => enter(b.dataset.room));
+  for (const b of document.querySelectorAll('[data-room]')) b.addEventListener('click', async () => {
+    if (b.dataset.room === 'learn' && !lessons) try { await loadLessons(); } catch (error) { console.warn(error); $('message').classList.remove('busy'); $('message').textContent = 'The attempts could not be loaded. Please try again in a moment.'; $('message').hidden = false; return; }
+    $('message').hidden = true;
+    enter(b.dataset.room);
+  });
   for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => look(b.dataset.view));
   $('camera').addEventListener('change', () => look($('camera').value));
   $('angle').addEventListener('change', () => scene?.face($('angle').value, !still.matches));
   $('piece').append(...PARTS.map(p => new Option(p.name, p.id))); $('piece').addEventListener('change', () => { part = null; choosePart($('piece').value || null); });
-  for (const f of folds) f.addEventListener('toggle', () => { if (!f.open) return; if (room === 'circuit' && !lost) { drawGap(); show(); } rest(); });
+  for (const f of folds) f.addEventListener('toggle', () => { if (!f.open) return; if (room === 'learn') drawPractice(); if (room === 'circuit' && !lost) { drawGap(); show(); } rest(); });
   $('play').addEventListener('click', () => play(!playing));
   $('place').addEventListener('input', () => seek(Math.min($('place').value / 1000, 0.9999)));
   $('gap').addEventListener('pointerdown', jump); $('gap').addEventListener('pointermove', e => e.buttons && jump(e));
@@ -473,7 +559,7 @@ function listen() {
   $('drive-lap').addEventListener('click', () => { const lap = planRace.laps.find(l => l.lap === +$('race-lap').value); if (!lap || lap.neutral) return; raceLap = onLap(lap); $('back').hidden = false; $('back').focus({ preventScroll: true }); told = ''; update(true); document.querySelector('.garage').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }); if (!still.matches) play(true); });
   $('back').addEventListener('click', () => { raceLap = null; (room === 'strategy' ? $('drive-lap') : document.querySelector(`[data-room=${room}]`)).focus({ preventScroll: true }); $('back').hidden = true; told = ''; update(true); });
   narrow.addEventListener('change', () => { arrange(); unfold(); show(); });
-  addEventListener('resize', () => { if (room === 'circuit' && !lost) drawGap(); rest(); show(); });
+  addEventListener('resize', () => { if (room === 'learn') drawPractice(); if (room === 'circuit' && !lost) drawGap(); rest(); show(); });
   $('scene').addEventListener('webglcontextlost', () => { $('flat').hidden = false; });
   $('scene').addEventListener('webglcontextrestored', () => { $('flat').hidden = true; show(); });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(document.querySelector('.screen3d'));
