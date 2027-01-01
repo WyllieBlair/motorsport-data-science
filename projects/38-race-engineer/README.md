@@ -20,7 +20,8 @@ So everything here runs on one car. Move the front wing and the air under it is 
 |---|---|---|
 | Edges, hills and banking of the road | São Paulo's laser survey of 2017, about 900 points at every place on the track | Heights within 0.3 m of Formula 1 cars' own position data, once a steady offset is removed |
 | Kerbs | Brightness of the same survey | 22 kerbs, with where each begins and ends read from the picture of the road |
-| Colours of the kerbs, grass and run-off | The survey plane's camera, which gave every point a colour | One colour for each half metre of ground, as it was in 2017 |
+| Colours of the grass and run-off | The survey plane's camera, which gave every point a colour | One colour for each half metre of ground, as it was in 2017 |
+| Colours of the kerbs | Formula 1's own photos of the 2025 and 2026 races, used only to look at | Three paint colours, read from two photos and rounded |
 | Barriers | Thin walls that stand up from the ground in the same survey | 8.7 km, each with its measured height. The survey can't tell a guard rail from a wall |
 | Trees | The same survey | 500 trees with their real place, height and width. Half the points find 85% of the same trees |
 | Land around it | The Copernicus satellite height map | Blended into the track's own heights near the road |
@@ -128,7 +129,7 @@ The first fitted car matched the speed trace and was still 0.7 seconds slow over
 
 ### Making it look real without making it up
 
-Everything you see beside the track was measured. The stripes on the kerbs are yellow and green because the survey saw them that way, about 1.25 metres each. They are flat because it measured them level with the road.
+Everything you see beside the track was measured. The kerbs repeat yellow, green and blue, as they do in Formula 1's photos of the 2025 and 2026 races. The 2017 survey showed only yellow and green. The blue may have been painted later, or the survey may have been too coarse to catch it. It does give the length of the pattern, about 2.5 metres, and a photo of a car beside a kerb agrees. Two things are simpler than the real ones. The photos show low steps on the outer half of some kerbs, while mine are flat because the survey measured them level with the road. The order of the colours also differs between kerbs, and I use one order for all of them. The run-off inside the second corner is dark blue today, and I have left it as the survey saw it.
 
 The grain of the tarmac and the patches on a wet road are not measured. They are patterns I made, and they only change how the light falls.
 
@@ -173,6 +174,7 @@ Trackside cameras are placed by testing sight lines round the real hills and bui
 
 - [OpenF1](https://openf1.org/docs): laps, speed and car positions, CC BY-NC-SA 4.0.
 - [TUM racetrack database](https://github.com/TUMFTM/racetrack-database): the outline the lap model drives.
+- Formula 1, photos of the São Paulo Grand Prix in [2025](https://media.formula1.com/image/upload/c_fit,w_2400/q_auto/v1740000001/trackside-images/2025/F1_Grand_Prix_of_Brazil___Practice__Sprint_Qualifying/2245526610.webp) and [2026](https://media.formula1.com/image/upload/c_fit,w_2400/q_auto/v1740000001/trackside-images/2026/F1_Grand_Prix_of_Brazil___Practice/2303869236.webp): the colours of the kerbs. The photos themselves are not copied here.
 - Prefeitura de São Paulo, [GeoSampa laser survey, 2017](https://registry.opendata.aws/pmsp-lidar/): road, kerbs, trees and roofs, GPL 3. `survey.json`, `barriers.json` and `ground.webp` in `docs/race-engineer/` are made from it and have the same licence.
 - [OpenStreetMap](https://www.openstreetmap.org/copyright): buildings, the lake and the check on the track, © OpenStreetMap contributors, through [Overture Maps](https://overturemaps.org) and Daylight. The land file made from it is under the Open Database License.
 - [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM): land heights, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
