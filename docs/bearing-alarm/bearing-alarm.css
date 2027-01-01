@@ -1,0 +1,21 @@
+#methods{border:0;padding:0;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:10px}
+#methods legend{font-weight:500;margin-bottom:10px;padding:0}
+#methods label{flex:0 0 auto;max-width:none;display:flex;align-items:center;gap:8px;padding:10px 16px;border:2px solid var(--ink);cursor:pointer}
+#methods label:has(:checked){color:var(--ink);background:var(--raised)}
+#dials label{max-width:none;flex:1 1 300px}
+input[type=range]{width:100%;height:32px;accent-color:var(--action)}
+#headline{min-height:0;margin-top:28px}
+#lives{list-style:none;max-width:none;margin:24px 0 0;padding:0}
+#lives li{margin:0}
+#lives button{display:grid;grid-template-columns:130px minmax(0,1fr) 84px;gap:16px;align-items:center;width:100%;min-height:32px;padding:4px 8px;border:0;background:none;color:var(--ink);font:500 var(--t2) var(--font);text-align:left;cursor:pointer}
+#lives button:hover,#lives button[aria-pressed=true]{background:var(--raised)}
+#lives button[aria-pressed=true] .who{color:var(--action)}
+.life{position:relative;height:8px;background:var(--line)}
+.life::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dotted var(--muted)}
+.life .mark{position:absolute;top:-6px;bottom:-6px;width:5px;margin-left:-2px;background:var(--loss);transition:left .25s ease-out;z-index:1}
+.said{color:var(--muted)}
+.key .tick-mark{width:5px;height:18px;background:var(--loss)}
+.key .half-mark{width:0;height:18px;background:none;border-left:2px dotted var(--muted)}
+#clips [aria-pressed=true]{background:var(--mark);color:#fff}
+@media(max-width:640px){#methods label{flex:1 1 100%}#lives button{grid-template-columns:104px minmax(0,1fr) 72px;gap:10px;padding:4px;min-height:36px;font-size:var(--t1)}#clips .button{flex:1 1 45%}}
+@media(prefers-reduced-motion:reduce){.life .mark{transition:none}}

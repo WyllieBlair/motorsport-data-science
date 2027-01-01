@@ -1,0 +1,109 @@
+bearing,rig,recordings,hours,verdict,life_used,minutes_left,method
+B03,Paderborn,614,3.2158,useful,0.9121,16.5333,distance
+B07,Paderborn,6288,67.47,useful,0.9709,64.2,distance
+B09,Paderborn,1763,11.9597,early,0.1095,638.0667,distance
+B11,Paderborn,1953,8.8414,early,0.3646,337.8833,distance
+B13,Paderborn,19417,65.5869,useful,0.9092,359.2833,distance
+B15,Paderborn,22567,76.0072,useful,0.9342,300.85,distance
+B17,Paderborn,2733,16.4281,useful,0.8031,194.1333,distance
+FE-E1,Ferrara,4917,409.6667,useful,0.9886,275.0,distance
+FE-E2,Ferrara,1985,165.3333,useful,0.9647,345.0,distance
+FE-E3,Ferrara,2386,198.75,useful,0.5545,5310.0,distance
+FE-E4,Ferrara,669,470.0,useful,0.8849,380.0,distance
+FE-E5,Ferrara,1721,143.3333,late,,,distance
+FE-E6,Ferrara,509,42.3333,useful,0.7957,515.0,distance
+UN-T1,UNSW,80,16.3848,late,,,distance
+UN-T2,UNSW,167,94.1823,useful,0.8323,648.5278,distance
+UN-T3,UNSW,79,29.6329,late,,,distance
+UN-T4,UNSW,186,77.8638,late,0.9839,55.6861,distance
+KA-1,KAIST,129,128.0,late,,,distance
+B03,Paderborn,614,3.2158,useful,0.9218,14.6,level
+B07,Paderborn,6288,67.47,late,,,level
+B09,Paderborn,1763,11.9597,early,0.1316,623.3,level
+B11,Paderborn,1953,8.8414,useful,0.5095,259.7,level
+B13,Paderborn,19417,65.5869,useful,0.938,245.4667,level
+B15,Paderborn,22567,76.0072,useful,0.9579,192.3,level
+B17,Paderborn,2733,16.4281,useful,0.8031,194.1333,level
+FE-E1,Ferrara,4917,409.6667,useful,0.9888,270.0,level
+FE-E2,Ferrara,1985,165.3333,useful,0.9678,315.0,level
+FE-E3,Ferrara,2386,198.75,useful,0.5545,5310.0,level
+FE-E4,Ferrara,669,470.0,useful,0.8819,390.0,level
+FE-E5,Ferrara,1721,143.3333,late,,,level
+FE-E6,Ferrara,509,42.3333,useful,0.9725,65.0,level
+UN-T1,UNSW,80,16.3848,late,,,level
+UN-T2,UNSW,167,94.1823,useful,0.7126,1122.1472,level
+UN-T3,UNSW,79,29.6329,late,,,level
+UN-T4,UNSW,186,77.8638,late,,,level
+KA-1,KAIST,129,128.0,late,,,level
+B03,Paderborn,614,3.2158,useful,0.956,8.05,failures
+B07,Paderborn,6288,67.47,late,,,failures
+B09,Paderborn,1763,11.9597,useful,0.8321,119.1167,failures
+B11,Paderborn,1953,8.8414,useful,0.9933,3.0667,failures
+B13,Paderborn,19417,65.5869,useful,0.9376,246.8833,failures
+B15,Paderborn,22567,76.0072,useful,0.9988,5.4667,failures
+B17,Paderborn,2733,16.4281,late,,,failures
+FE-E1,Ferrara,4917,409.6667,useful,0.9913,210.0,failures
+FE-E2,Ferrara,1985,165.3333,useful,0.9773,220.0,failures
+FE-E3,Ferrara,2386,198.75,useful,0.9556,525.0,failures
+FE-E4,Ferrara,669,470.0,late,,,failures
+FE-E5,Ferrara,1721,143.3333,useful,0.9756,205.0,failures
+FE-E6,Ferrara,509,42.3333,useful,0.8861,285.0,failures
+UN-T1,UNSW,80,16.3848,late,,,failures
+UN-T2,UNSW,167,94.1823,late,,,failures
+UN-T3,UNSW,79,29.6329,late,,,failures
+UN-T4,UNSW,186,77.8638,late,,,failures
+KA-1,KAIST,129,128.0,late,,,failures
+B03,Paderborn,614,3.2158,useful,0.9088,17.1667,forecast
+B07,Paderborn,6288,67.47,useful,0.9707,64.5667,forecast
+B09,Paderborn,1763,11.9597,early,0.1106,637.35,forecast
+B11,Paderborn,1953,8.8414,early,0.3769,330.25,forecast
+B13,Paderborn,19417,65.5869,early,0.0011,3913.2,forecast
+B15,Paderborn,22567,76.0072,useful,0.9342,300.65,forecast
+B17,Paderborn,2733,16.4281,useful,0.8024,194.8333,forecast
+FE-E1,Ferrara,4917,409.6667,useful,0.9884,280.0,forecast
+FE-E2,Ferrara,1985,165.3333,useful,0.9637,355.0,forecast
+FE-E3,Ferrara,2386,198.75,useful,0.5951,4825.0,forecast
+FE-E4,Ferrara,669,470.0,useful,0.8819,390.0,forecast
+FE-E5,Ferrara,1721,143.3333,late,,,forecast
+FE-E6,Ferrara,509,42.3333,useful,0.6837,800.0,forecast
+UN-T1,UNSW,80,16.3848,late,,,forecast
+UN-T2,UNSW,167,94.1823,useful,0.8802,451.4833,forecast
+UN-T3,UNSW,79,29.6329,late,,,forecast
+UN-T4,UNSW,186,77.8638,late,0.957,163.2917,forecast
+KA-1,KAIST,129,128.0,late,0.9535,298.0,forecast
+B03,Paderborn,614,3.2158,useful,0.9104,16.8667,rebuild
+B07,Paderborn,6288,67.47,useful,0.9709,64.2,rebuild
+B09,Paderborn,1763,11.9597,early,0.1146,634.75,rebuild
+B11,Paderborn,1953,8.8414,early,0.3646,337.8833,rebuild
+B13,Paderborn,19417,65.5869,useful,0.9103,355.0167,rebuild
+B15,Paderborn,22567,76.0072,useful,0.9369,288.6833,rebuild
+B17,Paderborn,2733,16.4281,useful,0.8028,194.4667,rebuild
+FE-E1,Ferrara,4917,409.6667,useful,0.9886,275.0,rebuild
+FE-E2,Ferrara,1985,165.3333,useful,0.9652,340.0,rebuild
+FE-E3,Ferrara,2386,198.75,useful,0.5658,5175.0,rebuild
+FE-E4,Ferrara,669,470.0,useful,0.9013,325.0,rebuild
+FE-E5,Ferrara,1721,143.3333,late,,,rebuild
+FE-E6,Ferrara,509,42.3333,useful,0.7328,675.0,rebuild
+UN-T1,UNSW,80,16.3848,late,,,rebuild
+UN-T2,UNSW,167,94.1823,useful,0.8743,479.3806,rebuild
+UN-T3,UNSW,79,29.6329,late,,,rebuild
+UN-T4,UNSW,186,77.8638,late,0.9624,140.9472,rebuild
+KA-1,KAIST,129,128.0,late,,,rebuild
+B03,Paderborn,614,3.2158,useful,0.9121,16.5333,usual rule
+B07,Paderborn,6288,67.47,useful,0.9905,21.5,usual rule
+B09,Paderborn,1763,11.9597,early,0.1027,643.1667,usual rule
+B11,Paderborn,1953,8.8414,early,0.3651,337.6167,usual rule
+B13,Paderborn,19417,65.5869,useful,0.9099,356.4333,usual rule
+B15,Paderborn,22567,76.0072,useful,0.9365,290.3,usual rule
+B17,Paderborn,2733,16.4281,useful,0.8028,194.4667,usual rule
+FE-E1,Ferrara,4917,409.6667,early,0.119,21655.0,usual rule
+FE-E2,Ferrara,1985,165.3333,early,0.2408,7530.0,usual rule
+FE-E3,Ferrara,2386,198.75,early,0.2741,8655.0,usual rule
+FE-E4,Ferrara,669,470.0,early,0.0628,25680.0,usual rule
+FE-E5,Ferrara,1721,143.3333,useful,0.9657,290.0,usual rule
+FE-E6,Ferrara,509,42.3333,useful,0.6857,795.0,usual rule
+UN-T1,UNSW,80,16.3848,late,,,usual rule
+UN-T2,UNSW,167,94.1823,early,0.4611,3274.7778,usual rule
+UN-T3,UNSW,79,29.6329,late,,,usual rule
+UN-T4,UNSW,186,77.8638,late,0.957,163.2917,usual rule
+KA-1,KAIST,129,128.0,late,,,usual rule

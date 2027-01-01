@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set the vibration alarm | Wyllie Blair</title>
+<meta name="description" content="Choose how much vibration should sound the alarm, and see which of 18 real bearings you catch before they fail.">
+<meta property="og:title" content="Set the vibration alarm | Wyllie Blair">
+<meta property="og:description" content="Choose how much vibration should sound the alarm, and see which of 18 real bearings you catch before they fail.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wyllieblair.github.io/motorsport-data-science/bearing-alarm/">
+<meta property="og:image" content="https://wyllieblair.github.io/motorsport-data-science/assets/failing-parts.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="../assets/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../control-room/control-room.css">
+<link rel="stylesheet" href="bearing-alarm.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<!-- header -->
+<header class="bar"><div class="in">
+<a class="brand" href="../">Wyllie Blair</a>
+<nav aria-label="Main"><a href="../#projects">Projects</a><a href="../#about">About</a></nav>
+<nav class="sides" aria-label="Field of work">
+<a href="../" aria-current="true">Motorsport</a>
+<a href="../security/">Cyber security</a>
+</nav>
+</div></header>
+<!-- /header -->
+<main class="in" id="main">
+<div class="title">
+<!-- crumb -->
+<p class="crumb"><a href="../#projects">All projects</a></p>
+<!-- /crumb -->
+<h1>Set the vibration alarm</h1>
+<p class="lead">Each of these 18 bearings was run on a test rig until it failed. Choose how much vibration should sound the alarm, and see how many you catch in time.</p>
+<!-- help -->
+<p class="why">An alarm set too low throws away good parts. Set too high, it sounds after the part has broken. Every team that watches vibration has to choose.</p>
+<details class="guide"><summary>How to use it, and key terms</summary>
+<ol class="how" aria-label="How to use it"><li>Choose what the alarm watches: overall vibration, all the measurements together, or the LSTM.</li><li>Move the limit and watch where the alarm sounds in each bearing's life.</li><li>Press a bearing to see its vibration, and to hear it if there is a recording.</li></ol>
+<dl class="words"><div><dt>Bearing</dt><dd>A ring of small balls or rollers that holds a turning shaft in place with very little friction.</dd></div><div><dt>False alarm</dt><dd>A warning when nothing is wrong.</dd></div><div><dt>Neural network</dt><dd>A model built from layers of simple sums, loosely inspired by the brain, that can learn curved patterns.</dd></div></dl></details>
+<!-- /help -->
+</div>
+<p id="message" class="panel busy" role="status">Loading the bearings…</p>
+<!-- waiting -->
+<div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:1;--h:44px"></i><i style="--w:1;--h:44px"></i><i style="--w:1;--h:44px"></i></div><div style="--n:1"><i style="--w:1;--h:62px"></i></div><div style="--n:2"><i style="--w:3;--h:30px"></i><i style="--w:2;--h:0px"></i></div><div style="--n:3"><i style="--w:1;--h:520px" class="tall"></i></div><div style="--n:4"><i style="--w:1;--h:330px" class="tall"></i></div></div>
+<!-- /waiting -->
+<div id="room" hidden>
+<section class="panel">
+<fieldset id="methods"><legend>What to watch</legend></fieldset>
+<form id="dials"><label for="limit"><span id="limit-text"></span><input type="range" id="limit"></label></form>
+<div class="controls"><button type="button" id="tested" class="button plain">Use the limit I tested</button></div>
+<h2 id="headline" aria-live="polite"></h2>
+<p id="why"></p>
+<ul id="lives" aria-label="The 18 bearings"></ul>
+<p class="key"><span><i class="tick-mark"></i>Alarm</span> <span><i class="half-mark"></i>Half of its life</span></p>
+<p class="reading">Each bar is one bearing's whole life, from new on the left to failed on the right. Press one to look closer.</p>
+</section>
+<section class="panel" id="closer">
+<h2 id="chosen"></h2>
+<p id="story"></p>
+<svg id="trace" role="img" aria-labelledby="tracename"><title id="tracename"></title></svg>
+<div id="listen"><h3>Hear it</h3>
+<div class="controls" id="clips"></div>
+<p class="reading">These are the real vibrations, played as sound. The volume is the same for all four, so turn yours down before the last one. Speed and load changed during the test, which alters the sound too.</p></div>
+</section></div>
+<section class="panel"><h2>How far to trust it</h2>
+<p>The bearings come from test rigs that overload them on purpose, so they fail in hours or days. None came from a race car.</p>
+<p>The limits I tested were chosen on 45 other bearings. If you pick a better one here, you have chosen it with the answers in front of you, and it may do worse on the next bearing.</p>
+<p><a href="../projects/failing-parts/">Read the method, tests and limits</a></p></section>
+</main>
+<footer><div class="in">
+<p class="reach"><strong>Wyllie Blair</strong> <a href="https://au.linkedin.com/in/wyllie-b-aba549229" rel="me">LinkedIn</a> <a href="https://github.com/WyllieBlair/motorsport-data-science">GitHub</a></p>
+<p>Measurements from <a href="https://zenodo.org/records/25391974">Raszka and Grycz</a>, and sounds made from recordings by <a href="https://zenodo.org/records/10868257">Aimiyekagbon</a>, both CC BY 4.0. This is an independent student project, not associated with Formula 1 or any team.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script type="module" src="bearing-alarm.js"></script>
+</body>
+</html>

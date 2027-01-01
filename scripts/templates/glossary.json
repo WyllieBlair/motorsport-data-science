@@ -2,6 +2,7 @@
   "80% range": "A range the model expects to hold the real result 8 times in 10.",
   "95% interval": "The range of values that fit the data. If the interval for a difference includes zero, there may be no real difference.",
   "Backtest": "Running a model on past races, with only what was known beforehand, to see how it would have done.",
+  "Bearing": "A ring of small balls or rollers that holds a turning shaft in place with very little friction.",
   "Brier score": "How far off a set of predicted chances was. Lower is better, and 0 is perfect.",
   "CAN bus": "The shared network that a car's computers use to talk to each other. Every message reaches every computer on it.",
   "Capture the flag": "A security puzzle. Break into something built to be broken, and find the secret text (the flag) inside.",
