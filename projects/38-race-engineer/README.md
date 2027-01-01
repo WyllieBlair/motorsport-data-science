@@ -122,6 +122,10 @@ Banking on its own was worse as well, 8.2 against 7.8. The surveyed outline, hil
 
 The first fitted car matched the speed trace and was still 0.7 seconds slow over the lap it was fitted to. Large misses were counted gently, and they all leaned the same way. Adding the lap time itself to the fit fixed that.
 
+### The survey shook the car
+
+With the surveyed road in place, the cars twitched from side to side. They followed a line worked out from the road's edges, and each edge is measured on its own every 5 metres, so it can jump by half a metre from one to the next. At 250 km/h that is a knock 14 times a second. Now the line keeps its smooth shape and is only moved across to fit the surveyed road. At that speed the sideways shaking is about sixteen times smaller, and a test checks it.
+
 ### The land had cliffs in it
 
 The first picture of the land had walls hundreds of metres high, because the first height of each row was stored wrongly. The road was missing as well, since its triangles faced down.
