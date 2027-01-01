@@ -510,8 +510,8 @@ export function buildCar({ body: paintColour = 0x3d4dff, ghost = false, material
       if (side === FRONT) { const fixed = hub(q, side); add(s > 0 ? fixed : fixed.map(flip), upright); turners.push(upright); }
     }
   }
-  let turned = 0;
-  const blur = (share) => { smear.opacity = 0.9 * clamp(share); for (const disc of blurred) disc.visible = share > 0.02; };
+  let turned = [0, 0];
+  const blur = (share, rear = share) => { smear.opacity = 0.9 * clamp(Math.max(share, rear)); blurred.forEach((disc, i) => { disc.visible = (i < 2 ? share : rear) > 0.02; }); };
   function setWings(next) {
     Object.assign(set, next);
     const use = { front: set.front * DEG, rear: set.rear * DEG, height: set.height };
@@ -534,7 +534,7 @@ export function buildCar({ body: paintColour = 0x3d4dff, ghost = false, material
     };
     requestAnimationFrame(tick);
   }
-  const roll = (metres) => { turned = (turned + metres / RADIUS) % (2 * PI); for (const mesh of spinners) mesh.rotation.z = turned * mesh.userData.way; };
+  const roll = (front, rear = front) => spinners.forEach((mesh, i) => { const k = i >> 1; if (i % 2 === 0) turned[k] = (turned[k] + [front, rear][k] / RADIUS) % (2 * PI); mesh.rotation.z = turned[k] * mesh.userData.way; }); // metres. The two axles can turn at different speeds
   const steer = (radians) => { for (const upright of turners) upright.rotation.y = radians; };
   setWings({});
   return { group, setWings, setFlap, roll, steer, blur, setTyre: (name) => { paintTyres(tyres, name); paintTyres(smears, name, 0.65); } };
@@ -553,7 +553,8 @@ export function buildCar({ body: paintColour = 0x3d4dff, ghost = false, material
     const steer = (radians) => { for (const wheels of fronts) { [1, -1].forEach((s, i) => { place.makeRotationY(radians + (s < 0 ? PI : 0)); place.setPosition(AXLE, RADIUS, s * FRONT.z); wheels.setMatrixAt(i, place); }); wheels.instanceMatrix.needsUpdate = true; } };
     const setWings = (next) => { Object.assign(set, next); bend(all, { front: set.front * DEG, rear: set.rear * DEG, height: set.height }); };
     steer(0); setWings({});
-    return { group, setWings, setFlap() {}, roll() {}, blur() {}, steer, setTyre() {} };
+    const fade = (share) => { group.visible = share > 0.01; pale.opacity = 0.8 * share; };
+    return { group, setWings, setFlap() {}, roll() {}, blur() {}, steer, setTyre() {}, fade };
   }
 }
 

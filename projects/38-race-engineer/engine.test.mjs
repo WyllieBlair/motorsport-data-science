@@ -60,3 +60,7 @@ test('the race adds up, and its quick table agrees with driving the lap', () => 
   assert.ok(Math.abs(laps.reduce((s, l) => s + l.seconds, 0) + 2 * model.race.pitLoss - total) < 1e-6);
   for (const i of [0, 30, 70]) assert.ok(Math.abs(lap({ fuel: laps[i].fuel }, { flap: false, grip: laps[i].grip }).lap - laps[i].seconds) < 0.05);
 });
+test('the car never jolts: its speed along the track is steady from one picture to the next', () => {
+  const places = Array.from({ length: 60 * 69 }, (_, i) => placeAt(base, i / 60)), pace = places.slice(1).map((p, i) => p - places[i]);
+  pace.slice(1).forEach((v, i) => assert.ok(v > 0 && Math.abs(v / pace[i] - 1) < 0.06, `${i / 60} s: ${v} after ${pace[i]}`));
+});

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { RANGE, SETUP, SIZE, buildTrack, forces, lapOf, pedals, raceTrim, sectionAt, sweep } from '../../docs/race-engineer/engine.js';
+import { SETUP, SIZE, buildTrack, forces, lapOf, pedals, raceTrim, sectionAt } from '../../docs/race-engineer/engine.js';
 
 const read = path => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
 const model = read('docs/race-engineer/model.json'), circuit = read('docs/race-engineer/circuit.json'), track = buildTrack(circuit), n = track.n;
@@ -48,12 +48,6 @@ test('forces agree with the sums inside the lap', () => each((s, section, run) =
     for (const [a, b] of [[f.front, q * run.air.nose], [f.rear, q * run.air.tail], [f.drag, q * (flap ? run.air.open : run.air.drag)], [f.total, f.front + f.rear], [f.balance, f.front / f.total], [f.efficiency, f.total / f.drag]]) assert.ok(Math.abs(a / b - 1) < 1e-12);
   }
 }));
-
-test('a sweep passes through the lap of the setting it has now, and has gaps where the front wing has no answer', () => {
-  each((s, section, run, _, extra) => { for (const key of [...Object.keys(RANGE), 'fuel']) assert.equal(sweep(model, track, s, key, extra).find(p => p.value === s[key]).lap, run.lap, key); });
-  const low = sweep(model, track, { ...SETUP, height: 0.12 }, 'front');
-  assert.equal(low.at(-1).lap, null); assert.ok(low[0].lap > 60);
-});
 
 test('the real pedals on the page cover the lap', () => {
   const real = read('docs/race-engineer/pedals.json');

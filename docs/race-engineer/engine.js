@@ -11,7 +11,7 @@ const G = 9.81, TOP = 125, WRAP = (i, n) => ((i % n) + n) % n;
 export const SIZE = {
   wheelbase: 3.6,      // m, the longest allowed from 2022 to 2025
   front: 0.4525,       // share of the weight on the front axle: the 2022 rules leave it only 0.445 to 0.460
-  height: 0.3,         // m, centre of mass above the road, assumed
+  height: 0.3,         // m, centre of mass above the road (Limebeer, Perantoni and Rao, 2014)
   frontWing: 1.0,      // m ahead of the front axle, and the same for the rear wing behind the rear one, both roughly
   rearWing: 0.55,
   frontShare: 0.25,    // of all the downforce comes from the front wing, assumed
@@ -160,14 +160,6 @@ export function forces(model, track, setup, section, speed, flap = false) {
 export const raceTrim = model => ({ flap: false, grip: model.race.grip });
 export const RANGE = { front: [1, 7, 0.5], height: [0.12, 0.45, 0.01], rear: [4, 16, 1], brakes: [0.5, 0.7, 0.01] };
 
-// The lap time at every value of one slider with the others held: [{ value, lap }], where lap is null if the front wing has no steady answer.
-// The setting it has now is always one of them.
-export function sweep(model, track, setup, key, extra = {}) {
-  const [low, high, step] = RANGE[key] ?? [2, 110, 9], values = Array.from({ length: Math.round((high - low) / step) + 1 }, (_, i) => +(low + i * step).toFixed(3));
-  if (!values.includes(setup[key])) values.push(setup[key]);
-  return values.sort((a, b) => a - b).map(value => { const s = { ...setup, [key]: value }, section = sectionAt(model, s); return { value, lap: section ? lapOf(model, track, s, section, extra).lap : null }; });
-}
-
 // `race` is true for a dry race, or what one wet lap passes to lapOf.
 // Tries small moves of each slider, and of both wings together, and keeps whatever is quicker until nothing is.
 export function quickestSetup(model, track, from, race) {
@@ -187,14 +179,26 @@ export function quickestSetup(model, track, from, race) {
   return { setup, lap: best, saved: start - best };
 }
 
-// Where a car is after some seconds of this lap, as a place on the track counted from the track's first point.
+// Where a car is after some seconds of this lap, as a place on the track counted from the track's first point, and the other way round.
+// Places are not quite evenly spaced, so each car's speed in places a second is taken at both ends of a piece and eased between them. Otherwise it would jolt at every place.
+function piece(run, i) {
+  const { time, speed } = run, n = time.length - 1, long = k => (time[k + 1] - time[k]) * (speed[k] + speed[(k + 1) % n]) / 2, a = long(i), took = time[i + 1] - time[i];
+  const first = 2 * speed[i] / (long((i + n - 1) % n) + a) * took, last = 2 * speed[(i + 1) % n] / (a + long((i + 1) % n)) * took;
+  return { took, share: u => u * (first + u * (3 - 2 * first - last + u * (first + last - 2))), pace: u => first + u * (2 * (3 - 2 * first - last) + 3 * u * (first + last - 2)) };
+}
 export function placeAt(run, seconds) {
   const { time } = run, n = time.length - 1, laps = Math.floor(seconds / run.lap), left = seconds - laps * run.lap;
   let low = 0, high = n;
   while (high - low > 1) { const middle = (low + high) >> 1; if (time[middle] <= left) low = middle; else high = middle; }
-  return laps * n + low + (left - time[low]) / (time[high] - time[low]);
+  const { took, share } = piece(run, low);
+  return laps * n + low + share((left - time[low]) / took);
 }
-export const timeAt = (run, place) => { const n = run.time.length - 1, laps = Math.floor(place / n), at = place - laps * n, i = Math.floor(at); return laps * run.lap + run.time[i] + (at - i) * (run.time[i + 1] - run.time[i]); };
+export function timeAt(run, place) {
+  const n = run.time.length - 1, laps = Math.floor(place / n), at = place - laps * n, i = Math.floor(at), part = at - i;
+  let u = part;
+  if (part) { const { share, pace } = piece(run, i); for (let k = 0; k < 4; k++) u -= (share(u) - part) / pace(u); }
+  return laps * run.lap + run.time[i] + u * (run.time[i + 1] - run.time[i]);
+}
 
 // --- The race --------------------------------------------------------------------------------------------------
 
