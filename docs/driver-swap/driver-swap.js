@@ -11,7 +11,9 @@ let model, real, lineup, before;
 function draw(focus) {
   const now = weekends(model, lineup), was = Object.fromEntries(before.map((d, i) => [d.id, { ...d, rank: i + 1 }])), n = now.length;
   const rank = id => now.findIndex(d => d.id === id) + 1;
-  const main = now.find(d => d.id === focus);
+  const main = now.find(d => d.id === focus), changed = now.some(d => d.seat.id !== real[d.id]);
+  $('swap').classList.toggle('changed', changed); // the comparison with the real line-up waits until there is one
+  $('reset').hidden = !changed;
   if (main && main.seat.id !== real[main.id]) {
     const old = model.teams.find(t => t.id === real[main.id]), change = rank(main.id) - was[main.id].rank;
     $('headline').textContent = `${main.name} in the ${car(main.seat)}: about ${place(rank(main.id))} on race pace.`;

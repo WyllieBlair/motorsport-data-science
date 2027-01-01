@@ -16,6 +16,7 @@ const el=(tag,props={},...kids)=>{
 const button=(text,act,className='oc-small')=>{const b=el('button',{type:'button',className},text);b.addEventListener('click',act);return b};
 const plural=(n,one,many=`${one}s`)=>`${n} ${n===1?one:many}`;
 const nameOf=id=>person[id]?.name??id;
+const TABS=['case','logs','map'],SEVERITY=['','Low','Medium','High'];
 const isOff=(kind,id)=>w.off(kind,id,s.now)!==null;
 
 function start(seed,busy=false,guided=false){
@@ -23,7 +24,11 @@ function start(seed,busy=false,guided=false){
   for(const id of ['start','debrief','wrap'])$(id).hidden=true;
   $('desk').hidden=false;$('results').replaceChildren();$('query').value='';
   history.replaceState(null,'',`#shift=${encodeURIComponent(seed)}${busy?'&busy':''}`);
-  replay();advance(0,true);render();
+  replay();tab('case');
+  // The shift opens on its first alert, so there is something to read straight away.
+  const first=w.alerts[0];
+  if(first&&first.t>0){s.now=first.t+.01;s.news='Your shift has started, and the first alert is in.'}
+  render();
   $('desk').scrollIntoView();
 }
 const options=()=>({noise:s.busy?2:1});
@@ -41,6 +46,10 @@ function save(){try{sessionStorage.setItem(KEEP,JSON.stringify(s))}catch{}}
 function open(id){
   if(!s.opened.includes(id)){s.opened.push(id);s.news='';advance(COST.open)}
   s.open=id;render();show('alert','alert-title');
+}
+// One tool shows at a time under the alerts.
+function tab(name){
+  for(const t of TABS){const on=t===name,b=$(`tab-${t}`);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$(`panel-${t}`).hidden=!on}
 }
 function judge(real){
   const a=current();
@@ -71,13 +80,13 @@ function look(query,go=true){
   if(!q)return;
   $('query').value=q;
   if(!s.searches.includes(q)){s.searches.push(q);s.news=`You searched for ${q}.`;advance(COST.search)}
-  s.query=q;render();
-  if(go)show('logs-title','logs-title');
+  s.query=q;tab('logs');render();
+  if(go)show('tab-logs','tab-logs');
 }
 function show(id,focus){
   $(focus).focus({preventScroll:true});
   const box=$(id).closest('.oc-box')??$(id);
-  if(id==='logs-title'||innerWidth<=1000||box.getBoundingClientRect().top<0)box.scrollIntoView({block:'start'});
+  if(id==='tab-logs'||innerWidth<=1000||box.getBoundingClientRect().top<0)box.scrollIntoView({block:'start'});
 }
 const current=()=>visible().find(a=>a.id===s.open)??null;
 
@@ -124,14 +133,14 @@ const lines=(events,max=60)=>el('ol',{className:'oc-lines',data:{tabindex:'0','a
 function render(){
   list=queue(w,s.now,model,$('order').value);
   const todo=list.filter(a=>!(a.id in s.verdicts)),done=list.filter(a=>a.id in s.verdicts),mine=cased();
-  $('clock').textContent=clock(s.now);$('waiting').textContent=todo.length;$('cased').textContent=mine.length;
+  $('clock').textContent=clock(s.now);$('waiting').textContent=todo.length;$('cased').textContent=mine.length;$('tab-case').textContent=mine.length?`Your case (${mine.length})`:'Your case';
   const offline=stopped();$('stopped').textContent=offline;
   $('news').textContent=s.news;
   $('queue').replaceChildren(...todo.map(a=>row(a)));
   $('empty').hidden=todo.length>0;
   $('done').hidden=!done.length;$('done-title').textContent=`Already judged (${done.length})`;
   $('closed').replaceChildren(...done.map(a=>row(a)));
-  drawAlert(mine);drawCase(mine);drawResults();drawMap(todo,mine);
+  drawAlert(mine);drawCase(mine);drawResults();if(!$('panel-map').hidden)drawMap(todo,mine);
   $('tip-text').textContent=tip(todo,mine);$('tip-text').hidden=!s.tips;$('tip-toggle').textContent=s.tips?'Hide tips':'Show tips';
   $('wait').disabled=s.now>=SHIFT;
   if(s.now>=SHIFT&&$('wrap').hidden)finish();
@@ -140,7 +149,7 @@ function render(){
 function row(a){
   const what=[a.address&&['spray','webProbe','newSender','beacon','upload'].includes(a.rule)?a.address:null,['spray','webProbe'].includes(a.rule)?null:a.machine??a.person].filter(Boolean).join(', ');
   const b=button('',()=>open(a.id),'');
-  b.append(el('b',{},RULES[a.rule].name),el('small',{},`${clock(a.t)}  ${what}`));
+  b.append(el('b',{},RULES[a.rule].name),el('small',{},`${clock(a.t)}, ${SEVERITY[RULES[a.rule].severity].toLowerCase()} severity${what?`, ${what}`:''}`));
   if(a.id in s.verdicts)b.append(el('span',{className:'oc-chance'},s.verdicts[a.id]?'In case':'Closed'));
   else{
     const pct=Math.min(99,Math.max(1,Math.round(a.score*100)));
@@ -157,12 +166,12 @@ function drawAlert(mine){
   const rule=RULES[a.rule],why=reasons(a,model),verdict=s.verdicts[a.id],said=s.calls[a.id];
   $('alert-title').textContent=rule.name;
   const near=visible().filter(b=>b!==a&&named(b).some(([k,id])=>named(a).some(([l,i])=>k===l&&i===id)));
-  const kids=[el('p',{className:'oc-says'},rule.says(a)),el('p',{},el('strong',{},'How to judge it: '),rule.judge),facts(a),
+  const kids=[el('p',{className:'oc-tags'},el('span',{},`${SEVERITY[rule.severity]} severity`),el('span',{},'ATT&CK ',el('a',{href:`https://attack.mitre.org/techniques/${rule.technique[0].replace('.','/')}/`},`${rule.technique[0]} ${rule.technique[1]}`))),
+    el('p',{className:'oc-says'},rule.says(a)),el('p',{},el('strong',{},'How to judge it: '),rule.judge),facts(a),
     el('h3',{},'What the log says'),lines([...a.events].reverse(),30)];
   if(near.length)kids.push(el('h3',{},'Other alerts with the same names'),el('ul',{className:'oc-off'},...near.map(b=>el('li',{},el('div',{},button(`${clock(b.t)} ${RULES[b.rule].name}`,()=>open(b.id),'oc-link')),el('small',{},b.id in s.verdicts?s.verdicts[b.id]?'In your case':'Closed':'Not judged')))));
   kids.push(el('h3',{},`Why the ranking says ${Math.min(99,Math.max(1,Math.round(a.score*100)))}%`),
-    why.length?el('ul',{},...why.map(f=>el('li',{},`${f.text}: ${f.up?'more':'less'} likely to be real`))):el('p',{},'Nothing about it stands out either way.'),
-    el('p',{},el('small',{},'Attack method: ',el('a',{href:`https://attack.mitre.org/techniques/${rule.technique[0].replace('.','/')}/`},`${rule.technique[0]} ${rule.technique[1]}`))));
+    why.length?el('ul',{},...why.map(f=>el('li',{},`${f.text}: ${f.up?'more':'less'} likely to be real`))):el('p',{},'Nothing about it stands out either way.'));
   if(said)kids.push(el('p',{className:'oc-answer',id:'call-answer',tabIndex:-1},el('strong',{},`${nameOf(said.who)} says: `),said.text));
   const calls=person[a.person]?.service||!a.person||machine[a.machine]?.team==='Servers'?'IT':nameOf(a.person);
   const bar=el('div',{className:'oc-verdict'});
@@ -348,6 +357,16 @@ $('wait').addEventListener('click',()=>{
   s.now=Math.min(SHIFT,to);render();
 });
 $('finish').addEventListener('click',finish);
+for(const name of TABS){
+  $(`tab-${name}`).addEventListener('click',()=>{tab(name);render()});
+  $(`tab-${name}`).addEventListener('keydown',e=>{
+    const step={ArrowRight:1,ArrowLeft:-1}[e.key];
+    if(!step)return;
+    e.preventDefault();
+    const next=TABS[(TABS.indexOf(name)+step+TABS.length)%TABS.length];
+    tab(next);render();$(`tab-${next}`).focus();
+  });
+}
 $('back').addEventListener('click',()=>{$('wrap').hidden=true;$('clock').scrollIntoView({block:'center'});$('finish').focus({preventScroll:true})});
 $('wrap').addEventListener('submit',e=>{e.preventDefault();end()});
 $('search').addEventListener('submit',e=>{e.preventDefault();look($('query').value,false)});
@@ -355,12 +374,12 @@ $('tip-toggle').addEventListener('click',()=>{s.tips=!s.tips;render()});
 $('again').addEventListener('click',()=>{$('debrief').hidden=true;$('start').hidden=false;history.replaceState(null,'',location.pathname);$('start').scrollIntoView()});
 $('same').addEventListener('click',()=>start(s.seed,s.busy,s.tips));
 $('save').addEventListener('click',()=>{const a=el('a',{href:URL.createObjectURL(new Blob([report],{type:'text/markdown'})),download:`shift-${s.seed}-debrief.md`});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
-let resize;addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(()=>{if(s&&!$('desk').hidden)drawMap(list.filter(a=>!(a.id in s.verdicts)),cased())},150)});
+let resize;addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(()=>{if(s&&!$('desk').hidden&&!$('panel-map').hidden)drawMap(list.filter(a=>!(a.id in s.verdicts)),cased())},150)});
 
 // A link to a shift opens that shift. A reload offers to carry on.
 const linked=new URLSearchParams(location.hash.slice(1));
 let kept=null;try{kept=JSON.parse(sessionStorage.getItem(KEEP))}catch{}
 if(kept?.seed&&(!linked.get('shift')||linked.get('shift')===kept.seed)){
   $('resume').hidden=false;
-  $('resume-button').addEventListener('click',()=>{s=kept;$('start').hidden=true;$('desk').hidden=false;replay();render();$('desk').scrollIntoView()});
+  $('resume-button').addEventListener('click',()=>{s=kept;$('start').hidden=true;$('desk').hidden=false;replay();tab('case');render();$('desk').scrollIntoView()});
 }else if(/^\w{1,12}$/.test(linked.get('shift')??''))start(linked.get('shift'),linked.has('busy'),linked.get('shift')===FIRST);

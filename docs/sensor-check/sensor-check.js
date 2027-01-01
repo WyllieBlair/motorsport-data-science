@@ -76,25 +76,33 @@ function go() {
 }
 
 function draw(upTo, end) {
-  const { start, near, found } = result, height = 322, left = 48, bottom = 256, { width, add } = canvas($('trace'), height);
-  const x = t => left + (width - left - 12) * (t + 15) / (end + 15), top = 380, y = v => bottom - (bottom - 24) * v / top;
+  const { start, near, found, close } = result, height = 446, left = 48, bottom = 236, foot = 380, high = 2, { width, add } = canvas($('trace'), height);
+  const x = t => left + (width - left - 12) * (t + 15) / (end + 15), top = 380, y = v => bottom - (bottom - 24) * v / top, z = v => foot - 86 * Math.min(v, high) / high;
   for (const v of [0, 100, 200, 300]) {
     add('line', { x1: left, x2: width - 12, y1: y(v), y2: y(v), stroke: 'var(--line)' });
     add('text', { x: left - 8, y: y(v) + 5, 'text-anchor': 'end', class: 'tick' }, v);
   }
   add('text', { x: 0, y: 14, class: 'tick' }, 'km/h');
   const step = end > 60 ? 30 : 10;
-  for (let t = 0; t <= end; t += step) add('text', { x: x(t), y: bottom + 22, 'text-anchor': 'middle', class: 'tick' }, t);
-  add('text', { x: (left + width) / 2, y: bottom + 46, 'text-anchor': 'middle', class: 'tick' }, 'Seconds after the sensor breaks');
+  for (let t = 0; t <= end; t += step) add('text', { x: x(t), y: foot + 22, 'text-anchor': 'middle', class: 'tick' }, t);
+  add('text', { x: (left + width) / 2, y: foot + 46, 'text-anchor': 'middle', class: 'tick' }, 'Seconds after the sensor breaks');
   const seen = near.filter(s => s.t >= start - 15 && s.t <= start + upTo);
   const path = f => { let pen = 'M', last; return seen.map(s => { const v = f(s); if (!Number.isFinite(v)) { pen = 'M'; return ''; } if (s.t - last > 1.2) pen = 'M'; last = s.t; const p = `${pen}${x(s.t - start).toFixed(1)},${y(Math.min(v, top)).toFixed(1)}`; pen = 'L'; return p; }).join(''); };
   add('path', { d: path(s => s.rpm * known.ratios[s.gear]) || 'M0,0', fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.75 });
   add('path', { d: path(s => s.speed) || 'M0,0', fill: 'none', stroke: 'var(--cmp)', 'stroke-width': 1.75 });
-  add('line', { x1: x(0), x2: x(0), y1: 20, y2: bottom, stroke: 'var(--muted)', 'stroke-width': 2, 'stroke-dasharray': '5 5' });
+  // What the checks make of it: how far the worst sign is from its limit.
+  add('text', { x: 0, y: bottom + 34, class: 'tick' }, 'Strongest warning sign, against its alarm limit');
+  for (const [v, name] of [[0, '0'], [1, 'Limit']]) {
+    add('line', { x1: left, x2: width - 12, y1: z(v), y2: z(v), stroke: v ? 'var(--loss)' : 'var(--line)', ...(v && { 'stroke-dasharray': '2 4' }) });
+    add('text', { x: left - 8, y: z(v) + 5, 'text-anchor': 'end', class: 'tick' }, name);
+  }
+  const signs = close.filter(s => s.t >= start - 15 && s.t <= start + upTo);
+  add('path', { d: signs.map((s, i) => `${i ? 'L' : 'M'}${x(s.t - start).toFixed(1)},${z(s.share).toFixed(1)}`).join('') || 'M0,0', fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.75 });
+  for (const [y1, y2] of [[20, bottom], [bottom + 44, foot]]) add('line', { x1: x(0), x2: x(0), y1, y2, stroke: 'var(--muted)', 'stroke-width': 2, 'stroke-dasharray': '5 5' });
   const alarm = found['Both together'];
   if (alarm && alarm.after <= upTo) {
     const at = x(alarm.after), side = at > width - 90 ? 'end' : 'start';
-    add('line', { x1: at, x2: at, y1: 20, y2: bottom, stroke: 'var(--loss)', 'stroke-width': 2 });
+    for (const [y1, y2] of [[20, bottom], [bottom + 44, foot]]) add('line', { x1: at, x2: at, y1, y2, stroke: 'var(--loss)', 'stroke-width': 2 });
     add('text', { x: at + (side === 'end' ? -8 : 8), y: 34, 'text-anchor': side, 'font-weight': 800 }, 'Alarm');
   }
 }

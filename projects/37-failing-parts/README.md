@@ -67,7 +67,7 @@ Vibration can also say which part is damaged. Each time a ball rolls over a pit,
 
 ![Beats for each turn of the shaft in bearing B09, when new and at the end](../../docs/assets/failing-parts-beats.png "The dashed lines are where the shape of the bearing says an outer ring fault should be. The line for the new bearing is almost flat along the bottom.")
 
-In the last minutes of bearing B09 the strongest beat is at 8.64. When the laboratory took it apart, they found damage to the outer ring and the balls. I looked at ten recordings from each bearing, and not all of them were this clear. I picked B09 for the chart because it was.
+In the last minutes of bearing B09 the strongest beat is at 8.64. When the laboratory took it apart, they found damage to the outer ring and the balls. I looked at ten recordings from each bearing, and not all of them were this clear. I picked B09 for the chart because it was. The interactive page does this check for every bearing that has a sound, and says so when no part stands out.
 
 B09 is also one of the alarms marked too early. Its vibration doubled after about a tenth of its life and never went back down, so the alarm was probably right and the bearing simply lasted another ten hours. Nobody opened it up at that moment, so I can't be sure, and I left the verdict as it was.
 

@@ -119,11 +119,14 @@ def check():
 
 def sounds():
     PAGE.mkdir(exist_ok=True)
+    turning = {}  # turns a minute of the shaft in each sound, which the page needs to tell which part is hit
     for name in sorted(HEARD):
         ten = kept(name)
+        turning[name] = [round(float(ten[i][3]) * 60, 1) for i in STAGES.values()]
         clips = [resample_poly(ten[i][1] - ten[i][1].mean(), 1, ten[i][2] // HEAR_RATE) for i in STAGES.values()]
         loudest = max(np.percentile(np.abs(c), 99.9) for c in clips)  # one volume for all four, so they compare fairly
         np.concatenate([np.clip(c / loudest, -1, 1) * 32767 for c in clips]).astype("<i2").tofile(PAGE / f"{name}.bin")
+    (PAGE / "turns.json").write_text(json.dumps(turning) + "\n", encoding="utf-8")
 
 
 def beats():

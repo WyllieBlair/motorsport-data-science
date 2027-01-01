@@ -18,13 +18,15 @@ function hole(item, i) {
   const row = make('li'), label = make('label'), box = make('input'), facts = make('p', 'facts');
   box.type = 'checkbox';
   box.addEventListener('change', choose);
-  facts.append(make('span', '', `Severity ${item.severity.toFixed(1)} of 10`), make('span', '', `${item.days === 1 ? '1 day' : `${item.days} days`} old`));
-  if (item.exploit) facts.append(make('span', '', item.exploit === 'none' ? 'No exploit code seen' : item.exploit === 'active' ? 'Signs of attacks already' : 'Exploit code is public'));
-  if (item.automatable) facts.append(make('span', '', item.automatable === 'yes' ? 'Can be automated' : "Can't be automated"));
-  if (item.impact) facts.append(make('span', '', item.impact === 'total' ? 'Gives full control' : 'Gives partial control'));
+  const seen = [item.exploit && { none: 'No exploit code seen', active: 'Signs of attacks already' }[item.exploit] || item.exploit && 'Exploit code is public',
+    item.automatable && (item.automatable === 'yes' ? 'can be automated' : "can't be automated"),
+    item.impact && (item.impact === 'total' ? 'gives full control' : 'gives partial control')].filter(Boolean).join(', ');
+  facts.append(make('strong', '', `CVSS ${item.severity.toFixed(1)}`), make('span', '', `${item.cve}, ${item.days === 1 ? '1 day' : `${item.days} days`} old`));
   const record = make('details'), full = make('summary', '', 'Official record');
   record.append(full, make('p', '', item.text));
-  label.append(box, make('b', '', item.name), make('p', 'plainly', plain[item.cve] ?? ''), facts, record);
+  label.append(box, make('b', '', item.name), facts, make('p', 'plainly', plain[item.cve] ?? ''));
+  if (seen) label.append(make('p', 'seen', `${seen[0].toUpperCase()}${seen.slice(1)}.`));
+  label.append(record);
   row.append(label);
   return row;
 }
@@ -56,9 +58,10 @@ function reveal() {
   [...$('holes').children].forEach((row, i) => {
     const item = round.items[i], label = row.firstChild, outcome = make('p', 'outcome');
     label.classList.toggle('hit', item.attacked);
-    outcome.append(make('strong', '', item.attacked ? `Attacked. On the list from ${day(item.attacked)}.` : 'Not on the list that month.'),
-      `Real place in the queue: ${data.players.map(m => `${whole(item.places[m])} by ${m === 'Regression' ? 'my model' : m.toLowerCase().replace('epss', 'EPSS').replace('cisa', 'CISA')}`).join(', ')}.`);
-    label.append(outcome, make('p', '', item.cve));
+    outcome.append(make('strong', '', item.attacked ? `Attacked. On the KEV list from ${day(item.attacked)}.` : 'Not on the KEV list that month.'));
+    const places = make('dl', 'places');
+    for (const m of data.players) { const one = make('div'); one.append(make('dt', '', NAMES[m]), make('dd', '', whole(item.places[m]))); places.append(one); }
+    label.append(outcome, make('p', 'seen', `Place in the real queue of about ${whole(data.queue)}:`), places);
   });
   for (const [name, choice] of Object.entries(picks)) score[name] = (score[name] ?? 0) + hits(round, choice);
   const line = Object.entries(picks).slice(1).map(([name, choice], i) => `${name}${i ? '' : ' stopped'} ${hits(round, choice)}`).join(', ');

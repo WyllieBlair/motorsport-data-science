@@ -22,6 +22,7 @@ label{display:grid;gap:6px;font-size:var(--t1);color:var(--muted);flex:0 1 280px
 .panel+.panel{margin-top:56px}
 .panel h2{margin-top:0}
 .plan{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 150px;gap:12px 36px;align-items:center;margin:0 -16px;padding:14px 16px}
+.others summary{min-height:44px;padding:12px 0;font-weight:500;cursor:pointer}
 .plan:nth-child(odd){background:var(--surface)}
 .name{font-weight:500}
 .stints{display:flex;gap:3px;margin-top:10px}
@@ -69,7 +70,7 @@ label{display:grid;gap:6px;font-size:var(--t1);color:var(--muted);flex:0 1 280px
 <!-- help -->
 <p class="why">Luck moves the result as well as the plan. Running each plan many times shows the spread, not only the average.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Pick a race and a driver.</li><li>Each chart is one pit plan. The bars show how often it led to each finishing place, with first place on the left.</li><li>Compare the average finishes. A lower number is better.</li></ol>
+<ol class="how" aria-label="How to use it"><li>Pick a race and a driver.</li><li>Each chart is one pit plan. The bars show how often it led to each finishing place, with first place on the left.</li><li>Compare the average finishes. A lower number is better, and the best three plans show first.</li></ol>
 <dl class="words"><div><dt>Grid</dt><dd>The starting order, set mainly by qualifying.</dd></div><div><dt>Stint</dt><dd>The laps between two pit stops, on one set of tyres.</dd></div><div><dt>Tyre compound</dt><dd>The type of rubber. Soft tyres grip more and hard tyres are built to last longer.</dd></div><div><dt>Safety car</dt><dd>A car sent out to slow the field after an incident. Pit stops cost less time while it is out.</dd></div></dl></details>
 <!-- /help -->
 <form id="pick">

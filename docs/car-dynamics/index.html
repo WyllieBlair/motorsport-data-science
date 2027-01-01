@@ -40,7 +40,7 @@
 <!-- help -->
 <p class="why">Knowing the limit at each point tells an engineer which change to the car would help there.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Pick a circuit.</li><li>Press Play, or drag the slider to any point of the lap.</li><li>Watch the colour and the arrow. They show whether power, grip or the brakes are the limit there.</li></ol>
+<ol class="how" aria-label="How to use it"><li>Pick a circuit.</li><li>Press Play, or drag the strip under the charts to any point of the lap.</li><li>Watch the colour and the arrow. They show whether power, grip or the brakes are the limit there.</li></ol>
 <dl class="words"><div><dt>Pole</dt><dd>First place on the starting grid, won by the quickest lap in qualifying.</dd></div><div><dt>Grip</dt><dd>How hard the tyres can push on the track before they slide.</dd></div><div><dt>Downforce</dt><dd>Air pushing the car onto the track, which gives more grip in corners.</dd></div><div><dt>Drag</dt><dd>Air holding the car back, which costs speed on the straights.</dd></div><div><dt>g</dt><dd>A force equal to the car&#x27;s own weight. At 4 g in a corner, the tyres push sideways with four times its weight.</dd></div></dl></details>
 <!-- /help -->
 <label for="circuit">Circuit<select id="circuit"></select></label>
@@ -54,7 +54,6 @@
 <strong id="lap"></strong>
 <div class="lapbar">
 <button type="button" id="play" class="button">Play</button>
-<input type="range" id="place" min="0" value="0" aria-label="Place on the lap">
 <strong id="where"></strong>
 <label class="tick"><input type="checkbox" id="slow"> Slow motion</label>
 </div>
@@ -66,29 +65,23 @@
 <div class="views">
 <div>
 <svg id="whole" role="img" aria-labelledby="wholename"><title id="wholename">The circuit, coloured by what limits the car. Select a place to go there.</title></svg>
-<div class="jumps" id="jumps"></div>
+<div id="traces"><input type="range" id="place" min="0" value="0" aria-label="Place on the lap"></div>
+<p class="reading">The traces move with the car. Drag them, or the strip of the whole lap underneath.</p>
 </div>
 <div>
 <div id="state" class="state"><b id="limit"></b><p id="why"></p></div>
 <h2>What the tyres are doing</h2>
-<svg id="force" role="img" aria-labelledby="forcename"><title id="forcename">The force from the tyres, sideways and lengthways, inside a circle that shows the most they could give at this speed.</title></svg>
-<p>The arrow is the push from all four tyres, and it points the way they push the car. When it reaches the dashed circle, there is no grip left. The circle grows with speed, because the air presses the car onto the track.</p>
-<p>Forces are in g. 1 g is a push equal to the car's own weight, so the ring marked 4 g is four times its weight.</p>
-</div>
-</div>
+<svg id="force" role="img" aria-labelledby="forcename"><title id="forcename">The force from the tyres, sideways and lengthways, inside a circle that shows the most they could give at this speed. Small dots show the rest of the lap.</title></svg>
+<p class="reading">The arrow is the push from all four tyres. At the dashed circle there is no grip left, and the circle grows with speed because the air presses the car down. Each small dot is another point of this lap. 1 g is a push equal to the car's own weight.</p>
 <dl class="facts">
-<div><dt>Speed</dt><dd id="v-speed"></dd></div>
 <div><dt>Cornering</dt><dd id="v-side"></dd></div>
 <div><dt>Speeding up or slowing</dt><dd id="v-ahead"></dd></div>
 <div><dt>Load on the tyres</dt><dd id="v-load"></dd></div>
 <div><dt>Drag from the air</dt><dd id="v-drag"></dd></div>
-<div><dt>Throttle</dt><dd><progress id="v-throttle" max="100" aria-label="Throttle"></progress></dd></div>
-<div><dt>Brake</dt><dd><progress id="v-brake" max="100" aria-label="Brake"></progress></dd></div>
 </dl>
-</section>
-<section class="panel" aria-label="Speed round the lap">
-<h2>Speed round the lap</h2>
-<svg id="speed" role="img" aria-labelledby="speedname"><title id="speedname">Speed against distance, coloured by what limits the car. Select a place to go there.</title></svg>
+<div class="jumps" id="jumps"></div>
+</div>
+</div>
 </section>
 </div>
 <section class="panel">

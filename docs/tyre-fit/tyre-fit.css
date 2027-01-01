@@ -6,3 +6,6 @@ input[type=range]{width:100%;height:32px;accent-color:var(--action)}
 .key .dot-you,.key .dot-model{width:14px;height:14px;border-radius:50%;background:var(--third)}
 .key .dot-model{background:var(--cmp)}
 .key .yours{background:var(--third)}
+.tick-box{display:flex;align-items:center;gap:10px;min-height:44px;max-width:none;margin:8px 0 0;font-size:var(--t2);color:var(--ink);cursor:pointer}
+.tick-box input{width:20px;height:20px;accent-color:var(--action)}
+.key [hidden]{display:none}

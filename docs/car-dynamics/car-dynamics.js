@@ -1,11 +1,11 @@
-import { drawIn } from '../assets/motion.js';
+import { scope } from '../assets/scope.js';
 import { LIMITS, between, buildLap, highlights, nearest, placeAt, shares, stateAt, stretches, timeAt } from './engine.js';
 
 const NAMES = { NOR: 'Lando Norris', RUS: 'George Russell', SAI: 'Carlos Sainz', VER: 'Max Verstappen' };
 
 const REACH = 8; // g from the middle to the edge of the force diagram
 const TRAIL = 1.5; // seconds of force shown behind the dot
-const PAD = { left: 44, right: 8, top: 10, bottom: 46 };
+const SPAN = 900; // metres of track the traces show
 const SAYS = {
   Power: ['Flat out', 'The throttle is fully open, so grip is not the limit here. Only more power or less drag would make the car quicker.'],
   Brakes: ['Braking', 'The tyres are slowing the car, helped by drag. More grip or downforce would let the driver brake later.'],
@@ -23,7 +23,7 @@ const path = points => `M${points.map(p => p.map(v => v.toFixed(2)).join(' ')).j
 const clear = svg => [...svg.children].forEach(e => e.tagName !== 'title' && e.remove());
 const signed = (v, up, down) => (Math.abs(v) < 0.05 ? '0.0 g' : `${Math.abs(v).toFixed(1)} g ${v > 0 ? up : down}`);
 
-let lap, place = 0, playing = null, dot, cursor, plot, force, asked;
+let lap, place = 0, playing = null, dot, force, traces, asked;
 
 function drawMap() {
   const svg = $('whole'), xs = lap.line.map(p => p[0]), ys = lap.line.map(p => p[1]);
@@ -53,28 +53,27 @@ function drawForce() {
     ['Left', -REACH + 0.1, -0.2, 'start'], ['Right', REACH - 0.1, -0.2, 'end']]) {
     draw('text', { class: 'way', x, y, 'text-anchor': anchor }, svg).textContent = text;
   }
+  // Every point of the lap, so the shape of the whole lap shows behind the force now.
+  for (let i = 0; i < lap.n; i++) {
+    const then = stateAt(lap, i);
+    draw('circle', { class: 'past', cx: -then.side, cy: -then.push, r: 0.09 }, svg);
+  }
   force.trail = draw('path', { class: 'trail' }, svg);
   force.arrow = draw('path', { class: 'arrow' }, svg);
   force.dot = draw('circle', { class: 'now', r: 0.32 }, svg);
 }
 
-function drawSpeed() {
-  const svg = $('speed'), width = svg.clientWidth || 800, height = svg.clientHeight || 260, high = 350;
-  clear(svg);
-  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-  plot = { x: i => PAD.left + i / lap.n * (width - PAD.left - PAD.right),
-    y: v => height - PAD.bottom - v / high * (height - PAD.top - PAD.bottom), width };
-  for (let v = 0; v <= high; v += 100) {
-    draw('line', { class: 'grid', x1: PAD.left, x2: width - PAD.right, y1: plot.y(v), y2: plot.y(v) }, svg);
-    draw('text', { x: PAD.left - 6, y: plot.y(v) + 5, 'text-anchor': 'end' }, svg).textContent = v;
-  }
-  for (let d = 0; d * 1000 < lap.n * lap.step; d++) {
-    draw('text', { x: plot.x(d * 1000 / lap.step), y: height - PAD.bottom + 20, 'text-anchor': 'middle' }, svg).textContent = d;
-  }
-  draw('text', { x: (width + PAD.left) / 2, y: height - 4, 'text-anchor': 'middle' }, svg).textContent = width < 400 ? 'km/h, by km from the finish line' : 'Speed in km/h, by km from the finish line';
-  const points = lap.speed.map((v, i) => [plot.x(i), plot.y(v)]);
-  for (const [limit, a, b] of stretches(lap)) draw('path', { class: `stretch ${limit}`, d: path(points.slice(a, b + 1)) }, svg);
-  cursor = draw('line', { class: 'cursor', y1: PAD.top, y2: height - PAD.bottom }, svg);
+function drawTraces() {
+  const parts = stretches(lap), speed = [{ values: lap.speed, parts }];
+  traces = scope($('traces'), {
+    step: lap.step, closed: true, span: SPAN, range: $('place'), strip: { series: speed, low: 50, high: 350 },
+    seek: to => { stop(); go(to); },
+    channels: [
+      { name: 'Speed, km/h', series: speed, low: 50, high: 350, ticks: [[100, 100], [200, 200], [300, 300]], height: 190, words: v => Math.round(v) },
+      { name: 'Throttle', series: [{ values: lap.throttle }], low: 0, high: 100, ticks: [[0, '0'], [100, '100%']], height: 84, words: v => `${Math.round(v)}%` },
+      { name: 'Brake, on or off', series: [{ cls: 'Brakes', values: lap.brake }], onoff: true, height: 30, words: v => v >= 0.5 ? 'On' : 'Off' },
+    ],
+  });
 }
 
 function drawKey() {
@@ -107,20 +106,16 @@ function update() {
   force.most.setAttribute('r', most);
   force.words.setAttribute('x', 0.6 * most + 0.2);
   force.words.setAttribute('y', -0.8 * most - 0.2);
-  cursor.setAttribute('x1', plot.x(place));
-  cursor.setAttribute('x2', plot.x(place));
+  traces.at(place);
   const [title, text] = SAYS[now.limit];
   $('limit').textContent = title;
   $('state').className = `state ${now.limit}`;
   if (!playing) $('why').textContent = text;
   $('why').hidden = Boolean(playing);
-  $('v-speed').textContent = `${Math.round(now.speed)} km/h`;
   $('v-side').textContent = signed(now.side, 'left', 'right');
   $('v-ahead').textContent = signed(now.ahead, 'faster', 'slower');
   $('v-load').textContent = `${now.load.toFixed(1)} × its weight`;
   $('v-drag').textContent = `${now.drag.toFixed(1)} g`;
-  $('v-throttle').value = now.throttle;
-  $('v-brake').value = 100 * now.brake;
   $('where').textContent = `${seconds.toFixed(1)} s`;
   $('place').value = place;
   $('place').setAttribute('aria-valuetext', `${seconds.toFixed(1)} seconds into the lap, ${title.toLowerCase()}, ${Math.round(now.speed)} km/h`);
@@ -174,9 +169,8 @@ async function show(file) {
   place = 0;
   drawMap();
   drawForce();
-  drawSpeed();
+  drawTraces();
   drawKey();
-  drawIn($('speed'));
   go(highlights(lap)[1].place);
 }
 
@@ -188,12 +182,8 @@ $('whole').addEventListener('click', e => {
   stop();
   go(nearest(lap.line, p.x, p.y));
 });
-$('speed').addEventListener('click', e => {
-  const box = $('speed').getBoundingClientRect(), at = (e.clientX - box.left) / box.width * plot.width;
-  stop();
-  go((at - PAD.left) / (plot.width - PAD.left - PAD.right) * lap.n);
-});
-addEventListener('resize', () => { if (lap) { drawSpeed(); update(); } });
+let width = innerWidth;
+addEventListener('resize', () => { if (traces && innerWidth !== width) { width = innerWidth; traces.lay(); update(); } });
 
 try {
   const list = await (await fetch('circuits/index.json')).json();

@@ -40,7 +40,7 @@
 <!-- help -->
 <p class="why">A lap time says how fast a driver was. This shows where the time went, which is the first step to asking why.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Pick a qualifying session and two drivers, or load your own iRacing laps.</li><li>Look at the map. It marks the three corners where the slower lap lost the most.</li><li>Drag along the charts to compare the two laps at any point.</li></ol>
+<ol class="how" aria-label="How to use it"><li>Pick a qualifying session and two drivers, or load your own iRacing laps.</li><li>Look at the map. It marks the three corners where the slower lap lost the most.</li><li>Press Play, or drag the strip under the charts, to compare the two laps at any point.</li></ol>
 <dl class="words"><div><dt>Qualifying</dt><dd>The session before the race that sets the starting order, on fast single laps.</dd></div><div><dt>Telemetry</dt><dd>Measurements sent from the car, such as speed, gear and throttle.</dd></div><div><dt>Racing line</dt><dd>The path a car takes through the corners.</dd></div></dl></details>
 <!-- /help -->
 <fieldset class="source">
@@ -82,8 +82,12 @@
 <div id="facts"></div>
 </div>
 <section class="scope" aria-label="Both laps by distance">
-<div class="charts" id="charts"></div>
-<input type="range" id="place" min="0" value="0" aria-label="Place on the lap">
+<div class="ride">
+<button type="button" id="play" class="button">Play</button>
+<strong id="where"></strong>
+<label class="tick"><input type="checkbox" id="wide"> Show the whole lap</label>
+</div>
+<div id="charts"><input type="range" id="place" min="0" value="0" aria-label="Place on the lap"></div>
 </section>
 </div>
 <section class="panel">

@@ -1,6 +1,6 @@
 import { canvas, make } from '../assets/openf1.js';
 import { drawIn } from '../assets/motion.js';
-import { judge } from './engine.js';
+import { PARTS, envelope, judge, suspect } from './engine.js';
 
 const $ = id => document.getElementById(id);
 const METHODS = {
@@ -12,7 +12,7 @@ const STAGES = ['New', 'A third of the way', 'Nine tenths of the way', 'The last
 const SOUND = new Set(['B03', 'B07', 'B09', 'B11', 'B13', 'B15', 'B17']);
 const DEFECT = { B03: 'the inner ring', B07: 'the inner ring', B09: 'the outer ring and the balls', B11: 'both rings and the balls', B13: 'the inner ring and the balls', B15: 'the inner ring and the balls', B17: 'the balls' };
 const WORDS = { useful: 'In time', early: 'Too early', late: 'Too late' };
-let data, picked = 'B15', results = [], audio, playing;
+let data, turns, stage = 3, picked = 'B09', results = [], audio, playing;
 
 const method = () => document.querySelector('[name=method]:checked').value;
 const limit = () => +$('limit').value;
@@ -58,6 +58,7 @@ function closer(fresh) {
   draw(b, found);
   if (fresh) drawIn($('trace'));
   $('listen').hidden = !SOUND.has(b.name);
+  if (SOUND.has(b.name)) spectrum(fresh);
 }
 
 function draw(b, found) {
@@ -75,7 +76,7 @@ function draw(b, found) {
   add('text', { x: (left + width) / 2, y: bottom + 50, 'text-anchor': 'middle', class: 'tick' }, 'Share of its life used');
   add('path', { d: line.map((v, i) => `${i ? 'L' : 'M'}${x((i + 0.5) / line.length).toFixed(1)},${y(v).toFixed(1)}`).join(''), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.75 });
   add('line', { x1: left, x2: width - 12, y1: y(limit()), y2: y(limit()), stroke: 'var(--action)', 'stroke-width': 2 });
-  add('text', { x: left + 6, y: y(limit()) - 8 }, 'Your limit');
+  add('text', { x: width - 8, y: y(limit()) + 18, 'text-anchor': 'end', class: 'over' }, 'Your limit');
   if (found) {
     const at = x(found.at / b.recordings), end = at > width - 90;
     add('line', { x1: at, x2: at, y1: 26, y2: bottom, stroke: 'var(--loss)', 'stroke-width': 2 });
@@ -83,17 +84,50 @@ function draw(b, found) {
   }
 }
 
-const clips = {};
-async function play(stage, button) {
+const clips = {}, spectra = {};
+// The recordings of one bearing, one after the other: new, a third, nine tenths, last minutes.
+const sounds = name => clips[name] ??= fetch(`${name}.bin`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); })
+  .then(b => new Int16Array(b)).catch(error => { delete clips[name]; throw error; });
+
+// How often the vibration beats in each turn of the shaft, with the rate each part of the bearing would give.
+async function spectrum(fresh) {
+  const name = picked;
+  let four;
+  try {
+    const all = await sounds(name), n = all.length / STAGES.length;
+    four = spectra[name] ??= STAGES.map((_, i) => envelope(all.subarray(i * n, (i + 1) * n), RATE, turns[name][i] / 60));
+  } catch (error) { $('beat').textContent = 'The recording could not be loaded.'; console.error(error); return; }
+  if (name !== picked) return;
+  for (const b of $('clips').children) b.classList.toggle('shown', +b.dataset.stage === stage);
+  const now = four[stage], part = suspect(now), height = 280, left = 12, bottom = 226, far = 13, { width, add } = canvas($('beats'), height);
+  $('beat').textContent = part ? `${part.name}: the vibration beats ${part.at.toFixed(2)} times for each turn of the shaft. Damage there should give ${part.order.toFixed(2)}.`
+    : stage ? 'No part of the bearing stands out at this moment.' : 'A new bearing has no clear beat.';
+  const reach = Math.max(...four.flatMap(s => s.filter(([o]) => o > 0.5).map(p => p[1]))), x = o => left + (o - 0.5) / (far - 0.5) * (width - left - 12), y = v => bottom - Math.min(v / reach, 1) * (bottom - 62);
+  for (const p of PARTS) {
+    const hit = part?.name === p.name;
+    add('line', { x1: x(p.order), x2: x(p.order), y1: 44, y2: bottom, stroke: hit ? 'var(--loss)' : 'var(--rule)', 'stroke-width': hit ? 2 : 1, 'stroke-dasharray': '5 5' });
+    add('text', { x: x(p.order), y: 34, 'text-anchor': 'middle', ...(hit ? { 'font-weight': 700 } : { class: 'tick' }) }, width < 480 ? p.name.replace(' ring', '') : p.name);
+  }
+  add('line', { x1: left, x2: width - 12, y1: bottom, y2: bottom, stroke: 'var(--line)' });
+  const path = s => s.filter(([o]) => o >= 0.5 && o <= far).map(([o, v], i) => `${i ? 'L' : 'M'}${x(o).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  add('path', { d: path(now), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+  for (let o = 2; o < far; o += 2) add('text', { x: x(o), y: bottom + 22, 'text-anchor': 'middle', class: 'tick' }, o);
+  add('text', { x: width / 2, y: bottom + 46, 'text-anchor': 'middle', class: 'tick' }, 'Beats for each turn of the shaft');
+  if (fresh) drawIn($('beats'));
+}
+
+async function play(chosen, button) {
   const name = picked, same = playing?.button === button;
   stop();
+  stage = chosen;
+  spectrum(true);
   if (same) return;
   audio ??= new AudioContext();
   audio.resume();
   button.setAttribute('aria-pressed', 'true');
   const mine = playing = { button };
   try {
-    const all = new Int16Array(await (clips[name] ??= fetch(`${name}.bin`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); })));
+    const all = await sounds(name);
     if (playing !== mine) return;
     const n = all.length / STAGES.length, sound = audio.createBuffer(1, n, RATE), to = sound.getChannelData(0);
     for (let i = 0; i < n; i++) to[i] = all[stage * n + i] / 32768 * Math.min(1, i / 200, (n - i) / 200); // no click at either end
@@ -102,7 +136,7 @@ async function play(stage, button) {
     mine.source.connect(audio.destination);
     mine.source.onended = () => { if (playing === mine) stop(); };
     mine.source.start();
-  } catch (error) { delete clips[name]; stop(); button.textContent = `${STAGES[stage]}: could not load`; console.error(error); }
+  } catch (error) { stop(); button.textContent = `${STAGES[stage]}: could not load`; console.error(error); }
 }
 function stop() {
   playing?.source?.stop();
@@ -124,13 +158,14 @@ function build() {
     button.type = 'button';
     bar.append(mark);
     button.append(make('span', 'who', label(b)), bar, make('span', 'said'));
-    button.addEventListener('click', () => { stop(); picked = b.name; update(true); });
+    button.addEventListener('click', () => { stop(); picked = b.name; stage = 3; update(true); });
     row.append(button);
     $('lives').append(row);
   }
   STAGES.forEach((name, i) => {
     const button = make('button', 'button plain', name);
     button.type = 'button';
+    button.dataset.stage = i;
     button.setAttribute('aria-pressed', 'false');
     button.addEventListener('click', () => play(i, button));
     $('clips').append(button);
@@ -145,6 +180,7 @@ try {
   const reply = await fetch('bearings.json');
   if (!reply.ok) throw Error(reply.status);
   data = await reply.json();
+  turns = await (await fetch('turns.json')).json();
   $('message').hidden = true;
   $('room').hidden = false;
   build();

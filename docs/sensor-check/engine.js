@@ -109,7 +109,9 @@ export function trial(car, known, fault, start, size, seed = 1) {
   }
   // Was the alarm already sounding before anything broke?
   const early = signs.some(s => s.t < start && s.t > start - 10 && Object.entries(LEVELS['Both together'][+s.odd]).some(([sign, level]) => s[sign] > level));
-  return { near, found, early };
+  // How near the full set of checks is to sounding, where 1 is the alarm.
+  const close = signs.map(s => ({ t: s.t, share: Math.max(...Object.entries(LEVELS['Both together'][+s.odd]).map(([sign, level]) => s[sign] / level)) }));
+  return { near, found, early, close };
 }
 
 // Moments that can be broken: once watching has started, with room left to notice.

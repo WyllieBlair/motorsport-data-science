@@ -63,3 +63,5 @@ label[for=race]{flex:2 1 300px;max-width:460px}
 #told li:not(:first-child){color:var(--muted)}
 @media(min-width:900px){.squares{--s:8px}.piles{min-height:210px}}
 @media(max-width:640px){label,label[for=race]{max-width:none;flex-basis:100%}.now,.outcome{margin-inline:-16px;padding-inline:16px}.panel h2{font-size:var(--t4)}#choices button{padding:12px 10px;font-size:var(--t1)}#choices strong{font-size:var(--t3)}.watching{grid-template-columns:minmax(0,1fr)}#told{max-height:none}#board li{padding-block:6px;font-size:var(--t2)}#sums th,#sums td{padding-right:8px;white-space:normal}#sums{font-size:var(--t1)}}
+/* One chart on its own uses the whole width. */
+@media(min-width:900px){.outcome:only-child .piles{max-width:none}.outcome:only-child .squares{--s:11px}}

@@ -41,26 +41,32 @@
 <!-- help -->
 <p class="why">These messages carry no proof of who sent them, so a car has to spot lies from how the messages behave.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Choose the lie you want the car to believe.</li><li>Choose how to send it: beside the real messages, or in their place.</li><li>Press "Launch the attack" and see which checks catch you.</li></ol>
+<ol class="how" aria-label="How to use it"><li>Choose the lie you want the car to believe.</li><li>Choose how to send it: beside the real messages, or in their place.</li><li>Press "Launch the attack". See which checks catch you, and how your fakes look among the real messages.</li></ol>
 <dl class="words"><div><dt>CAN bus</dt><dd>The shared network that a car&#x27;s computers use to talk to each other. Every message reaches every computer on it.</dd></div><div><dt>Sender</dt><dd>The kind of message, given by a number at its start. Normally one computer in the car sends each kind.</dd></div><div><dt>Decision tree</dt><dd>A chain of yes or no questions that ends in a prediction. Boosting adds many small ones together.</dd></div></dl></details>
 <!-- /help -->
 </div>
 <p id="message" class="panel busy" role="status">Loading half a minute of real traffic…</p>
 <!-- waiting -->
-<div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:1;--h:77px"></i></div><div style="--n:1"><i style="--w:1;--h:77px"></i></div><div style="--n:2"><i style="--w:1;--h:44px"></i><i style="--w:5;--h:0px"></i></div><div style="--n:3"><i style="--w:3;--h:26px"></i><i style="--w:2;--h:0px"></i></div><div style="--n:4"><i style="--w:1;--h:240px" class="tall"></i></div></div>
+<div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:2;--h:66px"></i><i style="--w:2;--h:66px"></i><i style="--w:1;--h:44px"></i><i style="--w:3;--h:0px"></i></div><div style="--n:1"><i style="--w:3;--h:26px"></i><i style="--w:2;--h:0px"></i></div><div style="--n:2"><i style="--w:11;--h:330px" class="tall"></i><i style="--w:10;--h:420px" class="tall"></i></div></div>
 <!-- /waiting -->
 <div id="room" hidden>
 <section class="panel">
 <form id="plan">
-<fieldset id="lies"><legend>What should the car believe?</legend></fieldset>
-<fieldset id="ways"><legend>How will you do it?</legend></fieldset>
+<label for="lie">Make the car believe<select id="lie"></select></label>
+<label for="way">By<select id="way"></select></label>
+<button type="button" id="launch" class="button">Launch the attack</button>
 </form>
-<div class="controls"><button type="button" id="launch" class="button">Launch the attack</button></div>
 <h2 id="verdict" aria-live="polite">Nothing sent yet</h2>
 <ul id="checks"></ul>
+<div class="twin">
+<div><h3>One value over time</h3>
 <svg id="wire" role="img" aria-labelledby="wirename"><title id="wirename">Values on the network before and during the attack</title></svg>
 <p class="key"><span><i class="hard"></i>Real messages</span> <span><i class="second"></i>Your fakes</span> <span><i class="before"></i>Attack starts</span></p>
-<p id="caption"></p>
+<p id="caption"></p></div>
+<div><h3>The messages themselves</h3>
+<div class="scroll" tabindex="0"><table class="frames"><thead><tr><th>Seconds</th><th>Sender</th><th colspan="8">Eight bytes, in hexadecimal</th><th>From</th></tr></thead><tbody id="log"></tbody></table></div>
+<p class="reading">Your fake carries the same sender number as the real message. Only the changed bytes, in orange, give it away.</p></div>
+</div>
 <h3>Your attempts</h3>
 <ol id="tries"></ol>
 </section></div>
