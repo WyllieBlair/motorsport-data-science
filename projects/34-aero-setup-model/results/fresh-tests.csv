@@ -1,0 +1,13 @@
+group,start,wings,settled,cl_error,cl_worst,cl_in_2sd,cd_error,cd_worst,cd_in_2sd
+ordinary,friction,40,38,0.2221,1.426,36,0.2237,1.412,37
+ordinary,ideal,40,38,0.2204,1.386,36,0.248,1.665,36
+ordinary,nothing,40,38,0.2534,1.184,36,0.2598,1.602,35
+close,friction,30,30,0.3626,1.015,26,0.3392,1.036,26
+close,ideal,30,30,0.3973,1.115,27,0.3461,1.085,26
+close,nothing,30,30,0.4886,1.374,25,0.4612,1.281,25
+below,friction,20,20,0.9862,4.036,15,0.8094,2.056,14
+below,ideal,20,20,0.9916,5.092,16,0.9822,2.665,15
+below,nothing,20,20,1.582,3.74,17,0.6872,1.817,19
+same downforce,friction,10,10,0.1348,0.4303,10,0.1268,0.3635,10
+same downforce,ideal,10,10,0.1309,0.3812,10,0.119,0.3207,10
+same downforce,nothing,10,10,0.2174,0.7656,10,0.1432,0.2828,10

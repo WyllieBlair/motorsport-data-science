@@ -115,7 +115,7 @@
       "Move the sliders to change the wing's height, angle and shape.",
       "Watch the downforce fall short of the theory as the wing nears the ground.",
       "Load a wing or car the model never saw, and compare its guess with the full simulation.",
-      "On the car's aero map, see how the balance moves as the car rises, dips and tilts."
+      "On the car's aero map, see how the balance moves as each end of the car rises and dips."
     ],
     "words": ["Downforce", "Drag"]
   },
