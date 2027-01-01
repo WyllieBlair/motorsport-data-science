@@ -4,8 +4,8 @@ import { BoxGeometry, BufferAttribute, BufferGeometry, DataTexture, Group, Insta
 import { grit, picture as textured } from './surface.js';
 
 export const TONES = { land: '#8b9192', road: '#41474a', building: '#b9bebc', line: '#eef0ec', tree: '#5e6c55', trunk: '#5b5348', wall: '#a9aeac' };
-// The kerbs' two colours and the length of a pair of stripes, as the survey saw them in 2017 (results/ground.json).
-const YELLOW = [0.887, 0.844, 0.498], GREEN = [0.504, 0.75, 0.656], PAIR = 2.5;
+// The kerbs' three colours, from photos of the 2025 and 2026 races, and the metres before they repeat, from the 2017 survey (results/ground.json).
+const PAINT = [[0.91, 0.78, 0.3], [0.24, 0.65, 0.52], [0.24, 0.35, 0.69]], REPEAT = 2.5;
 
 const STEP = 5;
 const RIBS = 5; // slices of road for each place
@@ -320,17 +320,17 @@ async function assemble(circuit, land, survey, { walls, photo, sky }) {
     return geometry({ position: [position, 3], normal: [normal, 3, true], across: [across, 2], edges: [edges, 3] }, index);
   }
 
-  // Kerbs where the survey's colours show them, striped yellow and green as it saw them. They lie level with the road, which is also what it measured.
+  // Kerbs where the survey's colours show them, striped yellow, green and blue as recent photos show them. They lie level with the road, which is also what it measured.
   function buildKerbs() {
-    const position = [], normal = [], tint = [], index = [], linear = c => c.map(v => ((v + 0.055) / 1.055) ** 2.4), tones = [YELLOW, GREEN].map(linear), SPLIT = [0, 0.5, 1];
+    const position = [], normal = [], tint = [], index = [], linear = c => c.map(v => ((v + 0.055) / 1.055) ** 2.4), tones = PAINT.map(linear), SPLIT = [0, 0.5, 1];
     for (const [side, from, to, wide] of survey.kerbs) {
-      const stripes = 2 * Math.round((to - from) * STEP / PAIR), edge = side === 'left' ? 4 : 3, s = edge === 4 ? 1 : -1;
+      const stripes = PAINT.length * Math.round((to - from) * STEP / REPEAT), edge = side === 'left' ? 4 : 3, s = edge === 4 ? 1 : -1;
       for (let i = 0; i < stripes; i++) {
         const v = position.length / 3;
         for (const p of [from + (to - from) * i / stripes, from + (to - from) * (i + 1) / stripes]) for (const share of SPLIT) {
           track.at(wrap(p, n));
           const out = share * wide / 10, tilt = V[6], up = upright(S[0], S[1], S[2], tilt), h = V[2] + V[6] * V[edge], [x, y] = beside(wrap(p, n), V[edge] + s * out);
-          position.push(x, out ? Math.max(ground(x, y), h + tilt * s * out) + 0.03 : h + 0.01, -y); normal.push(...up); tint.push(...tones[i % 2]);
+          position.push(x, out ? Math.max(ground(x, y), h + tilt * s * out) + 0.03 : h + 0.01, -y); normal.push(...up); tint.push(...tones[i % PAINT.length]);
         }
         for (const k of [v, v + 1]) index.push(...(s > 0 ? [k, k + 3, k + 1, k + 1, k + 3, k + 4] : [k, k + 1, k + 3, k + 1, k + 4, k + 3]));
       }
