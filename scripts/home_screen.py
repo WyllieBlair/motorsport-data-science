@@ -87,10 +87,10 @@ def standings(listed: list[dict]) -> str:
 
 
 def capture(projects: list[dict], root: str, links: list[list[tuple[str, str]]]) -> str:
-    """A network capture: a filter, one row for each project, the chosen one's details and its bytes."""
+    """A network capture: a filter, one row for each project, and the chosen one's details."""
     rows, details = [], []
     for n, (p, tools) in enumerate(zip(projects, links), 1):
-        rows.append(f'<li data-about="{escape(" ".join([p["plain"], *p["terms"]]))}"{" class='on'" if n == 1 else ""}><span>{n}</span>'
+        rows.append(f'<li data-about="{escape(" ".join([p["plain"], *p["terms"]]))}"{" class='on'" if n == 1 else ""}>'
                     f'<h3><a href="{root}projects/{p["slug"]}/">{escape(p["title"])}</a></h3>'
                     f'<span>{escape(p["kind"])}</span><p>{escape(p["card"])}</p></li>')
         opens = "".join(f'<a class="try" href="{escape(url)}">Open {escape(words[0].lower() + words[1:] if words[1:2].islower() else words)}</a>' for url, words in tools)
@@ -102,9 +102,8 @@ def capture(projects: list[dict], root: str, links: list[list[tuple[str, str]]])
 <div class="capture">
 <div class="filter" role="search" hidden><label for="find" class="unseen">Filter projects</label>
 <input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Filter, such as phishing or logs"></div>
-<div class="packets"><p class="heads" aria-hidden="true"><span>No.</span><span>Project</span><span>Type</span><span>Summary</span></p>
+<div class="packets"><p class="heads" aria-hidden="true"><span>Project</span><span>Type</span><span>Summary</span></p>
 <ol>{"".join(rows)}</ol><p class="none" role="status" hidden>No project matches.</p></div>
 <div class="details">{"".join(details)}</div>
-<pre class="bytes" aria-hidden="true"></pre>
-<p class="tally"><output id="shown" for="find">Projects: {len(projects)}</output></p>
+<p class="tally"><output id="shown" for="find">Projects: {len(projects)}</output> <button type="button" id="tour" hidden>Pause</button></p>
 </div>"""
