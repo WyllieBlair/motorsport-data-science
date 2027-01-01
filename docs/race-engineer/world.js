@@ -1,7 +1,7 @@
 // Interlagos as a concrete contour model: land, road, pit lane, lake and buildings, all from measured data (see land.py and survey.py in projects/38-race-engineer).
 // Sums are done in the circuit file's own axes (x, y on the map, h up). In three.js that is (x, h, -y).
 import { BoxGeometry, BufferAttribute, BufferGeometry, DataTexture, Group, InstancedMesh, Matrix4, Mesh, MeshLambertMaterial, MeshStandardMaterial, SphereGeometry } from '../assets/three/three.min.js';
-import { grit, picture as textured } from './surface.js';
+import { fromAbove, grit } from './surface.js';
 
 export const TONES = { land: '#8b9192', road: '#41474a', building: '#b9bebc', line: '#eef0ec', tree: '#5e6c55', trunk: '#5b5348', wall: '#a9aeac' };
 // The kerbs' three colours, from photos of the 2025 and 2026 races, and the metres before they repeat, from the 2017 survey (results/ground.json).
@@ -152,7 +152,7 @@ function concrete(tone, { solid = false, bump = '', wear = '', more = {}, attrib
 }
 const geometry = (parts, index) => {
   const g = new BufferGeometry();
-  for (const [name, [list, size, whole]] of Object.entries(parts)) g.setAttribute(name, whole ? new BufferAttribute(Int8Array.from(list, v => Math.round(v * 127)), size, true) : new BufferAttribute(Float32Array.from(list), size));
+  for (const [name, [list, size]] of Object.entries(parts)) g.setAttribute(name, new BufferAttribute(Float32Array.from(list), size));
   if (index) g.setIndex(new BufferAttribute(parts.position[0].length / 3 > 65535 ? Uint32Array.from(index) : Uint16Array.from(index), 1));
   return g;
 };
@@ -162,11 +162,12 @@ export async function buildWorld(circuit, { base = './', sky = null } = {}) {
   const [land, survey, walls, photo] = await Promise.all([...['land.json', 'survey.json', 'barriers.json'].map(async name => (await get(name)).json()), get('ground.webp').then(a => a.blob()).then(dots).catch(() => null)]);
   return await assemble(surveyed(circuit, survey), measured(land, survey), planted(circuit, survey), { walls, photo, sky });
 }
-// The ground's colours, as dots. Without them the land stays grey.
+// The ground's colours, as dots on a square. Without them, or if the browser hands back an empty picture, the land stays grey.
 async function dots(blob) {
-  const image = await createImageBitmap(blob), sheet = document.createElement('canvas'), pen = sheet.getContext('2d', { willReadFrequently: true });
-  sheet.width = image.width; sheet.height = image.height; pen.drawImage(image, 0, 0);
-  return { wide: image.width, data: new Uint8Array(pen.getImageData(0, 0, image.width, image.height).data.buffer) };
+  const WIDE = 2048, image = await createImageBitmap(blob), sheet = document.createElement('canvas'), pen = sheet.getContext('2d', { willReadFrequently: true });
+  sheet.width = sheet.height = WIDE; pen.imageSmoothingQuality = 'high'; pen.drawImage(image, 0, 0, WIDE, WIDE);
+  const data = new Uint8Array(pen.getImageData(0, 0, WIDE, WIDE).data.buffer), middle = 4 * (WIDE / 2 * WIDE + WIDE / 2);
+  return data[middle] + data[middle + 1] + data[middle + 2] ? { wide: WIDE, data } : null;
 }
 // survey.json gives each tree's distance from the old outline of the road. Here the road is where the survey saw it, so the trees go back to where it saw them too.
 function planted(circuit, survey) {
@@ -317,7 +318,7 @@ async function assemble(circuit, land, survey, { walls, photo, sky }) {
       const dips = spot.map(([x, y]) => { const { away } = findRoad(x, y); if (away > 0) return 0; return pitHeight[i] - ground(x, y) + 0.06 + Math.min(-away * 0.12, 0.6); });
       rib(spot, pitHeight[i], -PIT, PIT, -99, 0, dips, [pit[b][0] - pit[a][0], pit[b][1] - pit[a][1], pitHeight[b] - pitHeight[a]], !i);
     });
-    return geometry({ position: [position, 3], normal: [normal, 3, true], across: [across, 2], edges: [edges, 3] }, index);
+    return geometry({ position: [position, 3], normal: [normal, 3], across: [across, 2], edges: [edges, 3] }, index);
   }
 
   // Kerbs where the survey's colours show them, striped yellow, green and blue as recent photos show them. They lie level with the road, which is also what it measured.
@@ -335,7 +336,7 @@ async function assemble(circuit, land, survey, { walls, photo, sky }) {
         for (const k of [v, v + 1]) index.push(...(s > 0 ? [k, k + 3, k + 1, k + 1, k + 3, k + 4] : [k, k + 1, k + 3, k + 1, k + 4, k + 3]));
       }
     }
-    return geometry({ position: [position, 3], normal: [normal, 3, true], tint: [tint, 3] }, index);
+    return geometry({ position: [position, 3], normal: [normal, 3], tint: [tint, 3] }, index);
   }
 
   // Walls and guard rails where the survey found them, with their measured height. It cannot tell a rail from a wall, so all are drawn as plain concrete.
@@ -353,7 +354,7 @@ async function assemble(circuit, land, survey, { walls, photo, sky }) {
       }
       for (const [[r, l], s] of [[ends[0], 1], [ends.at(-1), -1]]) s > 0 ? face(l[0], r[0], r[1], l[1], [0, 0, 1], 0.5, 0.95) : face(r[0], l[0], l[1], r[1], [0, 0, 1], 0.5, 0.95);
     }
-    return geometry({ position: [position, 3], normal: [normal, 3, true], shade: [shade, 1, true] }, index);
+    return geometry({ position: [position, 3], normal: [normal, 3], shade: [shade, 1] }, index);
   }
 
   // Trees near the road, each at its measured place, height and width. Their shape is only a plain model maker's ball.
@@ -463,7 +464,7 @@ async function assemble(circuit, land, survey, { walls, photo, sky }) {
       for (const p of [a, b]) for (const level of [h[p], bottom]) { position.push(x[p], level, -y[p]); list.push(dy / far, 0, dx / far); wet.push(0); }
       index.push(v, v + 1, v + 2, v + 2, v + 1, v + 3);
     });
-    return [geometry({ position: [position, 3], normal: [list, 3, true], lake: [wet, 1] }, index), bottom, Math.max(...h)];
+    return [geometry({ position: [position, 3], normal: [list, 3], lake: [wet, 1] }, index), bottom, Math.max(...h)];
   }
 
   function buildHouses(list) {
@@ -482,11 +483,11 @@ async function assemble(circuit, land, survey, { walls, photo, sky }) {
       for (const [i, [x, y]] of ring.entries()) { position.push(x, tops[i], -y); normal.push(0, 1, 0); shade.push(1); }
       for (const i of roof(ring)) index.push(v + i);
     }
-    return geometry({ position: [position, 3], normal: [normal, 3, true], shade: [shade, 1, true] }, index);
+    return geometry({ position: [position, 3], normal: [normal, 3], shade: [shade, 1] }, index);
   }
 
   const paints = new Float32Array(4 * n), picture = new DataTexture(paints, n, 1, RGBA, FLOAT), uniforms = { paints: { value: picture }, painted: { value: 0 }, grit: { value: grit() }, wet: { value: 0 }, rush: { value: [0, 0] }, photo: { value: null }, frame: { value: walls.picture } };
-  if (photo) uniforms.photo.value = textured(photo.data, photo.wide, { colour: true, wrap: false });
+  if (photo) uniforms.photo.value = fromAbove(photo.data, photo.wide);
   picture.needsUpdate = true;
   // The same stones at two sizes, so the repeat never shows. `rush` is how far the road moves past in one picture, which smears them along the way the car goes.
   const STONES = `uniform sampler2D grit; uniform float wet; uniform vec2 rush;
@@ -521,7 +522,9 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.82, 0.85, 0.8), white);`,
     colour: `
 vec2 spot = vec2((vAt.x - frame.x) / frame.z, 1.0 - (-vAt.z - frame.y) / frame.w);
 float real = ${photo ? '1.0' : '0.0'} * step(0.0, spot.x) * step(spot.x, 1.0) * step(0.0, spot.y) * step(spot.y, 1.0);
-vec3 seen = real > 0.0 ? texture2D(photo, spot).rgb : diffuseColor.rgb;
+vec3 seen = texture2D(photo, spot).rgb;
+real *= step(0.02, seen.g); // nothing on the ground is pure black, so black means the picture is missing
+seen *= seen * (seen * 0.3053 + 0.6822) + 0.0125; // from the file's colours to light
 float own = clamp(distance(seen, diffuseColor.rgb) * 14.0, 0.0, 1.0);
 diffuseColor.rgb = mix(diffuseColor.rgb, seen, real);
 float lines = (1.0 - own) * max(0.34 * contour(vAt.y, 2.0, 1.0), 0.55 * contour(vAt.y, 10.0, 1.35)) * (1.0 - vWet);
@@ -544,10 +547,10 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.07, 0.078), smoothstep(0.
   const parts = { land: new Mesh(landShape, landLook), road: new Mesh(road, roadLook), close: new Mesh(close, houseLook), far: new Mesh(buildHouses(land.far), houseLook) };
   for (const [name, mesh] of Object.entries(parts)) { mesh.name = name; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; group.add(mesh); }
   const kerbs = new Mesh(buildKerbs(), kerbLook), rails = new Mesh(buildWalls(), houseLook), trees = buildTrees(), trunks = buildTrunks();
-  kerbs.name = 'kerbs'; kerbs.receiveShadow = true; trees.name = 'trees'; trunks.name = 'trunks'; trees.castShadow = true;
-  rails.name = 'walls'; rails.castShadow = rails.receiveShadow = true;
+  kerbs.name = 'kerbs'; kerbs.receiveShadow = true; trees.name = 'trees'; trunks.name = 'trunks';
+  rails.name = 'walls'; rails.receiveShadow = true;
   for (const mesh of [kerbs, rails, trees, trunks]) { mesh.matrixAutoUpdate = false; group.add(mesh); }
-  parts.close.castShadow = true;
+  // Only cars throw shadows here. The shadow picture covers a few metres round the car, so a building's shadow would be cut off in a straight line that moves along with it.
 
   // Where a car sits: on the road, `left` of its middle, facing along (ax, ay).
   const write = (x, y, left, ax, ay, drift, out) => {
@@ -590,12 +593,17 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.07, 0.078), smoothstep(0.
       }
     }
     for (const [x, y, tall, across] of survey.trees) for (let a = -across / 2; a <= across / 2; a += 40) for (let b = -across / 2; b <= across / 2; b += 40) { const at = spot((x + a) / 10, (y + b) / 10); tops[at] = Math.max(tops[at], tall / 10); }
+    const fences = new Float32Array(tops.length); // barriers hide the car too, but a camera may stand close behind one and look over it
+    for (const list of walls.barriers) for (let i = 0; i + 5 < list.length; i += 3) {
+      const parts = Math.ceil(Math.hypot(list[i + 3] - list[i], list[i + 4] - list[i + 1]) / 20);
+      for (let p = 0; p <= parts; p++) { const t = p / parts || 0, at = spot((list[i] + (list[i + 3] - list[i]) * t) / 10, (list[i + 1] + (list[i + 4] - list[i + 1]) * t) / 10); fences[at] = Math.max(fences[at], list[i + 2] / 10, list[i + 5] / 10); }
+    }
     const built = (x, y) => [-5, 0, 5].some(a => [-5, 0, 5].some(b => tops[spot(x + a, y + b)]));
     const clear = (a, b, h, c, d, g) => {
-      const steps = Math.ceil(Math.hypot(c - a, d - b) / 6);
+      const steps = Math.ceil(Math.hypot(c - a, d - b) / 3);
       for (let i = 1; i < steps; i++) {
         const t = i / steps, x = a + (c - a) * t, y = b + (d - b) * t;
-        if (raw(x, y) + tops[spot(x, y)] > h + (g - h) * t - 0.2) return false;
+        if (raw(x, y) + Math.max(tops[spot(x, y)], fences[spot(x, y)]) > h + (g - h) * t - 0.2) return false;
       }
       return true;
     };

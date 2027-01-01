@@ -198,7 +198,7 @@ export async function buildScene(canvas, circuit, track, { picked, turned } = {}
     step++;
     if (step === 1) { sharp = 1.25; mirrors = false; }
     else if (step === 2) { sharp = 1; blurs = false; soften(sun, 1024); }
-    else if (step === 3) { sharp = 0.75; world.group.traverse(o => { o.castShadow = false; }); }
+    else if (step === 3) sharp = 0.75;
     else return false;
     size = [0, 0];
     return true;

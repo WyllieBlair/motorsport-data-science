@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { MeshBasicMaterial } from '../../docs/assets/three/three.min.js';
 import { FLOOR, buildCar, buildPieces, shaded } from '../../docs/race-engineer/car.js';
+import { halves } from '../../docs/race-engineer/surface.js';
 import { surveyed } from '../../docs/race-engineer/world.js';
 
 const file = name => readFileSync(new URL(`../../docs/race-engineer/${name}`, import.meta.url)), read = name => JSON.parse(file(name));
@@ -20,4 +21,9 @@ test('no barrier stands on the road', () => {
     assert.ok(left < road.low[k] - 0.5 || left > road.high[k] + 0.5, `${x}, ${y}`);
     assert.ok(tall >= 0.3 && tall < 2.7, `${tall} m`);
   }
+});
+test('smaller copies of a picture keep its colours, down to a single dot', () => {
+  const n = 8, all = halves(Uint8Array.from({ length: 4 * n * n }, (_, i) => [200, i % 8 < 4 ? 40 : 80, 0, 255][i % 4]), n);
+  assert.deepEqual(all.map(({ data, width, height }) => [width, height, data.length]), [[8, 8, 256], [4, 4, 64], [2, 2, 16], [1, 1, 4]]);
+  assert.deepEqual([...all.at(-1).data], [200, 60, 0, 255]);
 });

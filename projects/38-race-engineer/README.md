@@ -133,7 +133,7 @@ Everything you see beside the track was measured. The kerbs repeat yellow, green
 
 The grain of the tarmac and the patches on a wet road are not measured. They are patterns I made, and they only change how the light falls.
 
-Shade is worked out before the page loads. I looked at the car from 220 directions and counted how much of the sky each point can see. That gives the dark gaps under the floor and behind the wheels at no cost to a phone. If a phone still struggles, the page lowers the sharpness first, then the blur and shadows.
+Shade is worked out before the page loads. I looked at the car from 220 directions and counted how much of the sky each point can see. That gives the dark gaps under the floor and behind the wheels at no cost to a phone. If a phone still struggles, the page lowers the sharpness first, then the blur and the sharpness of the shadows.
 
 ### The survey was right but rough
 
