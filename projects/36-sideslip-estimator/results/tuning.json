@@ -1,0 +1,19 @@
+{
+  "Extended filter": {
+    "sideways": 0.41,
+    "turning": 0.78,
+    "slope": 0.8,
+    "grip": 0.02,
+    "yaw_sensor": 0.017,
+    "side_sensor": 5.0
+  },
+  "Linear filter": {
+    "sideways": 0.41,
+    "turning": 0.78,
+    "slope": 0.1,
+    "grip": 1e-06,
+    "yaw_sensor": 0.017,
+    "side_sensor": 12.0
+  },
+  "Adding up": 3
+}
