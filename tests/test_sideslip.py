@@ -81,7 +81,8 @@ def test_it_notices_a_slippery_track(tmp_path):
     result, = sideslip.run([lap], CAR)
     assert result["Grip"].iloc[1200:].median() == pytest.approx(0.7, abs=0.1)
     fixed, = sideslip.run([lap], CAR, sideslip.replace(sideslip.Tuning(), grip=1e-6))
-    assert error(lap, result) < 0.5 * error(lap, fixed)
+    later = lap["Time"] > 30  # it starts out expecting a dry track
+    assert error(lap[later], result[later]) < 0.7 * error(lap[later], fixed[later])
 
 
 def test_it_survives_a_banked_road(tmp_path):

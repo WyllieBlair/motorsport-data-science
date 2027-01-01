@@ -2,6 +2,7 @@
 
 import json
 from concurrent.futures import ThreadPoolExecutor
+from urllib.error import HTTPError
 
 import pandas as pd
 
@@ -18,7 +19,7 @@ LEARN = {"Sebring": (35, "2026-02-19", False), "Road Atlanta": (40, "2026-01-20"
          "Interlagos": (67, "2026-08-18", False), "Hockenheim, rain": (171, "2026-02-24", True)}
 CHECK = {"Watkins Glen": (324, "2026-07-23", False), "Hockenheim": (171, "2026-02-26", False)}
 TEST = {"Zandvoort": (409, "2026-05-28", False), "Red Bull Ring": (253, "2026-04-30", False),
-        "Suzuka": (57, "2026-05-27", False), "Phillip Island": (125, "2026-03-26", False),
+        "Suzuka": (57, "2026-04-02", False), "Phillip Island": (125, "2026-03-26", False),
         "Nürburgring": (66, "2026-12-04", False), "Road America": (514, "2026-11-13", False),
         "Hockenheim, rain in February": (171, "2026-02-26", True),
         "Hockenheim, rain in August": (171, "2026-08-18", True)}
@@ -46,14 +47,28 @@ def choose() -> dict[str, list[list]]:
                   if sum(seconds <= SLOW_LAP * min(laps)[0] for seconds, _ in laps) >= FEWEST]
         if not usable:
             raise ValueError(f"No usable session at {name} on {date}")
-        chosen[name] = [[number, seconds] for seconds, number in min(usable)[:LAPS]]
+        chosen[name] = [[number, seconds] for seconds, number in min(usable)]
     LIST.parent.mkdir(parents=True, exist_ok=True)
     LIST.write_text(json.dumps(chosen))
     return chosen
 
 
+def files(laps: list[list]) -> list[tuple]:
+    """The quickest few laps whose telemetry Garage 61 still has."""
+    out = []
+    for number, seconds in laps:
+        try:
+            out.append((garage61.download(number), seconds))
+        except HTTPError as error:
+            if error.code != 404:
+                raise
+        if len(out) == LAPS:
+            return out
+    raise ValueError("Too few laps with telemetry")
+
+
 def load(names) -> dict[str, list[pd.DataFrame]]:
     chosen = choose()
-    files = {name: [(garage61.download(number), seconds) for number, seconds in chosen[name]] for name in names}
+    found = {name: files(chosen[name]) for name in names}
     with ThreadPoolExecutor() as pool:
-        return {name: list(pool.map(lambda pair: sideslip.read(*pair), pairs)) for name, pairs in files.items()}
+        return {name: list(pool.map(lambda pair: sideslip.read(*pair), pairs)) for name, pairs in found.items()}
