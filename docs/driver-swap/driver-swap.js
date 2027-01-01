@@ -41,6 +41,7 @@ async function start() {
   const names = model.drivers.slice().sort((a, b) => a.name.localeCompare(b.name));
   for (const id of ['driver', 'other']) $(id).replaceChildren(...names.map(d => option(d.id, d.name)));
   $('driver').value = 'max_verstappen'; $('other').value = 'bottas';
+  $('message').hidden = true; $('room').hidden = false;
   draw();
 }
 $('pick').addEventListener('submit', e => { e.preventDefault(); lineup = swap(lineup, $('driver').value, $('other').value); draw($('driver').value); });
@@ -51,4 +52,4 @@ $('shuffle').addEventListener('click', () => {
   lineup = Object.fromEntries(Object.keys(real).map((d, i) => [d, seats[i]]));
   draw();
 });
-start();
+start().catch(() => { $('message').textContent = 'The drivers could not be loaded. Reload the page to try again.'; });

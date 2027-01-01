@@ -175,14 +175,12 @@ def render_readme(folder: Path, opening: str = "") -> tuple[str, list[dict]]:
     return html, converter.toc_tokens
 
 
-def fold(html: str, leave: set[str]) -> str:
-    """Leave the named sections open, and fold the rest under their headings, which keeps a page short on a phone."""
-    start, *parts = re.split(r"(?=<h2 )", html)
-    for i, part in enumerate(parts):
-        heading, _, rest = part.partition("</h2>")
-        if heading_of(part) not in leave:
-            parts[i] = f'<details class="part"><summary>{heading}</h2></summary>{rest}</details>\n'
-    return start + "".join(parts)
+def fold(name: str, part: str, leave: set[str]) -> str:
+    """A section as it is, or folded under its heading, which keeps a page short on a phone."""
+    if name in leave:
+        return part
+    heading, _, rest = part.partition("</h2>")
+    return f'<details class="part"><summary>{heading}</h2></summary>{rest}</details>\n'
 
 
 def heading_of(part: str) -> str:
@@ -190,31 +188,32 @@ def heading_of(part: str) -> str:
 
 
 def arrange(html: str, sections: list[dict], project: dict) -> tuple[str, list[dict]]:
-    """Open a project page in everyday words, then with whatever the project shows best. The README keeps its own order.
+    """Open a project page with what it does beside what it found, then whatever the project shows best, and end with its
+    limits beside its next steps and sources. The README keeps its own order, and is where the commands to run it are.
 
     `first` in project.json is "picture" for the main picture or the name of a section. Without it the page goes on to
-    why the project matters, which is the README's first section, and then the answer. `open` names the sections left open.
+    why the project matters, which is the README's first section. `open` names the sections left open.
     """
     answer, *parts = re.split(r"(?=<h2 )", html)
     parts = {heading_of(part): part for part in parts}
-    name = "In short" if "<strong>In short:</strong>" in answer else "The answer"
+    parts.pop("Reproduce it", None)
     answer = re.sub(r"\A<p><strong>(?:Answer|In short):</strong> (.)", lambda letter: f"<p>{letter[1].upper()}", answer)
-    first, leave, picture = project.get("first"), {*project.get("open", ()), "Limits", "Sources"}, ""
-    if unknown := leave - parts.keys() - {"Limits", "Sources"}:
+    answer, _, rest = answer.partition("</p>")
+    first, leave = project.get("first"), set(project.get("open", ()))
+    if unknown := leave - parts.keys():
         raise ValueError(f"{project['slug']}: no section is called {', '.join(sorted(unknown))}")
-    if first == "picture":
-        picture = re.search(r'<p><a class="zoom.+?</p>\n', answer, re.S)[0]
-        answer = answer.replace(picture, "", 1)
-    short = (name, f'<h2 id="{slug(name)}">{name}</h2>\n{answer}')
-    why = next(part for part in parts.items() if part[0] != first)
-    if first in (None, "picture"):
-        top = [short, why] if picture else [why, short]
-    else:
-        top = [(first, parts[first]), short, why]
-    order = dict(top) | {name: part for name, part in parts.items() if name not in dict(top)}
-    html = f'<p class="plain"><strong>What it does</strong> {escape(project["plain"])}</p>\n{picture}{"".join(order.values())}'
-    ids = {unescape(s["name"]): s for s in sections} | {name: {"id": slug(name), "name": name}}
-    return fold(html, leave | dict(top).keys()), [ids[name] for name in order]
+    ends = {name: parts.pop(name) for name in ("Limits", "Next steps", "Sources") if name in parts}
+    why = next(name for name in parts if name != first)
+    top = [why] if first in (None, "picture") else [first, why]
+    order = top + [name for name in parts if name not in top]
+    body = {name: fold(name, parts[name], leave | {*top}) for name in order}
+    begin = body.pop(top[0]) if first != "picture" else ""
+    body = re.sub(r"(?:<details class=\"part\">.+?</details>\n(?=<details class=\"part\">|<h2 |\Z))+", lambda run: f'<div class="parts">{run[0]}</div>\n', "".join(body.values()), flags=re.S)
+    limits = ends.pop("Limits")
+    html = (f'<div class="opening"><p class="plain">{escape(project["plain"])}</p>\n{answer}</p></div>\n{begin}{rest}{body}'
+            f'<div class="closing"><section>{limits}</section><section>{"".join(ends.values())}</section></div>')
+    ids = {unescape(s["name"]): s for s in sections}
+    return html, [ids[name] for name in [*order, "Limits", *ends]]
 
 
 def slug(name: str) -> str:
@@ -255,6 +254,7 @@ def working_on(side: str, root: str, folder: Path = TEMPLATES) -> str:
         if work["stage"] not in WORK_STAGES:
             raise ValueError(f"working-on.json: stage must be one of {', '.join(WORK_STAGES)}")
         reached = WORK_STAGES.index(work["stage"]) + 1
+        words = "Coming soon" if work.get("soon") else f'{work["stage"]}, stage {reached} of {len(WORK_STAGES)}'
         steps = "".join(f'<i{" class='on'" if i < reached else ""}></i>' for i in range(len(WORK_STAGES)))
         link = ""
         if "project" in work:
@@ -262,7 +262,7 @@ def working_on(side: str, root: str, folder: Path = TEMPLATES) -> str:
             link = (f'<a href="{root}projects/{work["project"].split("-", 1)[1]}/">'
                     f'Builds on: {escape(project["title"])}</a>')
         rows.append(f"""<details id="work-{len(rows) + 1}"><summary><h3>{escape(work["title"])}</h3>
-<span class="reached"><span class="steps" aria-hidden="true">{steps}</span>{work["stage"]}, stage {reached} of {len(WORK_STAGES)}</span></summary>
+<span class="reached"><span class="steps" aria-hidden="true">{steps}</span>{words}</span></summary>
 <p>{escape(work["about"])}</p>
 <h4>Now</h4><p>{escape(work["now"])}</p>
 <h4>End goal</h4><p>{escape(work["goal"])}</p>{link}</details>""")
@@ -300,17 +300,18 @@ def page(side: str, root: str, path: str, title: str, description: str,
     )
 
 
-def about(folder: Path = TEMPLATES) -> str:
-    """The About me section, with a LinkedIn link once about.json has a link."""
+def about(side: str, folder: Path = TEMPLATES) -> str:
+    """The About section of one side, with a LinkedIn link once about.json has a link."""
     details = json.loads((folder / "about.json").read_text(encoding="utf-8"))
-    if not details["text"]:
+    text = details["text"].get(side)
+    if not text:
         return ""
-    held = "".join(f"<li>{escape(q)}</li>" for q in details.get("qualifications", []))
+    held = "".join(f"<li>{escape(q)}</li>" for q in details.get("qualifications", {}).get(side, []))
     link = details["linkedin"]
     if link and not re.match(r"https://([a-z]+\.)?linkedin\.com/in/[^/]+/?$", link):
         raise ValueError("about.json: linkedin must be a full profile address, https://www.linkedin.com/in/...")
     return fill("about.html", repo=REPO, linkedin=f'<a href="{escape(link)}" rel="me">LinkedIn</a>' if link else "",
-                text="\n".join(f'<p>{escape(p)}</p>' for p in details["text"]),
+                text="\n".join(f'<p>{escape(p)}</p>' for p in text),
                 qualifications=f"<h3>Study and certificates</h3><ul>{held}</ul>" if held else "")
 
 
@@ -346,7 +347,7 @@ def home_page(side: str, projects: list[dict]) -> str:
         heading, title = "Cyber security", "Wyllie Blair | Cyber security"
         description = f"{len(projects)} cyber security projects by Wyllie Blair, on detecting attacks, testing systems and fixing them. {tools} tools run in your browser."
         listed = f'<header><h1>{heading}</h1>{intro(side)}{rack(len(projects))}</header>\n<section id="projects" aria-label="Projects">{capture(projects, root, links)}</section>'
-    content = fill("home.html", projects=listed, working_on=working_on(side, root), about=about())
+    content = fill("home.html", projects=listed, working_on=working_on(side, root), about=about(side))
     return page(side, root, HOMES[side], title, description, content)
 
 
@@ -407,6 +408,17 @@ def missing_page() -> str:
     return page("motorsport", root, "404.html", "Page not found | Wyllie Blair", "This page does not exist.", content)
 
 
+def skeleton(rows: list[list], where: str = "") -> str:
+    """Grey blocks that stand in for a tool while its data loads. Each row lists its blocks as a share of the width,
+    a height in pixels and, for a table, "rows". A height of 0 leaves a gap."""
+    lines = []
+    for n, row in enumerate(rows):
+        blocks = "".join(f'<i style="--w:{wide};--h:{high}px"{f' class="{" ".join([*(["tall"] if high > 100 else []), *kind])}"' if high > 100 or kind else ""}></i>'
+                         for wide, high, *kind in row)
+        lines.append(f'<div style="--n:{n}">{blocks}</div>')
+    return f'<div class="skeleton{where}" aria-hidden="true">{"".join(lines)}</div>'
+
+
 def tool_page(html: str, tool: str, projects: list[dict]) -> str:
     """An interactive page with its header and its "how to use it" brought up to date. The rest is written by hand."""
     about_tool = load_tools()[tool]
@@ -415,12 +427,16 @@ def tool_page(html: str, tool: str, projects: list[dict]) -> str:
     steps = "".join(f"<li>{escape(step, quote=False)}</li>" for step in about_tool["steps"])
     rule = f'<p class="rule"><strong>The rule:</strong> {escape(about_tool["rule"])}</p>\n' if "rule" in about_tool else ""
     section = f'#{about_tool["section"]}' if "section" in about_tool else ""
-    help_text = (f'<p class="why"><strong>Why it matters:</strong> {escape(about_tool["why"], quote=False)}</p>\n'
+    rest = re.sub(r"<!-- help -->.*?<!-- /help -->", "", html, flags=re.DOTALL)  # most pages link to their project further down
+    behind = "" if f'href="../projects/{project["slug"]}/' in rest else f'<p class="behind"><a href="../projects/{project["slug"]}/{section}">Method and test results</a></p>\n'
+    help_text = (f'<p class="why">{escape(about_tool["why"], quote=False)}</p>\n'
                  f'<details class="guide"><summary>How to use it, and key terms</summary>\n'
-                 f'<ol class="how" aria-label="How to use it">{steps}</ol>\n{rule}'
-                 f'<p class="behind"><a href="../projects/{project["slug"]}/{section}">Method and test results</a></p>\n'
+                 f'<ol class="how" aria-label="How to use it">{steps}</ol>\n{rule}{behind}'
                  f'<dl class="words">{definitions(about_tool["words"])}</dl></details>')
-    for name, block in {"header": header(project["side"], "../"), "crumb": crumb, "help": help_text}.items():
+    blocks = {"header": header(project["side"], "../"), "crumb": crumb, "help": help_text}
+    if "waiting" in about_tool:
+        blocks["waiting"] = skeleton(about_tool["waiting"], "" if 'id="message"' in html else " inside")
+    for name, block in blocks.items():
         html, found = re.subn(rf"(<!-- {name} -->\n).*?(<!-- /{name} -->)", lambda m, block=block: f"{m[1]}{block}\n{m[2]}", html, flags=re.DOTALL)
         if not found:
             raise ValueError(f"docs/{tool}/index.html needs <!-- {name} --> and <!-- /{name} -->")

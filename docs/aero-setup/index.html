@@ -39,14 +39,16 @@
 <h1>Wing and set-up tester</h1>
 <p class="lead">Racing wings are upside down, so the air pulls the car onto the road. Move this one and see what a model expects, in a moment instead of minutes of simulation.</p>
 <!-- help -->
-<p class="why"><strong>Why it matters:</strong> Every simulation or wind tunnel run costs time and money. A quick, tested prediction says which ones are worth running.</p>
+<p class="why">Every simulation or wind tunnel run costs time and money. A quick, tested prediction says which ones are worth running.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
 <ol class="how" aria-label="How to use it"><li>Move the sliders to change the wing's height, angle and shape.</li><li>Watch the downforce fall short of the theory as the wing nears the ground.</li><li>Load a wing or car the model never saw, and compare its guess with the full simulation.</li><li>On the car's aero map, see how the balance moves as each end of the car rises and dips.</li></ol>
-<p class="behind"><a href="../projects/aero-setup-model/">Method and test results</a></p>
 <dl class="words"><div><dt>Downforce</dt><dd>Air pushing the car onto the track, which gives more grip in corners.</dd></div><div><dt>Drag</dt><dd>Air holding the car back, which costs speed on the straights.</dd></div></dl></details>
 <!-- /help -->
 </div>
-<p id="message" class="panel" role="status">Loading the model…</p>
+<p id="message" class="panel busy" role="status">Loading the model…</p>
+<!-- waiting -->
+<div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:2;--h:24px"></i><i style="--w:5;--h:0px"></i></div><div style="--n:1"><i style="--w:4;--h:462px" class="tall"></i><i style="--w:9;--h:462px" class="tall"></i></div><div style="--n:2"><i style="--w:1;--h:120px" class="tall"></i><i style="--w:1;--h:120px" class="tall"></i><i style="--w:1;--h:120px" class="tall"></i><i style="--w:1;--h:120px" class="tall"></i></div><div style="--n:3"><i style="--w:1;--h:280px" class="tall"></i></div></div>
+<!-- /waiting -->
 <div id="room" hidden>
 <section class="panel" aria-labelledby="wing-title">
 <h2 id="wing-title">A front wing near the ground</h2>

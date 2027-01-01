@@ -4,7 +4,7 @@
   "stage": "Setting up the car",
   "card": "Predicts a wing's downforce and drag, and a car's response to set-up changes, by learning from airflow simulations.",
   "question": "Can a model predict what the air will do to a wing or a car it has never seen?",
-  "plain": "Working out how air flows round a car takes a computer minutes to days for each shape. I trained a model on hundreds of finished simulations, so it can guess the answer for a new shape at once. For the wing I also gave it a head start: the physics of the air round it, so it only had to learn what the physics gets wrong. It also says how sure it is, and which simulation to run next. None of the simulations is of a real race car.",
+  "plain": "Working out how air flows round a car takes a computer minutes to days for each shape. I trained a model on finished simulations, so it can guess the answer for a new shape at once, say how sure it is, and pick which simulation to run next.",
   "status": "First results",
   "finding": "A model that starts from simple physics predicted the downforce of 78 new wings to within 1.5%, before any of them had been simulated, and needs about half as many simulations to learn from. For wings lower than any it learned from, it can be 4% out and is surer of itself than it should be.",
   "image": "assets/aero-setup.png",

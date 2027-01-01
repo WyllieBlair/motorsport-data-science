@@ -7,12 +7,17 @@ It writes docs/assets/model-car.svg and a narrow copy for phones, and build_site
 import csv
 from pathlib import Path
 
-from home_screen import ARMS, BODY, SEAT, WHEELS
-
 ROOT = Path(__file__).parents[1]
 RESULTS = ROOT / "projects" / "09-what-makes-a-lap-fast" / "lap-time-simulation" / "results"
 INK, SOFT, BLUE, GROUND, PALE = "#121414", "#414543", "#3d4dff", "#d9dbd7", "#eef0ec"
 FRONT, REAR, SIDE = 17.2, -18.8, 10  # axles and the outside of the tyres, in tenths of a metre
+
+# An F1 car from above, in tenths of a metre and pointing right: 5.6 m long and 2 m wide, with the axles 3.6 m apart.
+WHEELS = "M13.6 -9.8h7.2v3.4h-7.2zM13.6 6.4h7.2v3.4h-7.2zM-22.5 -10h7.4v4.3h-7.4zM-22.5 5.7h7.4v4.3h-7.4z"
+ARMS = "M15 -2L16.6 -7M19 -1.6L17.8 -7M15 2L16.6 7M19 1.6L17.8 7M-15 -2L-18 -6.5M-21 -1.5L-20 -6.5M-15 2L-18 6.5M-21 1.5L-20 6.5"
+BODY = ("M26.5 -1.2L10 -2.9Q7 -3.2 6 -5.2T2 -7.4H-4Q-10 -6.8 -16 -2.6L-24 -1.5V1.5L-16 2.6Q-10 6.8 -4 7.4H2Q5 7.2 6 5.2T10 2.9L26.5 1.2Z"
+        "M28.4 0L26 -9.6H21.8L23.4 -1V1L21.8 9.6H26ZM-27.6 -6H-23.4V6H-27.6Z")
+SEAT = "M7.4 0L4.6 -1.9H.6L-1.6 0L.6 1.9H4.6Z"
 
 
 def notes() -> list[tuple[str, str, str, tuple[float, float]]]:

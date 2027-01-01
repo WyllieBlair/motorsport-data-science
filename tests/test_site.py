@@ -158,13 +158,13 @@ def test_nested_lists_are_not_run_together(tmp_path):
 def test_linkedin_link_appears_only_with_a_link(tmp_path):
     def section(**details):
         (tmp_path / "about.json").write_text(json.dumps(details), encoding="utf-8")
-        return about(tmp_path)
+        return about("motorsport", tmp_path)
 
     link = "https://www.linkedin.com/in/example"
-    assert section(text=[], linkedin=link) == ""
-    assert "Hello" in section(text=["Hello"], linkedin="")
-    assert "LinkedIn" not in section(text=["Hello"], linkedin="")
-    html = section(text=["Cars & data"], linkedin=link)
+    assert section(text={}, linkedin=link) == ""
+    assert "Hello" in section(text={"motorsport": ["Hello"]}, linkedin="")
+    assert "LinkedIn" not in section(text={"motorsport": ["Hello"]}, linkedin="")
+    html = section(text={"motorsport": ["Cars & data"]}, linkedin=link)
     assert "Cars &amp; data" in html and f'href="{link}"' in html
 
 
@@ -214,7 +214,7 @@ def test_every_interactive_page_says_how_to_use_it():
     for page in DOCS.glob("*/index.html"):
         if page.parent.name not in BUILT:  # built, and not a project
             html = page.read_text(encoding="utf-8")
-            assert 'class="how"' in html and 'class="behind"' in html, page
+            assert 'class="how"' in html and f'href="../projects/{tools[page.parent.name]["project"]}/' in html, page
             slug = tools[page.parent.name]["project"]
             projects = next(side for side in sides if any(p["slug"] == slug for p in side))
             assert html == tool_page(html, page.parent.name, projects), f"{page}: run scripts/build_site.py and commit it"
@@ -225,7 +225,7 @@ def test_project_pages_start_plainly_and_fold_the_details(tmp_path):
     for project in both_sides():
         html = (tmp_path / "projects" / project["slug"] / "index.html").read_text(encoding="utf-8")
         article = html.partition('<article class="panel">')[2].partition("</article>")[0]
-        assert article.strip().startswith('<p class="plain">'), project["title"]
+        assert article.strip().startswith('<div class="opening"><p class="plain">'), project["title"]
         assert article.count("<details") == article.count("</details>")
 
 
@@ -253,7 +253,8 @@ def test_both_sides_say_what_is_being_worked_on(tmp_path):
         section = html.partition('id="working-on"')[2].partition("</section>")[0]
         assert work[side]
         for entry in work[side]:
-            assert all(entry[key] in section for key in ("title", "stage", "now", "goal"))
+            assert all(entry[key] in section for key in ("title", "now", "goal"))
+            assert ("Coming soon" if entry.get("soon") else entry["stage"]) in section
 
 
 def test_security_projects_stay_on_their_own_side():
@@ -376,13 +377,11 @@ def test_project_pages_go_from_plain_to_technical_and_name_their_sources(tmp_pat
     for project in both_sides():
         html = (tmp_path / "projects" / project["slug"] / "index.html").read_text(encoding="utf-8")
         article = html.partition('<article class="panel">')[2].partition("</article>")[0]
-        assert article.strip().startswith('<p class="plain"><strong>What it does'), project["title"]
+        assert article.strip().startswith('<div class="opening"><p class="plain">') and article.count("</p>", 0, article.index("</div>")) == 2, project["title"]
         assert unescape(html.partition('class="lead">')[2].partition("</p>")[0]) == project.get("opening", project["question"])
         sections = re.findall(r'(<details class="part"><summary>)?<h2 id="([^"]+)">(.+?)</h2>', article)
         opened = [unescape(name) for folded, _, name in sections if not folded]
-        top = opened[:3 if project.get("first") not in (None, "picture") else 2]
-        assert {"In short", "The answer"} & set(top), project["title"]
-        assert project.get("first") in (None, "picture", top[0]), project["title"]
+        assert project.get("first") in (None, "picture", opened[0]), project["title"]
         assert {*project["open"], "Limits", "Sources"} <= set(opened), project["title"]
         assert len(opened) < len(sections), f"{project['title']} folds nothing, so it is long on a phone"
         assert ("<img" in article.partition("<h2")[0]) == (project.get("first") == "picture"), project["title"]

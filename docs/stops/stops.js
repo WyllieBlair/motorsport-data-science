@@ -309,6 +309,7 @@ try {
   addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; soon(); } });
   chooseCircuit();
 } catch {
+  $('plans').replaceChildren();
   $('answer').textContent = 'The circuit data did not load';
   $('reason').textContent = 'Please refresh the page to try again.';
 }

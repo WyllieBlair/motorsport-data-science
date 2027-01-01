@@ -57,5 +57,5 @@ fetch('data.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).the
   $('race').onchange=()=>{setDrivers();draw()};
   $('driver').onchange=draw;
   setDrivers();draw();
-}).catch(()=>{$('summary').textContent='The results could not be loaded. Try refreshing the page.'});
+}).catch(()=>{$('plans').replaceChildren();$('summary').textContent='The results could not be loaded. Try refreshing the page.'});
 }

@@ -38,10 +38,9 @@
 <h1>Lap comparison</h1>
 <p class="lead">Lay two laps over each other and see the three corners where the slower one lost the most time.</p>
 <!-- help -->
-<p class="why"><strong>Why it matters:</strong> A lap time says how fast a driver was. This shows where the time went, which is the first step to asking why.</p>
+<p class="why">A lap time says how fast a driver was. This shows where the time went, which is the first step to asking why.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
 <ol class="how" aria-label="How to use it"><li>Pick a qualifying session and two drivers, or load your own iRacing laps.</li><li>Look at the map. It marks the three corners where the slower lap lost the most.</li><li>Drag along the charts to compare the two laps at any point.</li></ol>
-<p class="behind"><a href="../projects/comparing-laps/#where-did-this-lap-lose-time">Method and test results</a></p>
 <dl class="words"><div><dt>Qualifying</dt><dd>The session before the race that sets the starting order, on fast single laps.</dd></div><div><dt>Telemetry</dt><dd>Measurements sent from the car, such as speed, gear and throttle.</dd></div><div><dt>Racing line</dt><dd>The path a car takes through the corners.</dd></div></dl></details>
 <!-- /help -->
 <fieldset class="source">
@@ -67,7 +66,10 @@
 </div>
 </div>
 </div>
-<p id="message" role="status">Loading the laps…</p>
+<p id="message" class="busy" role="status">Loading the laps…</p>
+<!-- waiting -->
+<div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:3;--h:26px"></i><i style="--w:2;--h:0px"></i></div><div style="--n:1"><i style="--w:1;--h:574px" class="tall"></i><i style="--w:2;--h:734px" class="tall"></i></div></div>
+<!-- /waiting -->
 <div id="result" hidden>
 <h2 id="answer"></h2>
 <p id="warning" class="warning" hidden></p>

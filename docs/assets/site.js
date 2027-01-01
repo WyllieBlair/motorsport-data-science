@@ -1,5 +1,5 @@
 {
-// Motorsport homepage: a car drives the real pole lap at its real speed, and a project lights up as the car reaches its corner.
+// Motorsport homepage: a dot drives the real pole lap at its real speed, and a project lights up as it reaches its corner.
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,EASE='cubic-bezier(.2,.8,.2,1)';
 const lap=document.querySelector('.lap');
 if(lap){
@@ -33,8 +33,8 @@ if(lap){
   let told=-1,last=0,frame=0,seen=true;
   const draw=()=>{
     const at=f=>{const g=Math.max(0,Math.min(f,drive.length-1.001)),i=Math.floor(g),a=drive[i],b=drive[i+1];return[a[0]+(g-i)*(b[0]-a[0]),a[1]+(g-i)*(b[1]-a[1])]};
-    const f=t/every,[x,y]=at(f),a=at(f-.5),b=at(f+.5); // it points along the line between its two axles, so it turns smoothly
-    car.setAttribute('transform',`translate(${x} ${y}) rotate(${Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI})`);
+    const[x,y]=at(t/every);
+    car.setAttribute('cx',x);car.setAttribute('cy',y);
     if(Math.abs(t-told)>.08){
       told=t;
       near=turns.reduce((best,at,n)=>Math.abs(at-t)<Math.abs(turns[best]-t)?n:best,0);
@@ -46,6 +46,13 @@ if(lap){
   const run=()=>{cancelAnimationFrame(frame);if(!still&&seen){last=performance.now();frame=requestAnimationFrame(tick)}};
   new IntersectionObserver(([e])=>{seen=e.isIntersecting;run()}).observe(lap); // rest while it is off the screen
   draw();
+}
+
+// While a tool waits for its data, grey blocks stand where its parts will be (.skeleton in site.css).
+const said=document.querySelector('p#message');
+if(said){
+  const check=()=>said.classList.toggle('busy',!said.hidden&&/^(Loading|Reading)/.test(said.textContent));
+  new MutationObserver(check).observe(said,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden']});check();
 }
 
 // A link to a piece of work under way opens it.
@@ -128,7 +135,7 @@ if(!still){
   reach(all('.packets li'),from(-60,0,500));
   reach(all('.tools li'),from(-60,0));
   reach(all('.steps .on'),(e,i)=>e.animate({transform:['scaleX(0)','none']},{duration:300,delay:300+i*160,easing:EASE,fill:'backwards'}).effect.target.style.transformOrigin='0 0');
-  reach(all('.about,.work>div,.reading,.pager a,article.panel>:is(h2,.part)'),from(0,40));
+  reach(all('.about,.work>div,.reading,.pager a,article.panel>h2,.parts>.part,.closing>section'),from(0,40));
   reach(all('article.panel .scroll tbody tr'),from(-30,0,450));
   // The rack is stacked from the bottom up, and a line drawing is drawn a stroke at a time, then filled in and labelled.
   document.querySelectorAll('.slab').forEach((e,i)=>e.animate({opacity:[0,1],translate:['0 -70px','0 0']},{duration:450,delay:200+i*90,easing:EASE,fill:'backwards'}));

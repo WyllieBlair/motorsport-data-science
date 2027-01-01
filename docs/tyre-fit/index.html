@@ -39,15 +39,17 @@
 <h1>Fit the tyre degradation</h1>
 <p class="lead">A car gets quicker as it burns fuel and slower as its tyres age, both at once. Can you tell the two apart in a real driver's laps?</p>
 <!-- help -->
-<p class="why"><strong>Why it matters:</strong> A team has to separate the two before it can say how long a set of tyres will last.</p>
+<p class="why">A team has to separate the two before it can say how long a set of tyres will last.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
 <ol class="how" aria-label="How to use it"><li>Each dot is one lap. Move the two dials until the line runs through the dots.</li><li>Watch the headline. It tells you how close your line is.</li><li>Press "Compare with the model" to see whether you found the real tyre degradation.</li></ol>
-<p class="behind"><a href="../projects/tyres-and-race-pace/#how-fast-do-tyres-degrade">Method and test results</a></p>
 <dl class="words"><div><dt>Clean lap</dt><dd>A normal racing lap, with no pit stop, safety car or big mistake.</dd></div><div><dt>Stint</dt><dd>The laps between two pit stops, on one set of tyres.</dd></div><div><dt>Tyre compound</dt><dd>The type of rubber. Soft tyres grip more and hard tyres are built to last longer.</dd></div><div><dt>Tyre degradation</dt><dd>How much slower a car gets as its tyres age.</dd></div></dl></details>
 <!-- /help -->
 <form id="pick"><label for="year">Season<select id="year"></select></label><label for="race">Race<select id="race"></select></label><label for="driver">Driver<select id="driver"></select></label></form>
 </div>
-<p id="message" class="panel" role="status">Loading the race from OpenF1…</p>
+<p id="message" class="panel busy" role="status">Loading the race from OpenF1…</p>
+<!-- waiting -->
+<div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:3;--h:26px"></i><i style="--w:2;--h:0px"></i></div><div style="--n:1"><i style="--w:1;--h:340px" class="tall"></i></div><div style="--n:2"><i style="--w:1;--h:62px"></i><i style="--w:1;--h:62px"></i></div><div style="--n:3"><i style="--w:1;--h:44px"></i><i style="--w:4;--h:0px"></i></div></div>
+<!-- /waiting -->
 <div id="room" hidden>
 <section class="panel">
 <h2 id="headline" aria-live="polite"></h2>

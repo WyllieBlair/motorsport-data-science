@@ -38,10 +38,9 @@
 <h1>Race futures</h1>
 <p class="lead">Would a different pit stop have changed the race? Pick when a driver stops, and an AI that learned from 29 seasons of F1 plays the rest of the race 100 times.</p>
 <!-- help -->
-<p class="why"><strong>Why it matters:</strong> One forecast hides the risk. Playing the race out many times shows how good or bad a call could turn out, with a safety car and without.</p>
+<p class="why">One forecast hides the risk. Playing the race out many times shows how good or bad a call could turn out, with a safety car and without.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
 <ol class="how" aria-label="How to use it"><li>Choose a lap for the pit stop. The AI plays the rest of the race 100 times, next to 100 races with the stop the team really made.</li><li>Look at where the squares pile up. Each one is a race, above the place it ended in.</li><li>Press a column to watch one of those races, with the running order and what happened.</li></ol>
-<p class="behind"><a href="../projects/race-transformer/#judging-a-pit-stop-by-its-risk">Method and test results</a></p>
 <dl class="words"><div><dt>Pit wall</dt><dd>Where a team&#x27;s strategists sit during a race, beside the track.</dd></div><div><dt>Safety car</dt><dd>A car sent out to slow the field after an incident. Pit stops cost less time while it is out.</dd></div><div><dt>Undercut</dt><dd>Stopping before a rival, to gain time on fresh tyres while they stay out on old ones.</dd></div></dl></details>
 <!-- /help -->
 <form id="pick">
@@ -50,7 +49,10 @@
 <label for="driver">Driver<select id="driver"></select></label>
 </form>
 </div>
-<p id="message" class="panel" role="status">Loading the race from OpenF1…</p>
+<p id="message" class="panel busy" role="status">Loading the race from OpenF1…</p>
+<!-- waiting -->
+<div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:1;--h:176px" class="tall"></i></div><div style="--n:1"><i style="--w:2;--h:31px"></i><i style="--w:5;--h:0px"></i></div><div style="--n:2"><i style="--w:1;--h:80px"></i><i style="--w:1;--h:80px"></i><i style="--w:1;--h:80px"></i></div><div style="--n:3"><i style="--w:1;--h:44px"></i><i style="--w:4;--h:0px"></i></div><div style="--n:4"><i style="--w:3;--h:31px"></i><i style="--w:2;--h:0px"></i></div><div style="--n:5"><i style="--w:1;--h:300px" class="tall"></i><i style="--w:1;--h:300px" class="tall"></i></div></div>
+<!-- /waiting -->
 <div id="room" hidden>
 <section class="panel" aria-label="Your pit stop">
 <div class="now">

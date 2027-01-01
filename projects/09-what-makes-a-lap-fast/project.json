@@ -9,7 +9,7 @@
   },
   "card": "A physics model fitted to 12 real F1 pole laps. It shows where power, grip or braking limits the car, and what each is worth.",
   "question": "What holds a Formula 1 car back on a lap, and where is there time to find?",
-  "plain": "At every point of a lap, something stops the car going faster: engine power, tyre grip or braking. I measured which one on real laps, then built a simple simulated car to see what each improvement is worth and which path round the track is quickest. More grip helps most, and the best path depends on the car.",
+  "plain": "At every point of a lap, something stops the car going faster: engine power, tyre grip or braking. I measured which one on real laps, then built a simple simulated car to see what each improvement is worth and which path round the track is quickest.",
   "status": "First results",
   "finding": "Formula 1 drivers are flat out for 47% to 75% of a pole lap. In a simple car model, grip is still worth more than power at every circuit, and the shortest way round is 15.3 seconds a lap slower than the fastest line.",
   "image": "assets/car-dynamics.png",

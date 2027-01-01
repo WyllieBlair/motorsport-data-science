@@ -1,5 +1,6 @@
 {
   "control-room": {
+    "waiting": [[[1, 78]], [[5, 26], [4, 0]], [[2, 44], [2, 44], [5, 0]], [[1, 200]], [[1, 300, "rows"]]],
     "project": "control-room",
     "why": "Strategists decide with incomplete information. This shows what one stop is worth, and how unsure any forecast is.",
     "name": "Strategy control room",
@@ -13,6 +14,7 @@
     "words": ["Stint", "Tyre compound", "Tyre degradation", "Safety car", "Virtual safety car", "Undercut"]
   },
   "race-futures": {
+    "waiting": [[[1, 176]], [[2, 31], [5, 0]], [[1, 80], [1, 80], [1, 80]], [[1, 44], [4, 0]], [[3, 31], [2, 0]], [[1, 300], [1, 300]]],
     "project": "race-transformer",
     "name": "Race futures",
     "why": "One forecast hides the risk. Playing the race out many times shows how good or bad a call could turn out, with a safety car and without.",
@@ -25,6 +27,7 @@
     "words": ["Pit wall", "Safety car", "Undercut"]
   },
   "pit-wall": {
+    "waiting": [[[1, 44]], [[5, 26], [3, 0]], [[1, 230]], [[2, 420], [3, 780, "rows"]]],
     "project": "control-room",
     "why": "A stop is only as good as the gap you rejoin in, so a strategist needs this answer before every call.",
     "section": "where-would-a-stop-put-the-car",
@@ -37,6 +40,7 @@
     "words": ["Pit wall", "Undercut", "Tyre degradation", "Safety car", "Virtual safety car"]
   },
   "simulator": {
+    "waiting": [[[1, 150]], [[1, 150]], [[1, 150]], [[1, 150]], [[1, 150]]],
     "project": "control-room",
     "why": "Luck moves the result as well as the plan. Running each plan many times shows the spread, not only the average.",
     "section": "which-plan-should-we-start-with",
@@ -49,6 +53,7 @@
     "words": ["Grid", "Stint", "Tyre compound", "Safety car"]
   },
   "stops": {
+    "waiting": [[[1, 300], [1, 300]]],
     "project": "control-room",
     "why": "A stop usually costs 20 to 30 seconds, so a second one pays only if fresh tyres win that time back.",
     "section": "which-plan-should-we-start-with",
@@ -61,6 +66,7 @@
     "words": ["Stint", "Tyre compound", "Tyre degradation", "Safety car"]
   },
   "lap-comparison": {
+    "waiting": [[[3, 26], [2, 0]], [[1, 574], [2, 734]]],
     "project": "comparing-laps",
     "why": "A lap time says how fast a driver was. This shows where the time went, which is the first step to asking why.",
     "name": "Lap comparison",
@@ -73,6 +79,7 @@
     "words": ["Qualifying", "Telemetry", "Racing line"]
   },
   "racing-line": {
+    "waiting": [[[1, 48]], [[9, 560], [5, 500]], [[1, 260]]],
     "project": "what-makes-a-lap-fast",
     "why": "A car with more downforce gains more by carrying speed, so copying another car's line can cost seconds a lap.",
     "section": "which-way-round",
@@ -85,6 +92,7 @@
     "words": ["Racing line", "Grip", "Downforce"]
   },
   "car-dynamics": {
+    "waiting": [[[1, 48]], [[8, 535], [7, 740]]],
     "project": "what-makes-a-lap-fast",
     "why": "Knowing the limit at each point tells an engineer which change to the car would help there.",
     "name": "Grip and force map",
@@ -97,6 +105,7 @@
     "words": ["Pole", "Grip", "Downforce", "Drag", "g"]
   },
   "driver-swap": {
+    "waiting": [[[3, 24], [3, 0]], [[1, 44], [1, 44], [5, 0]], [[1, 830, "rows"]]],
     "project": "driver-vs-car",
     "why": "Results mix the driver with the car. Separating them suggests how far a better seat could move someone, though no real mid-season move has tested it.",
     "name": "Driver swap",
@@ -108,6 +117,7 @@
     "words": ["Pace", "80% range"]
   },
   "aero-setup": {
+    "waiting": [[[2, 24], [5, 0]], [[4, 462], [9, 462]], [[1, 120], [1, 120], [1, 120], [1, 120]], [[1, 280]]],
     "project": "aero-setup-model",
     "why": "Every simulation or wind tunnel run costs time and money. A quick, tested prediction says which ones are worth running.",
     "name": "Wing and set-up tester",
@@ -120,6 +130,7 @@
     "words": ["Downforce", "Drag"]
   },
   "sensor-check": {
+    "waiting": [[[1, 44], [1, 44], [1, 44], [1, 44], [1, 44]], [[1, 62], [1, 62]], [[1, 44], [4, 0]], [[3, 26], [2, 0]], [[1, 330]]],
     "project": "sensor-anomaly-detection",
     "why": "A wrong reading can mislead a team without anyone noticing, and too many false alarms teach people to ignore the real ones.",
     "name": "Sensor fault test",
@@ -131,6 +142,7 @@
     "words": ["Telemetry", "False alarm"]
   },
   "tyre-fit": {
+    "waiting": [[[3, 26], [2, 0]], [[1, 340]], [[1, 62], [1, 62]], [[1, 44], [4, 0]]],
     "project": "tyres-and-race-pace",
     "why": "A team has to separate the two before it can say how long a set of tyres will last.",
     "name": "Tyre degradation fit",
@@ -143,6 +155,7 @@
     "words": ["Clean lap", "Stint", "Tyre compound", "Tyre degradation"]
   },
   "fool-the-car": {
+    "waiting": [[[1, 77]], [[1, 77]], [[1, 44], [5, 0]], [[3, 26], [2, 0]], [[1, 240]]],
     "project": "car-network-attacks",
     "why": "These messages carry no proof of who sent them, so a car has to spot lies from how the messages behave.",
     "name": "CAN attack test",
@@ -154,6 +167,7 @@
     "words": ["CAN bus", "Sender", "Decision tree"]
   },
   "patch-first": {
+    "waiting": [[[3, 26], [3, 0]], [[1, 195], [1, 195]], [[1, 195], [1, 195]], [[1, 195], [1, 195]], [[1, 195], [1, 195]]],
     "project": "vulnerability-priority",
     "why": "Teams can fix only a few of the holes waiting, and the severity score alone is a weak guide to which will be attacked.",
     "name": "Patch priority test",

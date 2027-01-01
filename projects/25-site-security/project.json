@@ -5,7 +5,7 @@
   "order": 2,
   "card": "A scripted attack on a local copy of this site, using injected code, hostile links, false race data and harmful files, then the fixes.",
   "question": "Could someone attack this website?",
-  "plain": "I attacked a copy of this website to see what would break. Almost everything failed, and I fixed the few things that didn't. The most useful find was in how the site is published, where one bad outside package could have changed every page.",
+  "plain": "I attacked a copy of this website to see what would break, fixed what did, then ran every attack again.",
   "status": "First results",
   "finding": "After the fixes, all 315 attacks on a copy of this site fail, up from 310. Publishing it now relies on 1 outside package instead of 26.",
   "terms": ["Content security policy", "Injection", "Package", "Fingerprint"],
