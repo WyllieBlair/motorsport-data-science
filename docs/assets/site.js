@@ -57,24 +57,27 @@ const capture=document.querySelector('.capture');
 if(capture){
   const get=s=>capture.querySelector(s),rows=[...capture.querySelectorAll('.packets li')],details=[...capture.querySelectorAll('article')];
   const find=get('#find'),list=get('.packets ol'),button=get('#tour');
+  const slabs=[...document.querySelectorAll('.slab')].reverse(); // drawn from the bottom of the rack up
   let on=0,timer=0,touring=!still,seen=false;
   const mark=()=>{list.style.setProperty('--at',rows[on].offsetTop+'px');list.style.setProperty('--tall',rows[on].offsetHeight+'px')};
   const choose=n=>{
     if(n!==on&&!still)details[n].animate({opacity:[0,1],translate:['48px 0','0 0']},{duration:450,easing:EASE});
     on=n;
-    rows.forEach((r,i)=>r.classList.toggle('on',i===n));details.forEach((d,i)=>{d.hidden=i!==n});
+    rows.forEach((r,i)=>r.classList.toggle('on',i===n));details.forEach((d,i)=>{d.hidden=i!==n});slabs.forEach((s,i)=>s.classList.toggle('on',i===n));
     mark();
   };
   const next=()=>{const left=rows.flatMap((r,i)=>r.hidden?[]:i);if(left.length)choose(left.find(i=>i>on)??left[0])};
   const run=()=>{clearInterval(timer);if(touring&&seen)timer=setInterval(next,4000);button.textContent=touring?'Pause':'Play'};
   const stop=()=>{if(touring){touring=false;run()}};
   rows.forEach((row,n)=>{for(const act of['click','focusin'])row.addEventListener(act,()=>{stop();choose(n)})});
+  slabs.forEach((slab,n)=>slab.addEventListener('click',()=>{if(!rows[n].hidden){stop();choose(n)}}));
   get('.details').addEventListener('pointerenter',stop);get('.details').addEventListener('focusin',stop); // never change what someone is reading
   button.addEventListener('click',()=>{touring=!touring;run();if(touring)next()});
   const show=()=>{
     const was=rows.map(r=>r.hidden?null:r.getBoundingClientRect().top);
     const words=find.value.toLowerCase().split(/\s+/).map(w=>w.replace(/s$/,'')).filter(Boolean); // emails finds email
     for(const row of rows)row.hidden=!words.every(w=>`${row.dataset.about} ${row.textContent}`.toLowerCase().includes(w));
+    slabs.forEach((s,i)=>s.classList.toggle('out',rows[i].hidden));
     const left=rows.filter(r=>!r.hidden);
     find.className=words.length?left.length?'found':'missed':'';
     get('.none').hidden=left.length>0;list.hidden=!left.length;
@@ -127,6 +130,13 @@ if(!still){
   reach(all('.steps .on'),(e,i)=>e.animate({transform:['scaleX(0)','none']},{duration:300,delay:300+i*160,easing:EASE,fill:'backwards'}).effect.target.style.transformOrigin='0 0');
   reach(all('.about,.work>div,.reading,.pager a,article.panel>:is(h2,.part)'),from(0,40));
   reach(all('article.panel .scroll tbody tr'),from(-30,0,450));
+  // The rack is stacked from the bottom up, and a line drawing is drawn a stroke at a time, then filled in and labelled.
+  document.querySelectorAll('.slab').forEach((e,i)=>e.animate({opacity:[0,1],translate:['0 -70px','0 0']},{duration:450,delay:200+i*90,easing:EASE,fill:'backwards'}));
+  reach(all('.sheet'),e=>{
+    const late=(part,delay)=>part.animate({opacity:[0,1]},{duration:400,delay,fill:'backwards'});
+    for(const svg of e.children)svg.querySelectorAll('.pen').forEach((p,i)=>p.animate({strokeDasharray:['1','1'],strokeDashoffset:[1,0],fillOpacity:[0,0,1]},{duration:900,delay:i*70,easing:'ease-in-out',fill:'backwards'}));
+    for(const svg of e.children)svg.querySelectorAll('text,circle').forEach((p,i)=>late(p,900+i*50));
+  });
   // Charts and pictures are drawn from left to right.
   reach(all('.panel img'),e=>e.animate({clipPath:['inset(0 100% 0 0)','inset(0)']},{duration:1100,easing:'cubic-bezier(.4,0,.2,1)'}));
   // On an interactive page the panels rise as the data arrives, and a new answer settles into place.

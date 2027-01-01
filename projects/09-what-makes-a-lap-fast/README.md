@@ -22,6 +22,8 @@ I asked three questions, each building on the one before.
 | What is worth improving? | Grip first, then weight. The best wing depends on the circuit |
 | Which way round? | The fastest line is 2.6 seconds a lap quicker than the smoothest, and different cars need different lines |
 
+![A Formula 1 car from above, with its grip, power, downforce, drag and mass in the model and what one percent of each is worth](../../docs/assets/model-car.svg "The simple car behind the answers. The ranges cover 12 circuits, and the outline is a generic 2024 car.")
+
 The three share one car. It is fitted to the speed of real pole laps, because teams do not publish what theirs can do. The parts also check each other: circuits where drivers are flat out longest tend to be the ones where the model gains most from extra power, and circuits that work the tyres harder tend to have [faster degradation](../04-tyres-and-race-pace/README.md#why-do-tyres-degrade-faster-at-some-circuits).
 
 ## What holds the car back?
@@ -173,6 +175,7 @@ For six circuits I worked out the centre and edges from my own iRacing laps. I t
 
 - [OpenF1](https://openf1.org/docs): timing, tyres and car data, sampled about 3.7 times a second, from 2023 on.
 - [TUM racetrack database](https://github.com/TUMFTM/racetrack-database): track centre lines and widths.
+- FIA, [2026 rules announcement](https://fia.com/node/51855): the largest wheelbase and width allowed before 2026, used in the drawing of the car.
 - Milliken and Milliken, [Race Car Vehicle Dynamics](https://saemobilus.sae.org/content/r-146/) (SAE): the standard text on grip, load and balance.
 - Heilmeier and others, [Minimum curvature trajectory planning and control for an autonomous race car](https://portal.fis.tum.de/en/publications/minimum-curvature-trajectory-planning-and-control-for-an-autonomo/) (2020): the method behind the smoothest line.
 - Pirelli's tyre choices for [Sakhir](https://www.formula1.com/en/latest/article/what-tyres-will-the-teams-and-drivers-have-for-the-2025-bahrain-grand-prix.7gnHbNpm0OJQIjPqsWoyof) and [Suzuka](https://www.formula1.com/en/latest/article/what-tyres-will-the-teams-and-drivers-have-for-the-2025-japanese-grand-prix.5dxDtDqIkRerswA1JSKpDC).
