@@ -4,7 +4,7 @@
   "stage": "Setting up the car",
   "card": "Works out how far a car is sliding sideways from the sensors it already has, using an extended Kalman filter on my own laps.",
   "question": "Can a car's ordinary sensors show how far it is sliding?",
-  "plain": "In a corner, a car never points exactly where it is going. The angle between the two says how hard the tyres are working and how close the car is to a spin, but the sensor that measures it is expensive and often not allowed. I built a filter that works the angle out from steering, speed, rotation and sideways force. My simulator laps also record the true answer, so I could check it on circuits it had never seen and in the rain.",
+  "plain": "In a corner, a car never points exactly where it is going. The angle between the two says how hard the tyres are working, but the sensor that measures it is expensive and often not allowed. This project works the angle out from sensors the car already has. My simulator laps also record the true answer, so the estimate can be checked.",
   "status": "First results",
   "finding": "On six circuits it had never seen, the filter's sideslip was typically 0.6 degrees from the truth, where assuming no slide is out by 1.6. In the rain it worked out for itself that grip was down by about a quarter, but simpler methods were slightly closer there.",
   "image": "assets/sideslip-lap.png",

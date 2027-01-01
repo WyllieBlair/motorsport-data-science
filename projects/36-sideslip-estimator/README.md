@@ -2,7 +2,7 @@
 
 A car can be sliding before the driver feels it, and most race cars have no sensor that says so.
 
-**In short:** I built an extended Kalman filter that estimates sideslip, the angle between where a car points and where it is going, 60 times a second. It uses only steering, speed, yaw rate and acceleration. I tested it on 24 dry laps of six circuits it had never seen. In the corners its typical error was 0.6 degrees, against 1.6 for assuming the car never slides, and the true angle was inside its stated range 97% of the time. In the rain the error rose to 1.0 degrees, and two simpler methods did slightly better.
+**In short:** An extended Kalman filter estimates the angle, called sideslip, 60 times a second from steering, speed, yaw rate and acceleration. I tested it on 24 dry laps of six circuits it had never seen. In the corners its typical error was 0.6 degrees, against 1.6 for assuming the car never slides, and the true angle was inside its stated range 97% of the time. In the rain the error rose to 1.0 degrees, and two simpler methods did slightly better.
 
 ![Sideslip through one lap of Suzuka, the true angle against the filter's estimate](../../docs/assets/sideslip-lap.png "Blue should lie on black. This is the dry test lap with the middle error, so half were better and half were worse.")
 
@@ -104,7 +104,7 @@ I also ran the tyre model alone, with the steering and speed but no corrections.
 - Each lap starts from nothing. In a real run the filter would carry on from the lap before, and would already know the grip.
 - These test laps are now used up. Any later version needs new ones.
 
-## What I would do next
+## Next steps
 
 Give the front and rear tyres their own grip. One number for both can't tell worn rear tyres from a wet track, and that difference is what an engineer would want to see.
 
