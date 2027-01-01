@@ -8,7 +8,7 @@
   },
   "card": "Separates tyre degradation from fuel and traffic in the lap times of 74 races, to show how fast tyres fade and who was really quickest.",
   "question": "How fast do tyres degrade, and who was really quickest once that is taken out?",
-  "plain": "Tyres get slower as they age, while the car gets quicker as it burns fuel, and the two hide each other in the lap times. I separated them to see how fast tyres degrade. Taking both out also shows how fast each driver really was, and the winner was not always the quickest.",
+  "plain": "Tyres get slower as they age, while the car gets quicker as it burns fuel, and the two hide each other in the lap times. I separated them to see how fast tyres degrade and how fast each driver really was.",
   "status": "First results",
   "finding": "Tyres get about 0.05 to 0.06 seconds slower with every lap they age, and the circuit matters far more than the type of tyre. With tyres, fuel and traffic taken out, the winner had the best pace in 44 of 74 dry races, and most were too close to call.",
   "image": "assets/race-pace.png",

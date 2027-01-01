@@ -8,7 +8,7 @@
   },
   "card": "Splits 30 of my own iRacing laps of Imola by corner, to show where I lose time and when the car slides.",
   "question": "Where do I lose time on a lap, and what is the car doing there?",
-  "plain": "I compared 30 of my own simulator laps with the quickest lap of each session, corner by corner. One corner, which I rush into, cost more time than any other. I also measured when the car runs wide and when it slides. Under braking the rear slipped more in every corner, and on the throttle it depended on the corner.",
+  "plain": "I compared 30 of my own simulator laps with the quickest lap of each session, corner by corner. I also measured when the car runs wide and when it slides.",
   "status": "First results",
   "finding": "Thirty of my simulator laps of Imola, each compared with the quickest of its own session. Acque Minerali cost the most, at 0.15 seconds: braking too early, then late to full throttle. Under braking, the car's rear tyres slipped more in 24 of 24 corner entries.",
   "image": "assets/driving-style-causes.png",

@@ -38,10 +38,9 @@
 <h1>Racing line map</h1>
 <p class="lead">The best way round a track depends on the car. Pick a circuit and a car, move along the lap to compare the lines, or press Play to race them from any point.</p>
 <!-- help -->
-<p class="why"><strong>Why it matters:</strong> A car with more downforce gains more by carrying speed, so copying another car's line can cost seconds a lap.</p>
+<p class="why">A car with more downforce gains more by carrying speed, so copying another car's line can cost seconds a lap.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
 <ol class="how" aria-label="How to use it"><li>Pick a circuit and a car.</li><li>Press Play to race the lines, or drag the slider to any point of the lap.</li><li>Zoom in to see how far apart the lines are, and read who is ahead in the table.</li></ol>
-<p class="behind"><a href="../projects/what-makes-a-lap-fast/#which-way-round">Method and test results</a></p>
 <dl class="words"><div><dt>Racing line</dt><dd>The path a car takes through the corners.</dd></div><div><dt>Grip</dt><dd>How hard the tyres can push on the track before they slide.</dd></div><div><dt>Downforce</dt><dd>Air pushing the car onto the track, which gives more grip in corners.</dd></div></dl></details>
 <!-- /help -->
 <div class="picks">
@@ -49,7 +48,10 @@
 <label for="car">Car<select id="car"><option value="Supercar">Supercar</option><option value="F1">F1 car</option></select></label>
 </div>
 </div>
-<p id="message" class="panel" role="status">Loading the circuit…</p>
+<p id="message" class="panel busy" role="status">Loading the circuit…</p>
+<!-- waiting -->
+<div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:1;--h:48px"></i></div><div style="--n:1"><i style="--w:9;--h:560px" class="tall"></i><i style="--w:5;--h:500px" class="tall"></i></div><div style="--n:2"><i style="--w:1;--h:260px" class="tall"></i></div></div>
+<!-- /waiting -->
 <div id="map" hidden>
 <section class="panel" aria-label="Map">
 <div class="lapbar">

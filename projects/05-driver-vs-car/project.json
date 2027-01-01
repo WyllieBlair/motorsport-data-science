@@ -4,7 +4,7 @@
   "stage": "After the flag",
   "card": "Compares teammates, and drivers who changed teams, to estimate how much of each result since 2006 came from the car.",
   "question": "How much of a result is the driver, and how much is the car?",
-  "plain": "A great driver in a slow car still looks slow. By comparing teammates and drivers who changed teams, I worked out how much each part matters. Most of the difference in race pace comes from the car.",
+  "plain": "A great driver in a slow car still looks slow. I compared teammates, and drivers who changed teams, to work out how much each part matters.",
   "status": "First results",
   "finding": "Mostly the car. Since 2006 it accounts for about 84% of the differences in race pace and the driver for 6%. Finishing places are less predictable: 60% car, 9% driver and the rest from neither, such as strategy and luck. The driver's part has probably grown since 2022, as the cars became closer.",
   "image": "assets/driver-vs-car.png",

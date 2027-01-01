@@ -8,7 +8,7 @@
   },
   "card": "Lines up two F1 or iRacing laps and marks the three corners that cost the slower one most.",
   "question": "Where does one lap beat another, and does it happen again?",
-  "plain": "Two laps can look the same and still be half a second apart. My tool lines them up and marks the three corners where the slower one lost the most. Over three seasons of teammates, most of the gap came from the slower parts of the lap, but the exact places changed from one weekend to the next.",
+  "plain": "Two laps can look the same and still be half a second apart. My tool lines them up and marks where the slower one lost the most. I then compared teammates over three seasons, to see whether a driver keeps gaining in the same places.",
   "status": "First results",
   "finding": "Lay two laps over each other, from F1 qualifying or your own iRacing sessions, and see where the slower one lost time. Across three seasons, teammates found 67% of the gap below 220 km/h, but only about 4% of where a driver gains repeats every weekend.",
   "image": "assets/lap-comparison.png",

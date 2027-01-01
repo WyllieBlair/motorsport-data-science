@@ -4,7 +4,7 @@
   "stage": "Setting up the car",
   "card": "Checks a car's speed sensor against its engine speed and gear, to catch faulty readings that simple limits miss.",
   "question": "How quickly can a failing sensor be caught without false alarms?",
-  "plain": "If a car's speed sensor goes wrong, the team can be misled without knowing it. The engine speed and gear also tell you how fast the car is going, so comparing the two exposes faults that simple limits miss. The cost is an occasional false alarm.",
+  "plain": "If a car's speed sensor goes wrong, the team can be misled without knowing it. The engine speed and gear also tell you how fast the car is going, so I built a check that compares the two.",
   "status": "First results",
   "finding": "Checking a car's speed sensor against its engine caught nearly every 5% error, typically in 18 seconds, in a season it had never seen. Simple limits missed almost all of them. The cost was one false alarm per car in about every five races.",
   "image": "assets/sensor-anomaly.png",

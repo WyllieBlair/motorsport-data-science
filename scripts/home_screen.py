@@ -10,15 +10,6 @@ EDGE, AWAY = 72, 47  # metres of space round the drawing, and from the track to 
 NEAR = 24  # how much of the centre line lights up on each side of a corner, in points
 INNER = {2, 7, 8}  # corners numbered inside the bend, where the pit lane or another part of the track is outside
 
-# An F1 car from above, in tenths of a metre and pointing right: 5.6 m long and 2 m wide, with the axles 3.6 m apart.
-WHEELS = "M13.6 -9.8h7.2v3.4h-7.2zM13.6 6.4h7.2v3.4h-7.2zM-22.5 -10h7.4v4.3h-7.4zM-22.5 5.7h7.4v4.3h-7.4z"
-ARMS = "M15 -2L16.6 -7M19 -1.6L17.8 -7M15 2L16.6 7M19 1.6L17.8 7M-15 -2L-18 -6.5M-21 -1.5L-20 -6.5M-15 2L-18 6.5M-21 1.5L-20 6.5"
-BODY = ("M26.5 -1.2L10 -2.9Q7 -3.2 6 -5.2T2 -7.4H-4Q-10 -6.8 -16 -2.6L-24 -1.5V1.5L-16 2.6Q-10 6.8 -4 7.4H2Q5 7.2 6 5.2T10 2.9L26.5 1.2Z"
-        "M28.4 0L26 -9.6H21.8L23.4 -1V1L21.8 9.6H26ZM-27.6 -6H-23.4V6H-27.6Z")
-SEAT = "M7.4 0L4.6 -1.9H.6L-1.6 0L.6 1.9H4.6Z"
-CAR = (f'<g class="shape"><path class="edge" d="{WHEELS}{BODY}"/><path class="arms" d="{ARMS}"/><path class="tyres" d="{WHEELS}"/>'
-       f'<path class="body" d="{BODY}"/><path class="tyres" d="{SEAT}"/></g>')
-
 
 def path(points: list[list[float]]) -> str:
     return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in points)
@@ -37,7 +28,7 @@ def entries(projects: list[dict], work: list[dict], root: str) -> list[dict]:
     listed = [{"title": p["title"], "href": f'{root}projects/{p["slug"]}/', "card": p["card"],
                "stage": p["stage"].lower().replace(" ", "-")}
               for p in projects]
-    listed += [{"title": w["title"], "href": f"#work-{n}", "card": w["about"], "new": w["stage"]}
+    listed += [{"title": w["title"], "href": f"#work-{n}", "card": w["about"], "new": "Coming soon" if w.get("soon") else w["stage"]}
                for n, w in enumerate(work, 1)]
     return listed
 
@@ -78,7 +69,7 @@ def circuit(listed: list[dict]) -> str:
     return f"""<div class="at-corner">{"".join(readings)}</div>
 <figure class="lap"><svg viewBox="0 0 {wide:.0f} {tall:.0f}" aria-hidden="true">
 <path class="track" pathLength="1" fill-rule="evenodd" d="{band}"/>{"".join(legs)}
-{"".join(marks)}<g id="car" transform="translate({data["lap"][0][0]} {data["lap"][0][1]})">{CAR}</g></svg>
+{"".join(marks)}<circle id="car" cx="{data["lap"][0][0]}" cy="{data["lap"][0][1]}" r="15"/></svg>
 <figcaption>{escape(track["driver"])}, {escape(track["session"])}</figcaption>
 <script type="application/json" id="lap-data">{json.dumps(data, separators=(",", ":"), ensure_ascii=False)}</script></figure>"""
 
@@ -109,8 +100,8 @@ def capture(projects: list[dict], root: str, links: list[list[tuple[str, str]]])
                     f'<span>{escape(p["kind"])}</span><p>{escape(p["card"])}</p></li>')
         opens = "".join(f'<a class="try" href="{escape(url)}">Open {escape(words[0].lower() + words[1:] if words[1:2].islower() else words)}</a>' for url, words in tools)
         details.append(f"""<article{"" if n == 1 else " hidden"}>
-<details open><summary>Question</summary><p>{escape(p["question"])}</p></details>
-<details open><summary>In plain English</summary><p>{escape(p["plain"])}</p></details>
+<p class="asks">{escape(p["question"])}</p>
+<p>{escape(p["plain"])}</p>
 <p class="opens"><a href="{root}projects/{p["slug"]}/">Read the project</a>{opens}</p></article>""")
     return f"""<h2 class="unseen">Projects</h2>
 <div class="capture">
