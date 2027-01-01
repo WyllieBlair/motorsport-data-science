@@ -68,7 +68,7 @@ export function aero(car, setup, section, usual) {
 export const LIMITS = ['Engine power', 'Front grip', 'Rear grip', 'Brakes', 'Rear grip, on the throttle'];
 
 // Drives the lap as fast as the car allows. Returns speed (m/s) and what held the car back at each point, and the time at each point from the start line.
-export function drive(track, car, air, { mass, brakes, grip = 1, flap = true }) {
+export function drive(track, car, air, { mass, brakes, grip = 1, traction = 1, flap = true }) {
   const { n, step, bend, slope, density } = track, { wheelbase: L, front: f, height: h } = SIZE;
   const mu = car.grip * grip, r = 1 - f, q = density / 2, lift = h / L, square = new Float64Array(n), limit = new Uint8Array(n), held = new Uint8Array(n);
   for (let i = 0; i < n; i++) { // the fastest each axle could go round this bend
@@ -90,7 +90,7 @@ export function drive(track, car, air, { mass, brakes, grip = 1, flap = true }) 
     for (let j = start; j < start + n; j++) {
       const a = j % n, b = (j + 1) % n, v2 = square[a], [, rear, , side] = axles(v2, a), engine = car.power / Math.sqrt(v2);
       let push = 0;
-      for (let k = 0; k < 3; k++) push = car.traction * spare(rear + Math.max(push - pulls(v2, a), 0) * lift, side); // squatting loads the driven wheels
+      for (let k = 0; k < 3; k++) push = car.traction * traction * spare(rear + Math.max(push - pulls(v2, a), 0) * lift, side); // squatting loads the driven wheels
       const next = v2 + 2 * step[a] * (Math.min(engine, push) - pulls(v2, a)) / mass;
       if (next < square[b]) { square[b] = Math.max(next, 1); limit[b] = engine < push ? 0 : 4; }
     }
@@ -130,13 +130,49 @@ export function sectionAt(model, { front, height }) {
   return { downforce: mix(0), drag: mix(1) };
 }
 
+// The pedals the lap needs: throttle as a share of the engine's force at that speed, brake as a share of the most the car could brake in a straight line.
+// These undo the two passes in drive(), at the same speeds, so flat out on the engine gives exactly 1. `options` takes what lapOf's `extra` takes.
+export function pedals(track, model, run, setup, options = {}) {
+  const { car } = model, { nose, tail, drag, open } = run.air, { speed } = run, { n, step, slope, density } = track;
+  const { mass = car.dry + setup.fuel, brakes = setup.brakes, grip = 1 + (model.tyres[setup.tyre] ?? 0), flap = true } = options;
+  const mu = car.grip * grip, q = density / 2, f = SIZE.front, lift = SIZE.height / SIZE.wheelbase, throttle = new Float64Array(n), brake = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const v2 = speed[i] ** 2, after = speed[(i + 1) % n] ** 2, gain = mass * (after - v2) / (2 * step[i]), air = q * (flap && track.flap[i] ? open : drag), hill = mass * G * slope[i];
+    const push = gain + air * v2 + hill, stop = -(gain + air * after + hill);
+    if (push > 0) throttle[i] = Math.min(push * speed[i] / car.power, 1);
+    else if (stop > 0) {
+      const front = f * mass * G + q * nose * after, rear = (1 - f) * mass * G + q * tail * after;
+      let most = 0;
+      for (let k = 0; k < 4; k++) most = car.braking * mu * Math.min((front + most * lift) / brakes, Math.max(rear - most * lift, 0) / (1 - brakes));
+      brake[i] = Math.min(stop / most, 1);
+    }
+  }
+  return { throttle, brake };
+}
+
+// What the air does at any speed (m/s), in newtons: downforce on each axle and in all, drag, the front's share and downforce for each newton of drag.
+export function forces(model, track, setup, section, speed, flap = false) {
+  const air = aero(model.car, setup, section, model.usual), press = track.density / 2 * speed ** 2, drag = press * (flap ? air.open : air.drag);
+  return { front: press * air.nose, rear: press * air.tail, drag, total: press * air.total, balance: air.share, efficiency: air.total / (flap ? air.open : air.drag) };
+}
+
 // What a race adds: half a tank on average, no open flap and a pace that looks after the tyres.
 export const raceTrim = model => ({ flap: false, grip: model.race.grip });
 export const RANGE = { front: [1, 7, 0.5], height: [0.12, 0.45, 0.01], rear: [4, 16, 1], brakes: [0.5, 0.7, 0.01] };
 
+// The lap time at every value of one slider with the others held: [{ value, lap }], where lap is null if the front wing has no steady answer.
+// The setting it has now is always one of them.
+export function sweep(model, track, setup, key, extra = {}) {
+  const [low, high, step] = RANGE[key] ?? [2, 110, 9], values = Array.from({ length: Math.round((high - low) / step) + 1 }, (_, i) => +(low + i * step).toFixed(3));
+  if (!values.includes(setup[key])) values.push(setup[key]);
+  return values.sort((a, b) => a - b).map(value => { const s = { ...setup, [key]: value }, section = sectionAt(model, s); return { value, lap: section ? lapOf(model, track, s, section, extra).lap : null }; });
+}
+
+// `race` is true for a dry race, or what one wet lap passes to lapOf.
 // Tries small moves of each slider, and of both wings together, and keeps whatever is quicker until nothing is.
 export function quickestSetup(model, track, from, race) {
-  const time = s => { const section = sectionAt(model, s); return section ? lapOf(model, track, race ? { ...s, fuel: model.race.fuel / 2 } : s, section, race ? raceTrim(model) : {}).lap : Infinity; };
+  const half = race === true, extra = half ? raceTrim(model) : race || {};
+  const time = s => { const section = sectionAt(model, s); return section ? lapOf(model, track, half ? { ...s, fuel: model.race.fuel / 2 } : s, section, extra).lap : Infinity; };
   const moves = [...Object.keys(RANGE).map(k => ({ [k]: 1 })), { front: 1, rear: 1 }, { front: 1, rear: 2 }, { front: 1, height: 2 }, { front: 1, height: -2 }, { height: 2, brakes: 1 }, { rear: 1, brakes: 1 }];
   const start = time(from); let setup = { ...from }, best = start;
   for (const size of [4, 2, 1]) for (let found = true; found;) {
@@ -181,6 +217,34 @@ export function runRace(model, time, plan) {
     const tyre = plan.tyres[stint], grip = wornGrip(race, tyre, ++age), fuel = fuelOn(race, lap), seconds = time(fuel, grip), pits = plan.stops[stint] === lap;
     total += seconds + (pits ? race.pitLoss : 0);
     laps.push({ lap, tyre, age, fuel, grip: race.grip * (1 + grip), seconds, total, pits });
+    if (pits) { stint++; age = 0; }
+  }
+  return { laps, total };
+}
+
+// A race that really happened in the rain, lap by lap. `real` is one of the races in rain.json: the grip that the real cars' lap times show on each lap, for
+// each tyre. It is replayed from lap 2, because the first lap can't be measured, and laps behind a safety car take the time they really took.
+export const wetRoad = (track, { from, bend }) => { const own = Float64Array.from(track.bend); own.set(bend, from); return { ...track, bend: own }; };
+export function wetCar(model, road, setup, section, traction) {
+  const fuels = [0, 55, 110], grips = { SOFT: [0.66, 0.71, 0.77, 0.83, 0.89, 0.96], INTERMEDIATE: [0.52, 0.56, 0.6, 0.65, 0.7, 0.76] };
+  const tables = Object.fromEntries(Object.entries(grips).map(([tyre, list]) => [tyre, fuels.map(fuel => list.map(grip => lapOf(model, road, { ...setup, fuel }, section, { flap: false, grip, traction: tyre === 'SOFT' ? 1 : traction }).lap))]));
+  const spot = (list, v) => { const i = Math.min(Math.max(list.findLastIndex(x => x <= v), 0), list.length - 2); return [i, (v - list[i]) / (list[i + 1] - list[i])]; };
+  return (tyre, fuel, grip) => { const t = tables[tyre], [i, a] = spot(fuels, fuel), [j, b] = spot(grips[tyre], grip), row = k => (1 - b) * t[k][j] + b * t[k][j + 1]; return (1 - a) * row(i) + a * row(i + 1); };
+}
+export function replay(model, time, real, plan) {
+  const laps = [];
+  let age = 0, stint = 0, total = 0;
+  for (const { lap, neutral, seconds: taken, SOFT, INTERMEDIATE } of real.laps) {
+    const tyre = plan.tyres[stint], fuel = fuelOn(model.race, lap), pits = plan.stops[stint] === lap, fresh = { SOFT, INTERMEDIATE }[tyre];
+    age++;
+    if (!neutral && !fresh) return null; // nobody drove this tyre on this lap, so there is nothing to go on
+    let grip = null, seconds = taken;
+    if (!neutral) {
+      const wear = tyre === 'SOFT' ? real.wear * age : 0, slope = (time(tyre, fuel, fresh - 0.02) - time(tyre, fuel, fresh + 0.02)) / 0.04;
+      grip = fresh - wear / slope; seconds = time(tyre, fuel, grip);
+    }
+    total += seconds + (pits ? real.stop : 0);
+    laps.push({ lap, tyre, age, fuel, grip, seconds, total, pits, neutral });
     if (pits) { stint++; age = 0; }
   }
   return { laps, total };

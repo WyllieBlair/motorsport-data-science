@@ -1,0 +1,634 @@
+{
+ "classes": {
+  "2": {
+   "points": 1085230,
+   "height_above_ground_m_10_50_90": [
+    -0.03285,
+    0.04003,
+    0.1238
+   ]
+  },
+  "5": {
+   "points": 553612,
+   "height_above_ground_m_10_50_90": [
+    3.971,
+    8.931,
+    15.61
+   ]
+  },
+  "6": {
+   "points": 484702,
+   "height_above_ground_m_10_50_90": [
+    0.8714,
+    8.106,
+    19.41
+   ]
+  },
+  "19": {
+   "points": 479471,
+   "height_above_ground_m_10_50_90": [
+    0.5073,
+    1.262,
+    4.399
+   ]
+  },
+  "20": {
+   "points": 5421080,
+   "height_above_ground_m_10_50_90": [
+    0.06873,
+    0.1575,
+    0.3081
+   ]
+  }
+ },
+ "alignment": {
+  "first": {
+   "middle_shift_m": 2.2,
+   "shift_95_m": 4.8,
+   "worst_shift_m": 6.0
+  },
+  "second": {
+   "middle_shift_m": 2.665e-15,
+   "shift_95_m": 0.6,
+   "worst_shift_m": 3.0
+  },
+  "third": {
+   "middle_shift_m": 2.665e-15,
+   "shift_95_m": 0.4,
+   "worst_shift_m": 2.2
+  },
+  "circuit_to_survey": {
+   "median_m": 4.376,
+   "worst_m": 9.091,
+   "best_turn_degrees": 0.1234,
+   "best_size": 0.9974,
+   "left_after_turn_slide_and_size_median_m": 2.875,
+   "left_after_worst_m": 7.544
+  },
+  "road_width_m": {
+   "survey": 12.88,
+   "circuit": 11.95,
+   "difference_sd": 1.045
+  }
+ },
+ "bank": {
+  "points_used": 789673,
+  "points_per_place": 916.1,
+  "least_points_at_a_place": 426,
+  "scatter_about_the_plane_m": 0.101,
+  "error_from_the_fit": 0.0009744,
+  "halves": {
+   "typical_difference": 0.001368,
+   "sd": 0.00217,
+   "correlation": 0.9989
+  },
+  "flights": {
+   "passes": 7,
+   "comparisons": 1452,
+   "typical_difference": 0.001705,
+   "sd": 0.00302,
+   "height_sd_m": 0.03398
+  },
+  "neighbours": {
+   "sd": 0.004069,
+   "largest": 0.02474
+  },
+  "range": [
+   -0.1646,
+   0.0956
+  ],
+  "sag_or_crown_typical_m_at_6_m_out": 0.01564,
+  "error": 0.002347
+ },
+ "corners": [
+  {
+   "name": "Senna S",
+   "at": 75,
+   "way": "left",
+   "radius_m": 39.84,
+   "tilt_into_the_bend_percent": 4.355
+  },
+  {
+   "name": "Senna S",
+   "at": 93,
+   "way": "right",
+   "radius_m": 40.47,
+   "tilt_into_the_bend_percent": 0.2482
+  },
+  {
+   "name": "Curva do Sol",
+   "at": 149,
+   "way": "left",
+   "radius_m": 167.5,
+   "tilt_into_the_bend_percent": 4.014
+  },
+  {
+   "name": "Descida do Lago",
+   "at": 285,
+   "way": "left",
+   "radius_m": 43.88,
+   "tilt_into_the_bend_percent": 5.512
+  },
+  {
+   "name": "Descida do Lago",
+   "at": 319,
+   "way": "left",
+   "radius_m": 144.4,
+   "tilt_into_the_bend_percent": 5.91
+  },
+  {
+   "name": "Ferradura",
+   "at": 407,
+   "way": "right",
+   "radius_m": 66.94,
+   "tilt_into_the_bend_percent": 4.28
+  },
+  {
+   "name": "Ferradura",
+   "at": 438,
+   "way": "right",
+   "radius_m": 111.5,
+   "tilt_into_the_bend_percent": 4.549
+  },
+  {
+   "name": "Laranjinha",
+   "at": 464,
+   "way": "right",
+   "radius_m": 41.11,
+   "tilt_into_the_bend_percent": 3.872
+  },
+  {
+   "name": "Pinheirinho",
+   "at": 491,
+   "way": "left",
+   "radius_m": 41.78,
+   "tilt_into_the_bend_percent": 4.628
+  },
+  {
+   "name": "Bico de Pato",
+   "at": 556,
+   "way": "right",
+   "radius_m": 28.95,
+   "tilt_into_the_bend_percent": 9.438
+  },
+  {
+   "name": "Mergulho",
+   "at": 603,
+   "way": "left",
+   "radius_m": 93.73,
+   "tilt_into_the_bend_percent": 8.263
+  },
+  {
+   "name": "Jun\u00e7\u00e3o",
+   "at": 654,
+   "way": "left",
+   "radius_m": 33.6,
+   "tilt_into_the_bend_percent": 3.061
+  },
+  {
+   "name": "Caf\u00e9",
+   "at": 678,
+   "way": "left",
+   "radius_m": 102.2,
+   "tilt_into_the_bend_percent": 1.131
+  },
+  {
+   "name": "Subida dos Boxes",
+   "at": 734,
+   "way": "left",
+   "radius_m": 142.0,
+   "tilt_into_the_bend_percent": 13.45
+  },
+  {
+   "name": "Arquibancadas",
+   "at": 810,
+   "way": "left",
+   "radius_m": 280.6,
+   "tilt_into_the_bend_percent": 12.85
+  },
+  {
+   "share_of_bends_tilted_the_helpful_way": 0.982,
+   "places_tighter_than_200_m": 333,
+   "places_falling_away_over_1_percent": [
+    79
+   ]
+  }
+ ],
+ "described_elsewhere": [
+  {
+   "words": "Turn 1 is banked heavily towards the inside",
+   "source": "https://tracinginsights.substack.com/p/2022-sao-paulo-grand-prix-preview",
+   "tilt_into_the_bend_percent": 14.24,
+   "agrees": true
+  },
+  {
+   "words": "the off-camber Turn 1",
+   "source": "https://f1blast.com/which-f1-tracks-have-the-biggest-elevation-changes/",
+   "tilt_into_the_bend_percent": 14.24,
+   "agrees": false
+  },
+  {
+   "words": "the banked Descida do Lago turn",
+   "source": "https://f1blast.com/which-f1-tracks-have-the-biggest-elevation-changes/",
+   "tilt_into_the_bend_percent": 5.466,
+   "agrees": true
+  },
+  {
+   "words": "the negative camber found in Turn 4 (about a video game)",
+   "source": "https://realsport101.com/article/f1-2019-game-brazilian-grand-prix-track-guide",
+   "tilt_into_the_bend_percent": 5.466,
+   "agrees": false
+  },
+  {
+   "words": "Pinheirinho: off-camber, low-speed patience corner",
+   "source": "https://f1da.beehiiv.com/p/brazil-grand-prix-sector-breakdown-and-analysis",
+   "tilt_into_the_bend_percent": 5.136,
+   "agrees": false
+  },
+  {
+   "words": "the final banked corner",
+   "source": "https://www.astonmartinf1.com/api/races/2021-brazilian-gp",
+   "tilt_into_the_bend_percent": 12.64,
+   "agrees": true
+  },
+  {
+   "words": "the banked turn-14 Subida dos Boxes",
+   "source": "https://sportskeeda.com/f1/track-check-interlagos-autodromo-jose-carlos-pace-sao-paulo-brazil",
+   "tilt_into_the_bend_percent": 13.0,
+   "agrees": true
+  }
+ ],
+ "height": {
+  "zero_m": 739.7,
+  "survey_minus_cars_m": 739.9,
+  "sd_m": 0.291,
+  "worst_m": 1.12,
+  "middle_of_road_sd_m": 0.3576,
+  "range_m": {
+   "survey": 43.72,
+   "cars": 42.93
+  },
+  "slope_sd_difference": 0.006281
+ },
+ "trees": {
+  "found": 500,
+  "halves_found": [
+   530,
+   523
+  ],
+  "same_tree_within_2_m": 0.8491,
+  "height_gap_typical_m": 0.112,
+  "crown_gap_typical_m": 0.2156,
+  "height_m_10_50_90": [
+   4.591,
+   10.0,
+   16.44
+  ],
+  "kept": 500
+ },
+ "kerbs": [
+  [
+   "left",
+   64.5,
+   83.0,
+   2.2
+  ],
+  [
+   "right",
+   81.25,
+   96.75,
+   1.0
+  ],
+  [
+   "left",
+   108.2,
+   161.8,
+   1.2
+  ],
+  [
+   "right",
+   151.2,
+   176.8,
+   2.2
+  ],
+  [
+   "left",
+   273.2,
+   293.5,
+   1.0
+  ],
+  [
+   "right",
+   287.2,
+   306.2,
+   2.2
+  ],
+  [
+   "left",
+   306.2,
+   328.5,
+   2.8
+  ],
+  [
+   "right",
+   334.5,
+   351.0,
+   3.2
+  ],
+  [
+   "left",
+   438.5,
+   464.0,
+   2.8
+  ],
+  [
+   "right",
+   457.5,
+   465.8,
+   1.2
+  ],
+  [
+   "right",
+   471.2,
+   478.2,
+   1.0
+  ],
+  [
+   "left",
+   483.2,
+   512.8,
+   2.0
+  ],
+  [
+   "right",
+   510.8,
+   529.8,
+   2.0
+  ],
+  [
+   "right",
+   536.0,
+   550.5,
+   1.0
+  ],
+  [
+   "right",
+   556.0,
+   562.8,
+   1.2
+  ],
+  [
+   "left",
+   558.8,
+   565.8,
+   1.8
+  ],
+  [
+   "left",
+   577.5,
+   613.2,
+   2.0
+  ],
+  [
+   "right",
+   617.8,
+   627.5,
+   1.8
+  ],
+  [
+   "left",
+   642.2,
+   652.2,
+   1.4
+  ],
+  [
+   "right",
+   650.2,
+   674.8,
+   1.8
+  ],
+  [
+   "left",
+   655.2,
+   680.2,
+   1.6
+  ],
+  [
+   "left",
+   720.5,
+   743.0,
+   1.6
+  ]
+ ],
+ "roofs": {
+  "measured": {
+   "close": 9,
+   "far": 89
+  },
+  "no_building_in_2017": {
+   "close": [
+    16,
+    17
+   ],
+   "far": [
+    91,
+    358,
+    681,
+    682,
+    683,
+    684,
+    859,
+    933,
+    1126,
+    1329,
+    1362
+   ]
+  },
+  "check": {
+   "buildings_with_a_mapped_height": 1567,
+   "survey_minus_map_median_m": 0.8775,
+   "typical_gap_m": 1.045
+  }
+ },
+ "lap_model": {
+  "note": "Each row is the same fit as fit.mjs on Norris's 2025 pole, tested on the same 14 laps, with a copy of engine.js changed to take the survey. Those 14 laps were already used to judge the model before, and eleven versions are compared here, so small gains mean little. 'outline' moves the circuit and its racing line sideways to where the survey has the road, without finding a new racing line. Nothing was tuned on the 14 laps.",
+  "versions": {
+   "now": {
+    "pole_lap_s": 69.52,
+    "pole_speed_kmh": 5.7,
+    "lap_time_percent": 0.68,
+    "speed_kmh": 7.77,
+    "laps_nearer_than_now": 0,
+    "speed_by_session": {
+     "2025 qualifying": 6.55,
+     "2025 sprint qualifying": 7.27,
+     "2024 sprint qualifying": 7.97,
+     "2023 qualifying": 8.3,
+     "2023 sprint qualifying": 8.33
+    },
+    "grip": 1.88,
+    "traction": 0.69
+   },
+   "flat": {
+    "pole_lap_s": 69.52,
+    "pole_speed_kmh": 6.4,
+    "lap_time_percent": 0.68,
+    "speed_kmh": 8.25,
+    "laps_nearer_than_now": 0,
+    "speed_by_session": {
+     "2025 qualifying": 7.1,
+     "2025 sprint qualifying": 7.9,
+     "2024 sprint qualifying": 8.7,
+     "2023 qualifying": 8.6,
+     "2023 sprint qualifying": 8.57
+    },
+    "grip": 1.87,
+    "traction": 0.71
+   },
+   "banking": {
+    "pole_lap_s": 69.51,
+    "pole_speed_kmh": 6.7,
+    "lap_time_percent": 0.69,
+    "speed_kmh": 8.17,
+    "laps_nearer_than_now": 2,
+    "speed_by_session": {
+     "2025 qualifying": 7.35,
+     "2025 sprint qualifying": 7.63,
+     "2024 sprint qualifying": 8.7,
+     "2023 qualifying": 8.5,
+     "2023 sprint qualifying": 8.4
+    },
+    "grip": 1.71,
+    "traction": 0.72
+   },
+   "heights": {
+    "pole_lap_s": 69.52,
+    "pole_speed_kmh": 5.7,
+    "lap_time_percent": 0.68,
+    "speed_kmh": 7.75,
+    "laps_nearer_than_now": 3,
+    "speed_by_session": {
+     "2025 qualifying": 6.45,
+     "2025 sprint qualifying": 7.23,
+     "2024 sprint qualifying": 7.97,
+     "2023 qualifying": 8.3,
+     "2023 sprint qualifying": 8.33
+    },
+    "grip": 1.88,
+    "traction": 0.69
+   },
+   "banking_heights": {
+    "pole_lap_s": 69.51,
+    "pole_speed_kmh": 6.7,
+    "lap_time_percent": 0.69,
+    "speed_kmh": 8.16,
+    "laps_nearer_than_now": 2,
+    "speed_by_session": {
+     "2025 qualifying": 7.3,
+     "2025 sprint qualifying": 7.6,
+     "2024 sprint qualifying": 8.7,
+     "2023 qualifying": 8.5,
+     "2023 sprint qualifying": 8.4
+    },
+    "grip": 1.71,
+    "traction": 0.72
+   },
+   "old_heights_crests": {
+    "pole_lap_s": 69.53,
+    "pole_speed_kmh": 7.8,
+    "lap_time_percent": 0.68,
+    "speed_kmh": 9.69,
+    "laps_nearer_than_now": 0,
+    "speed_by_session": {
+     "2025 qualifying": 8.35,
+     "2025 sprint qualifying": 9,
+     "2024 sprint qualifying": 9.23,
+     "2023 qualifying": 10.57,
+     "2023 sprint qualifying": 10.9
+    },
+    "grip": 1.95,
+    "traction": 0.6
+   },
+   "heights_crests": {
+    "pole_lap_s": 69.53,
+    "pole_speed_kmh": 8.3,
+    "lap_time_percent": 0.68,
+    "speed_kmh": 10.03,
+    "laps_nearer_than_now": 0,
+    "speed_by_session": {
+     "2025 qualifying": 8.75,
+     "2025 sprint qualifying": 9.33,
+     "2024 sprint qualifying": 9.57,
+     "2023 qualifying": 10.9,
+     "2023 sprint qualifying": 11.13
+    },
+    "grip": 1.95,
+    "traction": 0.58
+   },
+   "banking_heights_crests": {
+    "pole_lap_s": 69.5,
+    "pole_speed_kmh": 6.5,
+    "lap_time_percent": 0.69,
+    "speed_kmh": 7.83,
+    "laps_nearer_than_now": 6,
+    "speed_by_session": {
+     "2025 qualifying": 6.8,
+     "2025 sprint qualifying": 7.63,
+     "2024 sprint qualifying": 7.8,
+     "2023 qualifying": 8.23,
+     "2023 sprint qualifying": 8.3
+    },
+    "grip": 1.76,
+    "traction": 0.61
+   },
+   "outline": {
+    "pole_lap_s": 69.5,
+    "pole_speed_kmh": 6.6,
+    "lap_time_percent": 0.7,
+    "speed_kmh": 7.54,
+    "laps_nearer_than_now": 8,
+    "speed_by_session": {
+     "2025 qualifying": 6.85,
+     "2025 sprint qualifying": 7,
+     "2024 sprint qualifying": 7.8,
+     "2023 qualifying": 8.2,
+     "2023 sprint qualifying": 7.6
+    },
+    "grip": 2.09,
+    "traction": 0.55
+   },
+   "outline_banking_heights": {
+    "pole_lap_s": 69.5,
+    "pole_speed_kmh": 7.3,
+    "lap_time_percent": 0.7,
+    "speed_kmh": 8.26,
+    "laps_nearer_than_now": 4,
+    "speed_by_session": {
+     "2025 qualifying": 7.6,
+     "2025 sprint qualifying": 7.67,
+     "2024 sprint qualifying": 8.93,
+     "2023 qualifying": 8.7,
+     "2023 sprint qualifying": 8.13
+    },
+    "grip": 1.85,
+    "traction": 0.62
+   },
+   "outline_banking_heights_crests": {
+    "pole_lap_s": 69.49,
+    "pole_speed_kmh": 6.6,
+    "lap_time_percent": 0.7,
+    "speed_kmh": 7.46,
+    "laps_nearer_than_now": 10,
+    "speed_by_session": {
+     "2025 qualifying": 6.75,
+     "2025 sprint qualifying": 7.17,
+     "2024 sprint qualifying": 7.63,
+     "2023 qualifying": 7.93,
+     "2023 sprint qualifying": 7.5
+    },
+    "grip": 1.9,
+    "traction": 0.54
+   }
+  }
+ }
+}

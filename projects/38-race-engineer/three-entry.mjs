@@ -3,7 +3,7 @@
 //   npx esbuild three-entry.mjs --bundle --minify --format=esm --legal-comments=inline --outfile=three.min.js
 // then put the result in docs/assets/three/.
 export {
-  BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DirectionalLight, DynamicDrawUsage, Float32BufferAttribute, Fog, Group,
-  HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera,
-  Scene, SphereGeometry, Vector3, WebGLRenderer,
+  BoxGeometry, BufferAttribute, BufferGeometry, Color, DataTexture, DataUtils, DirectionalLight, DynamicDrawUsage, EquirectangularReflectionMapping,
+  Float32BufferAttribute, Fog, Group, HalfFloatType, HemisphereLight, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera,
+  Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';

@@ -12,7 +12,7 @@ PROJECT = ROOT / "projects" / "38-race-engineer"
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node")
-@pytest.mark.parametrize("name", ["engine", "air"])
+@pytest.mark.parametrize("name", ["engine", "air", "traces", "rain"])
 def test_engine(name):
     run = subprocess.run(["node", "--test", str(PROJECT / f"{name}.test.mjs")], capture_output=True, text=True)
     assert run.returncode == 0, run.stdout + run.stderr
