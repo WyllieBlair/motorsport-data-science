@@ -55,9 +55,16 @@
 .dials .actions .button{flex:1 1 auto;font:600 var(--t2)/1.35 var(--font)}
 .result p{margin:0}
 .result p:first-child{color:var(--muted)}
-#lap{font:800 var(--t6)/1.15 var(--wide);letter-spacing:-.03em}
+#lap,#lesson-lap{font:800 var(--t6)/1.15 var(--wide);letter-spacing:-.03em}
 #change,#race-change{min-height:1.55em;font-weight:600}
 #advice{margin:0;min-height:6.3em}
+
+#lesson p{margin:0}
+#stages{display:grid;gap:3px}
+#stages button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;align-items:center;min-height:44px;padding:6px 14px;border:0;background:var(--raised);color:var(--ink);font:500 var(--t2)/1.3 var(--font);text-align:left;cursor:pointer}
+#stages button:hover{background:var(--ink);color:var(--bg)}
+#stages [aria-pressed=true],#stages [aria-pressed=true]:hover{background:var(--mark);color:#fff}
+#lesson-note{min-height:4.7em}
 
 .fold>summary{display:flex;justify-content:space-between;align-items:center;min-height:48px;cursor:pointer;list-style:none}
 .fold>summary::-webkit-details-marker{display:none}
@@ -78,7 +85,7 @@
 .charts svg{display:block;width:100%}
 .charts>div{min-width:0;padding:20px;background:var(--surface)}
 .charts h3{margin-top:0}
-#gap,#race,#race-gap{display:block;width:100%;overflow:visible;font:500 var(--t2) var(--font);touch-action:pan-y}
+#gap,#race,#race-gap,#practice{display:block;width:100%;overflow:visible;font:500 var(--t2) var(--font);touch-action:pan-y}
 #gap{margin-top:12px;cursor:crosshair}
 .panel svg .grid{stroke:var(--line)}
 .panel svg .zero{stroke:var(--rule)}
@@ -136,7 +143,7 @@
 .tune[data-folds][open]>summary::after{content:"Hide"}
 }
 @media(max-width:640px){
-.rooms button{flex:1 1 0;min-height:48px;padding-inline:4px;font-size:14px;letter-spacing:-.03em}
+.rooms button{flex:1 1 auto;min-height:48px;padding-inline:2px;font-size:13px;letter-spacing:-.04em}
 .charts{grid-template-columns:minmax(0,1fr)}
 .deck,.trace{padding-inline:10px}
 .deck{gap:4px 14px}
@@ -145,5 +152,6 @@
 .dials{gap:8px}
 .numbers div{padding:10px 12px}
 .numbers dd{font-size:var(--t4)}
-#advice,#part{min-height:0}
+#advice,#part,#lesson-note{min-height:0}
+#stages{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

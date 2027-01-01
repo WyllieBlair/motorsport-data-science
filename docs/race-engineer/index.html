@@ -42,7 +42,7 @@
 <!-- help -->
 <p class="why">A race engineer has one car and a few things to change before the lap. Each change helps somewhere and costs somewhere else, and this shows both.</p>
 <details class="guide"><summary>How to use it, and key terms</summary>
-<ol class="how" aria-label="How to use it"><li>Move a slider. The lap is worked out again at once, and your blue car pulls away from the pale one or falls behind it. The same car is in all four rooms.</li><li>In the circuit, press or drag along the chart under the picture to take the car anywhere on the lap. In the garage, tap a part of the car to see what it does. Drag the picture to turn it, or use two fingers to come closer.</li><li>In strategy, choose one of three race plans, move its stops, then drive any lap of that race with its fuel and worn tyres. Change the weather to race in rain that really fell.</li></ol>
+<ol class="how" aria-label="How to use it"><li>Move a slider. The lap is worked out again at once, and your blue car pulls away from the pale one or falls behind it. The same car is in every room.</li><li>In the circuit, press or drag along the chart under the picture to take the car anywhere on the lap. In the garage, tap a part of the car to see what it does. Drag the picture to turn it, or use two fingers to come closer.</li><li>In strategy, choose one of three race plans, move its stops, then drive any lap of that race with its fuel and worn tyres. Change the weather to race in rain that really fell.</li><li>In learning, choose how many hours of practice a computer driver has had and watch what it could do by then. It taught itself from nothing.</li></ol>
 <dl class="words"><div><dt>Downforce</dt><dd>Air pushing the car onto the track, which gives more grip in corners.</dd></div><div><dt>Drag</dt><dd>Air holding the car back, which costs speed on the straights.</dd></div><div><dt>Grip</dt><dd>How hard the tyres can push on the track before they slide.</dd></div><div><dt>Aero balance</dt><dd>The share of the downforce that lands on the front wheels. Too much at either end and the other end slides first.</dd></div><div><dt>Stint</dt><dd>The laps between two pit stops, on one set of tyres.</dd></div></dl></details>
 <!-- /help -->
 </div>
@@ -51,7 +51,7 @@
 <div class="skeleton" aria-hidden="true"><div style="--n:0"><i style="--w:7;--h:620px" class="tall"></i><i style="--w:3;--h:620px" class="tall"></i></div><div style="--n:1"><i style="--w:1;--h:90px"></i><i style="--w:1;--h:90px"></i><i style="--w:1;--h:90px"></i><i style="--w:1;--h:90px"></i></div><div style="--n:2"><i style="--w:1;--h:280px" class="tall"></i></div><div style="--n:3"><i style="--w:1;--h:190px" class="tall"></i></div></div>
 <!-- /waiting -->
 <div id="room" hidden>
-<nav class="rooms" aria-label="Rooms"><button type="button" data-room="garage" aria-pressed="false">Garage</button><button type="button" data-room="circuit" aria-pressed="true">Circuit</button><button type="button" data-room="tunnel" aria-pressed="false">Wind tunnel</button><button type="button" data-room="strategy" aria-pressed="false">Strategy</button></nav>
+<nav class="rooms" aria-label="Rooms"><button type="button" data-room="garage" aria-pressed="false">Garage</button><button type="button" data-room="circuit" aria-pressed="true">Circuit</button><button type="button" data-room="tunnel" aria-pressed="false">Wind tunnel</button><button type="button" data-room="strategy" aria-pressed="false">Strategy</button><button type="button" data-room="learn" aria-pressed="false">Learning</button></nav>
 <p id="status" role="status"></p>
 <div class="garage">
 <div class="stage">
@@ -68,7 +68,7 @@
 <button type="button" id="play" class="button">Pause</button>
 <button type="button" id="back" class="button plain" hidden>Back to qualifying</button>
 <div class="views" role="group" aria-label="What to look at" data-for="tunnel" hidden><button type="button" data-view="forces" aria-pressed="true">Forces</button><button type="button" data-view="wing" aria-pressed="false">Front wing air</button></div>
-<label for="camera" data-for="circuit strategy">Camera<select id="camera"><option value="chase">Behind</option><option value="onboard">Onboard</option><option value="trackside">Trackside</option><option value="whole">Whole circuit</option></select></label>
+<label for="camera" data-for="circuit strategy learn">Camera<select id="camera"><option value="chase">Behind</option><option value="onboard">Onboard</option><option value="trackside">Trackside</option><option value="whole">Whole circuit</option></select></label>
 <label for="spread" class="long" data-for="garage" hidden><span>Pull the car apart</span><input type="range" id="spread" min="0" max="1" step="0.01" value="0"></label>
 <label for="piece" data-for="garage" hidden>Part<select id="piece"><option value="">Whole car</option></select></label>
 <label for="wind" class="long" data-for="tunnel" hidden><span>Wind speed <b id="wind-text"></b></span><input type="range" id="wind" min="50" max="350" step="5" value="250"></label>
@@ -76,10 +76,16 @@
 <label class="tick" for="flap" data-for="tunnel" hidden><input type="checkbox" id="flap"> Rear flap open</label>
 </div>
 <div id="part" data-for="garage" aria-live="polite" hidden></div>
-<div class="trace" data-for="circuit strategy"><div id="strip"></div><input type="range" id="place" min="0" max="1000" value="0" aria-label="Place on the lap">
+<div class="trace" data-for="circuit strategy learn"><div id="strip"></div><input type="range" id="place" min="0" max="1000" value="0" aria-label="Place on the lap">
 <p class="reading" id="live"><span id="gap-now"></span></p></div>
 </div>
-<details class="tune" id="tune" open><summary>Change the set-up</summary>
+<section class="dials" id="lesson" data-for="learn" aria-labelledby="lesson-title" hidden>
+<div class="result"><p id="lesson-title"></p><p id="lesson-lap"></p><p id="lesson-change"></p></div>
+<p>A computer taught itself to drive this car by trial and error. Nobody showed it a racing line or a lap. Choose how much practice it has had.</p>
+<div id="stages" role="group" aria-label="How much practice it has had"></div>
+<p id="lesson-note"></p>
+</section>
+<details class="tune" id="tune" data-for="garage circuit tunnel strategy" open><summary>Change the set-up</summary>
 <form class="dials" id="dials">
 <div class="result"><p id="session">Qualifying lap</p><p id="lap"></p><p id="change"></p></div>
 <label for="front"><span>Front wing angle <b id="front-text"></b></span><input type="range" id="front" min="1" max="7" step="0.5"></label>
@@ -113,6 +119,14 @@
 </div>
 <p class="reading">Every point is the same car model that drives the lap. Real Formula 1 figures are secret, so only the lap times and speeds it gives have been checked. Its rear wing never stalls, which is why more rear wing nearly always looks better here.</p>
 </details>
+<details class="panel fold" data-for="learn" open hidden><summary><h2>How it learned</h2></summary>
+<h3>Flying lap as it practises</h3>
+<svg id="practice" role="img" aria-labelledby="practicename"><title id="practicename">Flying lap time of two drivers as they practise, with the computed lap as a flat line</title></svg>
+<p class="key"><span><i class="mine"></i>The driver in the picture</span><span><i class="first"></i>A second driver, taught the same way</span><span><i class="swatch" style="background:var(--raised)"></i>No flying lap yet by the driver in the picture</span></p>
+<p class="reading">The flat line is the computed lap of the starting set-up. A break in a line means the driver went off on that test. The hours are added up over 2,048 cars that practised at the same time, so all of it took a computer about <span id="taught"></span> minutes.</p>
+<p>It earns a point for every metre it covers, and loses more the faster it is going when it leaves the track or spins. Twenty times a second it is told its own speed and angle, how far away the white lines are, and where the road goes for the next 290 metres. At first it steers and brakes at random. Whatever covers more ground than expected becomes a little more likely next time.</p>
+<p id="steady"></p>
+</details>
 <section class="panel" id="race-room" data-for="strategy" aria-labelledby="race-title" hidden>
 <div class="map-head"><h2 id="race-title">Plan the race</h2>
 <label for="weather">Weather<select id="weather"><option value="dry">Dry</option><option value="2026">The real rain of 2026</option><option value="2024">The real rain of 2024</option></select></label></div>
@@ -143,6 +157,7 @@
 <p>The track is measured. Its edges, hills, banking, kerbs, trees and barriers come from a laser survey that the city of São Paulo flew in 2017, and so do the places where there is grass, tarmac, concrete or painted run-off. The colours come from Formula 1’s photos of the 2024 to 2026 races, because the survey’s own colours are pale and run into each other. The track has been resurfaced since the survey, so some paint may lie differently today. The survey can’t tell a guard rail from a wall, so every barrier is drawn as plain concrete. The lap model knows about the hills but not the banking, because adding it did not make the model match real laps any better.</p>
 <p>The lap is a model. I fitted it to Lando Norris's 2025 pole lap and tried it on 14 other qualifying laps from three seasons. It was typically within 1% on lap time and 8 km/h on speed, though on three of them it was nearly 2% out. No team publishes what a set-up change does, so those changes are not tested against real ones. Its biggest miss is in slow corners, where it is typically about 15 km/h faster than Norris was. For that reason the page doesn’t say which tyres hold the car back at each corner.</p>
 <p>The car follows one racing line, which was worked out as the quickest for a very similar Formula 1 car. It starts most corners from the outside edge, touches the inside and runs wide on the way out. Working it out again for this exact car would save about 0.13 seconds. The line doesn’t change with the set-up, and it stays inside the white lines, while real drivers often put two wheels over them.</p>
+<p>The driver in the learning room practised in a car with the same grip, downforce and power as the lap model, but one that also has to steer and can slide. How a tyre slides and how easily the car turns come from a published Formula 1 study. How fast the steering moves, and that sliding by more than 15 degrees counts as a spin, are my own guesses. So it shows how a computer learns this car, and not how a real driver would take the corner.</p>
 <p>The air under the front wing is calculated from theory, with the downforce corrected by a model that learned from airflow simulations. The rear wing follows textbook wing theory. It never stalls here, as a real one would if you kept adding angle.</p>
 <p>The rain is real too. The grip on each wet lap comes from the lap times of the cars that raced here in 2024 and 2026. Nobody publishes how wet the track was, so you can only choose what really happened, and the shine on the road is only there to show that it is wet. Tyre temperature, tyre pressure and suspension are missing because nothing public shows what they do to a Formula 1 car.</p>
 <p><a href="../projects/race-engineer/">Read the method, tests and limits</a></p></details>

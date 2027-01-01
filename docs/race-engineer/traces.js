@@ -10,6 +10,7 @@ const clamp = (v, low, high) => Math.min(Math.max(v, low), high);
 // --- The strip -------------------------------------------------------------------------------------------------
 
 // strip(root, { turns, start, seek, names }). `turns` and `start` come from circuit.json and seek(share) is called as someone drags, with the share of the lap from the start line.
+// name() changes the words for the pale lap.
 // set() takes laps as { speed (m/s), throttle, brake (both 0 to 1) }, with a value for each place. `first` and `real` are optional, and so are their pedals.
 export function strip(root, { turns = [], start = 0, seek, names = {} } = {}) {
   const canvas = document.createElement('canvas'), key = document.createElement('p'), back = document.createElement('canvas'), lines = document.createElement('canvas'), g = canvas.getContext('2d');
@@ -33,7 +34,7 @@ export function strip(root, { turns = [], start = 0, seek, names = {} } = {}) {
     const wide = width >= 640, top = 4, low = top + (wide ? 72 : 60), half = wide ? 22 : 18, zero = low + 10 + half, floor = zero + half;
     tall = floor + 20; sharp = Math.min(devicePixelRatio || 1, 2); ink = shade.ink;
     canvas.width = Math.round(width * sharp); canvas.height = Math.round(tall * sharp); canvas.style.height = `${tall}px`;
-    const p = sheet(back), q = sheet(lines), all = [laps.mine, laps.first, laps.real].filter(Boolean), quick = 3.6 * Math.max(...all.map(l => l.speed.reduce((a, b) => Math.max(a, b)))), high = Math.max(350, quick + 5), y = v => low - (v - 50) / (high - 50) * (low - top);
+    const p = sheet(back), q = sheet(lines), all = [laps.mine, laps.first, laps.real].filter(Boolean), quick = 3.6 * Math.max(...all.map(l => l.speed.reduce((a, b) => b > a ? b : a))), high = Math.max(350, quick + 5), y = v => low - (v - 50) / (high - 50) * (low - top);
     p.font = `500 ${TEXT}px ${style.fontFamily}`; p.textAlign = 'center'; p.textBaseline = 'alphabetic';
     let last = -99;
     turns.forEach((t, i) => {
@@ -45,7 +46,7 @@ export function strip(root, { turns = [], start = 0, seek, names = {} } = {}) {
     for (const v of [100, 200, 300]) { p.fillStyle = shade.line; p.fillRect(PAD.left, Math.round(y(v)), width - PAD.left - PAD.right, 1); if (v !== 200) { p.fillStyle = shade.muted; p.fillText(v, PAD.left - 8, y(v) + 5); } }
     p.fillStyle = shade.rule; p.fillRect(PAD.left, zero - 0.5, width - PAD.left - PAD.right, 1);
 
-    const trace = (read, close) => { q.beginPath(); for (let i = 0; i <= n; i++) q.lineTo(x(i), read(spot(from + i, n))); if (close) { q.lineTo(x(n), zero); q.lineTo(x(0), zero); q.closePath(); } };
+    const trace = (read, close) => { q.beginPath(); for (let i = 0; i <= n; i++) if (!Number.isNaN(read(spot(from + i, n)))) q.lineTo(x(i), read(spot(from + i, n))); if (close) { q.lineTo(x(n), zero); q.lineTo(x(0), zero); q.closePath(); } };
     const stroke = (read, name, thick, dash = []) => { trace(read); q.strokeStyle = shade[name]; q.lineWidth = thick; q.setLineDash(dash); q.stroke(); q.setLineDash([]); };
     const fill = (read, name) => { trace(read, true); q.fillStyle = shade[name]; q.fill(); };
     const open = l => i => zero - half * l.throttle[i], shut = l => i => zero + half * l.brake[i];
@@ -94,6 +95,7 @@ export function strip(root, { turns = [], start = 0, seek, names = {} } = {}) {
       throttleBox.hidden = brakeBox.hidden = !mine.throttle; firstBox.hidden = !first; realBox.hidden = !real;
       width = key.clientWidth; draw();
     },
+    name(text) { firstBox.childNodes[1].textContent = text; },
     now, wide,
   };
 }

@@ -49,7 +49,7 @@ Aero balance, the share of the downforce on the front axle, starts equal to the 
 
 The rear wing's size is a secret too. I worked back to it from real data. Opening the flap, which cars did on two straights here until 2025, cut the drag of the fitted car by about a quarter. Wing theory then says how hard the wing was working.
 
-## The four rooms
+## The five rooms
 
 **Garage.** The car comes apart into twelve pieces. Each one says what it does on a real car and what this model does with it, including when the answer is nothing.
 
@@ -58,6 +58,25 @@ The rear wing's size is a secret too. I worked back to it from real data. Openin
 **Wind tunnel.** Arrows show the downforce on each axle and the drag at any speed. The charts try every angle of both wings and give the lap time for each.
 
 **Strategy.** Three plans run side by side, in the dry or in the rain of 2026. In the 2024 rain nobody used dry tyres, so only the set-up can change.
+
+**Learning.** A computer driver that taught itself to lap the circuit. You choose how many hours of practice it has had and watch what it could do by then.
+
+## How the driver learned
+
+Nobody showed it a racing line, a lap or a list of corners. Twenty times a second it is told its speed, its angle, how far away the white lines are and where the road goes for the next 290 metres, and it answers with the steering and the pedals. It earns a point for every metre it covers. Leaving the track or spinning costs points, and more at high speed. This is reinforcement learning, with a method called proximal policy optimisation and a small network of two layers of 64.
+
+The lap model can't steer, so the driver has a car of its own. It has the same grip, downforce, drag and power, but its tyres slide, its wheels can lock and it can spin. An attempt ends when the whole car is over a white line, which is how Formula 1 judges it, or when it slides by more than 15 degrees.
+
+| | First driver | Second driver |
+|---|---|---|
+| Practice before its first flying lap | 218 hours | 123 hours |
+| That first flying lap | 1:14.34 | 1:21.88 |
+| Flying lap after 956 hours | 1:10.26 | 1:10.64 |
+| Still on the track after five minutes, out of 100 random starts | 99 | 95 |
+
+The lap model's own lap is 1:09.52. The two drivers began with different random numbers and are otherwise the same, which shows how much of the result is luck. The page shows the first one. Its six attempts were chosen by a rule fixed beforehand: no practice, the first save, the last before a whole lap, the first flying lap, half way from there, and the end.
+
+The hours are added up over 2,048 cars that practise at once. Both drivers together took about 20 minutes on a computer with four processor cores.
 
 The four rooms share one car. When you move between them the camera swings round it, so you never lose sight of what you changed. Anyone who asks their device for less motion gets a plain cut instead.
 
@@ -155,12 +174,19 @@ Some map buildings are found by software in aerial photos, and one of them sat o
 
 Trackside cameras are placed by testing sight lines round the real hills and buildings. The first set lost the car behind the grandstand for a third of one stretch. Moving where one camera hands over to the next raised the worst stretch to 92% visible.
 
+### The driver found a loophole
+
+In the first version the driver slowed down for corners by throwing the car sideways at 300 km/h. My car let it, because it kept its full downforce while sliding, which a real one would not. Ending the attempt at 15 degrees of slide made it learn to brake.
+
+After that, some drivers still drove flat out into the first corner every time. Going off cost the same at any speed, so braking a little gained them nothing. Making a fast mistake cost more than a slow one fixed it.
+
 ## Limits
 
 - Nobody outside a team can check what these set-up changes are really worth. Use the page to see how the parts of a car pull against each other, not to set up a real one.
 - The front wing is a flat slice of a simple wing. A real one has several parts and swirling air at its tips.
 - Most of a Formula 1 car's downforce comes from its floor. Ride height matters a great deal there, and no open data shows how much, so the floor can't be adjusted here.
-- There is no suspension, tyre temperature or driver.
+- There is no suspension or tyre temperature.
+- The driver that taught itself learned this car, not a real one. How fast its steering moves, how far it turns and what counts as a spin are my assumptions. It sees its exact speed and position, which no person does, and the road is the same every lap.
 - In slow corners the car is too quick. At the slowest point of the six slowest corners it is typically 15 km/h faster than Norris's pole lap. The model does work out whether the front or rear tyres run out of grip first, but that rests on assumed sizes and no open data can check it, so the page no longer shows it.
 - Both cars follow the same racing line whatever the set-up. It was worked out as the quickest for the car in my earlier project. I searched again with this car and found 0.13 seconds, with the line moving 7 cm on average, too little to refit everything for. If the car could put its wheels up to a metre further over the white lines on each side, which the rules allow, the model would find 1.4 seconds. It would also match the real pole lap less well, unless the car was fitted again.
 - The lap model thinks the road is level from side to side, though the picture shows the real banking.
@@ -182,6 +208,9 @@ Trackside cameras are placed by testing sight lines round the real hills and bui
 - Prefeitura de São Paulo, [GeoSampa laser survey, 2017](https://registry.opendata.aws/pmsp-lidar/): road, kerbs, trees and roofs, GPL 3. `survey.json`, `barriers.json` and `ground.webp` in `docs/race-engineer/` are made from it and have the same licence.
 - [OpenStreetMap](https://www.openstreetmap.org/copyright): buildings, the lake and the check on the track, © OpenStreetMap contributors, through [Overture Maps](https://overturemaps.org) and Daylight. The land file made from it is under the Open Database License.
 - [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM): land heights, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- Perantoni and Limebeer, [Optimal control for a Formula One car with variable parameters](https://ora.ox.ac.uk/objects/uuid:db0437cc-0b4f-495d-96d5-524ea4bfda5e/files/m0745125c68504d40553beb40568db35a) (2014): how the driver's tyres slide and how easily its car turns.
+- Schulman and others, [Proximal policy optimization algorithms](https://arxiv.org/abs/1707.06347) (2017): the learning method.
+- [On learning racing policies with reinforcement learning](https://arxiv.org/html/2504.02420v2) (2025): the idea of paying the driver for distance covered.
 - FIA, [2022 technical regulations](https://www.fia.com/sites/default/files/2022_formula_1_technical_regulations_-_iss_4_-_2021-04-30.pdf): wheelbase, width and the split of the weight.
 - Mercedes, [Downforce in Formula One, explained](https://www.mercedesamgf1.com/news/feature-downforce-in-formula-one-explained): where the downforce comes from.
 - Milliken and Milliken, [Race Car Vehicle Dynamics](https://saemobilus.sae.org/content/r-146/) (SAE): grip, load and balance.
@@ -201,4 +230,6 @@ python projects/38-race-engineer/ground.py                          # ground col
 node projects/38-race-engineer/shade.mjs                            # shade on the car, after any change to its shape
 python projects/38-race-engineer/land.py                            # land and buildings, about ten minutes the first time
 python projects/38-race-engineer/plot.py
+python projects/38-race-engineer/driver/learn.py 1                  # teaches a driver, about 20 minutes, then the same with 2. Needs torch and a C compiler
+python projects/38-race-engineer/driver/stages.py                   # tests both and keeps the attempts for the page
 ```
